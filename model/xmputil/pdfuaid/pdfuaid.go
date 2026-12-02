@@ -9,40 +9,40 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package pdfuaid ;import (_c "fmt";_e "github.com/unidoc/go-xmp/xmp";_g "github.com/unidoc/unipdf/v5/model/xmputil/pdfaextension";);
+package pdfuaid ;import (_f "fmt";_e "github.com/unidoc/go-xmp/xmp";_cc "github.com/unidoc/unipdf/v5/model/xmputil/pdfaextension";);
 
 // GetTag implements xmp.Model interface.
-func (_de *Model )GetTag (tag string )(string ,error ){_eg ,_ec :=_e .GetNativeField (_de ,tag );if _ec !=nil {return "",_c .Errorf ("\u0025\u0073\u003a\u0020\u0025\u0076",Namespace .GetName (),_ec );};return _eg ,nil ;};func init (){_e .Register (Namespace ,_e .XmpMetadata );
-_g .RegisterSchema (Namespace ,&Schema )};
-
-// NewModel creates a new model.
-func NewModel (name string )_e .Model {return &Model {}};
-
-// CanTag implements xmp.Model interface.
-func (_f *Model )CanTag (tag string )bool {_ ,_dce :=_e .GetNativeField (_f ,tag );return _dce ==nil };var _ _e .Model =(*Model )(nil );
-
-// Namespaces implements xmp.Model interface.
-func (_cb *Model )Namespaces ()_e .NamespaceList {return _e .NamespaceList {Namespace }};
-
-// SetTag implements xmp.Model interface.
-func (_egc *Model )SetTag (tag ,value string )error {if _ca :=_e .SetNativeField (_egc ,tag ,value );_ca !=nil {return _c .Errorf ("\u0025\u0073\u003a\u0020\u0025\u0076",Namespace .GetName (),_ca );};return nil ;};var Schema =_g .Schema {NamespaceURI :Namespace .URI ,Prefix :Namespace .Name ,Schema :"\u0050\u0044F\u002f\u0055\u0041 \u0049\u0044\u0020\u0053\u0063\u0068\u0065\u006d\u0061",Property :[]_g .Property {{Category :_g .PropertyCategoryInternal ,Description :"\u0050\u0061\u0072\u0074\u0020\u006f\u0066\u0020\u0049\u0053\u004f \u0031\u0034\u0032\u0038\u0039\u0020\u0073\u0074\u0061\u006ed\u0061\u0072\u0064",Name :"\u0070\u0061\u0072\u0074",ValueType :_g .ValueTypeNameInteger },{Category :_g .PropertyCategoryInternal ,Description :"\u0041\u006d\u0065\u006e\u0064\u006de\u006e\u0074\u0020\u006f\u0066\u0020\u0049\u0053\u004f\u0020\u0031\u0034\u00328\u0039\u002d\u0031\u0020\u0073\u0074\u0061n\u0064\u0061\u0072\u0064",Name :"\u0061\u006d\u0064",ValueType :_g .ValueTypeNameText },{Category :_g .PropertyCategoryInternal ,Description :"C\u006f\u0072\u0072\u0069\u0067\u0065n\u0064\u0075\u006d\u0020\u006f\u0066 \u0049\u0053\u004f\u0020\u0031\u0034\u00328\u0039\u002d\u0031\u0020\u0073\u0074\u0061\u006e\u0064\u0061r\u0064",Name :"\u0063\u006f\u0072\u0072",ValueType :_g .ValueTypeNameText },{Category :_g .PropertyCategoryInternal ,Description :"\u0052\u0065v\u0069\u0073\u0069\u006fn\u0020\u0079e\u0061\u0072\u0020\u006f\u0066\u0020\u0049\u0053O\u0020\u0031\u0034\u0032\u0038\u0039\u002d\u0032\u0020\u0073\u0074\u0061n\u0064\u0061\u0072\u0064",Name :"\u0072\u0065\u0076",ValueType :_g .ValueTypeNameInteger }},ValueType :nil };
-var Namespace =_e .NewNamespace ("\u0070d\u0066\u0075\u0061\u0069\u0064","\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0077\u0077\u0077\u002e\u0061\u0069\u0069\u006d.\u006fr\u0067\u002f\u0070\u0064\u0066\u0075\u0061\u002f\u006e\u0073\u002f\u0069\u0064\u002f",NewModel );
-
+func (_de *Model )GetTag (tag string )(string ,error ){_ag ,_fg :=_e .GetNativeField (_de ,tag );if _fg !=nil {return "",_f .Errorf ("\u0025\u0073\u003a\u0020\u0025\u0076",Namespace .GetName (),_fg );};return _ag ,nil ;};func init (){_e .Register (Namespace ,_e .XmpMetadata );
+_cc .RegisterSchema (Namespace ,&Schema )};
 
 // SyncModel implements xmp.Model interface.
-func (_b *Model )SyncModel (d *_e .Document )error {return nil };
-
-// Can implements xmp.Model interface.
-func (_ef *Model )Can (nsName string )bool {return Namespace .GetName ()==nsName };
-
-// SyncToXMP implements xmp.Model interface.
-func (_gc *Model )SyncToXMP (d *_e .Document )error {return nil };
-
-// MakeModel gets or creates a new model for the PDF/UA ID namespace.
-func MakeModel (d *_e .Document )(*Model ,error ){_ab ,_abc :=d .MakeModel (Namespace );if _abc !=nil {return nil ,_abc ;};return _ab .(*Model ),nil ;};
+func (_fc *Model )SyncModel (d *_e .Document )error {return nil };
 
 // Model is the XMP model for the PDF/UA identification metadata.
-type Model struct{Part int `xmp:"pdfuaid:part"`;Amd string `xmp:"pdfuaid:amd"`;Corr string `xmp:"pdfuaid:corr"`;Rev int `xmp:"pdfuaid:rev"`;};
+type Model struct{Part int `xmp:"pdfuaid:part"`;Amd string `xmp:"pdfuaid:amd"`;Corr string `xmp:"pdfuaid:corr"`;Rev int `xmp:"pdfuaid:rev"`;};var Namespace =_e .NewNamespace ("\u0070d\u0066\u0075\u0061\u0069\u0064","\u0068\u0074\u0074\u0070\u003a\u002f\u002f\u0077\u0077\u0077\u002e\u0061\u0069\u0069\u006d.\u006fr\u0067\u002f\u0070\u0064\u0066\u0075\u0061\u002f\u006e\u0073\u002f\u0069\u0064\u002f",NewModel );
+
 
 // SyncFromXMP implements xmp.Model interface.
-func (_da *Model )SyncFromXMP (d *_e .Document )error {return nil };
+func (_fa *Model )SyncFromXMP (d *_e .Document )error {return nil };
+
+// MakeModel gets or creates a new model for the PDF/UA ID namespace.
+func MakeModel (d *_e .Document )(*Model ,error ){_b ,_bg :=d .MakeModel (Namespace );if _bg !=nil {return nil ,_bg ;};return _b .(*Model ),nil ;};
+
+// CanTag implements xmp.Model interface.
+func (_fag *Model )CanTag (tag string )bool {_ ,_gf :=_e .GetNativeField (_fag ,tag );return _gf ==nil };
+
+// NewModel creates a new model.
+func NewModel (name string )_e .Model {return &Model {}};var _ _e .Model =(*Model )(nil );var Schema =_cc .Schema {NamespaceURI :Namespace .URI ,Prefix :Namespace .Name ,Schema :"\u0050\u0044F\u002f\u0055\u0041 \u0049\u0044\u0020\u0053\u0063\u0068\u0065\u006d\u0061",Property :[]_cc .Property {{Category :_cc .PropertyCategoryInternal ,Description :"\u0050\u0061\u0072\u0074\u0020\u006f\u0066\u0020\u0049\u0053\u004f \u0031\u0034\u0032\u0038\u0039\u0020\u0073\u0074\u0061\u006ed\u0061\u0072\u0064",Name :"\u0070\u0061\u0072\u0074",ValueType :_cc .ValueTypeNameInteger },{Category :_cc .PropertyCategoryInternal ,Description :"\u0041\u006d\u0065\u006e\u0064\u006de\u006e\u0074\u0020\u006f\u0066\u0020\u0049\u0053\u004f\u0020\u0031\u0034\u00328\u0039\u002d\u0031\u0020\u0073\u0074\u0061n\u0064\u0061\u0072\u0064",Name :"\u0061\u006d\u0064",ValueType :_cc .ValueTypeNameText },{Category :_cc .PropertyCategoryInternal ,Description :"C\u006f\u0072\u0072\u0069\u0067\u0065n\u0064\u0075\u006d\u0020\u006f\u0066 \u0049\u0053\u004f\u0020\u0031\u0034\u00328\u0039\u002d\u0031\u0020\u0073\u0074\u0061\u006e\u0064\u0061r\u0064",Name :"\u0063\u006f\u0072\u0072",ValueType :_cc .ValueTypeNameText },{Category :_cc .PropertyCategoryInternal ,Description :"\u0052\u0065v\u0069\u0073\u0069\u006fn\u0020\u0079e\u0061\u0072\u0020\u006f\u0066\u0020\u0049\u0053O\u0020\u0031\u0034\u0032\u0038\u0039\u002d\u0032\u0020\u0073\u0074\u0061n\u0064\u0061\u0072\u0064",Name :"\u0072\u0065\u0076",ValueType :_cc .ValueTypeNameInteger }},ValueType :nil };
+
+
+// SyncToXMP implements xmp.Model interface.
+func (_dg *Model )SyncToXMP (d *_e .Document )error {return nil };
+
+// Can implements xmp.Model interface.
+func (_g *Model )Can (nsName string )bool {return Namespace .GetName ()==nsName };
+
+// Namespaces implements xmp.Model interface.
+func (_db *Model )Namespaces ()_e .NamespaceList {return _e .NamespaceList {Namespace }};
+
+// SetTag implements xmp.Model interface.
+func (_bd *Model )SetTag (tag ,value string )error {if _eb :=_e .SetNativeField (_bd ,tag ,value );_eb !=nil {return _f .Errorf ("\u0025\u0073\u003a\u0020\u0025\u0076",Namespace .GetName (),_eb );};return nil ;};

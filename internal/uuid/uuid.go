@@ -9,6 +9,6 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package uuid ;import (_g "crypto/rand";_f "encoding/hex";_d "io";);func NewUUID ()(UUID ,error ){var uuid UUID ;_ ,_cc :=_d .ReadFull (_df ,uuid [:]);if _cc !=nil {return _fc ,_cc ;};uuid [6]=(uuid [6]&0x0f)|0x40;uuid [8]=(uuid [8]&0x3f)|0x80;return uuid ,nil ;
-};type UUID [16]byte ;var Nil =_fc ;func MustUUID ()UUID {uuid ,_ga :=NewUUID ();if _ga !=nil {panic (_ga );};return uuid ;};func (_gag UUID )String ()string {var _da [36]byte ;_gf (_da [:],_gag );return string (_da [:])};var _df =_g .Reader ;var _fc UUID ;
-func _gf (_ff []byte ,_af UUID ){_f .Encode (_ff ,_af [:4]);_ff [8]='-';_f .Encode (_ff [9:13],_af [4:6]);_ff [13]='-';_f .Encode (_ff [14:18],_af [6:8]);_ff [18]='-';_f .Encode (_ff [19:23],_af [8:10]);_ff [23]='-';_f .Encode (_ff [24:],_af [10:]);};
+package uuid ;import (_d "crypto/rand";_f "encoding/hex";_c "io";);var Nil =_bc ;var _g =_d .Reader ;var _bc UUID ;func _ac (_ddd []byte ,_ef UUID ){_f .Encode (_ddd ,_ef [:4]);_ddd [8]='-';_f .Encode (_ddd [9:13],_ef [4:6]);_ddd [13]='-';_f .Encode (_ddd [14:18],_ef [6:8]);
+_ddd [18]='-';_f .Encode (_ddd [19:23],_ef [8:10]);_ddd [23]='-';_f .Encode (_ddd [24:],_ef [10:]);};func NewUUID ()(UUID ,error ){var uuid UUID ;_ ,_be :=_c .ReadFull (_g ,uuid [:]);if _be !=nil {return _bc ,_be ;};uuid [6]=(uuid [6]&0x0f)|0x40;uuid [8]=(uuid [8]&0x3f)|0x80;
+return uuid ,nil ;};func (_da UUID )String ()string {var _dd [36]byte ;_ac (_dd [:],_da );return string (_dd [:])};func MustUUID ()UUID {uuid ,_ee :=NewUUID ();if _ee !=nil {panic (_ee );};return uuid ;};type UUID [16]byte ;

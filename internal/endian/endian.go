@@ -9,5 +9,5 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package endian ;import (_e "encoding/binary";_gb "unsafe";);func IsBig ()bool {return _ge };func init (){const _aa =int (_gb .Sizeof (0));_c :=1;_f :=(*[_aa ]byte )(_gb .Pointer (&_c ));if _f [0]==0{_ge =true ;ByteOrder =_e .BigEndian ;}else {ByteOrder =_e .LittleEndian ;
-};};var (ByteOrder _e .ByteOrder ;_ge bool ;);func IsLittle ()bool {return !_ge };
+package endian ;import (_b "encoding/binary";_d "unsafe";);var (ByteOrder _b .ByteOrder ;_c bool ;);func init (){const _ge =int (_d .Sizeof (0));_cg :=1;_cb :=(*[_ge ]byte )(_d .Pointer (&_cg ));if _cb [0]==0{_c =true ;ByteOrder =_b .BigEndian ;}else {ByteOrder =_b .LittleEndian ;
+};};func IsBig ()bool {return _c };func IsLittle ()bool {return !_c };
