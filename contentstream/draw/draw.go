@@ -14,80 +14,88 @@
 // page content streams and XObject forms and thus also in annotation appearance streams.
 //
 // Also defines utility functions for drawing common shapes such as rectangles, lines and circles (ovals).
-package draw ;import (_gf "fmt";_g "github.com/unidoc/unipdf/v5/contentstream";_b "github.com/unidoc/unipdf/v5/core";_e "github.com/unidoc/unipdf/v5/internal/precision";_f "github.com/unidoc/unipdf/v5/internal/transform";_cg "github.com/unidoc/unipdf/v5/model";
-_cb "math";);
+package draw ;import (_e "fmt";_a "github.com/unidoc/unipdf/v5/contentstream";_g "github.com/unidoc/unipdf/v5/core";_ba "github.com/unidoc/unipdf/v5/internal/precision";_fb "github.com/unidoc/unipdf/v5/internal/transform";_bg "github.com/unidoc/unipdf/v5/model";
+_f "math";);
 
-// LineStyle refers to how the line will be created.
-type LineStyle int ;
+// BoundingBox represents the smallest rectangular area that encapsulates an object.
+type BoundingBox struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;};
 
-// Point represents a two-dimensional point.
-type Point struct{X float64 ;Y float64 ;};
+// Add shifts the coordinates of the point with dx, dy and returns the result.
+func (_fc Point )Add (dx ,dy float64 )Point {_fc .X +=dx ;_fc .Y +=dy ;return _fc };
 
-// Scale scales the vector by the specified factor.
-func (_gda Vector )Scale (factor float64 )Vector {_ebfe :=_gda .Magnitude ();_eba :=_gda .GetPolarAngle ();_gda .Dx =factor *_ebfe *_cb .Cos (_eba );_gda .Dy =factor *_ebfe *_cb .Sin (_eba );return _gda ;};
+// Line defines a line shape between point 1 (X1,Y1) and point 2 (X2,Y2).  The line ending styles can be none (regular line),
+// or arrows at either end.  The line also has a specified width, color and opacity.
+type Line struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor _bg .PdfColor ;Opacity float64 ;LineWidth float64 ;LineEndingStyle1 LineEndingStyle ;LineEndingStyle2 LineEndingStyle ;LineStyle LineStyle ;};
 
 // DrawPathWithCreator makes the path with the content creator.
 // Adds the PDF commands to draw the path to the creator instance.
-func DrawPathWithCreator (path Path ,creator *_g .ContentCreator ){for _bbbg ,_bdb :=range path .Points {if _bbbg ==0{creator .Add_m (_bdb .X ,_bdb .Y );}else {creator .Add_l (_bdb .X ,_bdb .Y );};};};
+func DrawPathWithCreator (path Path ,creator *_a .ContentCreator ){for _ggg ,_fef :=range path .Points {if _ggg ==0{creator .Add_m (_fef .X ,_fef .Y );}else {creator .Add_l (_fef .X ,_fef .Y );};};};func (_gdb Point )String ()string {return _e .Sprintf ("(\u0025\u002e\u0031\u0066\u002c\u0025\u002e\u0031\u0066\u0029",_gdb .X ,_gdb .Y );
+};
 
-// Add shifts the coordinates of the point with dx, dy and returns the result.
-func (_ba Point )Add (dx ,dy float64 )Point {_ba .X +=dx ;_ba .Y +=dy ;return _ba };
+// NewPath returns a new empty path.
+func NewPath ()Path {return Path {}};
 
-// Length returns the number of points in the path.
-func (_dg Path )Length ()int {return len (_dg .Points )};
+// Draw draws the polygon and marked the content using the specified marked content id.
+// A graphics state name can be specified for setting the polygon properties (e.g. setting the opacity). Otherwise leave
+// empty ("").
+//
+// If mcid is nil, no marked content is added.
+//
+// Returns the content stream as a byte array and the polygon bounding box.
+func (_bfe Polygon )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){_bd :=_a .NewContentCreator ();if structureInfo !=nil {_bd .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});
+};_bd .Add_q ();_bfe .FillEnabled =_bfe .FillEnabled &&_bfe .FillColor !=nil ;if _bfe .FillEnabled {_bd .SetNonStrokingColor (_bfe .FillColor );};_bfe .BorderEnabled =_bfe .BorderEnabled &&_bfe .BorderColor !=nil ;if _bfe .BorderEnabled {_bd .SetStrokingColor (_bfe .BorderColor );
+_bd .Add_w (_bfe .BorderWidth );};if len (gsName )> 1{_bd .Add_gs (_g .PdfObjectName (gsName ));};_age :=NewPath ();for _ ,_fbf :=range _bfe .Points {for _aef ,_fee :=range _fbf {_age =_age .AppendPoint (_fee );if _aef ==0{_bd .Add_m (_fee .X ,_fee .Y );
+}else {_bd .Add_l (_fee .X ,_fee .Y );};};_bd .Add_h ();};if _bfe .FillEnabled &&_bfe .BorderEnabled {_bd .Add_B ();}else if _bfe .FillEnabled {_bd .Add_f ();}else if _bfe .BorderEnabled {_bd .Add_S ();};_bd .Add_Q ();if structureInfo !=nil {_bd .Add_EMC ();
+};return _bd .Bytes (),_age .GetBoundingBox ().ToPdfRectangle (),nil ;};
 
-// GetPolarAngle returns the angle the magnitude of the vector forms with the
-// positive X-axis going counterclockwise.
-func (_gcaf Vector )GetPolarAngle ()float64 {return _cb .Atan2 (_gcaf .Dy ,_gcaf .Dx )};
+// GetBoundingBox returns the bounding box of the Bezier path.
+func (_ag CubicBezierPath )GetBoundingBox ()Rectangle {_eab :=Rectangle {};_dc :=0.0;_agg :=0.0;_ab :=0.0;_af :=0.0;for _be ,_bee :=range _ag .Curves {_cdb :=_bee .GetBounds ();if _be ==0{_dc =_cdb .Llx ;_agg =_cdb .Urx ;_ab =_cdb .Lly ;_af =_cdb .Ury ;
+continue ;};if _cdb .Llx < _dc {_dc =_cdb .Llx ;};if _cdb .Urx > _agg {_agg =_cdb .Urx ;};if _cdb .Lly < _ab {_ab =_cdb .Lly ;};if _cdb .Ury > _af {_af =_cdb .Ury ;};};_eab .X =_ba .RoundDefault (_dc );_eab .Y =_ba .RoundDefault (_ab );_eab .Width =_ba .RoundDefault (_agg -_dc );
+_eab .Height =_ba .RoundDefault (_af -_ab );return _eab ;};
 
-// NewVectorBetween returns a new vector with the direction specified by
-// the subtraction of point a from point b (b-a).
-func NewVectorBetween (a Point ,b Point )Vector {_fgg :=Vector {};_fgg .Dx =b .X -a .X ;_fgg .Dy =b .Y -a .Y ;return _fgg ;};
+// Draw draws the basic line to PDF. Generates the content stream which can be used in page contents or appearance
+// stream of annotation. Returns the stream content, XForm bounding box (local), bounding box and an error if
+// one occurred.
+func (_eded BasicLine )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _eded .MarkedDraw (gsName ,nil );};
 
-// NewCubicBezierCurve returns a new cubic Bezier curve.
-func NewCubicBezierCurve (x0 ,y0 ,x1 ,y1 ,x2 ,y2 ,x3 ,y3 float64 )CubicBezierCurve {_fc :=CubicBezierCurve {};_fc .P0 =NewPoint (x0 ,y0 );_fc .P1 =NewPoint (x1 ,y1 );_fc .P2 =NewPoint (x2 ,y2 );_fc .P3 =NewPoint (x3 ,y3 );return _fc ;};
+// DrawBezierPathWithCreator makes the bezier path with the content creator.
+// Adds the PDF commands to draw the path to the creator instance.
+func DrawBezierPathWithCreator (bpath CubicBezierPath ,creator *_a .ContentCreator ){for _dad ,_aae :=range bpath .Curves {if _dad ==0{creator .Add_m (_aae .P0 .X ,_aae .P0 .Y );};creator .Add_c (_aae .P1 .X ,_aae .P1 .Y ,_aae .P2 .X ,_aae .P2 .Y ,_aae .P3 .X ,_aae .P3 .Y );
+};};
 
-// AppendPoint adds the specified point to the path.
-func (_ag Path )AppendPoint (point Point )Path {_ag .Points =append (_ag .Points ,point );return _ag };
+// Offset shifts the path with the specified offsets.
+func (_de Path )Offset (offX ,offY float64 )Path {for _beb ,_gea :=range _de .Points {_de .Points [_beb ]=_gea .Add (offX ,offY );};return _de ;};
 
-// LineEndingStyle defines the line ending style for lines.
-// The currently supported line ending styles are None, Arrow (ClosedArrow) and Butt.
-type LineEndingStyle int ;
+// CubicBezierPath represents a collection of cubic Bezier curves.
+type CubicBezierPath struct{Curves []CubicBezierCurve ;};
 
-// AppendCurve appends the specified Bezier curve to the path.
-func (_cab CubicBezierPath )AppendCurve (curve CubicBezierCurve )CubicBezierPath {_cab .Curves =append (_cab .Curves ,curve );return _cab ;};
+// GetPointNumber returns the path point at the index specified by number.
+// The index is 1-based.
+func (_gfdf Path )GetPointNumber (number int )Point {if number < 1||number > len (_gfdf .Points ){return Point {};};return _gfdf .Points [number -1];};
 
-// Flip changes the sign of the vector: -vector.
-func (_caaaa Vector )Flip ()Vector {_abe :=_caaaa .Magnitude ();_deca :=_caaaa .GetPolarAngle ();_caaaa .Dx =_abe *_cb .Cos (_deca +_cb .Pi );_caaaa .Dy =_abe *_cb .Sin (_deca +_cb .Pi );return _caaaa ;};
+// Magnitude returns the magnitude of the vector.
+func (_dbca Vector )Magnitude ()float64 {return _f .Sqrt (_f .Pow (_dbca .Dx ,2.0)+_f .Pow (_dbca .Dy ,2.0));};
 
-// Offset shifts the Bezier path with the specified offsets.
-func (_ad CubicBezierPath )Offset (offX ,offY float64 )CubicBezierPath {for _cgf ,_gab :=range _ad .Curves {_ad .Curves [_cgf ]=_gab .AddOffsetXY (offX ,offY );};return _ad ;};
+// BasicLine defines a line between point 1 (X1,Y1) and point 2 (X2,Y2). The line has a specified width, color and opacity.
+type BasicLine struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor _bg .PdfColor ;Opacity float64 ;LineWidth float64 ;LineStyle LineStyle ;DashArray []int64 ;DashPhase int64 ;};
 
-// FlipX flips the sign of the Dx component of the vector.
-func (_bbe Vector )FlipX ()Vector {_bbe .Dx =-_bbe .Dx ;return _bbe };
-
-// NewCubicBezierPath returns a new empty cubic Bezier path.
-func NewCubicBezierPath ()CubicBezierPath {_cgb :=CubicBezierPath {};_cgb .Curves =[]CubicBezierCurve {};return _cgb ;};
-
-// Circle represents a circle shape with fill and border properties that can be drawn to a PDF content stream.
-type Circle struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor _cg .PdfColor ;BorderEnabled bool ;BorderWidth float64 ;BorderColor _cg .PdfColor ;Opacity float64 ;};
-
-// CubicBezierCurve is defined by:
-// R(t) = P0*(1-t)^3 + P1*3*t*(1-t)^2 + P2*3*t^2*(1-t) + P3*t^3
-// where P0 is the current point, P1, P2 control points and P3 the final point.
-type CubicBezierCurve struct{P0 Point ;P1 Point ;P2 Point ;P3 Point ;};
+// Copy returns a clone of the path.
+func (_cf Path )Copy ()Path {_fag :=Path {};_fag .Points =append (_fag .Points ,_cf .Points ...);return _fag ;};
 
 // Draw draws the rectangle. A graphics state can be specified for
 // setting additional properties (e.g. opacity). Otherwise pass an empty string
 // for the `gsName` parameter. The method returns the content stream as a byte
 // array and the bounding box of the shape.
-func (_eaeg Rectangle )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _eaeg .MarkedDraw (gsName ,nil );};
+func (_ad Rectangle )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _ad .MarkedDraw (gsName ,nil );};
 
-// Draw draws the composite Bezier curve. A graphics state name can be
+// FlipX flips the sign of the Dx component of the vector.
+func (_cgb Vector )FlipX ()Vector {_cgb .Dx =-_cgb .Dx ;return _cgb };
+
+// Draw draws the composite curve polygon. A graphics state name can be
 // specified for setting the curve properties (e.g. setting the opacity).
-// Otherwise leave empty (""). Returns the content stream as a byte array and
-// the curve bounding box.
-func (_fbc PolyBezierCurve )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _fbc .MarkedDraw (gsName ,nil );};
+// Otherwise leave empty (""). Returns the content stream as a byte array
+// and the bounding box of the polygon.
+func (_edg CurvePolygon )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _edg .MarkedDraw (gsName ,nil );};
 
 // Draw draws the basic line to PDF and marked the content using the specified marked content id.
 // Generates the content stream which can be used in page contents or appearance stream of annotation.
@@ -95,19 +103,61 @@ func (_fbc PolyBezierCurve )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,er
 // If mcid is nil, no marked content is added.
 //
 // Returns the stream content, XForm bounding box (local), bounding box and an error if one occurred.
-func (_dec BasicLine )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){_ebb :=NewPath ();_ebb =_ebb .AppendPoint (NewPoint (_dec .X1 ,_dec .Y1 ));_ebb =_ebb .AppendPoint (NewPoint (_dec .X2 ,_dec .Y2 ));
-_egd :=_g .NewContentCreator ();if structureInfo !=nil {_egd .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});};_egd .Add_q ().Add_w (_dec .LineWidth ).SetStrokingColor (_dec .LineColor );
-if _dec .LineStyle ==LineStyleDashed {if _dec .DashArray ==nil {_dec .DashArray =[]int64 {1,1};};_egd .Add_d (_dec .DashArray ,_dec .DashPhase );};if len (gsName )> 1{_egd .Add_gs (_b .PdfObjectName (gsName ));};DrawPathWithCreator (_ebb ,_egd );_egd .Add_S ().Add_Q ();
-if structureInfo !=nil {_egd .Add_EMC ();};return _egd .Bytes (),_ebb .GetBoundingBox ().ToPdfRectangle (),nil ;};
+func (_acce BasicLine )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){_bab :=NewPath ();_bab =_bab .AppendPoint (NewPoint (_acce .X1 ,_acce .Y1 ));_bab =_bab .AppendPoint (NewPoint (_acce .X2 ,_acce .Y2 ));
+_gg :=_a .NewContentCreator ();if structureInfo !=nil {_gg .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});};_gg .Add_q ().Add_w (_acce .LineWidth ).SetStrokingColor (_acce .LineColor );
+if _acce .LineStyle ==LineStyleDashed {if _acce .DashArray ==nil {_acce .DashArray =[]int64 {1,1};};_gg .Add_d (_acce .DashArray ,_acce .DashPhase );};if len (gsName )> 1{_gg .Add_gs (_g .PdfObjectName (gsName ));};DrawPathWithCreator (_bab ,_gg );_gg .Add_S ().Add_Q ();
+if structureInfo !=nil {_gg .Add_EMC ();};return _gg .Bytes (),_bab .GetBoundingBox ().ToPdfRectangle (),nil ;};
 
-// Polyline defines a slice of points that are connected as straight lines.
-type Polyline struct{Points []Point ;LineColor _cg .PdfColor ;LineWidth float64 ;};
+// ToPdfRectangle returns the rectangle as a PDF rectangle.
+func (_ffc Rectangle )ToPdfRectangle ()*_bg .PdfRectangle {return &_bg .PdfRectangle {Llx :_ffc .X ,Lly :_ffc .Y ,Urx :_ffc .X +_ffc .Width ,Ury :_ffc .Y +_ffc .Height };};
+
+// NewCubicBezierCurve returns a new cubic Bezier curve.
+func NewCubicBezierCurve (x0 ,y0 ,x1 ,y1 ,x2 ,y2 ,x3 ,y3 float64 )CubicBezierCurve {_bb :=CubicBezierCurve {};_bb .P0 =NewPoint (x0 ,y0 );_bb .P1 =NewPoint (x1 ,y1 );_bb .P2 =NewPoint (x2 ,y2 );_bb .P3 =NewPoint (x3 ,y3 );return _bb ;};
+
+// PolyBezierCurve represents a composite curve that is the result of
+// joining multiple cubic Bezier curves.
+type PolyBezierCurve struct{Curves []CubicBezierCurve ;BorderWidth float64 ;BorderColor _bg .PdfColor ;FillEnabled bool ;FillColor _bg .PdfColor ;};
+
+// AppendCurve appends the specified Bezier curve to the path.
+func (_gf CubicBezierPath )AppendCurve (curve CubicBezierCurve )CubicBezierPath {_gf .Curves =append (_gf .Curves ,curve );return _gf ;};
+
+// Draw draws the circle. Can specify a graphics state (gsName) for setting opacity etc.  Otherwise leave empty ("").
+// Returns the content stream as a byte array, the bounding box and an error on failure.
+func (_ef Circle )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _ef .MarkedDraw (gsName ,nil );};
+
+// AddOffsetXY adds X,Y offset to all points on a curve.
+func (_aa CubicBezierCurve )AddOffsetXY (offX ,offY float64 )CubicBezierCurve {_aa .P0 .X +=offX ;_aa .P1 .X +=offX ;_aa .P2 .X +=offX ;_aa .P3 .X +=offX ;_aa .P0 .Y +=offY ;_aa .P1 .Y +=offY ;_aa .P2 .Y +=offY ;_aa .P3 .Y +=offY ;return _aa ;};
+
+// Draw draws the polyline. A graphics state name can be specified for
+// setting the polyline properties (e.g. setting the opacity). Otherwise leave
+// empty (""). Returns the content stream as a byte array and the polyline
+// bounding box.
+func (_bdc Polyline )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _bdc .MarkedDraw (gsName ,nil );};
+
+// Scale scales the vector by the specified factor.
+func (_gdc Vector )Scale (factor float64 )Vector {_cbg :=_gdc .Magnitude ();_bdg :=_gdc .GetPolarAngle ();_gdc .Dx =factor *_cbg *_f .Cos (_bdg );_gdc .Dy =factor *_cbg *_f .Sin (_bdg );return _gdc ;};
 
 // NewPoint returns a new point with the coordinates x, y.
 func NewPoint (x ,y float64 )Point {return Point {X :x ,Y :y }};
 
-// NewVector returns a new vector with the direction specified by dx and dy.
-func NewVector (dx ,dy float64 )Vector {_ggff :=Vector {};_ggff .Dx =dx ;_ggff .Dy =dy ;return _ggff };
+// Copy returns a clone of the Bezier path.
+func (_db CubicBezierPath )Copy ()CubicBezierPath {_ge :=CubicBezierPath {};_ge .Curves =append (_ge .Curves ,_db .Curves ...);return _ge ;};
+
+// NewVectorBetween returns a new vector with the direction specified by
+// the subtraction of point a from point b (b-a).
+func NewVectorBetween (a Point ,b Point )Vector {_cgg :=Vector {};_cgg .Dx =b .X -a .X ;_cgg .Dy =b .Y -a .Y ;return _cgg ;};
+
+// Offset shifts the Bezier path with the specified offsets.
+func (_fa CubicBezierPath )Offset (offX ,offY float64 )CubicBezierPath {for _bbc ,_bbf :=range _fa .Curves {_fa .Curves [_bbc ]=_bbf .AddOffsetXY (offX ,offY );};return _fa ;};
+
+// RemovePoint removes the point at the index specified by number from the
+// path. The index is 1-based.
+func (_ac Path )RemovePoint (number int )Path {if number < 1||number > len (_ac .Points ){return _ac ;};_bbg :=number -1;_ac .Points =append (_ac .Points [:_bbg ],_ac .Points [_bbg +1:]...);return _ac ;};
+
+// CubicBezierCurve is defined by:
+// R(t) = P0*(1-t)^3 + P1*3*t*(1-t)^2 + P2*3*t^2*(1-t) + P3*t^3
+// where P0 is the current point, P1, P2 control points and P3 the final point.
+type CubicBezierCurve struct{P0 Point ;P1 Point ;P2 Point ;P3 Point ;};
 
 // Draw draws the composite curve polygon and marked the content using the specified marked content id.
 // A graphics state name can be specified for setting the curve properties (e.g. setting the opacity).
@@ -116,58 +166,44 @@ func NewVector (dx ,dy float64 )Vector {_ggff :=Vector {};_ggff .Dx =dx ;_ggff .
 // If mcid is nil, no marked content is added.
 //
 // Returns the content stream as a byte array and the bounding box of the polygon.
-func (_baf CurvePolygon )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){_faa :=_g .NewContentCreator ();if structureInfo !=nil {_faa .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});
-};_faa .Add_q ();_baf .FillEnabled =_baf .FillEnabled &&_baf .FillColor !=nil ;if _baf .FillEnabled {_faa .SetNonStrokingColor (_baf .FillColor );};_baf .BorderEnabled =_baf .BorderEnabled &&_baf .BorderColor !=nil ;if _baf .BorderEnabled {_faa .SetStrokingColor (_baf .BorderColor );
-_faa .Add_w (_baf .BorderWidth );};if len (gsName )> 1{_faa .Add_gs (_b .PdfObjectName (gsName ));};_bd :=NewCubicBezierPath ();for _ ,_cad :=range _baf .Rings {for _ffc ,_bae :=range _cad {if _ffc ==0{_faa .Add_m (_bae .P0 .X ,_bae .P0 .Y );}else {_faa .Add_l (_bae .P0 .X ,_bae .P0 .Y );
-};_faa .Add_c (_bae .P1 .X ,_bae .P1 .Y ,_bae .P2 .X ,_bae .P2 .Y ,_bae .P3 .X ,_bae .P3 .Y );_bd =_bd .AppendCurve (_bae );};_faa .Add_h ();};if _baf .FillEnabled &&_baf .BorderEnabled {_faa .Add_B ();}else if _baf .FillEnabled {_faa .Add_f ();}else if _baf .BorderEnabled {_faa .Add_S ();
-};_faa .Add_Q ();if structureInfo !=nil {_faa .Add_EMC ();};return _faa .Bytes (),_bd .GetBoundingBox ().ToPdfRectangle (),nil ;};
+func (_gec CurvePolygon )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){_acc :=_a .NewContentCreator ();if structureInfo !=nil {_acc .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});
+};_acc .Add_q ();_gec .FillEnabled =_gec .FillEnabled &&_gec .FillColor !=nil ;if _gec .FillEnabled {_acc .SetNonStrokingColor (_gec .FillColor );};_gec .BorderEnabled =_gec .BorderEnabled &&_gec .BorderColor !=nil ;if _gec .BorderEnabled {_acc .SetStrokingColor (_gec .BorderColor );
+_acc .Add_w (_gec .BorderWidth );};if len (gsName )> 1{_acc .Add_gs (_g .PdfObjectName (gsName ));};_dgb :=NewCubicBezierPath ();for _ ,_eag :=range _gec .Rings {for _bgf ,_efc :=range _eag {if _bgf ==0{_acc .Add_m (_efc .P0 .X ,_efc .P0 .Y );}else {_acc .Add_l (_efc .P0 .X ,_efc .P0 .Y );
+};_acc .Add_c (_efc .P1 .X ,_efc .P1 .Y ,_efc .P2 .X ,_efc .P2 .Y ,_efc .P3 .X ,_efc .P3 .Y );_dgb =_dgb .AppendCurve (_efc );};_acc .Add_h ();};if _gec .FillEnabled &&_gec .BorderEnabled {_acc .Add_B ();}else if _gec .FillEnabled {_acc .Add_f ();}else if _gec .BorderEnabled {_acc .Add_S ();
+};_acc .Add_Q ();if structureInfo !=nil {_acc .Add_EMC ();};return _acc .Bytes (),_dgb .GetBoundingBox ().ToPdfRectangle (),nil ;};
+
+// Polyline defines a slice of points that are connected as straight lines.
+type Polyline struct{Points []Point ;LineColor _bg .PdfColor ;LineWidth float64 ;};
+
+// Draw draws the polygon. A graphics state name can be specified for
+// setting the polygon properties (e.g. setting the opacity). Otherwise leave
+// empty (""). Returns the content stream as a byte array and the polygon
+// bounding box.
+func (_bgdf Polygon )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _bgdf .MarkedDraw (gsName ,nil );};
+
+// GetBounds returns the bounding box of the Bezier curve.
+func (_ff CubicBezierCurve )GetBounds ()_bg .PdfRectangle {_ea :=_ff .P0 .X ;_d :=_ff .P0 .X ;_fbd :=_ff .P0 .Y ;_aag :=_ff .P0 .Y ;for _bc :=0.0;_bc <=1.0;_bc +=0.001{_gd :=1-_bc ;_c :=_gd *_gd ;_ae :=_c *_gd ;_cd :=_bc *_bc ;_fd :=_cd *_bc ;Rx :=_ff .P0 .X *_ae +_ff .P1 .X *3*_bc *_c +_ff .P2 .X *3*_cd *_gd +_ff .P3 .X *_fd ;
+Ry :=_ff .P0 .Y *_ae +_ff .P1 .Y *3*_bc *_c +_ff .P2 .Y *3*_cd *_gd +_ff .P3 .Y *_fd ;if Rx < _ea {_ea =Rx ;};if Rx > _d {_d =Rx ;};if Ry < _fbd {_fbd =Ry ;};if Ry > _aag {_aag =Ry ;};};_aeg :=_bg .PdfRectangle {};_aeg .Llx =_ea ;_aeg .Lly =_fbd ;_aeg .Urx =_d ;
+_aeg .Ury =_aag ;return _aeg ;};
 
 // FlipY flips the sign of the Dy component of the vector.
-func (_gfc Vector )FlipY ()Vector {_gfc .Dy =-_gfc .Dy ;return _gfc };
+func (_dab Vector )FlipY ()Vector {_dab .Dy =-_dab .Dy ;return _dab };
 
-// Copy returns a clone of the Bezier path.
-func (_eab CubicBezierPath )Copy ()CubicBezierPath {_cc :=CubicBezierPath {};_cc .Curves =append (_cc .Curves ,_eab .Curves ...);return _cc ;};
-
-// AddVector adds vector to a point.
-func (_gae Point )AddVector (v Vector )Point {_gae .X +=v .Dx ;_gae .Y +=v .Dy ;return _gae };
-
-// Draw draws the basic line to PDF. Generates the content stream which can be used in page contents or appearance
-// stream of annotation. Returns the stream content, XForm bounding box (local), bounding box and an error if
-// one occurred.
-func (_beg BasicLine )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _beg .MarkedDraw (gsName ,nil );};
-
-// NewVectorPolar returns a new vector calculated from the specified
-// magnitude and angle.
-func NewVectorPolar (length float64 ,theta float64 )Vector {_decf :=Vector {};_decf .Dx =length *_cb .Cos (theta );_decf .Dy =length *_cb .Sin (theta );return _decf ;};
-
-// Draw draws the rectangle and marked the content using the specified marked content id.
-// A graphics state can be specified for setting additional properties (e.g. opacity).
-// Otherwise pass an empty string for the `gsName` parameter.
-//
-// If `mcid` is nil, no marked content is added.
-//
-// The method returns the content stream as a byte array and the bounding box of the shape.
-func (_adb Rectangle )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){_bb :=_g .NewContentCreator ();if structureInfo !=nil {_bb .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});
-};_bb .Add_q ();if _adb .FillEnabled {_bb .SetNonStrokingColor (_adb .FillColor );};if _adb .BorderEnabled {_bb .SetStrokingColor (_adb .BorderColor );_bb .Add_w (_adb .BorderWidth );};if len (gsName )> 1{_bb .Add_gs (_b .PdfObjectName (gsName ));};var (_ecgd ,_bgd =_adb .X ,_adb .Y ;
-_baeb ,_bfa =_adb .Width ,_adb .Height ;_ecd =_cb .Abs (_adb .BorderRadiusTopLeft );_gdb =_cb .Abs (_adb .BorderRadiusTopRight );_dadc =_cb .Abs (_adb .BorderRadiusBottomLeft );_cfb =_cb .Abs (_adb .BorderRadiusBottomRight );_agc =0.4477;);_eee :=Path {Points :[]Point {{X :_ecgd +_baeb -_cfb ,Y :_bgd },{X :_ecgd +_baeb ,Y :_bgd +_bfa -_gdb },{X :_ecgd +_ecd ,Y :_bgd +_bfa },{X :_ecgd ,Y :_bgd +_dadc }}};
-_gbd :=[][7]float64 {{_cfb ,_ecgd +_baeb -_cfb *_agc ,_bgd ,_ecgd +_baeb ,_bgd +_cfb *_agc ,_ecgd +_baeb ,_bgd +_cfb },{_gdb ,_ecgd +_baeb ,_bgd +_bfa -_gdb *_agc ,_ecgd +_baeb -_gdb *_agc ,_bgd +_bfa ,_ecgd +_baeb -_gdb ,_bgd +_bfa },{_ecd ,_ecgd +_ecd *_agc ,_bgd +_bfa ,_ecgd ,_bgd +_bfa -_ecd *_agc ,_ecgd ,_bgd +_bfa -_ecd },{_dadc ,_ecgd ,_bgd +_dadc *_agc ,_ecgd +_dadc *_agc ,_bgd ,_ecgd +_dadc ,_bgd }};
-_bb .Add_m (_ecgd +_dadc ,_bgd );for _dd :=0;_dd < 4;_dd ++{_eac :=_eee .Points [_dd ];_bb .Add_l (_eac .X ,_eac .Y );_gdg :=_gbd [_dd ];if _bga :=_gdg [0];_bga !=0{_bb .Add_c (_gdg [1],_gdg [2],_gdg [3],_gdg [4],_gdg [5],_gdg [6]);};};_bb .Add_h ();if _adb .FillEnabled &&_adb .BorderEnabled {_bb .Add_B ();
-}else if _adb .FillEnabled {_bb .Add_f ();}else if _adb .BorderEnabled {_bb .Add_S ();};_bb .Add_Q ();if structureInfo !=nil {_bb .Add_EMC ();};return _bb .Bytes (),_eee .GetBoundingBox ().ToPdfRectangle (),nil ;};
-
-// Copy returns a clone of the path.
-func (_be Path )Copy ()Path {_fae :=Path {};_fae .Points =append (_fae .Points ,_be .Points ...);return _fae ;};
-
-// Magnitude returns the magnitude of the vector.
-func (_dcdfe Vector )Magnitude ()float64 {return _cb .Sqrt (_cb .Pow (_dcdfe .Dx ,2.0)+_cb .Pow (_dcdfe .Dy ,2.0));};
-
-// Path consists of straight line connections between each point defined in an array of points.
-type Path struct{Points []Point ;};const (LineStyleSolid LineStyle =0;LineStyleDashed LineStyle =1;);
-
-// ToPdfRectangle returns the rectangle as a PDF rectangle.
-func (_dca Rectangle )ToPdfRectangle ()*_cg .PdfRectangle {return &_cg .PdfRectangle {Llx :_dca .X ,Lly :_dca .Y ,Urx :_dca .X +_dca .Width ,Ury :_dca .Y +_dca .Height };};
+// CurvePolygon is a multi-point shape with rings containing curves that can be
+// drawn to a PDF content stream.
+type CurvePolygon struct{Rings [][]CubicBezierCurve ;FillEnabled bool ;FillColor _bg .PdfColor ;BorderEnabled bool ;BorderColor _bg .PdfColor ;BorderWidth float64 ;};
 
 // Vector represents a two-dimensional vector.
 type Vector struct{Dx float64 ;Dy float64 ;};
+
+// Polygon is a multi-point shape that can be drawn to a PDF content stream.
+type Polygon struct{Points [][]Point ;FillEnabled bool ;FillColor _bg .PdfColor ;BorderEnabled bool ;BorderColor _bg .PdfColor ;BorderWidth float64 ;};
+
+// Path consists of straight line connections between each point defined in an array of points.
+type Path struct{Points []Point ;};
+
+// Rotate rotates the vector by the specified angle.
+func (_efb Vector )Rotate (phi float64 )Vector {_ceb :=_efb .Magnitude ();_fbe :=_efb .GetPolarAngle ();return NewVectorPolar (_ceb ,_fbe +phi );};
 
 // Draw draws the circle and marked the content using the specified marked content id.
 // Can specify a graphics state (gsName) for setting opacity etc.  Otherwise leave empty ("").
@@ -175,13 +211,33 @@ type Vector struct{Dx float64 ;Dy float64 ;};
 // If mcid is nil, no marked content is added.
 //
 // Returns the content stream as a byte array, the bounding box and an error on failure.
-func (_gc Circle )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){_aa :=_gc .Width /2;_ecg :=_gc .Height /2;if _gc .BorderEnabled {_aa -=_gc .BorderWidth /2;_ecg -=_gc .BorderWidth /2;};_eb :=0.551784;
-_ae :=_aa *_eb ;_ggb :=_ecg *_eb ;_ecgf :=NewCubicBezierPath ();_ecgf =_ecgf .AppendCurve (NewCubicBezierCurve (-_aa ,0,-_aa ,_ggb ,-_ae ,_ecg ,0,_ecg ));_ecgf =_ecgf .AppendCurve (NewCubicBezierCurve (0,_ecg ,_ae ,_ecg ,_aa ,_ggb ,_aa ,0));_ecgf =_ecgf .AppendCurve (NewCubicBezierCurve (_aa ,0,_aa ,-_ggb ,_ae ,-_ecg ,0,-_ecg ));
-_ecgf =_ecgf .AppendCurve (NewCubicBezierCurve (0,-_ecg ,-_ae ,-_ecg ,-_aa ,-_ggb ,-_aa ,0));_ecgf =_ecgf .Offset (_aa ,_ecg );if _gc .BorderEnabled {_ecgf =_ecgf .Offset (_gc .BorderWidth /2,_gc .BorderWidth /2);};if _gc .X !=0||_gc .Y !=0{_ecgf =_ecgf .Offset (_gc .X ,_gc .Y );
-};_dcdf :=_g .NewContentCreator ();if structureInfo !=nil {_dcdf .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});};_dcdf .Add_q ();if _gc .FillEnabled {_dcdf .SetNonStrokingColor (_gc .FillColor );
-};if _gc .BorderEnabled {_dcdf .SetStrokingColor (_gc .BorderColor );_dcdf .Add_w (_gc .BorderWidth );};if len (gsName )> 1{_dcdf .Add_gs (_b .PdfObjectName (gsName ));};DrawBezierPathWithCreator (_ecgf ,_dcdf );_dcdf .Add_h ();if _gc .FillEnabled &&_gc .BorderEnabled {_dcdf .Add_B ();
-}else if _gc .FillEnabled {_dcdf .Add_f ();}else if _gc .BorderEnabled {_dcdf .Add_S ();};_dcdf .Add_Q ();if structureInfo !=nil {_dcdf .Add_EMC ();};_ebg :=_ecgf .GetBoundingBox ();if _gc .BorderEnabled {_ebg .Height +=_gc .BorderWidth ;_ebg .Width +=_gc .BorderWidth ;
-_ebg .X -=_gc .BorderWidth /2;_ebg .Y -=_gc .BorderWidth /2;};return _dcdf .Bytes (),_ebg .ToPdfRectangle (),nil ;};
+func (_dbge Circle )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){_acg :=_dbge .Width /2;_ca :=_dbge .Height /2;if _dbge .BorderEnabled {_acg -=_dbge .BorderWidth /2;_ca -=_dbge .BorderWidth /2;};
+_da :=0.551784;_dag :=_acg *_da ;_dfa :=_ca *_da ;_bfc :=NewCubicBezierPath ();_bfc =_bfc .AppendCurve (NewCubicBezierCurve (-_acg ,0,-_acg ,_dfa ,-_dag ,_ca ,0,_ca ));_bfc =_bfc .AppendCurve (NewCubicBezierCurve (0,_ca ,_dag ,_ca ,_acg ,_dfa ,_acg ,0));
+_bfc =_bfc .AppendCurve (NewCubicBezierCurve (_acg ,0,_acg ,-_dfa ,_dag ,-_ca ,0,-_ca ));_bfc =_bfc .AppendCurve (NewCubicBezierCurve (0,-_ca ,-_dag ,-_ca ,-_acg ,-_dfa ,-_acg ,0));_bfc =_bfc .Offset (_acg ,_ca );if _dbge .BorderEnabled {_bfc =_bfc .Offset (_dbge .BorderWidth /2,_dbge .BorderWidth /2);
+};if _dbge .X !=0||_dbge .Y !=0{_bfc =_bfc .Offset (_dbge .X ,_dbge .Y );};_bfd :=_a .NewContentCreator ();if structureInfo !=nil {_bfd .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});
+};_bfd .Add_q ();if _dbge .FillEnabled {_bfd .SetNonStrokingColor (_dbge .FillColor );};if _dbge .BorderEnabled {_bfd .SetStrokingColor (_dbge .BorderColor );_bfd .Add_w (_dbge .BorderWidth );};if len (gsName )> 1{_bfd .Add_gs (_g .PdfObjectName (gsName ));
+};DrawBezierPathWithCreator (_bfc ,_bfd );_bfd .Add_h ();if _dbge .FillEnabled &&_dbge .BorderEnabled {_bfd .Add_B ();}else if _dbge .FillEnabled {_bfd .Add_f ();}else if _dbge .BorderEnabled {_bfd .Add_S ();};_bfd .Add_Q ();if structureInfo !=nil {_bfd .Add_EMC ();
+};_bgd :=_bfc .GetBoundingBox ();if _dbge .BorderEnabled {_bgd .Height +=_dbge .BorderWidth ;_bgd .Width +=_dbge .BorderWidth ;_bgd .X -=_dbge .BorderWidth /2;_bgd .Y -=_dbge .BorderWidth /2;};return _bfd .Bytes (),_bgd .ToPdfRectangle (),nil ;};
+
+// AppendPoint adds the specified point to the path.
+func (_gfd Path )AppendPoint (point Point )Path {_gfd .Points =append (_gfd .Points ,point );return _gfd };
+
+// Draw draws the line to PDF contentstream. Generates the content stream which can be used in page contents or
+// appearance stream of annotation. Returns the stream content, XForm bounding box (local), bounding box and an error
+// if one occurred.
+func (_edga Line )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){_efcd ,_fded :=_edga .X1 ,_edga .X2 ;_fg ,_ccb :=_edga .Y1 ,_edga .Y2 ;_ce :=_ccb -_fg ;_dfc :=_fded -_efcd ;_ec :=_f .Atan2 (_ce ,_dfc );L :=_f .Sqrt (_f .Pow (_dfc ,2.0)+_f .Pow (_ce ,2.0));
+_caf :=_edga .LineWidth ;_eg :=_f .Pi ;_gcd :=1.0;if _dfc < 0{_gcd *=-1.0;};if _ce < 0{_gcd *=-1.0;};VsX :=_gcd *(-_caf /2*_f .Cos (_ec +_eg /2));VsY :=_gcd *(-_caf /2*_f .Sin (_ec +_eg /2)+_caf *_f .Sin (_ec +_eg /2));V1X :=VsX +_caf /2*_f .Cos (_ec +_eg /2);
+V1Y :=VsY +_caf /2*_f .Sin (_ec +_eg /2);V2X :=VsX +_caf /2*_f .Cos (_ec +_eg /2)+L *_f .Cos (_ec );V2Y :=VsY +_caf /2*_f .Sin (_ec +_eg /2)+L *_f .Sin (_ec );V3X :=VsX +_caf /2*_f .Cos (_ec +_eg /2)+L *_f .Cos (_ec )+_caf *_f .Cos (_ec -_eg /2);V3Y :=VsY +_caf /2*_f .Sin (_ec +_eg /2)+L *_f .Sin (_ec )+_caf *_f .Sin (_ec -_eg /2);
+V4X :=VsX +_caf /2*_f .Cos (_ec -_eg /2);V4Y :=VsY +_caf /2*_f .Sin (_ec -_eg /2);_cfce :=NewPath ();_cfce =_cfce .AppendPoint (NewPoint (V1X ,V1Y ));_cfce =_cfce .AppendPoint (NewPoint (V2X ,V2Y ));_cfce =_cfce .AppendPoint (NewPoint (V3X ,V3Y ));_cfce =_cfce .AppendPoint (NewPoint (V4X ,V4Y ));
+_fdf :=_edga .LineEndingStyle1 ;_bff :=_edga .LineEndingStyle2 ;_aec :=3*_caf ;_cge :=3*_caf ;_fga :=(_cge -_caf )/2;if _bff ==LineEndingStyleArrow {_fagf :=_cfce .GetPointNumber (2);_fad :=NewVectorPolar (_aec ,_ec +_eg );_efcb :=_fagf .AddVector (_fad );
+_cee :=NewVectorPolar (_cge /2,_ec +_eg /2);_aadg :=NewVectorPolar (_aec ,_ec );_gbd :=NewVectorPolar (_fga ,_ec +_eg /2);_ebg :=_efcb .AddVector (_gbd );_aea :=_aadg .Add (_cee .Flip ());_bebg :=_ebg .AddVector (_aea );_cbf :=_cee .Scale (2).Flip ().Add (_aea .Flip ());
+_eba :=_bebg .AddVector (_cbf );_dac :=_efcb .AddVector (NewVectorPolar (_caf ,_ec -_eg /2));_acbc :=NewPath ();_acbc =_acbc .AppendPoint (_cfce .GetPointNumber (1));_acbc =_acbc .AppendPoint (_efcb );_acbc =_acbc .AppendPoint (_ebg );_acbc =_acbc .AppendPoint (_bebg );
+_acbc =_acbc .AppendPoint (_eba );_acbc =_acbc .AppendPoint (_dac );_acbc =_acbc .AppendPoint (_cfce .GetPointNumber (4));_cfce =_acbc ;};if _fdf ==LineEndingStyleArrow {_eaff :=_cfce .GetPointNumber (1);_aaf :=_cfce .GetPointNumber (_cfce .Length ());
+_bde :=NewVectorPolar (_caf /2,_ec +_eg +_eg /2);_gfb :=_eaff .AddVector (_bde );_dbc :=NewVectorPolar (_aec ,_ec ).Add (NewVectorPolar (_cge /2,_ec +_eg /2));_ee :=_gfb .AddVector (_dbc );_efcg :=NewVectorPolar (_fga ,_ec -_eg /2);_cad :=_ee .AddVector (_efcg );
+_ebge :=NewVectorPolar (_aec ,_ec );_beee :=_aaf .AddVector (_ebge );_eae :=NewVectorPolar (_fga ,_ec +_eg +_eg /2);_aff :=_beee .AddVector (_eae );_cfb :=_gfb ;_ccf :=NewPath ();_ccf =_ccf .AppendPoint (_gfb );_ccf =_ccf .AppendPoint (_ee );_ccf =_ccf .AppendPoint (_cad );
+for _ ,_afb :=range _cfce .Points [1:len (_cfce .Points )-1]{_ccf =_ccf .AppendPoint (_afb );};_ccf =_ccf .AppendPoint (_beee );_ccf =_ccf .AppendPoint (_aff );_ccf =_ccf .AppendPoint (_cfb );_cfce =_ccf ;};_facc :=_a .NewContentCreator ();_facc .Add_q ().SetNonStrokingColor (_edga .LineColor );
+if len (gsName )> 1{_facc .Add_gs (_g .PdfObjectName (gsName ));};_cfce =_cfce .Offset (_edga .X1 ,_edga .Y1 );_ada :=_cfce .GetBoundingBox ();DrawPathWithCreator (_cfce ,_facc );if _edga .LineStyle ==LineStyleDashed {_facc .Add_d ([]int64 {1,1},0).Add_S ().Add_f ().Add_Q ();
+}else {_facc .Add_f ().Add_Q ();};return _facc .Bytes (),_ada .ToPdfRectangle (),nil ;};
 
 // Draw draws the polyline and marked the content using the specified marked content id..
 // A graphics state name can be specified for setting the polyline properties (e.g. setting the opacity).
@@ -190,9 +246,44 @@ _ebg .X -=_gc .BorderWidth /2;_ebg .Y -=_gc .BorderWidth /2;};return _dcdf .Byte
 // If mcid is nil, no marked content is added.
 //
 // Returns the content stream as a byte array and the polyline bounding box.
-func (_eeg Polyline )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){if _eeg .LineColor ==nil {_eeg .LineColor =_cg .NewPdfColorDeviceRGB (0,0,0);};_ded :=NewPath ();for _ ,_bca :=range _eeg .Points {_ded =_ded .AppendPoint (_bca );
-};_aae :=_g .NewContentCreator ();if structureInfo !=nil {_aae .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});};_aae .Add_q ().SetStrokingColor (_eeg .LineColor ).Add_w (_eeg .LineWidth );
-if len (gsName )> 1{_aae .Add_gs (_b .PdfObjectName (gsName ));};DrawPathWithCreator (_ded ,_aae );_aae .Add_S ();_aae .Add_Q ();if structureInfo !=nil {_aae .Add_EMC ();};return _aae .Bytes (),_ded .GetBoundingBox ().ToPdfRectangle (),nil ;};
+func (_egb Polyline )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){if _egb .LineColor ==nil {_egb .LineColor =_bg .NewPdfColorDeviceRGB (0,0,0);};_ccd :=NewPath ();for _ ,_bae :=range _egb .Points {_ccd =_ccd .AppendPoint (_bae );
+};_cce :=_a .NewContentCreator ();if structureInfo !=nil {_cce .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});};_cce .Add_q ().SetStrokingColor (_egb .LineColor ).Add_w (_egb .LineWidth );
+if len (gsName )> 1{_cce .Add_gs (_g .PdfObjectName (gsName ));};DrawPathWithCreator (_ccd ,_cce );_cce .Add_S ();_cce .Add_Q ();if structureInfo !=nil {_cce .Add_EMC ();};return _cce .Bytes (),_ccd .GetBoundingBox ().ToPdfRectangle (),nil ;};
+
+// Flip changes the sign of the vector: -vector.
+func (_bfb Vector )Flip ()Vector {_cgga :=_bfb .Magnitude ();_ccfg :=_bfb .GetPolarAngle ();_bfb .Dx =_cgga *_f .Cos (_ccfg +_f .Pi );_bfb .Dy =_cgga *_f .Sin (_ccfg +_f .Pi );return _bfb ;};
+
+// Draw draws the composite Bezier curve and marked the content using the specified marked content id.
+// A graphics state name can be specified for setting the curve properties (e.g. setting the opacity).
+// Otherwise leave empty ("").
+//
+// If mcid is nil, no marked content is added.
+//
+// Returns the content stream as a byte array and the curve bounding box.
+func (_fe PolyBezierCurve )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){if _fe .BorderColor ==nil {_fe .BorderColor =_bg .NewPdfColorDeviceRGB (0,0,0);};_gbf :=NewCubicBezierPath ();for _ ,_gc :=range _fe .Curves {_gbf =_gbf .AppendCurve (_gc );
+};_ed :=_a .NewContentCreator ();if structureInfo !=nil {_ed .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});};_ed .Add_q ();_fe .FillEnabled =_fe .FillEnabled &&_fe .FillColor !=nil ;
+if _fe .FillEnabled {_ed .SetNonStrokingColor (_fe .FillColor );};_ed .SetStrokingColor (_fe .BorderColor );_ed .Add_w (_fe .BorderWidth );if len (gsName )> 1{_ed .Add_gs (_g .PdfObjectName (gsName ));};for _bgb ,_gba :=range _gbf .Curves {if _bgb ==0{_ed .Add_m (_gba .P0 .X ,_gba .P0 .Y );
+}else {_ed .Add_l (_gba .P0 .X ,_gba .P0 .Y );};_ed .Add_c (_gba .P1 .X ,_gba .P1 .Y ,_gba .P2 .X ,_gba .P2 .Y ,_gba .P3 .X ,_gba .P3 .Y );};if _fe .FillEnabled {_ed .Add_h ();_ed .Add_B ();}else {_ed .Add_S ();};_ed .Add_Q ();if structureInfo !=nil {_ed .Add_EMC ();
+};return _ed .Bytes (),_gbf .GetBoundingBox ().ToPdfRectangle (),nil ;};
+
+// Length returns the number of points in the path.
+func (_cc Path )Length ()int {return len (_cc .Points )};
+
+// ToPdfRectangle returns the bounding box as a PDF rectangle.
+func (_fac BoundingBox )ToPdfRectangle ()*_bg .PdfRectangle {return &_bg .PdfRectangle {Llx :_fac .X ,Lly :_fac .Y ,Urx :_fac .X +_fac .Width ,Ury :_fac .Y +_fac .Height };};
+
+// NewVector returns a new vector with the direction specified by dx and dy.
+func NewVector (dx ,dy float64 )Vector {_gfa :=Vector {};_gfa .Dx =dx ;_gfa .Dy =dy ;return _gfa };
+
+// Draw draws the composite Bezier curve. A graphics state name can be
+// specified for setting the curve properties (e.g. setting the opacity).
+// Otherwise leave empty (""). Returns the content stream as a byte array and
+// the curve bounding box.
+func (_acd PolyBezierCurve )Draw (gsName string )([]byte ,*_bg .PdfRectangle ,error ){return _acd .MarkedDraw (gsName ,nil );};
+
+// GetBoundingBox returns the bounding box of the path.
+func (_bf Path )GetBoundingBox ()BoundingBox {_cg :=BoundingBox {};_df :=0.0;_dg :=0.0;_dcc :=0.0;_bcg :=0.0;for _dee ,_gb :=range _bf .Points {if _dee ==0{_df =_gb .X ;_dg =_gb .X ;_dcc =_gb .Y ;_bcg =_gb .Y ;continue ;};if _gb .X < _df {_df =_gb .X ;
+};if _gb .X > _dg {_dg =_gb .X ;};if _gb .Y < _dcc {_dcc =_gb .Y ;};if _gb .Y > _bcg {_bcg =_gb .Y ;};};_cg .X =_df ;_cg .Y =_dcc ;_cg .Width =_dg -_df ;_cg .Height =_bcg -_dcc ;return _cg ;};
 
 // Rectangle is a shape with a specified Width and Height and a lower left corner at (X,Y) that can be
 // drawn to a PDF content stream.  The rectangle can optionally have a border and a filling color.
@@ -203,147 +294,58 @@ type Rectangle struct{
 X float64 ;Y float64 ;Width float64 ;Height float64 ;
 
 // Fill properties.
-FillEnabled bool ;FillColor _cg .PdfColor ;
+FillEnabled bool ;FillColor _bg .PdfColor ;
 
 // Border properties.
-BorderEnabled bool ;BorderColor _cg .PdfColor ;BorderWidth float64 ;BorderRadiusTopLeft float64 ;BorderRadiusTopRight float64 ;BorderRadiusBottomLeft float64 ;BorderRadiusBottomRight float64 ;
+BorderEnabled bool ;BorderColor _bg .PdfColor ;BorderWidth float64 ;BorderRadiusTopLeft float64 ;BorderRadiusTopRight float64 ;BorderRadiusBottomLeft float64 ;BorderRadiusBottomRight float64 ;
 
 // Shape opacity (0-1 interval).
 Opacity float64 ;};
 
-// NewPath returns a new empty path.
-func NewPath ()Path {return Path {}};
+// NewVectorPolar returns a new vector calculated from the specified
+// magnitude and angle.
+func NewVectorPolar (length float64 ,theta float64 )Vector {_bcd :=Vector {};_bcd .Dx =length *_f .Cos (theta );_bcd .Dy =length *_f .Sin (theta );return _bcd ;};
 
-// Draw draws the polyline. A graphics state name can be specified for
-// setting the polyline properties (e.g. setting the opacity). Otherwise leave
-// empty (""). Returns the content stream as a byte array and the polyline
-// bounding box.
-func (_ffb Polyline )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _ffb .MarkedDraw (gsName ,nil );};
-
-// GetBounds returns the bounding box of the Bezier curve.
-func (_d CubicBezierCurve )GetBounds ()_cg .PdfRectangle {_ea :=_d .P0 .X ;_fg :=_d .P0 .X ;_dc :=_d .P0 .Y ;_ed :=_d .P0 .Y ;for _a :=0.0;_a <=1.0;_a +=0.001{_ca :=1-_a ;_cf :=_ca *_ca ;_ead :=_cf *_ca ;_de :=_a *_a ;_gfa :=_de *_a ;Rx :=_d .P0 .X *_ead +_d .P1 .X *3*_a *_cf +_d .P2 .X *3*_de *_ca +_d .P3 .X *_gfa ;
-Ry :=_d .P0 .Y *_ead +_d .P1 .Y *3*_a *_cf +_d .P2 .Y *3*_de *_ca +_d .P3 .Y *_gfa ;if Rx < _ea {_ea =Rx ;};if Rx > _fg {_fg =Rx ;};if Ry < _dc {_dc =Ry ;};if Ry > _ed {_ed =Ry ;};};_fa :=_cg .PdfRectangle {};_fa .Llx =_ea ;_fa .Lly =_dc ;_fa .Urx =_fg ;
-_fa .Ury =_ed ;return _fa ;};
-
-// GetBoundingBox returns the bounding box of the path.
-func (_bgee Path )GetBoundingBox ()BoundingBox {_fgc :=BoundingBox {};_gfe :=0.0;_da :=0.0;_def :=0.0;_gd :=0.0;for _dad ,_caa :=range _bgee .Points {if _dad ==0{_gfe =_caa .X ;_da =_caa .X ;_def =_caa .Y ;_gd =_caa .Y ;continue ;};if _caa .X < _gfe {_gfe =_caa .X ;
-};if _caa .X > _da {_da =_caa .X ;};if _caa .Y < _def {_def =_caa .Y ;};if _caa .Y > _gd {_gd =_caa .Y ;};};_fgc .X =_gfe ;_fgc .Y =_def ;_fgc .Width =_da -_gfe ;_fgc .Height =_gd -_def ;return _fgc ;};
-
-// Rotate rotates the vector by the specified angle.
-func (_bec Vector )Rotate (phi float64 )Vector {_gce :=_bec .Magnitude ();_gcg :=_bec .GetPolarAngle ();return NewVectorPolar (_gce ,_gcg +phi );};
-
-// PolyBezierCurve represents a composite curve that is the result of
-// joining multiple cubic Bezier curves.
-type PolyBezierCurve struct{Curves []CubicBezierCurve ;BorderWidth float64 ;BorderColor _cg .PdfColor ;FillEnabled bool ;FillColor _cg .PdfColor ;};
-
-// Line defines a line shape between point 1 (X1,Y1) and point 2 (X2,Y2).  The line ending styles can be none (regular line),
-// or arrows at either end.  The line also has a specified width, color and opacity.
-type Line struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor _cg .PdfColor ;Opacity float64 ;LineWidth float64 ;LineEndingStyle1 LineEndingStyle ;LineEndingStyle2 LineEndingStyle ;LineStyle LineStyle ;};
-
-// DrawBezierPathWithCreator makes the bezier path with the content creator.
-// Adds the PDF commands to draw the path to the creator instance.
-func DrawBezierPathWithCreator (bpath CubicBezierPath ,creator *_g .ContentCreator ){for _bbf ,_cbfg :=range bpath .Curves {if _bbf ==0{creator .Add_m (_cbfg .P0 .X ,_cbfg .P0 .Y );};creator .Add_c (_cbfg .P1 .X ,_cbfg .P1 .Y ,_cbfg .P2 .X ,_cbfg .P2 .Y ,_cbfg .P3 .X ,_cbfg .P3 .Y );
-};};const (LineEndingStyleNone LineEndingStyle =0;LineEndingStyleArrow LineEndingStyle =1;LineEndingStyleButt LineEndingStyle =2;);
-
-// Offset shifts the path with the specified offsets.
-func (_eae Path )Offset (offX ,offY float64 )Path {for _ac ,_gfg :=range _eae .Points {_eae .Points [_ac ]=_gfg .Add (offX ,offY );};return _eae ;};
-
-// Draw draws the polygon and marked the content using the specified marked content id.
-// A graphics state name can be specified for setting the polygon properties (e.g. setting the opacity). Otherwise leave
-// empty ("").
+// Draw draws the rectangle and marked the content using the specified marked content id.
+// A graphics state can be specified for setting additional properties (e.g. opacity).
+// Otherwise pass an empty string for the `gsName` parameter.
 //
-// If mcid is nil, no marked content is added.
+// If `mcid` is nil, no marked content is added.
 //
-// Returns the content stream as a byte array and the polygon bounding box.
-func (_caaa Polygon )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){_bf :=_g .NewContentCreator ();if structureInfo !=nil {_bf .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});
-};_bf .Add_q ();_caaa .FillEnabled =_caaa .FillEnabled &&_caaa .FillColor !=nil ;if _caaa .FillEnabled {_bf .SetNonStrokingColor (_caaa .FillColor );};_caaa .BorderEnabled =_caaa .BorderEnabled &&_caaa .BorderColor !=nil ;if _caaa .BorderEnabled {_bf .SetStrokingColor (_caaa .BorderColor );
-_bf .Add_w (_caaa .BorderWidth );};if len (gsName )> 1{_bf .Add_gs (_b .PdfObjectName (gsName ));};_fbb :=NewPath ();for _ ,_ee :=range _caaa .Points {for _bgc ,_gb :=range _ee {_fbb =_fbb .AppendPoint (_gb );if _bgc ==0{_bf .Add_m (_gb .X ,_gb .Y );}else {_bf .Add_l (_gb .X ,_gb .Y );
-};};_bf .Add_h ();};if _caaa .FillEnabled &&_caaa .BorderEnabled {_bf .Add_B ();}else if _caaa .FillEnabled {_bf .Add_f ();}else if _caaa .BorderEnabled {_bf .Add_S ();};_bf .Add_Q ();if structureInfo !=nil {_bf .Add_EMC ();};return _bf .Bytes (),_fbb .GetBoundingBox ().ToPdfRectangle (),nil ;
+// The method returns the content stream as a byte array and the bounding box of the shape.
+func (_cab Rectangle )MarkedDraw (gsName string ,structureInfo *_bg .StructureTagInfo )([]byte ,*_bg .PdfRectangle ,error ){_fec :=_a .NewContentCreator ();if structureInfo !=nil {_fec .Add_BDC (*_g .MakeName (string (structureInfo .StructureType )),map[string ]_g .PdfObject {"\u004d\u0043\u0049\u0044":_g .MakeInteger (structureInfo .Mcid )});
+};_fec .Add_q ();if _cab .FillEnabled {_fec .SetNonStrokingColor (_cab .FillColor );};if _cab .BorderEnabled {_fec .SetStrokingColor (_cab .BorderColor );_fec .Add_w (_cab .BorderWidth );};if len (gsName )> 1{_fec .Add_gs (_g .PdfObjectName (gsName ));
+};var (_fae ,_bcgf =_cab .X ,_cab .Y ;_cfe ,_fba =_cab .Width ,_cab .Height ;_ga =_f .Abs (_cab .BorderRadiusTopLeft );_daf =_f .Abs (_cab .BorderRadiusTopRight );_aad =_f .Abs (_cab .BorderRadiusBottomLeft );_eaf =_f .Abs (_cab .BorderRadiusBottomRight );
+_cfc =0.4477;);_fde :=Path {Points :[]Point {{X :_fae +_cfe -_eaf ,Y :_bcgf },{X :_fae +_cfe ,Y :_bcgf +_fba -_daf },{X :_fae +_ga ,Y :_bcgf +_fba },{X :_fae ,Y :_bcgf +_aad }}};_gff :=[][7]float64 {{_eaf ,_fae +_cfe -_eaf *_cfc ,_bcgf ,_fae +_cfe ,_bcgf +_eaf *_cfc ,_fae +_cfe ,_bcgf +_eaf },{_daf ,_fae +_cfe ,_bcgf +_fba -_daf *_cfc ,_fae +_cfe -_daf *_cfc ,_bcgf +_fba ,_fae +_cfe -_daf ,_bcgf +_fba },{_ga ,_fae +_ga *_cfc ,_bcgf +_fba ,_fae ,_bcgf +_fba -_ga *_cfc ,_fae ,_bcgf +_fba -_ga },{_aad ,_fae ,_bcgf +_aad *_cfc ,_fae +_aad *_cfc ,_bcgf ,_fae +_aad ,_bcgf }};
+_fec .Add_m (_fae +_aad ,_bcgf );for _ffg :=0;_ffg < 4;_ffg ++{_bda :=_fde .Points [_ffg ];_fec .Add_l (_bda .X ,_bda .Y );_gae :=_gff [_ffg ];if _aca :=_gae [0];_aca !=0{_fec .Add_c (_gae [1],_gae [2],_gae [3],_gae [4],_gae [5],_gae [6]);};};_fec .Add_h ();
+if _cab .FillEnabled &&_cab .BorderEnabled {_fec .Add_B ();}else if _cab .FillEnabled {_fec .Add_f ();}else if _cab .BorderEnabled {_fec .Add_S ();};_fec .Add_Q ();if structureInfo !=nil {_fec .Add_EMC ();};return _fec .Bytes (),_fde .GetBoundingBox ().ToPdfRectangle (),nil ;
 };
 
-// Polygon is a multi-point shape that can be drawn to a PDF content stream.
-type Polygon struct{Points [][]Point ;FillEnabled bool ;FillColor _cg .PdfColor ;BorderEnabled bool ;BorderColor _cg .PdfColor ;BorderWidth float64 ;};
+// AddVector adds vector to a point.
+func (_dbg Point )AddVector (v Vector )Point {_dbg .X +=v .Dx ;_dbg .Y +=v .Dy ;return _dbg };
 
-// AddOffsetXY adds X,Y offset to all points on a curve.
-func (_ga CubicBezierCurve )AddOffsetXY (offX ,offY float64 )CubicBezierCurve {_ga .P0 .X +=offX ;_ga .P1 .X +=offX ;_ga .P2 .X +=offX ;_ga .P3 .X +=offX ;_ga .P0 .Y +=offY ;_ga .P1 .Y +=offY ;_ga .P2 .Y +=offY ;_ga .P3 .Y +=offY ;return _ga ;};
-
-// Draw draws the circle. Can specify a graphics state (gsName) for setting opacity etc.  Otherwise leave empty ("").
-// Returns the content stream as a byte array, the bounding box and an error on failure.
-func (_caag Circle )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _caag .MarkedDraw (gsName ,nil );};
-
-// BasicLine defines a line between point 1 (X1,Y1) and point 2 (X2,Y2). The line has a specified width, color and opacity.
-type BasicLine struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor _cg .PdfColor ;Opacity float64 ;LineWidth float64 ;LineStyle LineStyle ;DashArray []int64 ;DashPhase int64 ;};
-
-// Draw draws the polygon. A graphics state name can be specified for
-// setting the polygon properties (e.g. setting the opacity). Otherwise leave
-// empty (""). Returns the content stream as a byte array and the polygon
-// bounding box.
-func (_gge Polygon )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _gge .MarkedDraw (gsName ,nil );};
-
-// Rotate returns a new Point at `p` rotated by `theta` degrees.
-func (_cgg Point )Rotate (theta float64 )Point {_gdf :=_f .NewPoint (_cgg .X ,_cgg .Y ).Rotate (theta );return NewPoint (_gdf .X ,_gdf .Y );};
-
-// Draw draws the line to PDF contentstream. Generates the content stream which can be used in page contents or
-// appearance stream of annotation. Returns the stream content, XForm bounding box (local), bounding box and an error
-// if one occurred.
-func (_fga Line )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){_eg ,_ab :=_fga .X1 ,_fga .X2 ;_aac ,_acb :=_fga .Y1 ,_fga .Y2 ;_gca :=_acb -_aac ;_abg :=_ab -_eg ;_gfab :=_cb .Atan2 (_gca ,_abg );L :=_cb .Sqrt (_cb .Pow (_abg ,2.0)+_cb .Pow (_gca ,2.0));
-_gaeg :=_fga .LineWidth ;_dgd :=_cb .Pi ;_fgcc :=1.0;if _abg < 0{_fgcc *=-1.0;};if _gca < 0{_fgcc *=-1.0;};VsX :=_fgcc *(-_gaeg /2*_cb .Cos (_gfab +_dgd /2));VsY :=_fgcc *(-_gaeg /2*_cb .Sin (_gfab +_dgd /2)+_gaeg *_cb .Sin (_gfab +_dgd /2));V1X :=VsX +_gaeg /2*_cb .Cos (_gfab +_dgd /2);
-V1Y :=VsY +_gaeg /2*_cb .Sin (_gfab +_dgd /2);V2X :=VsX +_gaeg /2*_cb .Cos (_gfab +_dgd /2)+L *_cb .Cos (_gfab );V2Y :=VsY +_gaeg /2*_cb .Sin (_gfab +_dgd /2)+L *_cb .Sin (_gfab );V3X :=VsX +_gaeg /2*_cb .Cos (_gfab +_dgd /2)+L *_cb .Cos (_gfab )+_gaeg *_cb .Cos (_gfab -_dgd /2);
-V3Y :=VsY +_gaeg /2*_cb .Sin (_gfab +_dgd /2)+L *_cb .Sin (_gfab )+_gaeg *_cb .Sin (_gfab -_dgd /2);V4X :=VsX +_gaeg /2*_cb .Cos (_gfab -_dgd /2);V4Y :=VsY +_gaeg /2*_cb .Sin (_gfab -_dgd /2);_bgad :=NewPath ();_bgad =_bgad .AppendPoint (NewPoint (V1X ,V1Y ));
-_bgad =_bgad .AppendPoint (NewPoint (V2X ,V2Y ));_bgad =_bgad .AppendPoint (NewPoint (V3X ,V3Y ));_bgad =_bgad .AppendPoint (NewPoint (V4X ,V4Y ));_gag :=_fga .LineEndingStyle1 ;_fdd :=_fga .LineEndingStyle2 ;_ccb :=3*_gaeg ;_gcf :=3*_gaeg ;_dge :=(_gcf -_gaeg )/2;
-if _fdd ==LineEndingStyleArrow {_ebf :=_bgad .GetPointNumber (2);_bbb :=NewVectorPolar (_ccb ,_gfab +_dgd );_fcf :=_ebf .AddVector (_bbb );_db :=NewVectorPolar (_gcf /2,_gfab +_dgd /2);_dcc :=NewVectorPolar (_ccb ,_gfab );_gbc :=NewVectorPolar (_dge ,_gfab +_dgd /2);
-_cd :=_fcf .AddVector (_gbc );_ffg :=_dcc .Add (_db .Flip ());_adf :=_cd .AddVector (_ffg );_aec :=_db .Scale (2).Flip ().Add (_ffg .Flip ());_ef :=_adf .AddVector (_aec );_gaea :=_fcf .AddVector (NewVectorPolar (_gaeg ,_gfab -_dgd /2));_fbd :=NewPath ();
-_fbd =_fbd .AppendPoint (_bgad .GetPointNumber (1));_fbd =_fbd .AppendPoint (_fcf );_fbd =_fbd .AppendPoint (_cd );_fbd =_fbd .AppendPoint (_adf );_fbd =_fbd .AppendPoint (_ef );_fbd =_fbd .AppendPoint (_gaea );_fbd =_fbd .AppendPoint (_bgad .GetPointNumber (4));
-_bgad =_fbd ;};if _gag ==LineEndingStyleArrow {_acg :=_bgad .GetPointNumber (1);_ggf :=_bgad .GetPointNumber (_bgad .Length ());_cfe :=NewVectorPolar (_gaeg /2,_gfab +_dgd +_dgd /2);_geg :=_acg .AddVector (_cfe );_aecc :=NewVectorPolar (_ccb ,_gfab ).Add (NewVectorPolar (_gcf /2,_gfab +_dgd /2));
-_egc :=_geg .AddVector (_aecc );_dbc :=NewVectorPolar (_dge ,_gfab -_dgd /2);_gaf :=_egc .AddVector (_dbc );_bc :=NewVectorPolar (_ccb ,_gfab );_ggeb :=_ggf .AddVector (_bc );_cca :=NewVectorPolar (_dge ,_gfab +_dgd +_dgd /2);_agd :=_ggeb .AddVector (_cca );
-_fbe :=_geg ;_dbf :=NewPath ();_dbf =_dbf .AppendPoint (_geg );_dbf =_dbf .AppendPoint (_egc );_dbf =_dbf .AppendPoint (_gaf );for _ ,_dcdd :=range _bgad .Points [1:len (_bgad .Points )-1]{_dbf =_dbf .AppendPoint (_dcdd );};_dbf =_dbf .AppendPoint (_ggeb );
-_dbf =_dbf .AppendPoint (_agd );_dbf =_dbf .AppendPoint (_fbe );_bgad =_dbf ;};_cge :=_g .NewContentCreator ();_cge .Add_q ().SetNonStrokingColor (_fga .LineColor );if len (gsName )> 1{_cge .Add_gs (_b .PdfObjectName (gsName ));};_bgad =_bgad .Offset (_fga .X1 ,_fga .Y1 );
-_dea :=_bgad .GetBoundingBox ();DrawPathWithCreator (_bgad ,_cge );if _fga .LineStyle ==LineStyleDashed {_cge .Add_d ([]int64 {1,1},0).Add_S ().Add_f ().Add_Q ();}else {_cge .Add_f ().Add_Q ();};return _cge .Bytes (),_dea .ToPdfRectangle (),nil ;};
-
-// Draw draws the composite Bezier curve and marked the content using the specified marked content id.
-// A graphics state name can be specified for setting the curve properties (e.g. setting the opacity).
-// Otherwise leave empty ("").
-//
-// If mcid is nil, no marked content is added.
-//
-// Returns the content stream as a byte array and the curve bounding box.
-func (_agf PolyBezierCurve )MarkedDraw (gsName string ,structureInfo *_cg .StructureTagInfo )([]byte ,*_cg .PdfRectangle ,error ){if _agf .BorderColor ==nil {_agf .BorderColor =_cg .NewPdfColorDeviceRGB (0,0,0);};_fd :=NewCubicBezierPath ();for _ ,_cbcb :=range _agf .Curves {_fd =_fd .AppendCurve (_cbcb );
-};_bad :=_g .NewContentCreator ();if structureInfo !=nil {_bad .Add_BDC (*_b .MakeName (string (structureInfo .StructureType )),map[string ]_b .PdfObject {"\u004d\u0043\u0049\u0044":_b .MakeInteger (structureInfo .Mcid )});};_bad .Add_q ();_agf .FillEnabled =_agf .FillEnabled &&_agf .FillColor !=nil ;
-if _agf .FillEnabled {_bad .SetNonStrokingColor (_agf .FillColor );};_bad .SetStrokingColor (_agf .BorderColor );_bad .Add_w (_agf .BorderWidth );if len (gsName )> 1{_bad .Add_gs (_b .PdfObjectName (gsName ));};for _age ,_ggg :=range _fd .Curves {if _age ==0{_bad .Add_m (_ggg .P0 .X ,_ggg .P0 .Y );
-}else {_bad .Add_l (_ggg .P0 .X ,_ggg .P0 .Y );};_bad .Add_c (_ggg .P1 .X ,_ggg .P1 .Y ,_ggg .P2 .X ,_ggg .P2 .Y ,_ggg .P3 .X ,_ggg .P3 .Y );};if _agf .FillEnabled {_bad .Add_h ();_bad .Add_B ();}else {_bad .Add_S ();};_bad .Add_Q ();if structureInfo !=nil {_bad .Add_EMC ();
-};return _bad .Bytes (),_fd .GetBoundingBox ().ToPdfRectangle (),nil ;};
-
-// GetPointNumber returns the path point at the index specified by number.
-// The index is 1-based.
-func (_gaa Path )GetPointNumber (number int )Point {if number < 1||number > len (_gaa .Points ){return Point {};};return _gaa .Points [number -1];};
-
-// RemovePoint removes the point at the index specified by number from the
-// path. The index is 1-based.
-func (_fb Path )RemovePoint (number int )Path {if number < 1||number > len (_fb .Points ){return _fb ;};_add :=number -1;_fb .Points =append (_fb .Points [:_add ],_fb .Points [_add +1:]...);return _fb ;};
-
-// Draw draws the composite curve polygon. A graphics state name can be
-// specified for setting the curve properties (e.g. setting the opacity).
-// Otherwise leave empty (""). Returns the content stream as a byte array
-// and the bounding box of the polygon.
-func (_baa CurvePolygon )Draw (gsName string )([]byte ,*_cg .PdfRectangle ,error ){return _baa .MarkedDraw (gsName ,nil );};
-
-// CurvePolygon is a multi-point shape with rings containing curves that can be
-// drawn to a PDF content stream.
-type CurvePolygon struct{Rings [][]CubicBezierCurve ;FillEnabled bool ;FillColor _cg .PdfColor ;BorderEnabled bool ;BorderColor _cg .PdfColor ;BorderWidth float64 ;};
+// LineEndingStyle defines the line ending style for lines.
+// The currently supported line ending styles are None, Arrow (ClosedArrow) and Butt.
+type LineEndingStyle int ;
 
 // Add adds the specified vector to the current one and returns the result.
-func (_cbe Vector )Add (other Vector )Vector {_cbe .Dx +=other .Dx ;_cbe .Dy +=other .Dy ;return _cbe };
+func (_acbg Vector )Add (other Vector )Vector {_acbg .Dx +=other .Dx ;_acbg .Dy +=other .Dy ;return _acbg ;};const (LineEndingStyleNone LineEndingStyle =0;LineEndingStyleArrow LineEndingStyle =1;LineEndingStyleButt LineEndingStyle =2;);
 
-// GetBoundingBox returns the bounding box of the Bezier path.
-func (_bg CubicBezierPath )GetBoundingBox ()Rectangle {_ec :=Rectangle {};_deg :=0.0;_bge :=0.0;_cabb :=0.0;_gabb :=0.0;for _cbf ,_ge :=range _bg .Curves {_ff :=_ge .GetBounds ();if _cbf ==0{_deg =_ff .Llx ;_bge =_ff .Urx ;_cabb =_ff .Lly ;_gabb =_ff .Ury ;
-continue ;};if _ff .Llx < _deg {_deg =_ff .Llx ;};if _ff .Urx > _bge {_bge =_ff .Urx ;};if _ff .Lly < _cabb {_cabb =_ff .Lly ;};if _ff .Ury > _gabb {_gabb =_ff .Ury ;};};_ec .X =_e .RoundDefault (_deg );_ec .Y =_e .RoundDefault (_cabb );_ec .Width =_e .RoundDefault (_bge -_deg );
-_ec .Height =_e .RoundDefault (_gabb -_cabb );return _ec ;};func (_gg Point )String ()string {return _gf .Sprintf ("(\u0025\u002e\u0031\u0066\u002c\u0025\u002e\u0031\u0066\u0029",_gg .X ,_gg .Y );};
+// Point represents a two-dimensional point.
+type Point struct{X float64 ;Y float64 ;};
 
-// CubicBezierPath represents a collection of cubic Bezier curves.
-type CubicBezierPath struct{Curves []CubicBezierCurve ;};
+// LineStyle refers to how the line will be created.
+type LineStyle int ;const (LineStyleSolid LineStyle =0;LineStyleDashed LineStyle =1;);
 
-// ToPdfRectangle returns the bounding box as a PDF rectangle.
-func (_dcd BoundingBox )ToPdfRectangle ()*_cg .PdfRectangle {return &_cg .PdfRectangle {Llx :_dcd .X ,Lly :_dcd .Y ,Urx :_dcd .X +_dcd .Width ,Ury :_dcd .Y +_dcd .Height };};
+// Rotate returns a new Point at `p` rotated by `theta` degrees.
+func (_cb Point )Rotate (theta float64 )Point {_dca :=_fb .NewPoint (_cb .X ,_cb .Y ).Rotate (theta );return NewPoint (_dca .X ,_dca .Y );};
 
-// BoundingBox represents the smallest rectangular area that encapsulates an object.
-type BoundingBox struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;};
+// Circle represents a circle shape with fill and border properties that can be drawn to a PDF content stream.
+type Circle struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor _bg .PdfColor ;BorderEnabled bool ;BorderWidth float64 ;BorderColor _bg .PdfColor ;Opacity float64 ;};
+
+// NewCubicBezierPath returns a new empty cubic Bezier path.
+func NewCubicBezierPath ()CubicBezierPath {_eb :=CubicBezierPath {};_eb .Curves =[]CubicBezierCurve {};return _eb ;};
+
+// GetPolarAngle returns the angle the magnitude of the vector forms with the
+// positive X-axis going counterclockwise.
+func (_deb Vector )GetPolarAngle ()float64 {return _f .Atan2 (_deb .Dy ,_deb .Dx )};

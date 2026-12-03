@@ -14,107 +14,126 @@
 //
 // Package ps implements various functionalities needed for handling Postscript for PDF uses, in particular
 // for PDF function type 4.
-package ps ;import (_g "bufio";_cf "bytes";_c "errors";_gf "fmt";_cfd "github.com/unidoc/unipdf/v5/common";_cfdc "github.com/unidoc/unipdf/v5/core";_ca "io";_d "math";);func (_cdg *PSOperand )floor (_fae *PSStack )error {_eae ,_aee :=_fae .Pop ();if _aee !=nil {return _aee ;
-};if _daf ,_dcb :=_eae .(*PSReal );_dcb {_aee =_fae .Push (MakeReal (_d .Floor (_daf .Val )));}else if _bgb ,_gbef :=_eae .(*PSInteger );_gbef {_aee =_fae .Push (MakeInteger (_bgb .Val ));}else {return ErrTypeCheck ;};return _aee ;};
+package ps ;import (_aef "bufio";_ae "bytes";_g "errors";_ga "fmt";_da "github.com/unidoc/unipdf/v5/common";_gg "github.com/unidoc/unipdf/v5/core";_b "io";_d "math";);func (_ccc *PSOperand )exch (_bac *PSStack )error {_cac ,_ecf :=_bac .Pop ();if _ecf !=nil {return _ecf ;
+};_beg ,_ecf :=_bac .Pop ();if _ecf !=nil {return _ecf ;};_ecf =_bac .Push (_cac );if _ecf !=nil {return _ecf ;};_ecf =_bac .Push (_beg );return _ecf ;};
 
-// PSOperand represents a Postscript operand (text string).
-type PSOperand string ;func (_eec *PSOperand )round (_gacg *PSStack )error {_bfd ,_bfc :=_gacg .Pop ();if _bfc !=nil {return _bfc ;};if _fag ,_fdc :=_bfd .(*PSReal );_fdc {_bfc =_gacg .Push (MakeReal (_d .Floor (_fag .Val +0.5)));}else if _gdd ,_afd :=_bfd .(*PSInteger );
-_afd {_bfc =_gacg .Push (MakeInteger (_gdd .Val ));}else {return ErrTypeCheck ;};return _bfc ;};var ErrUnsupportedOperand =_c .New ("\u0075\u006e\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
+// NewPSProgram returns an empty, initialized PSProgram.
+func NewPSProgram ()*PSProgram {return &PSProgram {}};var ErrUndefinedResult =_g .New ("\u0075\u006e\u0064\u0065fi\u006e\u0065\u0064\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0065\u0072\u0072o\u0072");var ErrStackOverflow =_g .New ("\u0073\u0074\u0061\u0063\u006b\u0020\u006f\u0076\u0065r\u0066\u006c\u006f\u0077");
+func (_dga *PSOperand )exp (_cga *PSStack )error {_aec ,_eed :=_cga .PopNumberAsFloat64 ();if _eed !=nil {return _eed ;};_add ,_eed :=_cga .PopNumberAsFloat64 ();if _eed !=nil {return _eed ;};if _d .Abs (_aec )< 1&&_add < 0{return ErrUndefinedResult ;};
+_dce :=_d .Pow (_add ,_aec );_eed =_cga .Push (MakeReal (_dce ));return _eed ;};
 
-// PSExecutor has its own execution stack and is used to executre a PS routine (program).
-type PSExecutor struct{Stack *PSStack ;_cg *PSProgram ;};func (_fga *PSOperand )cvr (_dgd *PSStack )error {_fge ,_ffd :=_dgd .Pop ();if _ffd !=nil {return _ffd ;};if _aae ,_bdd :=_fge .(*PSReal );_bdd {_ffd =_dgd .Push (MakeReal (_aae .Val ));}else if _bb ,_bc :=_fge .(*PSInteger );
-_bc {_ffd =_dgd .Push (MakeReal (float64 (_bb .Val )));}else {return ErrTypeCheck ;};return _ffd ;};func (_cac *PSOperand )DebugString ()string {return _gf .Sprintf ("\u006fp\u003a\u0027\u0025\u0073\u0027",*_cac );};
+// Exec executes the operand `op` in the state specified by `stack`.
+func (_dcb *PSOperand )Exec (stack *PSStack )error {_bc :=ErrUnsupportedOperand ;switch *_dcb {case "\u0061\u0062\u0073":_bc =_dcb .abs (stack );case "\u0061\u0064\u0064":_bc =_dcb .add (stack );case "\u0061\u006e\u0064":_bc =_dcb .and (stack );case "\u0061\u0074\u0061\u006e":_bc =_dcb .atan (stack );
+case "\u0062\u0069\u0074\u0073\u0068\u0069\u0066\u0074":_bc =_dcb .bitshift (stack );case "\u0063e\u0069\u006c\u0069\u006e\u0067":_bc =_dcb .ceiling (stack );case "\u0063\u006f\u0070\u0079":_bc =_dcb .copy (stack );case "\u0063\u006f\u0073":_bc =_dcb .cos (stack );
+case "\u0063\u0076\u0069":_bc =_dcb .cvi (stack );case "\u0063\u0076\u0072":_bc =_dcb .cvr (stack );case "\u0064\u0069\u0076":_bc =_dcb .div (stack );case "\u0064\u0075\u0070":_bc =_dcb .dup (stack );case "\u0065\u0071":_bc =_dcb .eq (stack );case "\u0065\u0078\u0063\u0068":_bc =_dcb .exch (stack );
+case "\u0065\u0078\u0070":_bc =_dcb .exp (stack );case "\u0066\u006c\u006fo\u0072":_bc =_dcb .floor (stack );case "\u0067\u0065":_bc =_dcb .ge (stack );case "\u0067\u0074":_bc =_dcb .gt (stack );case "\u0069\u0064\u0069\u0076":_bc =_dcb .idiv (stack );
+case "\u0069\u0066":_bc =_dcb .ifCondition (stack );case "\u0069\u0066\u0065\u006c\u0073\u0065":_bc =_dcb .ifelse (stack );case "\u0069\u006e\u0064e\u0078":_bc =_dcb .index (stack );case "\u006c\u0065":_bc =_dcb .le (stack );case "\u006c\u006f\u0067":_bc =_dcb .log (stack );
+case "\u006c\u006e":_bc =_dcb .ln (stack );case "\u006c\u0074":_bc =_dcb .lt (stack );case "\u006d\u006f\u0064":_bc =_dcb .mod (stack );case "\u006d\u0075\u006c":_bc =_dcb .mul (stack );case "\u006e\u0065":_bc =_dcb .ne (stack );case "\u006e\u0065\u0067":_bc =_dcb .neg (stack );
+case "\u006e\u006f\u0074":_bc =_dcb .not (stack );case "\u006f\u0072":_bc =_dcb .or (stack );case "\u0070\u006f\u0070":_bc =_dcb .pop (stack );case "\u0072\u006f\u0075n\u0064":_bc =_dcb .round (stack );case "\u0072\u006f\u006c\u006c":_bc =_dcb .roll (stack );
+case "\u0073\u0069\u006e":_bc =_dcb .sin (stack );case "\u0073\u0071\u0072\u0074":_bc =_dcb .sqrt (stack );case "\u0073\u0075\u0062":_bc =_dcb .sub (stack );case "\u0074\u0072\u0075\u006e\u0063\u0061\u0074\u0065":_bc =_dcb .truncate (stack );case "\u0078\u006f\u0072":_bc =_dcb .xor (stack );
+};return _bc ;};func (_febf *PSParser )parseOperand ()(*PSOperand ,error ){var _eegd []byte ;for {_dced ,_cba :=_febf ._cdbg .Peek (1);if _cba !=nil {if _cba ==_b .EOF {break ;};return nil ,_cba ;};if _gg .IsDelimiter (_dced [0]){break ;};if _gg .IsWhiteSpace (_dced [0]){break ;
+};_gga ,_ :=_febf ._cdbg .ReadByte ();_eegd =append (_eegd ,_gga );};if len (_eegd )==0{return nil ,_g .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064\u0020\u0028\u0065\u006d\u0070\u0074\u0079\u0029");};return MakeOperand (string (_eegd )),nil ;
+};
 
 // PSProgram defines a Postscript program which is a series of PS objects (arguments, commands, programs etc).
-type PSProgram []PSObject ;
+type PSProgram []PSObject ;func (_dc *PSProgram )Duplicate ()PSObject {_cfd :=&PSProgram {};for _ ,_gge :=range *_dc {_cfd .Append (_gge .Duplicate ());};return _cfd ;};func (_eaba *PSOperand )xor (_bgb *PSStack )error {_aeg ,_agea :=_bgb .Pop ();if _agea !=nil {return _agea ;
+};_fbda ,_agea :=_bgb .Pop ();if _agea !=nil {return _agea ;};if _dgce ,_gdfe :=_aeg .(*PSBoolean );_gdfe {_cag ,_abd :=_fbda .(*PSBoolean );if !_abd {return ErrTypeCheck ;};_agea =_bgb .Push (MakeBool (_dgce .Val !=_cag .Val ));return _agea ;};if _aade ,_fed :=_aeg .(*PSInteger );
+_fed {_bedbb ,_efa :=_fbda .(*PSInteger );if !_efa {return ErrTypeCheck ;};_agea =_bgb .Push (MakeInteger (_aade .Val ^_bedbb .Val ));return _agea ;};return ErrTypeCheck ;};func (_bbea *PSOperand )eq (_cda *PSStack )error {_abg ,_daca :=_cda .Pop ();if _daca !=nil {return _daca ;
+};_ccf ,_daca :=_cda .Pop ();if _daca !=nil {return _daca ;};_dec ,_aefa :=_abg .(*PSBoolean );_gcag ,_bagb :=_ccf .(*PSBoolean );if _aefa ||_bagb {var _agb error ;if _aefa &&_bagb {_agb =_cda .Push (MakeBool (_dec .Val ==_gcag .Val ));}else {_agb =_cda .Push (MakeBool (false ));
+};return _agb ;};var _defg float64 ;var _gbe float64 ;if _cdb ,_dcg :=_abg .(*PSInteger );_dcg {_defg =float64 (_cdb .Val );}else if _gab ,_afg :=_abg .(*PSReal );_afg {_defg =_gab .Val ;}else {return ErrTypeCheck ;};if _ece ,_ege :=_ccf .(*PSInteger );
+_ege {_gbe =float64 (_ece .Val );}else if _fcca ,_dae :=_ccf .(*PSReal );_dae {_gbe =_fcca .Val ;}else {return ErrTypeCheck ;};if _d .Abs (_gbe -_defg )< _e {_daca =_cda .Push (MakeBool (true ));}else {_daca =_cda .Push (MakeBool (false ));};return _daca ;
+};func (_afc *PSOperand )String ()string {return string (*_afc )};func (_ega *PSOperand )ceiling (_fab *PSStack )error {_cgc ,_gb :=_fab .Pop ();if _gb !=nil {return _gb ;};if _ef ,_defb :=_cgc .(*PSReal );_defb {_gb =_fab .Push (MakeReal (_d .Ceil (_ef .Val )));
+}else if _cfg ,_bedb :=_cgc .(*PSInteger );_bedb {_gb =_fab .Push (MakeInteger (_cfg .Val ));}else {_gb =ErrTypeCheck ;};return _gb ;};func (_faef *PSParser )parseFunction ()(*PSProgram ,error ){_ceca ,_ :=_faef ._cdbg .ReadByte ();if _ceca !='{'{return nil ,_g .New ("\u0069\u006ev\u0061\u006c\u0069d\u0020\u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");
+};_gafa :=NewPSProgram ();for {_faef .skipSpaces ();_faef .skipComments ();_bff ,_fge :=_faef ._cdbg .Peek (2);if _fge !=nil {if _fge ==_b .EOF {break ;};return nil ,_fge ;};if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_bff ));
+};if _bff [0]=='}'{if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u0045\u004f\u0046 \u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");};_faef ._cdbg .ReadByte ();break ;}else if _bff [0]=='{'{if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u0046u\u006e\u0063\u0074\u0069\u006f\u006e!");
+};_gfee ,_abdc :=_faef .parseFunction ();if _abdc !=nil {return nil ,_abdc ;};_gafa .Append (_gfee );}else if _gg .IsDecimalDigit (_bff [0])||(_bff [0]=='-'&&_gg .IsDecimalDigit (_bff [1])){if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u002d>\u004e\u0075\u006d\u0062\u0065\u0072!");
+};_fbcd ,_dfd :=_faef .parseNumber ();if _dfd !=nil {return nil ,_dfd ;};_gafa .Append (_fbcd );}else {if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u002d>\u004fp\u0065\u0072\u0061\u006e\u0064 \u006f\u0072 \u0062\u006f\u006f\u006c\u003f");
+};_bff ,_ =_faef ._cdbg .Peek (5);_ccdg :=string (_bff );if _da .Log .IsLogLevel (_da .LogLevelTrace ){_da .Log .Trace ("\u0050\u0065\u0065k\u0020\u0073\u0074\u0072\u003a\u0020\u0025\u0073",_ccdg );};if (len (_ccdg )> 4)&&(_ccdg [:5]=="\u0066\u0061\u006cs\u0065"){_bcae ,_ecag :=_faef .parseBool ();
+if _ecag !=nil {return nil ,_ecag ;};_gafa .Append (_bcae );}else if (len (_ccdg )> 3)&&(_ccdg [:4]=="\u0074\u0072\u0075\u0065"){_gcbbf ,_fbaa :=_faef .parseBool ();if _fbaa !=nil {return nil ,_fbaa ;};_gafa .Append (_gcbbf );}else {_cedf ,_bggb :=_faef .parseOperand ();
+if _bggb !=nil {return nil ,_bggb ;};_gafa .Append (_cedf );};};};return _gafa ,nil ;};func (_dcgf *PSParser )skipComments ()error {if _ ,_ggeb :=_dcgf .skipSpaces ();_ggeb !=nil {return _ggeb ;};_fdca :=true ;for {_fcba ,_dfb :=_dcgf ._cdbg .Peek (1);
+if _dfb !=nil {_da .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_dfb .Error ());return _dfb ;};if _fdca &&_fcba [0]!='%'{return nil ;};_fdca =false ;if (_fcba [0]!='\r')&&(_fcba [0]!='\n'){_dcgf ._cdbg .ReadByte ();}else {break ;};};
+return _dcgf .skipComments ();};func (_ddf *PSParser )parseNumber ()(PSObject ,error ){_dee ,_abfe :=_gg .ParseNumber (_ddf ._cdbg );if _abfe !=nil {return nil ,_abfe ;};switch _ddbc :=_dee .(type ){case *_gg .PdfObjectFloat :return MakeReal (float64 (*_ddbc )),nil ;
+case *_gg .PdfObjectInteger :return MakeInteger (int (*_ddbc )),nil ;};return nil ,_ga .Errorf ("\u0075n\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0054",_dee );};
 
-// Pop pops an object from the top of the stack.
-func (_fce *PSStack )Pop ()(PSObject ,error ){if len (*_fce )< 1{return nil ,ErrStackUnderflow ;};_faae :=(*_fce )[len (*_fce )-1];*_fce =(*_fce )[0:len (*_fce )-1];return _faae ,nil ;};func (_dc *PSReal )DebugString ()string {return _gf .Sprintf ("\u0072e\u0061\u006c\u003a\u0025\u002e\u0035f",_dc .Val );
-};func (_gd *PSOperand )dup (_cfa *PSStack )error {_gbec ,_gfgg :=_cfa .Pop ();if _gfgg !=nil {return _gfgg ;};_gfgg =_cfa .Push (_gbec );if _gfgg !=nil {return _gfgg ;};_gfgg =_cfa .Push (_gbec .Duplicate ());return _gfgg ;};
+// PSBoolean represents a boolean value.
+type PSBoolean struct{Val bool ;};
 
-// NewPSParser returns a new instance of the PDF Postscript parser from input data.
-func NewPSParser (content []byte )*PSParser {_daa :=PSParser {};_eadf :=_cf .NewBuffer (content );_daa ._eebg =_g .NewReader (_eadf );return &_daa ;};func (_fbgb *PSOperand )ifCondition (_gaeb *PSStack )error {_bdcf ,_dacf :=_gaeb .Pop ();if _dacf !=nil {return _dacf ;
-};_dbe ,_dacf :=_gaeb .Pop ();if _dacf !=nil {return _dacf ;};_aaa ,_gafb :=_bdcf .(*PSProgram );if !_gafb {return ErrTypeCheck ;};_bbc ,_gafb :=_dbe .(*PSBoolean );if !_gafb {return ErrTypeCheck ;};if _bbc .Val {_dce :=_aaa .Exec (_gaeb );return _dce ;
-};return nil ;};
+// Execute executes the program for an input parameters `objects` and returns a slice of output objects.
+func (_aee *PSExecutor )Execute (objects []PSObject )([]PSObject ,error ){for _ ,_ee :=range objects {_c :=_aee .Stack .Push (_ee );if _c !=nil {return nil ,_c ;};};_ba :=_aee ._bb .Exec (_aee .Stack );if _ba !=nil {_da .Log .Debug ("\u0045x\u0065c\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_ba );
+return nil ,_ba ;};_eb :=[]PSObject (*_aee .Stack );_aee .Stack .Empty ();return _eb ,nil ;};
 
-// MakeOperand returns a new PSOperand object based on string `val`.
-func MakeOperand (val string )*PSOperand {_cafc :=PSOperand (val );return &_cafc };func (_gfd *PSOperand )mod (_cgeb *PSStack )error {_abf ,_adfe :=_cgeb .Pop ();if _adfe !=nil {return _adfe ;};_gee ,_adfe :=_cgeb .Pop ();if _adfe !=nil {return _adfe ;
-};_dgg ,_edec :=_abf .(*PSInteger );if !_edec {return ErrTypeCheck ;};if _dgg .Val ==0{return ErrUndefinedResult ;};_fdg ,_edec :=_gee .(*PSInteger );if !_edec {return ErrTypeCheck ;};_cedg :=_fdg .Val %_dgg .Val ;_adfe =_cgeb .Push (MakeInteger (_cedg ));
-return _adfe ;};func (_dfae *PSOperand )sin (_gccg *PSStack )error {_gbc ,_dcad :=_gccg .PopNumberAsFloat64 ();if _dcad !=nil {return _dcad ;};_bcb :=_d .Sin (_gbc *_d .Pi /180.0);_dcad =_gccg .Push (MakeReal (_bcb ));return _dcad ;};
+// MakeReal returns a new PSReal object initialized with `val`.
+func MakeReal (val float64 )*PSReal {_fgf :=PSReal {};_fgf .Val =val ;return &_fgf };func (_fdb *PSOperand )idiv (_aba *PSStack )error {_bab ,_dbdb :=_aba .Pop ();if _dbdb !=nil {return _dbdb ;};_ffag ,_dbdb :=_aba .Pop ();if _dbdb !=nil {return _dbdb ;
+};_eff ,_fccb :=_bab .(*PSInteger );if !_fccb {return ErrTypeCheck ;};if _eff .Val ==0{return ErrUndefinedResult ;};_cfgf ,_fccb :=_ffag .(*PSInteger );if !_fccb {return ErrTypeCheck ;};_eedd :=_cfgf .Val /_eff .Val ;_dbdb =_aba .Push (MakeInteger (_eedd ));
+return _dbdb ;};func (_afcb *PSOperand )ln (_egc *PSStack )error {_ccgg ,_cacg :=_egc .PopNumberAsFloat64 ();if _cacg !=nil {return _cacg ;};_ffd :=_d .Log (_ccgg );_cacg =_egc .Push (MakeReal (_ffd ));return _cacg ;};var ErrRangeCheck =_g .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");
+func (_bfff *PSParser )skipSpaces ()(int ,error ){_acbb :=0;for {_gcd ,_fea :=_bfff ._cdbg .Peek (1);if _fea !=nil {return 0,_fea ;};if _gg .IsWhiteSpace (_gcd [0]){_bfff ._cdbg .ReadByte ();_acbb ++;}else {break ;};};return _acbb ,nil ;};
+
+// Exec executes the program, typically leaving output values on the stack.
+func (_db *PSProgram )Exec (stack *PSStack )error {for _ ,_bbd :=range *_db {var _fg error ;switch _gcf :=_bbd .(type ){case *PSInteger :_aea :=_gcf ;_fg =stack .Push (_aea );case *PSReal :_deg :=_gcf ;_fg =stack .Push (_deg );case *PSBoolean :_gcfc :=_gcf ;
+_fg =stack .Push (_gcfc );case *PSProgram :_bg :=_gcf ;_fg =stack .Push (_bg );case *PSOperand :_cbc :=_gcf ;_fg =_cbc .Exec (stack );default:return ErrTypeCheck ;};if _fg !=nil {return _fg ;};};return nil ;};func (_daff *PSOperand )bitshift (_aeeg *PSStack )error {_fce ,_agfcb :=_aeeg .PopInteger ();
+if _agfcb !=nil {return _agfcb ;};_cfc ,_agfcb :=_aeeg .PopInteger ();if _agfcb !=nil {return _agfcb ;};var _df int ;if _fce >=0{_df =_cfc <<uint (_fce );}else {_df =_cfc >>uint (-_fce );};_agfcb =_aeeg .Push (MakeInteger (_df ));return _agfcb ;};
 
 // PSParser is a basic Postscript parser.
-type PSParser struct{_eebg *_g .Reader };func _dgfe (_bbddf int )int {if _bbddf < 0{return -_bbddf ;};return _bbddf ;};func (_bed *PSOperand )eq (_deg *PSStack )error {_bga ,_cefg :=_deg .Pop ();if _cefg !=nil {return _cefg ;};_gadc ,_cefg :=_deg .Pop ();
-if _cefg !=nil {return _cefg ;};_ddb ,_agd :=_bga .(*PSBoolean );_ebdd ,_ade :=_gadc .(*PSBoolean );if _agd ||_ade {var _dfa error ;if _agd &&_ade {_dfa =_deg .Push (MakeBool (_ddb .Val ==_ebdd .Val ));}else {_dfa =_deg .Push (MakeBool (false ));};return _dfa ;
-};var _eeg float64 ;var _fcc float64 ;if _bgef ,_ggb :=_bga .(*PSInteger );_ggb {_eeg =float64 (_bgef .Val );}else if _gbdc ,_dcg :=_bga .(*PSReal );_dcg {_eeg =_gbdc .Val ;}else {return ErrTypeCheck ;};if _gge ,_bfg :=_gadc .(*PSInteger );_bfg {_fcc =float64 (_gge .Val );
-}else if _cabb ,_fgab :=_gadc .(*PSReal );_fgab {_fcc =_cabb .Val ;}else {return ErrTypeCheck ;};if _d .Abs (_fcc -_eeg )< _e {_cefg =_deg .Push (MakeBool (true ));}else {_cefg =_deg .Push (MakeBool (false ));};return _cefg ;};var ErrRangeCheck =_c .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");
-func (_cce *PSOperand )exp (_gbde *PSStack )error {_ebg ,_abde :=_gbde .PopNumberAsFloat64 ();if _abde !=nil {return _abde ;};_fef ,_abde :=_gbde .PopNumberAsFloat64 ();if _abde !=nil {return _abde ;};if _d .Abs (_ebg )< 1&&_fef < 0{return ErrUndefinedResult ;
-};_fbb :=_d .Pow (_fef ,_ebg );_abde =_gbde .Push (MakeReal (_fbb ));return _abde ;};var ErrStackOverflow =_c .New ("\u0073\u0074\u0061\u0063\u006b\u0020\u006f\u0076\u0065r\u0066\u006c\u006f\u0077");func (_cgg *PSInteger )Duplicate ()PSObject {_cb :=PSInteger {};
-_cb .Val =_cgg .Val ;return &_cb };func (_gad *PSOperand )and (_agaf *PSStack )error {_ede ,_ef :=_agaf .Pop ();if _ef !=nil {return _ef ;};_baf ,_ef :=_agaf .Pop ();if _ef !=nil {return _ef ;};if _gcb ,_abc :=_ede .(*PSBoolean );_abc {_gg ,_gbd :=_baf .(*PSBoolean );
-if !_gbd {return ErrTypeCheck ;};_ef =_agaf .Push (MakeBool (_gcb .Val &&_gg .Val ));return _ef ;};if _aaf ,_add :=_ede .(*PSInteger );_add {_cggd ,_gaf :=_baf .(*PSInteger );if !_gaf {return ErrTypeCheck ;};_ef =_agaf .Push (MakeInteger (_aaf .Val &_cggd .Val ));
-return _ef ;};return ErrTypeCheck ;};
+type PSParser struct{_cdbg *_aef .Reader };func (_fbf *PSOperand )or (_ddg *PSStack )error {_dbcc ,_edb :=_ddg .Pop ();if _edb !=nil {return _edb ;};_bda ,_edb :=_ddg .Pop ();if _edb !=nil {return _edb ;};if _cce ,_fde :=_dbcc .(*PSBoolean );_fde {_dgc ,_bbec :=_bda .(*PSBoolean );
+if !_bbec {return ErrTypeCheck ;};_edb =_ddg .Push (MakeBool (_cce .Val ||_dgc .Val ));return _edb ;};if _ecb ,_bcf :=_dbcc .(*PSInteger );_bcf {_eec ,_bec :=_bda .(*PSInteger );if !_bec {return ErrTypeCheck ;};_edb =_ddg .Push (MakeInteger (_ecb .Val |_eec .Val ));
+return _edb ;};return ErrTypeCheck ;};func (_ffe *PSOperand )gt (_bca *PSStack )error {_befb ,_gfa :=_bca .PopNumberAsFloat64 ();if _gfa !=nil {return _gfa ;};_eca ,_gfa :=_bca .PopNumberAsFloat64 ();if _gfa !=nil {return _gfa ;};if _d .Abs (_eca -_befb )< _e {_gag :=_bca .Push (MakeBool (false ));
+return _gag ;}else if _eca > _befb {_dgae :=_bca .Push (MakeBool (true ));return _dgae ;}else {_ecd :=_bca .Push (MakeBool (false ));return _ecd ;};};func (_gec *PSOperand )floor (_dgf *PSStack )error {_cgcf ,_cfa :=_dgf .Pop ();if _cfa !=nil {return _cfa ;
+};if _dgge ,_bbb :=_cgcf .(*PSReal );_bbb {_cfa =_dgf .Push (MakeReal (_d .Floor (_dgge .Val )));}else if _aad ,_cdf :=_cgcf .(*PSInteger );_cdf {_cfa =_dgf .Push (MakeInteger (_aad .Val ));}else {return ErrTypeCheck ;};return _cfa ;};
 
 // NewPSExecutor returns an initialized PSExecutor for an input `program`.
-func NewPSExecutor (program *PSProgram )*PSExecutor {_ee :=&PSExecutor {};_ee .Stack =NewPSStack ();_ee ._cg =program ;return _ee ;};
+func NewPSExecutor (program *PSProgram )*PSExecutor {_gd :=&PSExecutor {};_gd .Stack =NewPSStack ();_gd ._bb =program ;return _gd ;};func (_ge *PSInteger )Duplicate ()PSObject {_fa :=PSInteger {};_fa .Val =_ge .Val ;return &_fa };func (_ebd *PSInteger )String ()string {return _ga .Sprintf ("\u0025\u0064",_ebd .Val )};
+func (_bd *PSReal )String ()string {return _ga .Sprintf ("\u0025\u002e\u0035\u0066",_bd .Val )};func (_bgg *PSOperand )copy (_dd *PSStack )error {_cbd ,_ab :=_dd .PopInteger ();if _ab !=nil {return _ab ;};if _cbd < 0{return ErrRangeCheck ;};if _cbd > len (*_dd ){return ErrRangeCheck ;
+};*_dd =append (*_dd ,(*_dd )[len (*_dd )-_cbd :]...);return nil ;};
 
-// DebugString returns a descriptive string representation of the stack - intended for debugging.
-func (_ega *PSStack )DebugString ()string {_eace :="\u005b\u0020";for _ ,_fcgf :=range *_ega {_eace +=_fcgf .DebugString ();_eace +="\u0020";};_eace +="\u005d";return _eace ;};func (_afgc *PSOperand )le (_cbg *PSStack )error {_edc ,_fbbb :=_cbg .PopNumberAsFloat64 ();
-if _fbbb !=nil {return _fbbb ;};_cfe ,_fbbb :=_cbg .PopNumberAsFloat64 ();if _fbbb !=nil {return _fbbb ;};if _d .Abs (_cfe -_edc )< _e {_dda :=_cbg .Push (MakeBool (true ));return _dda ;}else if _cfe < _edc {_ddfe :=_cbg .Push (MakeBool (true ));return _ddfe ;
-}else {_dfaf :=_cbg .Push (MakeBool (false ));return _dfaf ;};};func (_bd *PSReal )String ()string {return _gf .Sprintf ("\u0025\u002e\u0035\u0066",_bd .Val )};
+// MakeOperand returns a new PSOperand object based on string `val`.
+func MakeOperand (val string )*PSOperand {_gac :=PSOperand (val );return &_gac };func _dfg (_afe int )int {if _afe < 0{return -_afe ;};return _afe ;};func (_bef *PSOperand )dup (_egae *PSStack )error {_gfb ,_fec :=_egae .Pop ();if _fec !=nil {return _fec ;
+};_fec =_egae .Push (_gfb );if _fec !=nil {return _fec ;};_fec =_egae .Push (_gfb .Duplicate ());return _fec ;};func (_fcef *PSOperand )mul (_cab *PSStack )error {_edc ,_adc :=_cab .Pop ();if _adc !=nil {return _adc ;};_effg ,_adc :=_cab .Pop ();if _adc !=nil {return _adc ;
+};_ggee ,_afcf :=_edc .(*PSReal );_bfec ,_caa :=_edc .(*PSInteger );if !_afcf &&!_caa {return ErrTypeCheck ;};_aed ,_dcc :=_effg .(*PSReal );_fdc ,_adaa :=_effg .(*PSInteger );if !_dcc &&!_adaa {return ErrTypeCheck ;};if _caa &&_adaa {_eeg :=_bfec .Val *_fdc .Val ;
+_gfae :=_cab .Push (MakeInteger (_eeg ));return _gfae ;};var _dbga float64 ;if _afcf {_dbga =_ggee .Val ;}else {_dbga =float64 (_bfec .Val );};if _dcc {_dbga *=_aed .Val ;}else {_dbga *=float64 (_fdc .Val );};_adc =_cab .Push (MakeReal (_dbga ));return _adc ;
+};func (_af *PSReal )DebugString ()string {return _ga .Sprintf ("\u0072e\u0061\u006c\u003a\u0025\u002e\u0035f",_af .Val );};
 
-// PSObjectArrayToFloat64Array converts []PSObject into a []float64 array. Each PSObject must represent a number,
-// otherwise a ErrTypeCheck error occurs.
-func PSObjectArrayToFloat64Array (objects []PSObject )([]float64 ,error ){var _gb []float64 ;for _ ,_eb :=range objects {if _f ,_b :=_eb .(*PSInteger );_b {_gb =append (_gb ,float64 (_f .Val ));}else if _fa ,_ga :=_eb .(*PSReal );_ga {_gb =append (_gb ,_fa .Val );
-}else {return nil ,ErrTypeCheck ;};};return _gb ,nil ;};func (_gbfc *PSOperand )pop (_dde *PSStack )error {_ ,_dab :=_dde .Pop ();if _dab !=nil {return _dab ;};return nil ;};func (_ea *PSReal )Duplicate ()PSObject {_ddfg :=PSReal {};_ddfg .Val =_ea .Val ;
-return &_ddfg };func (_ge *PSBoolean )String ()string {return _gf .Sprintf ("\u0025\u0076",_ge .Val )};
+// Push pushes an object on top of the stack.
+func (_dddcf *PSStack )Push (obj PSObject )error {if len (*_dddcf )> 100{return ErrStackOverflow ;};*_dddcf =append (*_dddcf ,obj );return nil ;};
 
 // PSInteger represents an integer.
-type PSInteger struct{Val int ;};var ErrTypeCheck =_c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");func (_fgg *PSOperand )xor (_agaac *PSStack )error {_dcf ,_aef :=_agaac .Pop ();if _aef !=nil {return _aef ;
-};_ebfcf ,_aef :=_agaac .Pop ();if _aef !=nil {return _aef ;};if _fadg ,_fbef :=_dcf .(*PSBoolean );_fbef {_ffge ,_gfdf :=_ebfcf .(*PSBoolean );if !_gfdf {return ErrTypeCheck ;};_aef =_agaac .Push (MakeBool (_fadg .Val !=_ffge .Val ));return _aef ;};if _dbec ,_gffd :=_dcf .(*PSInteger );
-_gffd {_gafbb ,_gadg :=_ebfcf .(*PSInteger );if !_gadg {return ErrTypeCheck ;};_aef =_agaac .Push (MakeInteger (_dbec .Val ^_gafbb .Val ));return _aef ;};return ErrTypeCheck ;};func (_fc *PSInteger )String ()string {return _gf .Sprintf ("\u0025\u0064",_fc .Val )};
-func (_bcf *PSParser )parseFunction ()(*PSProgram ,error ){_bfa ,_ :=_bcf ._eebg .ReadByte ();if _bfa !='{'{return nil ,_c .New ("\u0069\u006ev\u0061\u006c\u0069d\u0020\u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");};_dcdd :=NewPSProgram ();for {_bcf .skipSpaces ();
-_bcf .skipComments ();_cdgg ,_gadcf :=_bcf ._eebg .Peek (2);if _gadcf !=nil {if _gadcf ==_ca .EOF {break ;};return nil ,_gadcf ;};if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_cdgg ));
-};if _cdgg [0]=='}'{if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u0045\u004f\u0046 \u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");};_bcf ._eebg .ReadByte ();break ;}else if _cdgg [0]=='{'{if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u0046u\u006e\u0063\u0074\u0069\u006f\u006e!");
-};_gde ,_cfdd :=_bcf .parseFunction ();if _cfdd !=nil {return nil ,_cfdd ;};_dcdd .Append (_gde );}else if _cfdc .IsDecimalDigit (_cdgg [0])||(_cdgg [0]=='-'&&_cfdc .IsDecimalDigit (_cdgg [1])){if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u002d>\u004e\u0075\u006d\u0062\u0065\u0072!");
-};_fefd ,_abdf :=_bcf .parseNumber ();if _abdf !=nil {return nil ,_abdf ;};_dcdd .Append (_fefd );}else {if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u002d>\u004fp\u0065\u0072\u0061\u006e\u0064 \u006f\u0072 \u0062\u006f\u006f\u006c\u003f");
-};_cdgg ,_ =_bcf ._eebg .Peek (5);_fcd :=string (_cdgg );if _cfd .Log .IsLogLevel (_cfd .LogLevelTrace ){_cfd .Log .Trace ("\u0050\u0065\u0065k\u0020\u0073\u0074\u0072\u003a\u0020\u0025\u0073",_fcd );};if (len (_fcd )> 4)&&(_fcd [:5]=="\u0066\u0061\u006cs\u0065"){_eac ,_eddb :=_bcf .parseBool ();
-if _eddb !=nil {return nil ,_eddb ;};_dcdd .Append (_eac );}else if (len (_fcd )> 3)&&(_fcd [:4]=="\u0074\u0072\u0075\u0065"){_bfb ,_ccdf :=_bcf .parseBool ();if _ccdf !=nil {return nil ,_ccdf ;};_dcdd .Append (_bfb );}else {_acde ,_egdb :=_bcf .parseOperand ();
-if _egdb !=nil {return nil ,_egdb ;};_dcdd .Append (_acde );};};};return _dcdd ,nil ;};
-
-// Parse parses the postscript and store as a program that can be executed.
-func (_ddac *PSParser )Parse ()(*PSProgram ,error ){_ddac .skipSpaces ();_faa ,_cdag :=_ddac ._eebg .Peek (2);if _cdag !=nil {return nil ,_cdag ;};if _faa [0]!='{'{return nil ,_c .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0053\u0020\u0050\u0072\u006f\u0067\u0072\u0061\u006d\u0020\u006e\u006f\u0074\u0020\u0073t\u0061\u0072\u0074\u0069\u006eg\u0020\u0077i\u0074\u0068\u0020\u007b");
-};_cgec ,_cdag :=_ddac .parseFunction ();if _cdag !=nil &&_cdag !=_ca .EOF {return nil ,_cdag ;};return _cgec ,_cdag ;};func (_dbd *PSOperand )exch (_eba *PSStack )error {_gfbf ,_age :=_eba .Pop ();if _age !=nil {return _age ;};_bab ,_age :=_eba .Pop ();
-if _age !=nil {return _age ;};_age =_eba .Push (_gfbf );if _age !=nil {return _age ;};_age =_eba .Push (_bab );return _age ;};func (_ff *PSInteger )DebugString ()string {return _gf .Sprintf ("\u0069\u006e\u0074\u003a\u0025\u0064",_ff .Val );};func (_ada *PSOperand )copy (_fe *PSStack )error {_cace ,_fff :=_fe .PopInteger ();
-if _fff !=nil {return _fff ;};if _cace < 0{return ErrRangeCheck ;};if _cace > len (*_fe ){return ErrRangeCheck ;};*_fe =append (*_fe ,(*_fe )[len (*_fe )-_cace :]...);return nil ;};func (_agf *PSOperand )Duplicate ()PSObject {_aga :=*_agf ;return &_aga };
-const _e =0.000001;func (_acd *PSOperand )lt (_fedb *PSStack )error {_edcb ,_gacb :=_fedb .PopNumberAsFloat64 ();if _gacb !=nil {return _gacb ;};_bgbe ,_gacb :=_fedb .PopNumberAsFloat64 ();if _gacb !=nil {return _gacb ;};if _d .Abs (_bgbe -_edcb )< _e {_ccb :=_fedb .Push (MakeBool (false ));
-return _ccb ;}else if _bgbe < _edcb {_ggba :=_fedb .Push (MakeBool (true ));return _ggba ;}else {_cdae :=_fedb .Push (MakeBool (false ));return _cdae ;};};func (_gfc *PSProgram )DebugString ()string {_fcf :="\u007b\u0020";for _ ,_gaa :=range *_gfc {_fcf +=_gaa .DebugString ();
-_fcf +="\u0020";};_fcf +="\u007d";return _fcf ;};
-
-// Append appends an object to the PSProgram.
-func (_fb *PSProgram )Append (obj PSObject ){*_fb =append (*_fb ,obj )};func (_dded *PSOperand )roll (_aaae *PSStack )error {_ffa ,_abfa :=_aaae .Pop ();if _abfa !=nil {return _abfa ;};_ebfc ,_abfa :=_aaae .Pop ();if _abfa !=nil {return _abfa ;};_debb ,_ggac :=_ffa .(*PSInteger );
-if !_ggac {return ErrTypeCheck ;};_bbdd ,_ggac :=_ebfc .(*PSInteger );if !_ggac {return ErrTypeCheck ;};if _bbdd .Val < 0{return ErrRangeCheck ;};if _bbdd .Val ==0||_bbdd .Val ==1{return nil ;};if _bbdd .Val > len (*_aaae ){return ErrStackUnderflow ;};
-for _aaef :=0;_aaef < _dgfe (_debb .Val );_aaef ++{var _cff []PSObject ;_cff =(*_aaae )[len (*_aaae )-(_bbdd .Val ):len (*_aaae )];if _debb .Val > 0{_gfba :=_cff [len (_cff )-1];_cff =append ([]PSObject {_gfba },_cff [0:len (_cff )-1]...);}else {_fgdd :=_cff [len (_cff )-_bbdd .Val ];
-_cff =append (_cff [1:],_fgdd );};_fdgg :=append ((*_aaae )[0:len (*_aaae )-_bbdd .Val ],_cff ...);_aaae =&_fdgg ;};return nil ;};func (_gbf *PSOperand )ln (_fcb *PSStack )error {_baae ,_afe :=_fcb .PopNumberAsFloat64 ();if _afe !=nil {return _afe ;};_bgefc :=_d .Log (_baae );
-_afe =_fcb .Push (MakeReal (_bgefc ));return _afe ;};func (_beg *PSOperand )gt (_fda *PSStack )error {_cgc ,_dgb :=_fda .PopNumberAsFloat64 ();if _dgb !=nil {return _dgb ;};_cge ,_dgb :=_fda .PopNumberAsFloat64 ();if _dgb !=nil {return _dgb ;};if _d .Abs (_cge -_cgc )< _e {_cceb :=_fda .Push (MakeBool (false ));
-return _cceb ;}else if _cge > _cgc {_dbf :=_fda .Push (MakeBool (true ));return _dbf ;}else {_gcc :=_fda .Push (MakeBool (false ));return _gcc ;};};func (_aeee *PSOperand )not (_gfa *PSStack )error {_fgd ,_dbc :=_gfa .Pop ();if _dbc !=nil {return _dbc ;
-};if _edd ,_bbcg :=_fgd .(*PSBoolean );_bbcg {_dbc =_gfa .Push (MakeBool (!_edd .Val ));return _dbc ;}else if _fabd ,_gfaa :=_fgd .(*PSInteger );_gfaa {_dbc =_gfa .Push (MakeInteger (^_fabd .Val ));return _dbc ;}else {return ErrTypeCheck ;};};
-
-// MakeInteger returns a new PSInteger object initialized with `val`.
-func MakeInteger (val int )*PSInteger {_bcfd :=PSInteger {};_bcfd .Val =val ;return &_bcfd };var ErrUndefinedResult =_c .New ("\u0075\u006e\u0064\u0065fi\u006e\u0065\u0064\u0020\u0072\u0065\u0073\u0075\u006c\u0074\u0020\u0065\u0072\u0072o\u0072");func (_fbe *PSOperand )sqrt (_acec *PSStack )error {_cafe ,_fagc :=_acec .PopNumberAsFloat64 ();
-if _fagc !=nil {return _fagc ;};if _cafe < 0{return ErrRangeCheck ;};_gede :=_d .Sqrt (_cafe );_fagc =_acec .Push (MakeReal (_gede ));return _fagc ;};
+type PSInteger struct{Val int ;};func (_aaa *PSOperand )add (_fga *PSStack )error {_fcc ,_deb :=_fga .Pop ();if _deb !=nil {return _deb ;};_agfc ,_deb :=_fga .Pop ();if _deb !=nil {return _deb ;};_dg ,_dba :=_fcc .(*PSReal );_cee ,_baed :=_fcc .(*PSInteger );
+if !_dba &&!_baed {return ErrTypeCheck ;};_ggc ,_age :=_agfc .(*PSReal );_ccg ,_eg :=_agfc .(*PSInteger );if !_age &&!_eg {return ErrTypeCheck ;};if _baed &&_eg {_ebdc :=_cee .Val +_ccg .Val ;_ad :=_fga .Push (MakeInteger (_ebdc ));return _ad ;};var _ca float64 ;
+if _dba {_ca =_dg .Val ;}else {_ca =float64 (_cee .Val );};if _age {_ca +=_ggc .Val ;}else {_ca +=float64 (_ccg .Val );};_deb =_fga .Push (MakeReal (_ca ));return _deb ;};func (_gcc *PSOperand )cos (_bde *PSStack )error {_aae ,_fd :=_bde .PopNumberAsFloat64 ();
+if _fd !=nil {return _fd ;};_gbg :=_d .Cos (_aae *_d .Pi /180.0);_fd =_bde .Push (MakeReal (_gbg ));return _fd ;};func (_ggb *PSOperand )ne (_abcd *PSStack )error {_ffc :=_ggb .eq (_abcd );if _ffc !=nil {return _ffc ;};_ffc =_ggb .not (_abcd );return _ffc ;
+};func (_acg *PSOperand )neg (_gccg *PSStack )error {_gea ,_bbgg :=_gccg .Pop ();if _bbgg !=nil {return _bbgg ;};if _degb ,_ffeg :=_gea .(*PSReal );_ffeg {_bbgg =_gccg .Push (MakeReal (-_degb .Val ));return _bbgg ;}else if _ffga ,_eef :=_gea .(*PSInteger );
+_eef {_bbgg =_gccg .Push (MakeInteger (-_ffga .Val ));return _bbgg ;}else {return ErrTypeCheck ;};};func (_gabg *PSOperand )sin (_dge *PSStack )error {_fdbcc ,_bdd :=_dge .PopNumberAsFloat64 ();if _bdd !=nil {return _bdd ;};_fdbf :=_d .Sin (_fdbcc *_d .Pi /180.0);
+_bdd =_dge .Push (MakeReal (_fdbf ));return _bdd ;};
 
 // NewPSStack returns an initialized PSStack.
-func NewPSStack ()*PSStack {return &PSStack {}};func (_cbcb *PSOperand )or (_agfg *PSStack )error {_fbae ,_ggga :=_agfg .Pop ();if _ggga !=nil {return _ggga ;};_efa ,_ggga :=_agfg .Pop ();if _ggga !=nil {return _ggga ;};if _cfg ,_fcgc :=_fbae .(*PSBoolean );
-_fcgc {_gggb ,_cbge :=_efa .(*PSBoolean );if !_cbge {return ErrTypeCheck ;};_ggga =_agfg .Push (MakeBool (_cfg .Val ||_gggb .Val ));return _ggga ;};if _aab ,_aade :=_fbae .(*PSInteger );_aade {_acg ,_efca :=_efa .(*PSInteger );if !_efca {return ErrTypeCheck ;
-};_ggga =_agfg .Push (MakeInteger (_aab .Val |_acg .Val ));return _ggga ;};return ErrTypeCheck ;};func (_begf *PSOperand )ne (_aad *PSStack )error {_aggg :=_begf .eq (_aad );if _aggg !=nil {return _aggg ;};_aggg =_begf .not (_aad );return _aggg ;};func (_fdfd *PSOperand )atan (_gfg *PSStack )error {_ac ,_efc :=_gfg .PopNumberAsFloat64 ();
-if _efc !=nil {return _efc ;};_df ,_efc :=_gfg .PopNumberAsFloat64 ();if _efc !=nil {return _efc ;};if _ac ==0{var _eeb error ;if _df < 0{_eeb =_gfg .Push (MakeReal (270));}else {_eeb =_gfg .Push (MakeReal (90));};return _eeb ;};_cfdg :=_df /_ac ;_ced :=_d .Atan (_cfdg )*180/_d .Pi ;
-_efc =_gfg .Push (MakeReal (_ced ));return _efc ;};var ErrStackUnderflow =_c .New ("\u0073t\u0061c\u006b\u0020\u0075\u006e\u0064\u0065\u0072\u0066\u006c\u006f\u0077");func (_cab *PSOperand )bitshift (_cdb *PSStack )error {_dg ,_cfb :=_cdb .PopInteger ();
-if _cfb !=nil {return _cfb ;};_eeaa ,_cfb :=_cdb .PopInteger ();if _cfb !=nil {return _cfb ;};var _ggg int ;if _dg >=0{_ggg =_eeaa <<uint (_dg );}else {_ggg =_eeaa >>uint (-_dg );};_cfb =_cdb .Push (MakeInteger (_ggg ));return _cfb ;};
+func NewPSStack ()*PSStack {return &PSStack {}};
 
 // PSStack defines a stack of PSObjects. PSObjects can be pushed on or pull from the stack.
-type PSStack []PSObject ;func (_dfe *PSParser )parseNumber ()(PSObject ,error ){_ecca ,_fgee :=_cfdc .ParseNumber (_dfe ._eebg );if _fgee !=nil {return nil ,_fgee ;};switch _dgbc :=_ecca .(type ){case *_cfdc .PdfObjectFloat :return MakeReal (float64 (*_dgbc )),nil ;
-case *_cfdc .PdfObjectInteger :return MakeInteger (int (*_dgbc )),nil ;};return nil ,_gf .Errorf ("\u0075n\u0068\u0061\u006e\u0064\u006c\u0065\u0064\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0054",_ecca );};func (_aafc *PSOperand )index (_dacfe *PSStack )error {_ecg ,_cdgb :=_dacfe .Pop ();
-if _cdgb !=nil {return _cdgb ;};_cgd ,_aea :=_ecg .(*PSInteger );if !_aea {return ErrTypeCheck ;};if _cgd .Val < 0{return ErrRangeCheck ;};if _cgd .Val > len (*_dacfe )-1{return ErrStackUnderflow ;};_gebd :=(*_dacfe )[len (*_dacfe )-1-_cgd .Val ];_cdgb =_dacfe .Push (_gebd .Duplicate ());
-return _cdgb ;};
+type PSStack []PSObject ;const _e =0.000001;func (_gcb *PSOperand )not (_gcaae *PSStack )error {_bbead ,_ebce :=_gcaae .Pop ();if _ebce !=nil {return _ebce ;};if _gda ,_bbbb :=_bbead .(*PSBoolean );_bbbb {_ebce =_gcaae .Push (MakeBool (!_gda .Val ));return _ebce ;
+}else if _dddc ,_bfc :=_bbead .(*PSInteger );_bfc {_ebce =_gcaae .Push (MakeInteger (^_dddc .Val ));return _ebce ;}else {return ErrTypeCheck ;};};func (_dedc *PSOperand )ge (_ebc *PSStack )error {_ccfa ,_gdg :=_ebc .PopNumberAsFloat64 ();if _gdg !=nil {return _gdg ;
+};_cbb ,_gdg :=_ebc .PopNumberAsFloat64 ();if _gdg !=nil {return _gdg ;};if _d .Abs (_cbb -_ccfa )< _e {_fgg :=_ebc .Push (MakeBool (true ));return _fgg ;}else if _cbb > _ccfa {_aeeb :=_ebc .Push (MakeBool (true ));return _aeeb ;}else {_aeaf :=_ebc .Push (MakeBool (false ));
+return _aeaf ;};};
+
+// PopNumberAsFloat64 pops and return the numeric value of the top of the stack as a float64.
+// Real or integer only.
+func (_fgec *PSStack )PopNumberAsFloat64 ()(float64 ,error ){_fcd ,_faefb :=_fgec .Pop ();if _faefb !=nil {return 0,_faefb ;};if _efba ,_gaea :=_fcd .(*PSReal );_gaea {return _efba .Val ,nil ;}else if _ggg ,_cfb :=_fcd .(*PSInteger );_cfb {return float64 (_ggg .Val ),nil ;
+}else {return 0,ErrTypeCheck ;};};func (_fbac *PSOperand )index (_ddcf *PSStack )error {_ggd ,_eadf :=_ddcf .Pop ();if _eadf !=nil {return _eadf ;};_efcf ,_gdgc :=_ggd .(*PSInteger );if !_gdgc {return ErrTypeCheck ;};if _efcf .Val < 0{return ErrRangeCheck ;
+};if _efcf .Val > len (*_ddcf )-1{return ErrStackUnderflow ;};_daec :=(*_ddcf )[len (*_ddcf )-1-_efcf .Val ];_eadf =_ddcf .Push (_daec .Duplicate ());return _eadf ;};var ErrUnsupportedOperand =_g .New ("\u0075\u006e\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
+func (_eab *PSOperand )roll (_fdbc *PSStack )error {_bdb ,_cdc :=_fdbc .Pop ();if _cdc !=nil {return _cdc ;};_gdf ,_cdc :=_fdbc .Pop ();if _cdc !=nil {return _cdc ;};_edga ,_eace :=_bdb .(*PSInteger );if !_eace {return ErrTypeCheck ;};_egfa ,_eace :=_gdf .(*PSInteger );
+if !_eace {return ErrTypeCheck ;};if _egfa .Val < 0{return ErrRangeCheck ;};if _egfa .Val ==0||_egfa .Val ==1{return nil ;};if _egfa .Val > len (*_fdbc ){return ErrStackUnderflow ;};for _gfc :=0;_gfc < _dfg (_edga .Val );_gfc ++{var _ccgf []PSObject ;_ccgf =(*_fdbc )[len (*_fdbc )-(_egfa .Val ):len (*_fdbc )];
+if _edga .Val > 0{_fgd :=_ccgf [len (_ccgf )-1];_ccgf =append ([]PSObject {_fgd },_ccgf [0:len (_ccgf )-1]...);}else {_gefd :=_ccgf [len (_ccgf )-_egfa .Val ];_ccgf =append (_ccgf [1:],_gefd );};_ccb :=append ((*_fdbc )[0:len (*_fdbc )-_egfa .Val ],_ccgf ...);
+_fdbc =&_ccb ;};return nil ;};func (_fcb *PSOperand )ifCondition (_efc *PSStack )error {_gff ,_fcbd :=_efc .Pop ();if _fcbd !=nil {return _fcbd ;};_abc ,_fcbd :=_efc .Pop ();if _fcbd !=nil {return _fcbd ;};_dfa ,_abf :=_gff .(*PSProgram );if !_abf {return ErrTypeCheck ;
+};_cdfc ,_abf :=_abc .(*PSBoolean );if !_abf {return ErrTypeCheck ;};if _cdfc .Val {_fbd :=_dfa .Exec (_efc );return _fbd ;};return nil ;};func (_faac *PSOperand )sub (_dbb *PSStack )error {_fcg ,_ccgff :=_dbb .Pop ();if _ccgff !=nil {return _ccgff ;};
+_fgaf ,_ccgff :=_dbb .Pop ();if _ccgff !=nil {return _ccgff ;};_eaed ,_cfdb :=_fcg .(*PSReal );_fcff ,_begd :=_fcg .(*PSInteger );if !_cfdb &&!_begd {return ErrTypeCheck ;};_dfag ,_eedc :=_fgaf .(*PSReal );_bfed ,_bfef :=_fgaf .(*PSInteger );if !_eedc &&!_bfef {return ErrTypeCheck ;
+};if _begd &&_bfef {_gbd :=_bfed .Val -_fcff .Val ;_degg :=_dbb .Push (MakeInteger (_gbd ));return _degg ;};var _gcbb float64 =0;if _eedc {_gcbb =_dfag .Val ;}else {_gcbb =float64 (_bfed .Val );};if _cfdb {_gcbb -=_eaed .Val ;}else {_gcbb -=float64 (_fcff .Val );
+};_ccgff =_dbb .Push (MakeReal (_gcbb ));return _ccgff ;};func (_effd *PSOperand )round (_afgf *PSStack )error {_egg ,_bfd :=_afgf .Pop ();if _bfd !=nil {return _bfd ;};if _afcd ,_aagf :=_egg .(*PSReal );_aagf {_bfd =_afgf .Push (MakeReal (_d .Floor (_afcd .Val +0.5)));
+}else if _defd ,_gef :=_egg .(*PSInteger );_gef {_bfd =_afgf .Push (MakeInteger (_defd .Val ));}else {return ErrTypeCheck ;};return _bfd ;};func (_cc *PSProgram )String ()string {_fba :="\u007b\u0020";for _ ,_gcg :=range *_cc {_fba +=_gcg .String ();_fba +="\u0020";
+};_fba +="\u007d";return _fba ;};
+
+// Parse parses the postscript and store as a program that can be executed.
+func (_ede *PSParser )Parse ()(*PSProgram ,error ){_ede .skipSpaces ();_cdd ,_edcb :=_ede ._cdbg .Peek (2);if _edcb !=nil {return nil ,_edcb ;};if _cdd [0]!='{'{return nil ,_g .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0053\u0020\u0050\u0072\u006f\u0067\u0072\u0061\u006d\u0020\u006e\u006f\u0074\u0020\u0073t\u0061\u0072\u0074\u0069\u006eg\u0020\u0077i\u0074\u0068\u0020\u007b");
+};_afb ,_edcb :=_ede .parseFunction ();if _edcb !=nil &&_edcb !=_b .EOF {return nil ,_edcb ;};return _afb ,_edcb ;};func (_be *PSOperand )and (_dgg *PSStack )error {_dad ,_ggef :=_dgg .Pop ();if _ggef !=nil {return _ggef ;};_fcf ,_ggef :=_dgg .Pop ();if _ggef !=nil {return _ggef ;
+};if _bgc ,_ccd :=_dad .(*PSBoolean );_ccd {_gca ,_cec :=_fcf .(*PSBoolean );if !_cec {return ErrTypeCheck ;};_ggef =_dgg .Push (MakeBool (_bgc .Val &&_gca .Val ));return _ggef ;};if _aag ,_ceb :=_dad .(*PSInteger );_ceb {_aeff ,_cbcf :=_fcf .(*PSInteger );
+if !_cbcf {return ErrTypeCheck ;};_ggef =_dgg .Push (MakeInteger (_aag .Val &_aeff .Val ));return _ggef ;};return ErrTypeCheck ;};
 
 // PSObject represents a postscript object.
 type PSObject interface{
@@ -127,85 +146,68 @@ Duplicate ()PSObject ;
 DebugString ()string ;
 
 // String returns a string representation of the PSObject.
-String ()string ;};func (_ded *PSBoolean )Duplicate ()PSObject {_cad :=PSBoolean {};_cad .Val =_ded .Val ;return &_cad };func (_be *PSProgram )Duplicate ()PSObject {_gac :=&PSProgram {};for _ ,_fba :=range *_be {_gac .Append (_fba .Duplicate ());};return _gac ;
-};
+String ()string ;};func (_eda *PSOperand )atan (_bbe *PSStack )error {_bag ,_ffa :=_bbe .PopNumberAsFloat64 ();if _ffa !=nil {return _ffa ;};_bcb ,_ffa :=_bbe .PopNumberAsFloat64 ();if _ffa !=nil {return _ffa ;};if _bag ==0{var _bba error ;if _bcb < 0{_bba =_bbe .Push (MakeReal (270));
+}else {_bba =_bbe .Push (MakeReal (90));};return _bba ;};_bed :=_bcb /_bag ;_dbd :=_d .Atan (_bed )*180/_d .Pi ;_ffa =_bbe .Push (MakeReal (_dbd ));return _ffa ;};func (_fc *PSOperand )abs (_def *PSStack )error {_dbf ,_eac :=_def .Pop ();if _eac !=nil {return _eac ;
+};if _dafe ,_gaf :=_dbf .(*PSReal );_gaf {_dca :=_dafe .Val ;if _dca < 0{_eac =_def .Push (MakeReal (-_dca ));}else {_eac =_def .Push (MakeReal (_dca ));};}else if _aa ,_ec :=_dbf .(*PSInteger );_ec {_eag :=_aa .Val ;if _eag < 0{_eac =_def .Push (MakeInteger (-_eag ));
+}else {_eac =_def .Push (MakeInteger (_eag ));};}else {return ErrTypeCheck ;};return _eac ;};
 
-// String returns a string representation of the stack.
-func (_caccf *PSStack )String ()string {_bdab :="\u005b\u0020";for _ ,_daff :=range *_caccf {_bdab +=_daff .String ();_bdab +="\u0020";};_bdab +="\u005d";return _bdab ;};func (_aafe *PSOperand )ceiling (_ecb *PSStack )error {_afg ,_gba :=_ecb .Pop ();if _gba !=nil {return _gba ;
-};if _fbg ,_db :=_afg .(*PSReal );_db {_gba =_ecb .Push (MakeReal (_d .Ceil (_fbg .Val )));}else if _bacg ,_efd :=_afg .(*PSInteger );_efd {_gba =_ecb .Push (MakeInteger (_bacg .Val ));}else {_gba =ErrTypeCheck ;};return _gba ;};
+// PSExecutor has its own execution stack and is used to executre a PS routine (program).
+type PSExecutor struct{Stack *PSStack ;_bb *PSProgram ;};func (_agf *PSOperand )Duplicate ()PSObject {_cca :=*_agf ;return &_cca };
 
-// MakeBool returns a new PSBoolean object initialized with `val`.
-func MakeBool (val bool )*PSBoolean {_adc :=PSBoolean {};_adc .Val =val ;return &_adc };
+// DebugString returns a descriptive string representation of the stack - intended for debugging.
+func (_ccgc *PSStack )DebugString ()string {_ggad :="\u005b\u0020";for _ ,_cbfb :=range *_ccgc {_ggad +=_cbfb .DebugString ();_ggad +="\u0020";};_ggad +="\u005d";return _ggad ;};
+
+// NewPSParser returns a new instance of the PDF Postscript parser from input data.
+func NewPSParser (content []byte )*PSParser {_efb :=PSParser {};_geg :=_ae .NewBuffer (content );_efb ._cdbg =_aef .NewReader (_geg );return &_efb ;};func (_ea *PSInteger )DebugString ()string {return _ga .Sprintf ("\u0069\u006e\u0074\u003a\u0025\u0064",_ea .Val );
+};func (_gdd *PSOperand )DebugString ()string {return _ga .Sprintf ("\u006fp\u003a\u0027\u0025\u0073\u0027",*_gdd );};func (_acd *PSOperand )log (_dbc *PSStack )error {_aeb ,_dbg :=_dbc .PopNumberAsFloat64 ();if _dbg !=nil {return _dbg ;};_dde :=_d .Log10 (_aeb );
+_dbg =_dbc .Push (MakeReal (_dde ));return _dbg ;};func (_febd *PSOperand )mod (_eaa *PSStack )error {_ace ,_bgcd :=_eaa .Pop ();if _bgcd !=nil {return _bgcd ;};_ggdf ,_bgcd :=_eaa .Pop ();if _bgcd !=nil {return _bgcd ;};_ada ,_dbcf :=_ace .(*PSInteger );
+if !_dbcf {return ErrTypeCheck ;};if _ada .Val ==0{return ErrUndefinedResult ;};_ddd ,_dbcf :=_ggdf .(*PSInteger );if !_dbcf {return ErrTypeCheck ;};_egf :=_ddd .Val %_ada .Val ;_bgcd =_eaa .Push (MakeInteger (_egf ));return _bgcd ;};var ErrStackUnderflow =_g .New ("\u0073t\u0061c\u006b\u0020\u0075\u006e\u0064\u0065\u0072\u0066\u006c\u006f\u0077");
+
 
 // Empty empties the stack.
-func (_fdd *PSStack )Empty (){*_fdd =[]PSObject {}};
-
-// PSBoolean represents a boolean value.
-type PSBoolean struct{Val bool ;};
-
-// PSReal represents a real number.
-type PSReal struct{Val float64 ;};func (_abbd *PSOperand )ge (_cgb *PSStack )error {_eadb ,_bgd :=_cgb .PopNumberAsFloat64 ();if _bgd !=nil {return _bgd ;};_bad ,_bgd :=_cgb .PopNumberAsFloat64 ();if _bgd !=nil {return _bgd ;};if _d .Abs (_bad -_eadb )< _e {_gaag :=_cgb .Push (MakeBool (true ));
-return _gaag ;}else if _bad > _eadb {_cde :=_cgb .Push (MakeBool (true ));return _cde ;}else {_cbce :=_cgb .Push (MakeBool (false ));return _cbce ;};};func (_efe *PSOperand )truncate (_dggc *PSStack )error {_ecgd ,_bdef :=_dggc .Pop ();if _bdef !=nil {return _bdef ;
-};if _dgge ,_acfg :=_ecgd .(*PSReal );_acfg {_aabd :=int (_dgge .Val );_bdef =_dggc .Push (MakeReal (float64 (_aabd )));}else if _gfgb ,_edg :=_ecgd .(*PSInteger );_edg {_bdef =_dggc .Push (MakeInteger (_gfgb .Val ));}else {return ErrTypeCheck ;};return _bdef ;
-};func (_faee *PSOperand )log (_beb *PSStack )error {_ege ,_efga :=_beb .PopNumberAsFloat64 ();if _efga !=nil {return _efga ;};_dga :=_d .Log10 (_ege );_efga =_beb .Push (MakeReal (_dga ));return _efga ;};
-
-// Push pushes an object on top of the stack.
-func (_acfa *PSStack )Push (obj PSObject )error {if len (*_acfa )> 100{return ErrStackOverflow ;};*_acfa =append (*_acfa ,obj );return nil ;};func (_ged *PSOperand )mul (_ebfd *PSStack )error {_fad ,_fgb :=_ebfd .Pop ();if _fgb !=nil {return _fgb ;};_dba ,_fgb :=_ebfd .Pop ();
-if _fgb !=nil {return _fgb ;};_egg ,_bafa :=_fad .(*PSReal );_dfad ,_dbdf :=_fad .(*PSInteger );if !_bafa &&!_dbdf {return ErrTypeCheck ;};_bff ,_ecbd :=_dba .(*PSReal );_egeg ,_dbea :=_dba .(*PSInteger );if !_ecbd &&!_dbea {return ErrTypeCheck ;};if _dbdf &&_dbea {_dacg :=_dfad .Val *_egeg .Val ;
-_gga :=_ebfd .Push (MakeInteger (_dacg ));return _gga ;};var _fcba float64 ;if _bafa {_fcba =_egg .Val ;}else {_fcba =float64 (_dfad .Val );};if _ecbd {_fcba *=_bff .Val ;}else {_fcba *=float64 (_egeg .Val );};_fgb =_ebfd .Push (MakeReal (_fcba ));return _fgb ;
-};func (_dac *PSOperand )cvi (_ead *PSStack )error {_cgf ,_cea :=_ead .Pop ();if _cea !=nil {return _cea ;};if _gbg ,_gffb :=_cgf .(*PSReal );_gffb {_dcc :=int (_gbg .Val );_cea =_ead .Push (MakeInteger (_dcc ));}else if _bdb ,_gae :=_cgf .(*PSInteger );
-_gae {_cacec :=_bdb .Val ;_cea =_ead .Push (MakeInteger (_cacec ));}else {return ErrTypeCheck ;};return _cea ;};
-
-// PopInteger specificially pops an integer from the top of the stack, returning the value as an int.
-func (_acecg *PSStack )PopInteger ()(int ,error ){_gdc ,_agc :=_acecg .Pop ();if _agc !=nil {return 0,_agc ;};if _bcd ,_cae :=_gdc .(*PSInteger );_cae {return _bcd .Val ,nil ;};return 0,ErrTypeCheck ;};func (_fcg *PSOperand )neg (_edf *PSStack )error {_ffgg ,_ggea :=_edf .Pop ();
-if _ggea !=nil {return _ggea ;};if _ecc ,_def :=_ffgg .(*PSReal );_def {_ggea =_edf .Push (MakeReal (-_ecc .Val ));return _ggea ;}else if _gbb ,_cfcc :=_ffgg .(*PSInteger );_cfcc {_ggea =_edf .Push (MakeInteger (-_gbb .Val ));return _ggea ;}else {return ErrTypeCheck ;
-};};func (_gbbd *PSOperand )sub (_bacgd *PSStack )error {_bfgb ,_ceda :=_bacgd .Pop ();if _ceda !=nil {return _ceda ;};_aaea ,_ceda :=_bacgd .Pop ();if _ceda !=nil {return _ceda ;};_eagc ,_abe :=_bfgb .(*PSReal );_gbefe ,_ddd :=_bfgb .(*PSInteger );if !_abe &&!_ddd {return ErrTypeCheck ;
-};_bag ,_ccd :=_aaea .(*PSReal );_cebd ,_dbbd :=_aaea .(*PSInteger );if !_ccd &&!_dbbd {return ErrTypeCheck ;};if _ddd &&_dbbd {_gccc :=_cebd .Val -_gbefe .Val ;_cefa :=_bacgd .Push (MakeInteger (_gccc ));return _cefa ;};var _bbb float64 =0;if _ccd {_bbb =_bag .Val ;
-}else {_bbb =float64 (_cebd .Val );};if _abe {_bbb -=_eagc .Val ;}else {_bbb -=float64 (_gbefe .Val );};_ceda =_bacgd .Push (MakeReal (_bbb ));return _ceda ;};func (_fg *PSOperand )String ()string {return string (*_fg )};func (_bgae *PSParser )parseOperand ()(*PSOperand ,error ){var _bda []byte ;
-for {_eagf ,_cbcbc :=_bgae ._eebg .Peek (1);if _cbcbc !=nil {if _cbcbc ==_ca .EOF {break ;};return nil ,_cbcbc ;};if _cfdc .IsDelimiter (_eagf [0]){break ;};if _cfdc .IsWhiteSpace (_eagf [0]){break ;};_cacg ,_ :=_bgae ._eebg .ReadByte ();_bda =append (_bda ,_cacg );
-};if len (_bda )==0{return nil ,_c .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064\u0020\u0028\u0065\u006d\u0070\u0074\u0079\u0029");};return MakeOperand (string (_bda )),nil ;};
-
-// PopNumberAsFloat64 pops and return the numeric value of the top of the stack as a float64.
-// Real or integer only.
-func (_bbbd *PSStack )PopNumberAsFloat64 ()(float64 ,error ){_caga ,_fggc :=_bbbd .Pop ();if _fggc !=nil {return 0,_fggc ;};if _fdef ,_ecaa :=_caga .(*PSReal );_ecaa {return _fdef .Val ,nil ;}else if _eff ,_dgf :=_caga .(*PSInteger );_dgf {return float64 (_eff .Val ),nil ;
-}else {return 0,ErrTypeCheck ;};};func (_ab *PSProgram )String ()string {_ad :="\u007b\u0020";for _ ,_aa :=range *_ab {_ad +=_aa .String ();_ad +="\u0020";};_ad +="\u007d";return _ad ;};func (_cag *PSParser )skipComments ()error {if _ ,_egfd :=_cag .skipSpaces ();
-_egfd !=nil {return _egfd ;};_gbcf :=true ;for {_bddc ,_agea :=_cag ._eebg .Peek (1);if _agea !=nil {_cfd .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_agea .Error ());return _agea ;};if _gbcf &&_bddc [0]!='%'{return nil ;};_gbcf =false ;
-if (_bddc [0]!='\r')&&(_bddc [0]!='\n'){_cag ._eebg .ReadByte ();}else {break ;};};return _cag .skipComments ();};
-
-// NewPSProgram returns an empty, initialized PSProgram.
-func NewPSProgram ()*PSProgram {return &PSProgram {}};func (_fbgf *PSParser )skipSpaces ()(int ,error ){_afgg :=0;for {_efde ,_aag :=_fbgf ._eebg .Peek (1);if _aag !=nil {return 0,_aag ;};if _cfdc .IsWhiteSpace (_efde [0]){_fbgf ._eebg .ReadByte ();_afgg ++;
-}else {break ;};};return _afgg ,nil ;};func (_bbd *PSOperand )ifelse (_gab *PSStack )error {_geb ,_fed :=_gab .Pop ();if _fed !=nil {return _fed ;};_adb ,_fed :=_gab .Pop ();if _fed !=nil {return _fed ;};_agg ,_fed :=_gab .Pop ();if _fed !=nil {return _fed ;
-};_egf ,_fab :=_geb .(*PSProgram );if !_fab {return ErrTypeCheck ;};_aaed ,_fab :=_adb .(*PSProgram );if !_fab {return ErrTypeCheck ;};_gbeb ,_fab :=_agg .(*PSBoolean );if !_fab {return ErrTypeCheck ;};if _gbeb .Val {_adg :=_aaed .Exec (_gab );return _adg ;
-};_fed =_egf .Exec (_gab );return _fed ;};func (_de *PSBoolean )DebugString ()string {return _gf .Sprintf ("\u0062o\u006f\u006c\u003a\u0025\u0076",_de .Val );};
-
-// Execute executes the program for an input parameters `objects` and returns a slice of output objects.
-func (_gff *PSExecutor )Execute (objects []PSObject )([]PSObject ,error ){for _ ,_ce :=range objects {_ceb :=_gff .Stack .Push (_ce );if _ceb !=nil {return nil ,_ceb ;};};_cfc :=_gff ._cg .Exec (_gff .Stack );if _cfc !=nil {_cfd .Log .Debug ("\u0045x\u0065c\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_cfc );
-return nil ,_cfc ;};_ddf :=[]PSObject (*_gff .Stack );_gff .Stack .Empty ();return _ddf ,nil ;};func (_egd *PSOperand )cos (_ae *PSStack )error {_ccf ,_ccfe :=_ae .PopNumberAsFloat64 ();if _ccfe !=nil {return _ccfe ;};_fgc :=_d .Cos (_ccf *_d .Pi /180.0);
-_ccfe =_ae .Push (MakeReal (_fgc ));return _ccfe ;};func (_agaa *PSOperand )idiv (_degg *PSStack )error {_dbb ,_acf :=_degg .Pop ();if _acf !=nil {return _acf ;};_bgf ,_acf :=_degg .Pop ();if _acf !=nil {return _acf ;};_cabe ,_ace :=_dbb .(*PSInteger );
-if !_ace {return ErrTypeCheck ;};if _cabe .Val ==0{return ErrUndefinedResult ;};_afge ,_ace :=_bgf .(*PSInteger );if !_ace {return ErrTypeCheck ;};_cbe :=_afge .Val /_cabe .Val ;_acf =_degg .Push (MakeInteger (_cbe ));return _acf ;};func (_cc *PSOperand )abs (_fdf *PSStack )error {_ba ,_dcd :=_fdf .Pop ();
-if _dcd !=nil {return _dcd ;};if _abd ,_cga :=_ba .(*PSReal );_cga {_gbe :=_abd .Val ;if _gbe < 0{_dcd =_fdf .Push (MakeReal (-_gbe ));}else {_dcd =_fdf .Push (MakeReal (_gbe ));};}else if _cd ,_bdc :=_ba .(*PSInteger );_bdc {_gfb :=_cd .Val ;if _gfb < 0{_dcd =_fdf .Push (MakeInteger (-_gfb ));
-}else {_dcd =_fdf .Push (MakeInteger (_gfb ));};}else {return ErrTypeCheck ;};return _dcd ;};func (_bae *PSOperand )div (_ebd *PSStack )error {_cef ,_ffdb :=_ebd .Pop ();if _ffdb !=nil {return _ffdb ;};_bde ,_ffdb :=_ebd .Pop ();if _ffdb !=nil {return _ffdb ;
-};_aed ,_abb :=_cef .(*PSReal );_bddd ,_ffg :=_cef .(*PSInteger );if !_abb &&!_ffg {return ErrTypeCheck ;};if _abb &&_aed .Val ==0{return ErrUndefinedResult ;};if _ffg &&_bddd .Val ==0{return ErrUndefinedResult ;};_efg ,_aba :=_bde .(*PSReal );_cacc ,_dgdf :=_bde .(*PSInteger );
-if !_aba &&!_dgdf {return ErrTypeCheck ;};var _bdde float64 ;if _aba {_bdde =_efg .Val ;}else {_bdde =float64 (_cacc .Val );};if _abb {_bdde /=_aed .Val ;}else {_bdde /=float64 (_bddd .Val );};_ffdb =_ebd .Push (MakeReal (_bdde ));return _ffdb ;};
-
-// MakeReal returns a new PSReal object initialized with `val`.
-func MakeReal (val float64 )*PSReal {_bbdda :=PSReal {};_bbdda .Val =val ;return &_bbdda };func (_dfec *PSParser )parseBool ()(*PSBoolean ,error ){_cfag ,_gbgf :=_dfec ._eebg .Peek (4);if _gbgf !=nil {return MakeBool (false ),_gbgf ;};if (len (_cfag )>=4)&&(string (_cfag [:4])=="\u0074\u0072\u0075\u0065"){_dfec ._eebg .Discard (4);
-return MakeBool (true ),nil ;};_cfag ,_gbgf =_dfec ._eebg .Peek (5);if _gbgf !=nil {return MakeBool (false ),_gbgf ;};if (len (_cfag )>=5)&&(string (_cfag [:5])=="\u0066\u0061\u006cs\u0065"){_dfec ._eebg .Discard (5);return MakeBool (false ),nil ;};return MakeBool (false ),_c .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");
+func (_acgd *PSStack )Empty (){*_acgd =[]PSObject {}};func (_fae *PSOperand )le (_edg *PSStack )error {_fff ,_ddb :=_edg .PopNumberAsFloat64 ();if _ddb !=nil {return _ddb ;};_cgf ,_ddb :=_edg .PopNumberAsFloat64 ();if _ddb !=nil {return _ddb ;};if _d .Abs (_cgf -_fff )< _e {_cbba :=_edg .Push (MakeBool (true ));
+return _cbba ;}else if _cgf < _fff {_eacc :=_edg .Push (MakeBool (true ));return _eacc ;}else {_egd :=_edg .Push (MakeBool (false ));return _egd ;};};func (_cecc *PSOperand )div (_bdc *PSStack )error {_gae ,_aga :=_bdc .Pop ();if _aga !=nil {return _aga ;
+};_gfg ,_aga :=_bdc .Pop ();if _aga !=nil {return _aga ;};_ded ,_ebdg :=_gae .(*PSReal );_aacc ,_gcaa :=_gae .(*PSInteger );if !_ebdg &&!_gcaa {return ErrTypeCheck ;};if _ebdg &&_ded .Val ==0{return ErrUndefinedResult ;};if _gcaa &&_aacc .Val ==0{return ErrUndefinedResult ;
+};_bedg ,_faf :=_gfg .(*PSReal );_bfe ,_dab :=_gfg .(*PSInteger );if !_faf &&!_dab {return ErrTypeCheck ;};var _fda float64 ;if _faf {_fda =_bedg .Val ;}else {_fda =float64 (_bfe .Val );};if _ebdg {_fda /=_ded .Val ;}else {_fda /=float64 (_aacc .Val );
+};_aga =_bdc .Push (MakeReal (_fda ));return _aga ;};func (_cacc *PSParser )parseBool ()(*PSBoolean ,error ){_bgf ,_ccec :=_cacc ._cdbg .Peek (4);if _ccec !=nil {return MakeBool (false ),_ccec ;};if (len (_bgf )>=4)&&(string (_bgf [:4])=="\u0074\u0072\u0075\u0065"){_cacc ._cdbg .Discard (4);
+return MakeBool (true ),nil ;};_bgf ,_ccec =_cacc ._cdbg .Peek (5);if _ccec !=nil {return MakeBool (false ),_ccec ;};if (len (_bgf )>=5)&&(string (_bgf [:5])=="\u0066\u0061\u006cs\u0065"){_cacc ._cdbg .Discard (5);return MakeBool (false ),nil ;};return MakeBool (false ),_g .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");
 };
 
-// Exec executes the program, typically leaving output values on the stack.
-func (_ebf *PSProgram )Exec (stack *PSStack )error {for _ ,_eea :=range *_ebf {var _deb error ;switch _bf :=_eea .(type ){case *PSInteger :_fbd :=_bf ;_deb =stack .Push (_fbd );case *PSReal :_cba :=_bf ;_deb =stack .Push (_cba );case *PSBoolean :_bge :=_bf ;
-_deb =stack .Push (_bge );case *PSProgram :_ed :=_bf ;_deb =stack .Push (_ed );case *PSOperand :_ag :=_bf ;_deb =_ag .Exec (stack );default:return ErrTypeCheck ;};if _deb !=nil {return _deb ;};};return nil ;};
+// PSReal represents a real number.
+type PSReal struct{Val float64 ;};func (_daf *PSProgram )DebugString ()string {_acb :="\u007b\u0020";for _ ,_cf :=range *_daf {_acb +=_cf .DebugString ();_acb +="\u0020";};_acb +="\u007d";return _acb ;};func (_cb *PSBoolean )DebugString ()string {return _ga .Sprintf ("\u0062o\u006f\u006c\u003a\u0025\u0076",_cb .Val );
+};
 
-// Exec executes the operand `op` in the state specified by `stack`.
-func (_bee *PSOperand )Exec (stack *PSStack )error {_agb :=ErrUnsupportedOperand ;switch *_bee {case "\u0061\u0062\u0073":_agb =_bee .abs (stack );case "\u0061\u0064\u0064":_agb =_bee .add (stack );case "\u0061\u006e\u0064":_agb =_bee .and (stack );case "\u0061\u0074\u0061\u006e":_agb =_bee .atan (stack );
-case "\u0062\u0069\u0074\u0073\u0068\u0069\u0066\u0074":_agb =_bee .bitshift (stack );case "\u0063e\u0069\u006c\u0069\u006e\u0067":_agb =_bee .ceiling (stack );case "\u0063\u006f\u0070\u0079":_agb =_bee .copy (stack );case "\u0063\u006f\u0073":_agb =_bee .cos (stack );
-case "\u0063\u0076\u0069":_agb =_bee .cvi (stack );case "\u0063\u0076\u0072":_agb =_bee .cvr (stack );case "\u0064\u0069\u0076":_agb =_bee .div (stack );case "\u0064\u0075\u0070":_agb =_bee .dup (stack );case "\u0065\u0071":_agb =_bee .eq (stack );case "\u0065\u0078\u0063\u0068":_agb =_bee .exch (stack );
-case "\u0065\u0078\u0070":_agb =_bee .exp (stack );case "\u0066\u006c\u006fo\u0072":_agb =_bee .floor (stack );case "\u0067\u0065":_agb =_bee .ge (stack );case "\u0067\u0074":_agb =_bee .gt (stack );case "\u0069\u0064\u0069\u0076":_agb =_bee .idiv (stack );
-case "\u0069\u0066":_agb =_bee .ifCondition (stack );case "\u0069\u0066\u0065\u006c\u0073\u0065":_agb =_bee .ifelse (stack );case "\u0069\u006e\u0064e\u0078":_agb =_bee .index (stack );case "\u006c\u0065":_agb =_bee .le (stack );case "\u006c\u006f\u0067":_agb =_bee .log (stack );
-case "\u006c\u006e":_agb =_bee .ln (stack );case "\u006c\u0074":_agb =_bee .lt (stack );case "\u006d\u006f\u0064":_agb =_bee .mod (stack );case "\u006d\u0075\u006c":_agb =_bee .mul (stack );case "\u006e\u0065":_agb =_bee .ne (stack );case "\u006e\u0065\u0067":_agb =_bee .neg (stack );
-case "\u006e\u006f\u0074":_agb =_bee .not (stack );case "\u006f\u0072":_agb =_bee .or (stack );case "\u0070\u006f\u0070":_agb =_bee .pop (stack );case "\u0072\u006f\u0075n\u0064":_agb =_bee .round (stack );case "\u0072\u006f\u006c\u006c":_agb =_bee .roll (stack );
-case "\u0073\u0069\u006e":_agb =_bee .sin (stack );case "\u0073\u0071\u0072\u0074":_agb =_bee .sqrt (stack );case "\u0073\u0075\u0062":_agb =_bee .sub (stack );case "\u0074\u0072\u0075\u006e\u0063\u0061\u0074\u0065":_agb =_bee .truncate (stack );case "\u0078\u006f\u0072":_agb =_bee .xor (stack );
-};return _agb ;};func (_ec *PSOperand )add (_adf *PSStack )error {_cda ,_eg :=_adf .Pop ();if _eg !=nil {return _eg ;};_eag ,_eg :=_adf .Pop ();if _eg !=nil {return _eg ;};_dca ,_caa :=_cda .(*PSReal );_cbc ,_gc :=_cda .(*PSInteger );if !_caa &&!_gc {return ErrTypeCheck ;
-};_bac ,_gef :=_eag .(*PSReal );_caf ,_da :=_eag .(*PSInteger );if !_gef &&!_da {return ErrTypeCheck ;};if _gc &&_da {_ebe :=_cbc .Val +_caf .Val ;_baa :=_adf .Push (MakeInteger (_ebe ));return _baa ;};var _af float64 ;if _caa {_af =_dca .Val ;}else {_af =float64 (_cbc .Val );
-};if _gef {_af +=_bac .Val ;}else {_af +=float64 (_caf .Val );};_eg =_adf .Push (MakeReal (_af ));return _eg ;};
+// Pop pops an object from the top of the stack.
+func (_fdff *PSStack )Pop ()(PSObject ,error ){if len (*_fdff )< 1{return nil ,ErrStackUnderflow ;};_bgbg :=(*_fdff )[len (*_fdff )-1];*_fdff =(*_fdff )[0:len (*_fdff )-1];return _bgbg ,nil ;};
+
+// PSOperand represents a Postscript operand (text string).
+type PSOperand string ;func (_ggf *PSBoolean )Duplicate ()PSObject {_ceg :=PSBoolean {};_ceg .Val =_ggf .Val ;return &_ceg };func (_eea *PSOperand )pop (_dbde *PSStack )error {_ ,_decg :=_dbde .Pop ();if _decg !=nil {return _decg ;};return nil ;};
+
+// MakeInteger returns a new PSInteger object initialized with `val`.
+func MakeInteger (val int )*PSInteger {_feg :=PSInteger {};_feg .Val =val ;return &_feg };
+
+// Append appends an object to the PSProgram.
+func (_gc *PSProgram )Append (obj PSObject ){*_gc =append (*_gc ,obj )};func (_bcd *PSOperand )lt (_dbge *PSStack )error {_ffee ,_ffb :=_dbge .PopNumberAsFloat64 ();if _ffb !=nil {return _ffb ;};_ddef ,_ffb :=_dbge .PopNumberAsFloat64 ();if _ffb !=nil {return _ffb ;
+};if _d .Abs (_ddef -_ffee )< _e {_ced :=_dbge .Push (MakeBool (false ));return _ced ;}else if _ddef < _ffee {_fbb :=_dbge .Push (MakeBool (true ));return _fbb ;}else {_cgag :=_dbge .Push (MakeBool (false ));return _cgag ;};};func (_cbe *PSOperand )sqrt (_bfa *PSStack )error {_aceb ,_egb :=_bfa .PopNumberAsFloat64 ();
+if _egb !=nil {return _egb ;};if _aceb < 0{return ErrRangeCheck ;};_dda :=_d .Sqrt (_aceb );_egb =_bfa .Push (MakeReal (_dda ));return _egb ;};func (_acf *PSOperand )cvi (_gfe *PSStack )error {_dcaf ,_dadd :=_gfe .Pop ();if _dadd !=nil {return _dadd ;};
+if _ged ,_bf :=_dcaf .(*PSReal );_bf {_fad :=int (_ged .Val );_dadd =_gfe .Push (MakeInteger (_fad ));}else if _ebf ,_ebfg :=_dcaf .(*PSInteger );_ebfg {_eae :=_ebf .Val ;_dadd =_gfe .Push (MakeInteger (_eae ));}else {return ErrTypeCheck ;};return _dadd ;
+};func (_ddc *PSOperand )cvr (_cbf *PSStack )error {_fdf ,_aac :=_cbf .Pop ();if _aac !=nil {return _aac ;};if _aab ,_cd :=_fdf .(*PSReal );_cd {_aac =_cbf .Push (MakeReal (_aab .Val ));}else if _cef ,_eaee :=_fdf .(*PSInteger );_eaee {_aac =_cbf .Push (MakeReal (float64 (_cef .Val )));
+}else {return ErrTypeCheck ;};return _aac ;};
+
+// String returns a string representation of the stack.
+func (_dfba *PSStack )String ()string {_ggcg :="\u005b\u0020";for _ ,_ebe :=range *_dfba {_ggcg +=_ebe .String ();_ggcg +="\u0020";};_ggcg +="\u005d";return _ggcg ;};func (_gbc *PSOperand )ifelse (_ead *PSStack )error {_fag ,_gde :=_ead .Pop ();if _gde !=nil {return _gde ;
+};_faa ,_gde :=_ead .Pop ();if _gde !=nil {return _gde ;};_bbgb ,_gde :=_ead .Pop ();if _gde !=nil {return _gde ;};_dcf ,_daffb :=_fag .(*PSProgram );if !_daffb {return ErrTypeCheck ;};_feb ,_daffb :=_faa .(*PSProgram );if !_daffb {return ErrTypeCheck ;
+};_fagc ,_daffb :=_bbgb .(*PSBoolean );if !_daffb {return ErrTypeCheck ;};if _fagc .Val {_ffg :=_feb .Exec (_ead );return _ffg ;};_gde =_dcf .Exec (_ead );return _gde ;};
+
+// PopInteger specificially pops an integer from the top of the stack, returning the value as an int.
+func (_dgd *PSStack )PopInteger ()(int ,error ){_edeg ,_dfdc :=_dgd .Pop ();if _dfdc !=nil {return 0,_dfdc ;};if _gecc ,_edag :=_edeg .(*PSInteger );_edag {return _gecc .Val ,nil ;};return 0,ErrTypeCheck ;};
+
+// MakeBool returns a new PSBoolean object initialized with `val`.
+func MakeBool (val bool )*PSBoolean {_ceef :=PSBoolean {};_ceef .Val =val ;return &_ceef };var ErrTypeCheck =_g .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");func (_ce *PSReal )Duplicate ()PSObject {_bae :=PSReal {};
+_bae .Val =_ce .Val ;return &_bae };
+
+// PSObjectArrayToFloat64Array converts []PSObject into a []float64 array. Each PSObject must represent a number,
+// otherwise a ErrTypeCheck error occurs.
+func PSObjectArrayToFloat64Array (objects []PSObject )([]float64 ,error ){var _ag []float64 ;for _ ,_f :=range objects {if _fe ,_ac :=_f .(*PSInteger );_ac {_ag =append (_ag ,float64 (_fe .Val ));}else if _de ,_fb :=_f .(*PSReal );_fb {_ag =append (_ag ,_de .Val );
+}else {return nil ,ErrTypeCheck ;};};return _ag ,nil ;};func (_cbg *PSOperand )truncate (_fcfc *PSStack )error {_dbfc ,_ebfe :=_fcfc .Pop ();if _ebfe !=nil {return _ebfe ;};if _fbc ,_gbeg :=_dbfc .(*PSReal );_gbeg {_gbf :=int (_fbc .Val );_ebfe =_fcfc .Push (MakeReal (float64 (_gbf )));
+}else if _caba ,_fada :=_dbfc .(*PSInteger );_fada {_ebfe =_fcfc .Push (MakeInteger (_caba .Val ));}else {return ErrTypeCheck ;};return _ebfe ;};func (_cg *PSBoolean )String ()string {return _ga .Sprintf ("\u0025\u0076",_cg .Val )};

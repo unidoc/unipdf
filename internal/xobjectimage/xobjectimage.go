@@ -9,4 +9,4 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package xobjectimage ;import _d "github.com/unidoc/unipdf/v5/internal/decodescope";var ToImage func (_g any ,_ga *_d .Scope )(any ,error );var New func (_e any ,_a *_d .Scope )(any ,error );
+package xobjectimage ;import _g "github.com/unidoc/unipdf/v5/internal/decodescope";var New func (_ec any ,_fe *_g .Scope )(any ,error );var ToImage func (_f any ,_ef *_g .Scope )(any ,error );

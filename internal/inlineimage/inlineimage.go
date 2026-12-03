@@ -9,4 +9,4 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package inlineimage ;import (_e "github.com/unidoc/unipdf/v5/core";_eb "github.com/unidoc/unipdf/v5/internal/decodescope";_df "github.com/unidoc/unipdf/v5/model";);var ToImage func (_g any ,_dg *_df .PdfPageResources ,_f _e .PdfObject ,_db *_eb .Scope )(*_df .Image ,error );
+package inlineimage ;import (_a "github.com/unidoc/unipdf/v5/core";_g "github.com/unidoc/unipdf/v5/internal/decodescope";_e "github.com/unidoc/unipdf/v5/model";);var ToImage func (_eb any ,_b *_e .PdfPageResources ,_dd _a .PdfObject ,_gg *_g .Scope )(*_e .Image ,error );

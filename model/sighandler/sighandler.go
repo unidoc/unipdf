@@ -16,142 +16,391 @@
 // holds for any well-formed signature, including one made with a self-signed
 // certificate. Whether the signer is trusted is decided separately by
 // model.PdfReader.ValidateSignaturesWithOpts against caller-supplied roots.
-package sighandler ;import (_ff "bytes";_dd "crypto";_b "crypto/ecdsa";_f "crypto/rand";_ea "crypto/rsa";_ga "crypto/x509";_bb "crypto/x509/pkix";_dc "encoding/asn1";_cc "encoding/hex";_e "errors";_g "fmt";_db "github.com/unidoc/pkcs7";_ed "github.com/unidoc/timestamp";
-_bc "github.com/unidoc/unipdf/v5/common";_bf "github.com/unidoc/unipdf/v5/core";_bbg "github.com/unidoc/unipdf/v5/model";_cfc "github.com/unidoc/unipdf/v5/model/internal/certchain";_ca "github.com/unidoc/unipdf/v5/model/internal/sigattr";_bg "github.com/unidoc/unipdf/v5/model/mdp";
-_bfe "github.com/unidoc/unipdf/v5/model/sigutil";_c "hash";_a "math/big";_cf "strings";_ce "time";);func (_bfeb *etsiPAdES )makeTimestampRequest (_dba []byte )(_dc .RawValue ,error ){_ggc :=_dd .SHA512 .New ();_ggc .Write (_dba );_bfg :=_ggc .Sum (nil );
-_dgc :=_ed .Request {HashAlgorithm :_dd .SHA512 ,HashedMessage :_bfg ,Certificates :true ,Extensions :nil ,ExtraExtensions :nil };var _aa *_bfe .TimestampClient ;if _bfeb .TimestampClient !=nil {_aa =_bfeb .TimestampClient ;}else {_aa =_bfe .NewTimestampClient ();
-};_dcf ,_ege :=_aa .GetEncodedToken (_bfeb ._cd ,&_dgc );if _ege !=nil {return _dc .NullRawValue ,_ege ;};return _dc .RawValue {FullBytes :_dcf },nil ;};
-
-// SetDSS sets the Document Security Store (DSS) for the signature handler.
-// The DSS contains validation-related information such as certificates, CRLs, and OCSP responses.
-func (_bbd *etsiPAdES )SetDSS (dss *_bbg .DSS ){_bbd ._ffd =dss };
-
-// InitSignature initialises the PdfSignature.
-func (_ddc *adobeX509RSASHA1 )InitSignature (sig *_bbg .PdfSignature )error {if _ddc ._aec ==nil {return _e .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
-};if _ddc ._gca ==nil &&_ddc ._ccb ==nil {return _e .New ("\u006d\u0075\u0073\u0074\u0020\u0070\u0072o\u0076\u0069\u0064e\u0020\u0065\u0069t\u0068\u0065r\u0020\u0061\u0020\u0070\u0072\u0069v\u0061te\u0020\u006b\u0065\u0079\u0020\u006f\u0072\u0020\u0061\u0020\u0073\u0069\u0067\u006e\u0069\u006e\u0067\u0020\u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");
-};_dag :=*_ddc ;sig .Handler =&_dag ;sig .Filter =_bf .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");sig .SubFilter =_bf .MakeName ("\u0061d\u0062e\u002e\u0078\u0035\u0030\u0039.\u0072\u0073a\u005f\u0073\u0068\u0061\u0031");
-sig .Cert =_bf .MakeString (string (_dag ._aec .Raw ));sig .Reference =nil ;_agg ,_gac :=_dag .NewDigest (sig );if _gac !=nil {return _gac ;};_agg .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
-return _dag .sign (sig ,_agg ,_ddc ._ccf );};
-
-// NewDigest creates a new digest.
-func (_gaa *docTimeStamp )NewDigest (sig *_bbg .PdfSignature )(_bbg .Hasher ,error ){return _ff .NewBuffer (nil ),nil ;};
-
-// NewEtsiPAdESLevelB creates a new Adobe.PPKLite ETSI.CAdES.detached Level B signature handler.
-func NewEtsiPAdESLevelB (privateKey *_ea .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate )(_bbg .SignatureHandler ,error ){return &etsiPAdES {_feb :LevelB ,_afg :certificate ,_ddf :privateKey ,_gf :caCert },nil ;};
+package sighandler ;import (_dc "bytes";_fe "crypto";_gg "crypto/ecdsa";_b "crypto/rand";_gf "crypto/rsa";_da "crypto/x509";_fa "crypto/x509/pkix";_a "encoding/asn1";_c "encoding/hex";_d "errors";_ed "fmt";_efd "github.com/unidoc/pkcs7";_ggf "github.com/unidoc/timestamp";
+_ef "github.com/unidoc/unipdf/v5/common";_dad "github.com/unidoc/unipdf/v5/core";_dd "github.com/unidoc/unipdf/v5/model";_gb "github.com/unidoc/unipdf/v5/model/internal/certchain";_de "github.com/unidoc/unipdf/v5/model/internal/sigattr";_eb "github.com/unidoc/unipdf/v5/model/mdp";
+_fag "github.com/unidoc/unipdf/v5/model/sigutil";_gc "hash";_f "math/big";_feg "slices";_e "strings";_fd "time";);func (_acaf *adobeX509RSASHA1 )getCertificates (_cgf *_dd .PdfSignature )([]*_da .Certificate ,error ){if _acaf ._agg !=nil {return []*_da .Certificate {_acaf ._agg },nil ;
+};return _cgf .GetCerts ();};func (_cab *adobeX509RSASHA1 )getCertificate (_cadc *_dd .PdfSignature )(*_da .Certificate ,error ){_gcaf ,_gcbf :=_cab .getCertificates (_cadc );if _gcbf !=nil {return nil ,_gcbf ;};return _gcaf [0],nil ;};
 
 // SetPrivateKey sets the private key for the signature handler.
-func (_bde *etsiPAdES )SetPrivateKey (privateKey _dd .PrivateKey ){_bde ._ddf =privateKey };
-
-// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
-func (_fc *DocMDPHandler )IsApplicable (sig *_bbg .PdfSignature )bool {_gc :=false ;for _ ,_bfa :=range sig .Reference .Elements (){if _eg ,_ge :=_bf .GetDict (_bfa );_ge {if _de ,_gab :=_bf .GetNameVal (_eg .Get ("\u0054r\u0061n\u0073\u0066\u006f\u0072\u006d\u004d\u0065\u0074\u0068\u006f\u0064"));
-_gab {if _de !="\u0044\u006f\u0063\u004d\u0044\u0050"{return false ;};if _cea ,_ddd :=_bf .GetDict (_eg .Get ("\u0054r\u0061n\u0073\u0066\u006f\u0072\u006d\u0050\u0061\u0072\u0061\u006d\u0073"));_ddd {_ ,_ab :=_bf .GetNumberAsInt64 (_cea .Get ("\u0050"));
-if _ab !=nil {return false ;};_gc =true ;break ;};};};};return _gc &&_fc ._bgf .IsApplicable (sig );};
-
-// SetOCSPClient sets the client for retrieving OCSP responses.
-func (_cag *etsiPAdES )SetOCSPClient (ocspClient *_bfe .OCSPClient ){_cag .OCSPClient =ocspClient };
-
-// GetCertificate returns the signing certificate for the signature handler.
-func (_ffc *etsiPAdES )GetCertificate ()*_ga .Certificate {return _ffc ._afg };
-
-// Sign sets the Contents fields.
-func (_ggg *adobePKCS7Detached )Sign (sig *_bbg .PdfSignature ,digest _bbg .Hasher )error {if _ggg ._fcf {_bbf :=_ggg ._eda ;if _bbf <=0{_bbf =_fef ;};sig .Contents =_bf .MakeHexString (string (make ([]byte ,_bbf )));return nil ;};_fda ,_ecg :=digest .(*_ff .Buffer );
-if !_ecg {return _g .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_gcb ,_baa :=_db .NewSignedData (_fda .Bytes ());if _baa !=nil {return _baa ;};if _bade :=_gcb .AddSigner (_ggg ._dbg ,_ggg ._bdd ,_db .SignerInfoConfig {});
-_bade !=nil {return _bade ;};_gcb .Detach ();_dfaeg ,_baa :=_gcb .Finish ();if _baa !=nil {return _baa ;};if len (_dfaeg )> _fef {return _bbg .ErrSignNotEnoughSpace ;};_eede :=make ([]byte ,_fef );copy (_eede ,_dfaeg );sig .Contents =_bf .MakeHexString (string (_eede ));
-return nil ;};
-
-// Sign sets the Contents fields for the PdfSignature.
-func (_gbc *etsiPAdES )Sign (sig *_bbg .PdfSignature ,digest _bbg .Hasher )error {_fdg ,_bfad :=digest .(*_ff .Buffer );if !_bfad {return _g .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_aac ,_edd :=_db .NewSignedData (_fdg .Bytes ());
-if _edd !=nil {return _edd ;};_aac .SetDigestAlgorithm (_db .OIDDigestAlgorithmSHA256 );_ced :=_db .SignerInfoConfig {};_gee :=_dd .SHA256 .New ();_gee .Write (_gbc ._afg .Raw );var _agcd struct{Seq struct{Seq struct{Value []byte ;};};};_agcd .Seq .Seq .Value =_gee .Sum (nil );
-var _caf []*_ga .Certificate ;var _afd []*_ga .Certificate ;if _gbc ._gf !=nil {_afd =[]*_ga .Certificate {_gbc ._gf };};_bff :=RevocationInfoArchival {Crl :[]_dc .RawValue {},Ocsp :[]_dc .RawValue {},OtherRevInfo :[]_dc .RawValue {}};_gge :=0;if _gbc ._dcd !=nil &&(len (_gbc ._cd )> 0||_gbc .TimestampClient !=nil ){_ba ,_ebd :=_gbc .makeTimestampRequest (([]byte )(""));
-if _ebd !=nil {return _ebd ;};_geeg ,_ebd :=_ed .Parse (_ba .FullBytes );if _ebd !=nil {return _ebd ;};_caf =append (_caf ,_geeg .Certificates ...);};if _gbc ._dcd !=nil {_eea ,_ceg :=_gbc .addDss ([]*_ga .Certificate {_gbc ._afg },_afd ,&_bff );if _ceg !=nil {return _ceg ;
-};_gge +=_eea ;if len (_caf )> 0{_eea ,_ceg =_gbc .addDss (_caf ,nil ,&_bff );if _ceg !=nil {return _ceg ;};_gge +=_eea ;};if !_gbc ._cfd {_gbc ._dcd .SetDSS (_gbc ._ffd );};};if !_gbc ._bgd {_ced .ExtraSignedAttributes =append (_ced .ExtraSignedAttributes ,_db .Attribute {Type :_db .OIDAttributeSigningCertificateV2 ,Value :_agcd });
-};if !_gbc ._gbe {_ced .ExtraSignedAttributes =append (_ced .ExtraSignedAttributes ,_db .Attribute {Type :_db .OIDAttributeAdobeRevocation ,Value :_bff });};if _egf :=_aac .AddSignerChainPAdES (_gbc ._afg ,_gbc ._ddf ,_afd ,_ced );_egf !=nil {return _egf ;
-};_aac .Detach ();if len (_gbc ._cd )> 0{_bge :=_aac .GetSignedData ().SignerInfos [0].EncryptedDigest ;_efb ,_eed :=_gbc .makeTimestampRequest (_bge );if _eed !=nil {return _eed ;};_eed =_aac .AddTimestampTokenToSigner (0,_efb .FullBytes );if _eed !=nil {return _eed ;
-};};_acd ,_edd :=_aac .Finish ();if _edd !=nil {return _edd ;};const _agcg =1024;_cac :=(len (_acd )/_agcg )+2;_eba :=_agcg *_cac +_gge ;if !_gbc ._cfd &&sig .Contents !=nil {_eba =len (sig .Contents .Bytes ());if len (_acd )> _eba {return _bbg .ErrSignNotEnoughSpace ;
-};};_be :=make ([]byte ,_eba );copy (_be ,_acd );sig .Contents =_bf .MakeHexString (string (_be ));if !_gbc ._cfd &&_gbc ._ffd !=nil {_gee =_dd .SHA1 .New ();_gee .Write (_be );_gfg :=_cf .ToUpper (_cc .EncodeToString (_gee .Sum (nil )));if _gfg !=""{_gbc ._ffd .VRI [_gfg ]=&_bbg .VRI {Cert :_gbc ._ffd .Certs ,OCSP :_gbc ._ffd .OCSPs ,CRL :_gbc ._ffd .CRLs };
-};_gbc ._dcd .SetDSS (_gbc ._ffd );};return nil ;};
-
-// GetOCSPClient returns the client for retrieving OCSP responses.
-func (_ag *etsiPAdES )GetOCSPClient ()*_bfe .OCSPClient {return _ag .OCSPClient };func _eb (_dcg ,_geg _bg .DocMDPPermission )_bg .DocMDPPermission {if _dcg ==_bg .NoRestrictions {return _geg ;};if _geg ==_bg .NoRestrictions ||_dcg < _geg {return _dcg ;
-};return _geg ;};type adobePKCS7Detached struct{_bdd _dd .PrivateKey ;_dbg *_ga .Certificate ;_fcf bool ;_eda int ;};
-
-// NewEtsiPAdESLevelLT creates a new Adobe.PPKLite ETSI.CAdES.detached Level LT signature handler.
-func NewEtsiPAdESLevelLT (privateKey *_ea .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate ,certificateTimestampServerURL string ,appender *_bbg .PdfAppender )(_bbg .SignatureHandler ,error ){_gec :=appender .Reader .DSS ;if _gec ==nil {_gec =_bbg .NewDSS ();
-};if _bgc :=_gec .GenerateHashMaps ();_bgc !=nil {return nil ,_bgc ;};return &etsiPAdES {_feb :LevelLT ,_afg :certificate ,_ddf :privateKey ,_gf :caCert ,_cd :certificateTimestampServerURL ,CertClient :_bfe .NewCertClient (),OCSPClient :_bfe .NewOCSPClient (),CRLClient :_bfe .NewCRLClient (),_dcd :appender ,_ffd :_gec },nil ;
-};
-
-// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
-func (_ddef *etsiPAdES )IsApplicable (sig *_bbg .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0045\u0054\u0053\u0049.C\u0041\u0064\u0045\u0053\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064";
-};
-
-// EtsiPAdESLevel represents the PAdES signature level.
-type EtsiPAdESLevel int ;
-
-// Validate validates PdfSignature.
-func (_cfdd *adobeX509RSASHA1 )Validate (sig *_bbg .PdfSignature ,digest _bbg .Hasher )(_bbg .SignatureValidationResult ,error ){_daf ,_dca :=_cfdd .getCertificates (sig );if _dca !=nil {return _bbg .SignatureValidationResult {},_dca ;};_cfcg :=_daf [0];
-_gfcf ,_bbc :=_cfcg .PublicKey .(*_ea .PublicKey );if !_bbc {return _bbg .SignatureValidationResult {},_g .Errorf ("\u0063\u0065\u0072t\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u0020\u006b\u0065\u0079\u0020\u0069\u0073\u0020\u0025\u0054\u002c\u0020\u0052\u0053\u0041 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064",_cfcg .PublicKey );
-};if sig .Contents ==nil {return _bbg .SignatureValidationResult {},_e .New ("\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0043o\u006e\u0074\u0065\u006e\u0074\u0073\u0020\u006e\u006f\u0074 \u0073\u0065\u0074");};_cbe :=sig .Contents .Bytes ();
-var _dafa []byte ;if _ ,_dfaf :=_dc .Unmarshal (_cbe ,&_dafa );_dfaf !=nil {return _bbg .SignatureValidationResult {},_dfaf ;};_aba ,_bbc :=digest .(_c .Hash );if !_bbc {return _bbg .SignatureValidationResult {},_e .New ("\u0068a\u0073h\u0020\u0074\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_bbeg ,_ :=_cfdd .getHashAlgorithm (sig );if _bbeg ==0{_bbeg =_bbb ;};if _abgf :=_ea .VerifyPKCS1v15 (_gfcf ,_bbeg ,_aba .Sum (nil ),_dafa );_abgf !=nil {return _bbg .SignatureValidationResult {},_abgf ;};return _bbg .SignatureValidationResult {IsSigned :true ,IsVerified :true ,Certificates :_daf },nil ;
-};
-
-// NewDigest creates a new digest.
-func (_abg *etsiPAdES )NewDigest (_ *_bbg .PdfSignature )(_bbg .Hasher ,error ){return _ff .NewBuffer (nil ),nil ;};func _eddg (_ecdb *_ea .PublicKey ,_bgec []byte )_dd .Hash {_dbab :=_ecdb .Size ();if _dbab !=len (_bgec ){return 0;};_fcd :=func (_fdac *_a .Int ,_cec *_ea .PublicKey ,_fbf *_a .Int )*_a .Int {_aee :=_a .NewInt (int64 (_cec .E ));
-_fdac .Exp (_fbf ,_aee ,_cec .N );return _fdac ;};_ada :=new (_a .Int ).SetBytes (_bgec );_cdgd :=_fcd (new (_a .Int ),_ecdb ,_ada );_bda :=_geag (_cdgd .Bytes (),_dbab );if _bda [0]!=0||_bda [1]!=1{return 0;};_cfbb :=[]struct{Hash _dd .Hash ;Prefix []byte ;
-}{{Hash :_dd .SHA1 ,Prefix :[]byte {0x30,0x21,0x30,0x09,0x06,0x05,0x2b,0x0e,0x03,0x02,0x1a,0x05,0x00,0x04,0x14}},{Hash :_dd .SHA256 ,Prefix :[]byte {0x30,0x31,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x01,0x05,0x00,0x04,0x20}},{Hash :_dd .SHA384 ,Prefix :[]byte {0x30,0x41,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x02,0x05,0x00,0x04,0x30}},{Hash :_dd .SHA512 ,Prefix :[]byte {0x30,0x51,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x03,0x05,0x00,0x04,0x40}},{Hash :_dd .RIPEMD160 ,Prefix :[]byte {0x30,0x20,0x30,0x08,0x06,0x06,0x28,0xcf,0x06,0x03,0x00,0x31,0x04,0x14}}};
-for _ ,_gggg :=range _cfbb {_gdf :=_gggg .Hash .Size ();_ggf :=len (_gggg .Prefix )+_gdf ;if _ff .Equal (_bda [_dbab -_ggf :_dbab -_gdf ],_gggg .Prefix ){return _gggg .Hash ;};};return 0;};
-
-// InitSignature initialises the PdfSignature.
-func (_ddbf *adobePKCS7Detached )InitSignature (sig *_bbg .PdfSignature )error {if !_ddbf ._fcf {if _ddbf ._dbg ==nil {return _e .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
-};if _ddbf ._bdd ==nil {return _e .New ("\u0070\u0072\u0069\u0076\u0061\u0074\u0065\u004b\u0065\u0079\u0020m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065 \u006e\u0069\u006c");};};_gfe :=*_ddbf ;sig .Handler =&_gfe ;sig .Filter =_bf .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
-sig .SubFilter =_bf .MakeName ("\u0061\u0064\u0062\u0065.p\u006b\u0063\u0073\u0037\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064");sig .Reference =nil ;_fbe ,_dfb :=_gfe .NewDigest (sig );if _dfb !=nil {return _dfb ;};_fbe .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
-return _gfe .Sign (sig ,_fbe );};
-
-// Sign sets the Contents fields for the PdfSignature.
-func (_fgae *docTimeStamp )Sign (sig *_bbg .PdfSignature ,digest _bbg .Hasher )error {_dcbe ,_cecf :=_bfe .NewTimestampRequest (digest .(*_ff .Buffer ),&_ed .RequestOptions {Hash :_fgae ._fed ,Certificates :true });if _cecf !=nil {return _cecf ;};_geaf :=_fgae ._gcd ;
-if _geaf ==nil {_geaf =_bfe .NewTimestampClient ();};_bdg ,_cecf :=_geaf .GetEncodedToken (_fgae ._dad ,_dcbe );if _cecf !=nil {return _cecf ;};if sig .Contents !=nil {_febb :=sig .Contents .Bytes ();if len (_bdg )> len (_febb ){return _bbg .ErrSignNotEnoughSpace ;
-};copy (_febb ,_bdg );_bdg =_febb ;};sig .Contents =_bf .MakeHexString (string (_bdg ));return nil ;};func (_dgf *etsiPAdES )GetCerts (chain []*_ga .Certificate )([][]byte ,error ){_aag :=make ([][]byte ,0,len (chain ));for _ ,_bdf :=range chain {_aag =append (_aag ,_bdf .Raw );
-};return _aag ,nil ;};
-
-// Sign adds a new reference to signature's references array.
-func (_ffg *DocMDPHandler )Sign (sig *_bbg .PdfSignature ,digest _bbg .Hasher )error {return _ffg ._bgf .Sign (sig ,digest );};type etsiPAdES struct{_feb EtsiPAdESLevel ;_ddf _dd .PrivateKey ;_afg *_ga .Certificate ;_cfd bool ;_gf *_ga .Certificate ;_cd string ;
-
+func (_eed *etsiPAdES )SetPrivateKey (privateKey _fe .PrivateKey ){_eed ._cf =privateKey };type etsiPAdES struct{_ceaa EtsiPAdESLevel ;_cf _fe .PrivateKey ;_ff *_da .Certificate ;_eg bool ;_bfb *_da .Certificate ;_cc string ;
 
 // TimestampClient an optional client used to connect to a timestamp server.
 //
 // If not defined then a default client would be used.
-TimestampClient *_bfe .TimestampClient ;
+TimestampClient *_fag .TimestampClient ;
 
 // CertClient is the client used to retrieve certificates.
-CertClient *_bfe .CertClient ;
+CertClient *_fag .CertClient ;
 
 // OCSPClient is the client used to retrieve OCSP validation information.
-OCSPClient *_bfe .OCSPClient ;
+OCSPClient *_fag .OCSPClient ;
 
 // CRLClient is the client used to retrieve CRL validation information.
-CRLClient *_bfe .CRLClient ;_dcd *_bbg .PdfAppender ;_ffd *_bbg .DSS ;_bgd bool ;_gbe bool ;};
+CRLClient *_fag .CRLClient ;_ga *_dd .PdfAppender ;_aa *_dd .DSS ;_gbg bool ;_dcc bool ;};func _ba (_bag *_dad .PdfObjectArray )_eb .DocMDPPermission {_cg ,_aed :=(&_dd .PdfSignature {Reference :_bag }).GetDocMDPPermission ();if !_aed {return _eb .NoChanges ;
+};return _cg ;};
+
+// NewEtsiPAdESLevelTEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level T signature handler.
+// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelT.
+func NewEtsiPAdESLevelTEcdsa (privateKey *_gg .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate ,certificateTimestampServerURL string )(_dd .SignatureHandler ,error ){return &etsiPAdES {_ceaa :LevelT ,_ff :certificate ,_cf :privateKey ,_bfb :caCert ,_cc :certificateTimestampServerURL },nil ;
+};
+
+// GetTimestampClient returns the HTTP client for timestamp requests.
+func (_ced *etsiPAdES )GetTimestampClient ()*_fag .TimestampClient {return _ced .TimestampClient };
+
+// InitSignature initialises the PdfSignature.
+func (_fega *etsiPAdES )InitSignature (sig *_dd .PdfSignature )error {if _fega ._ff ==nil {return _d .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");};if _fega ._cf ==nil {return _d .New ("p\u0072\u0069\u0076\u0061\u0074\u0065 \u006b\u0065\u0079\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
+};if _fega ._ceaa >=LevelT {if _fega ._cc ==""{return _d .New ("\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0074i\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0073e\u0072\u0076\u0065\u0072\u0020\u0055\u0052\u004c\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0066\u006f\u0072\u0020\u004c\u0065\u0076\u0065\u006c\u0020\u0054\u0020\u0026\u0020\u004c\u0054\u0020\u0073i\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0068a\u006e\u0064l\u0065\u0072");
+};if _fega .TimestampClient ==nil {if _ef .Log .IsLogLevel (_ef .LogLevelTrace ){_ef .Log .Trace ("\u0054\u0069\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0063\u006c\u0069\u0065\u006et\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u002c\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065fa\u0075\u006c\u0074\u0020\u0063\u006c\u0069\u0065\u006e\u0074");
+};_fega .TimestampClient =_fag .NewTimestampClient ();};};if _fega ._ceaa ==LevelLT {if _fega .CertClient ==nil {if _ef .Log .IsLogLevel (_ef .LogLevelTrace ){_ef .Log .Trace ("\u0063\u0065\u0072\u0074\u0020\u0063l\u0069\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u002c\u0020u\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074 \u0063l\u0069\u0065\u006e\u0074");
+};_fega .CertClient =_fag .NewCertClient ();};if _fega .OCSPClient ==nil {if _ef .Log .IsLogLevel (_ef .LogLevelTrace ){_ef .Log .Trace ("\u004f\u0043\u0053\u0050\u0020\u0063l\u0069\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u002c\u0020u\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074 \u0063l\u0069\u0065\u006e\u0074");
+};_fega .OCSPClient =_fag .NewOCSPClient ();};if _fega .CRLClient ==nil {if _ef .Log .IsLogLevel (_ef .LogLevelTrace ){_ef .Log .Trace ("\u0043\u0052\u004c\u0020\u0063\u006c\u0069\u0065n\u0074\u0020\u006eot\u0020\u0073\u0070\u0065\u0063\u0069f\u0069\u0065\u0064\u002c\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065f\u0061\u0075\u006c\u0074\u0020\u0063\u006c\u0069e\u006e\u0074");
+};_fega .CRLClient =_fag .NewCRLClient ();};if _fega ._ga ==nil {return _d .New ("\u0061\u0070\u0070\u0065\u006e\u0064\u0065r\u0020\u006d\u0075s\u0074\u0020\u006eo\u0074\u0020b\u0065\u0020\u006e\u0069\u006c\u0020f\u006fr \u004c\u0065\u0076\u0065\u006c\u0020\u004c\u0054\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072");
+};if _fega ._aa ==nil {_fba :=_fega ._ga .Reader .DSS ;if _fba ==nil {_fba =_dd .NewDSS ();};if _acc :=_fba .GenerateHashMaps ();_acc !=nil {return _acc ;};_fega ._aa =_fba ;};};_agfg :=*_fega ;sig .Handler =&_agfg ;sig .Filter =_dad .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
+sig .SubFilter =_dad .MakeName ("\u0045\u0054\u0053\u0049.C\u0041\u0064\u0045\u0053\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064");sig .Reference =nil ;_cff ,_cdg :=_agfg .NewDigest (sig );if _cdg !=nil {return _cdg ;};_ ,_cdg =_cff .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
+if _cdg !=nil {return _cdg ;};_agfg ._eg =true ;_cdg =_agfg .Sign (sig ,_cff );_agfg ._eg =false ;return _cdg ;};
+
+// SkipSigningCertificateAttribute skips adding signing certificate attribute during signing process.
+// Generally, it is not recommended, call it only in case your signature validator requires it.
+func (_dac *etsiPAdES )SkipSigningCertificateAttribute (){_dac ._gbg =true };
+
+// GetOCSPs returns the OCSP responses for the certificates in chain. Each
+// request names the certificate's issuer from chain. chainMap is not used.
+func (_fab *etsiPAdES )GetOCSPs (chain []*_da .Certificate ,chainMap map[string ]*_da .Certificate )([][]byte ,error ){if _fab .OCSPClient ==nil {_ef .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u006e\u006f\u0020\u004f\u0043\u0053P\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");
+return [][]byte {},_dd .ErrNoOcspClient ;};return _gb .OCSPs (_fab .CertClient ,_fab .OCSPClient ,chain ),nil ;};
+
+// GetCertClient returns the client for retrieving certificates.
+func (_bge *etsiPAdES )GetCertClient ()*_fag .CertClient {return _bge .CertClient };const _ceg =_fe .SHA1 ;
+
+// GetCRLClient returns the client for retrieving CRLs.
+func (_dccg *etsiPAdES )GetCRLClient ()*_fag .CRLClient {return _dccg .CRLClient };
+
+// SetCRLClient sets the client for retrieving CRLs.
+func (_agf *etsiPAdES )SetCRLClient (crlClient *_fag .CRLClient ){_agf .CRLClient =crlClient };func (_efe *etsiPAdES )addDss (_acdb ,_agb []*_da .Certificate ,_abcb *RevocationInfoArchival )(int ,error ){_fad ,_aae ,_afe :=_efe .BuildCertChain (_acdb ,_agb );
+if _afe !=nil {return 0,_afe ;};_deec ,_afe :=_efe .GetCerts (_fad );if _afe !=nil {return 0,_afe ;};var _eag ,_fef [][]byte ;_eag ,_afe =_efe .GetOCSPs (_fad ,_aae );if _afe !=nil {return 0,_afe ;};_fef ,_afe =_efe .GetCRLs (_fad );if _afe !=nil {return 0,_afe ;
+};if !_efe ._eg {_ ,_afe =_efe ._aa .AddCerts (_deec );if _afe !=nil {return 0,_afe ;};_ ,_afe =_efe ._aa .AddOCSPs (_eag );if _afe !=nil {return 0,_afe ;};_ ,_afe =_efe ._aa .AddCRLs (_fef );if _afe !=nil {return 0,_afe ;};};_gec :=0;for _ ,_acf :=range _fef {_gec +=len (_acf );
+_abcb .Crl =append (_abcb .Crl ,_a .RawValue {FullBytes :_acf });};for _ ,_bff :=range _eag {_gec +=len (_bff );_abcb .Ocsp =append (_abcb .Ocsp ,_a .RawValue {FullBytes :_bff });};return _gec ,nil ;};const (LevelB EtsiPAdESLevel =iota ;LevelT ;LevelLT ;
+);
+
+// InitSignature initialises the PdfSignature.
+func (_bafa *adobeX509RSASHA1 )InitSignature (sig *_dd .PdfSignature )error {if _bafa ._agg ==nil {return _d .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
+};if _bafa ._gbb ==nil &&_bafa ._bgec ==nil {return _d .New ("\u006d\u0075\u0073\u0074\u0020\u0070\u0072o\u0076\u0069\u0064e\u0020\u0065\u0069t\u0068\u0065r\u0020\u0061\u0020\u0070\u0072\u0069v\u0061te\u0020\u006b\u0065\u0079\u0020\u006f\u0072\u0020\u0061\u0020\u0073\u0069\u0067\u006e\u0069\u006e\u0067\u0020\u0066\u0075\u006e\u0063\u0074\u0069\u006f\u006e");
+};_cecc :=*_bafa ;sig .Handler =&_cecc ;sig .Filter =_dad .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");sig .SubFilter =_dad .MakeName ("\u0061d\u0062e\u002e\u0078\u0035\u0030\u0039.\u0072\u0073a\u005f\u0073\u0068\u0061\u0031");
+sig .Cert =_dad .MakeString (string (_cecc ._agg .Raw ));sig .Reference =nil ;_fea ,_ddb :=_cecc .NewDigest (sig );if _ddb !=nil {return _ddb ;};_fea .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
+return _cecc .sign (sig ,_fea ,_bafa ._fgc );};
+
+// BuildCertChain returns sigCerts and extraCerts without duplicates, followed
+// by the issuers downloaded through the cert client, and a map from subject
+// common name to the first chain certificate with that name.
+func (_gfec *etsiPAdES )BuildCertChain (sigCerts ,extraCerts []*_da .Certificate )([]*_da .Certificate ,map[string ]*_da .Certificate ,error ){if _gfec .CertClient ==nil {_ef .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u006e\u006f\u0020\u0043\u0065\u0072t\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");
+return nil ,nil ,_dd .ErrNoCertClient ;};_dab :=_gb .Build (_gfec .CertClient ,sigCerts ,extraCerts );if len (_dab )==0{return nil ,nil ,_dd .ErrSignNoCertificates ;};_aaf :=map[string ]*_da .Certificate {};for _ ,_aca :=range _dab {if _ ,_beg :=_aaf [_aca .Subject .CommonName ];
+!_beg {_aaf [_aca .Subject .CommonName ]=_aca ;};};return _dab ,_aaf ,nil ;};func (_feb *etsiPAdES )GetCRLs (chain []*_da .Certificate )([][]byte ,error ){_bcf :=make ([][]byte ,0,len (chain ));if _feb .CRLClient ==nil {_ef .Log .Error ("\u0045\u0052\u0052OR\u003a\u0020\u006e\u006f\u0020\u0043\u0052\u004c\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");
+return _bcf ,_dd .ErrNoCrlClient ;};for _ ,_cgd :=range chain {for _ ,_abc :=range _cgd .CRLDistributionPoints {if _feb .CertClient .IsCA (_cgd ){continue ;};_cga ,_edd :=_feb .CRLClient .MakeRequest (_abc ,_cgd );if _edd !=nil {_ef .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043R\u004c\u0020\u0072\u0065\u0071\u0075\u0065\u0073\u0074 \u0065\u0072\u0072o\u0072:\u0020\u0025\u0076",_edd );
+continue ;};_bcf =append (_bcf ,_cga );};};return _bcf ,nil ;};
+
+// DocMDPHandler describes handler for the DocMDP realization.
+type DocMDPHandler struct{_ea _dd .SignatureHandler ;Permission _eb .DocMDPPermission ;};
+
+// GetOCSPClient returns the client for retrieving OCSP responses.
+func (_aeg *etsiPAdES )GetOCSPClient ()*_fag .OCSPClient {return _aeg .OCSPClient };
+
+// Validate implementation of the SignatureHandler interface
+// This check is impossible without checking the document's content.
+// Please, use ValidateWithOpts with the PdfParser.
+func (_faf *DocMDPHandler )Validate (sig *_dd .PdfSignature ,digest _dd .Hasher )(_dd .SignatureValidationResult ,error ){return _dd .SignatureValidationResult {},_d .New ("i\u006d\u0070\u006f\u0073\u0073\u0069b\u006c\u0065\u0020\u0076\u0061\u006ci\u0064\u0061\u0074\u0069\u006f\u006e\u0020w\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0070\u0061\u0072s\u0065");
+};
+
+// NewAdobePKCS7DetachedEcdsa creates a new Adobe.PPKMS/Adobe.PPKLite adbe.pkcs7.detached signature handler.
+// Both parameters may be nil for the signature validation.
+// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewAdobePKCS7Detached.
+func NewAdobePKCS7DetachedEcdsa (privateKey *_gg .PrivateKey ,certificate *_da .Certificate )(_dd .SignatureHandler ,error ){return &adobePKCS7Detached {_ged :certificate ,_dgcg :privateKey },nil ;};type adobePKCS7Detached struct{_dgcg _fe .PrivateKey ;
+_ged *_da .Certificate ;_dgb bool ;_baf int ;};func (_gde *etsiPAdES )GetCerts (chain []*_da .Certificate )([][]byte ,error ){_ddc :=make ([][]byte ,0,len (chain ));for _ ,_acgdc :=range chain {_ddc =append (_ddc ,_acgdc .Raw );};return _ddc ,nil ;};
+
+// Validate validates PdfSignature.
+func (_fgd *adobeX509RSASHA1 )Validate (sig *_dd .PdfSignature ,digest _dd .Hasher )(_dd .SignatureValidationResult ,error ){_dcab ,_aage :=_fgd .getCertificates (sig );if _aage !=nil {return _dd .SignatureValidationResult {},_aage ;};_eccd :=_dcab [0];
+_fbcc ,_ebdg :=_eccd .PublicKey .(*_gf .PublicKey );if !_ebdg {return _dd .SignatureValidationResult {},_ed .Errorf ("\u0063\u0065\u0072t\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u0020\u006b\u0065\u0079\u0020\u0069\u0073\u0020\u0025\u0054\u002c\u0020\u0052\u0053\u0041 \u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064",_eccd .PublicKey );
+};if sig .Contents ==nil {return _dd .SignatureValidationResult {},_d .New ("\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0043o\u006e\u0074\u0065\u006e\u0074\u0073\u0020\u006e\u006f\u0074 \u0073\u0065\u0074");};_gbd :=sig .Contents .Bytes ();
+var _gfg []byte ;if _ ,_ddag :=_a .Unmarshal (_gbd ,&_gfg );_ddag !=nil {return _dd .SignatureValidationResult {},_ddag ;};_cce ,_ebdg :=digest .(_gc .Hash );if !_ebdg {return _dd .SignatureValidationResult {},_d .New ("\u0068a\u0073h\u0020\u0074\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
+};_ebb ,_ :=_fgd .getHashAlgorithm (sig );if _ebb ==0{_ebb =_ceg ;};if _bafe :=_gf .VerifyPKCS1v15 (_fbcc ,_ebb ,_cce .Sum (nil ),_gfg );_bafe !=nil {return _dd .SignatureValidationResult {},_bafe ;};return _dd .SignatureValidationResult {IsSigned :true ,IsVerified :true ,Certificates :_dcab },nil ;
+};
+
+// NewDocMDPHandler returns the new DocMDP handler with the specific DocMDP restriction level.
+// Signing writes `permission` into the certification. Validation enforces the
+// stricter of `permission` and the level stored in the signed revision of the
+// certifying signature, so mdp.NoRestrictions validates at the certified level.
+func NewDocMDPHandler (handler _dd .SignatureHandler ,permission _eb .DocMDPPermission )(_dd .SignatureHandler ,error ){return &DocMDPHandler {_ea :handler ,Permission :permission },nil ;};
 
 // SkipRevocationInfoAttribute skips adding revocation attribute during signing process.
 // Generally, it is not recommended, call it only in case your signature validator requires it.
-func (_agc *etsiPAdES )SkipRevocationInfoAttribute (){_agc ._gbe =true };
+func (_gcaa *etsiPAdES )SkipRevocationInfoAttribute (){_gcaa ._dcc =true };
+
+// SetCertClient sets the client for retrieving certificates.
+func (_ege *etsiPAdES )SetCertClient (certClient *_fag .CertClient ){_ege .CertClient =certClient };
+
+// DocTimeStampOpts defines options for configuring the timestamp handler.
+type DocTimeStampOpts struct{
+
+// SignatureSize is the estimated size of the signature contents in bytes.
+// If not provided, a default signature size of 4192 is used.
+// Signing reports the model.ErrSignNotEnoughSpace error if the timestamp
+// token is larger than the space reserved by InitSignature.
+SignatureSize int ;
+
+// Client is the timestamp client used to make the signature request.
+// If no client is provided, a default one is used.
+Client *_fag .TimestampClient ;};
+
+// NewEtsiPAdESLevelBEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level B signature handler.
+// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelB.
+func NewEtsiPAdESLevelBEcdsa (privateKey *_gg .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate )(_dd .SignatureHandler ,error ){return &etsiPAdES {_ceaa :LevelB ,_ff :certificate ,_cf :privateKey ,_bfb :caCert },nil ;};
+
+// GetDSS returns the Document Security Store (DSS) for the signature handler.
+func (_ebe *etsiPAdES )GetDSS ()*_dd .DSS {return _ebe ._aa };func _ecba (_edb *_efd .PKCS7 )[]*_da .Certificate {_afbb :=_edb .GetOnlySigner ();if _afbb ==nil {return nil ;};_eae :=make ([]*_da .Certificate ,0,len (_edb .Certificates ));_eae =append (_eae ,_afbb );
+for _ ,_bac :=range _edb .Certificates {if _bac !=_afbb {_eae =append (_eae ,_bac );};};return _eae ;};func (_eee *adobeX509RSASHA1 )sign (_aagg *_dd .PdfSignature ,_faab _dd .Hasher ,_bcc bool )error {if !_bcc {return _eee .Sign (_aagg ,_faab );};_bccf ,_efec :=_eee ._agg .PublicKey .(*_gf .PublicKey );
+if !_efec {return _ed .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0070\u0075\u0062\u006c\u0069\u0063\u0020\u006b\u0065y\u0020\u0074\u0079p\u0065:\u0020\u0025\u0054",_bccf );};_abf ,_eafd :=_a .Marshal (make ([]byte ,_bccf .Size ()));if _eafd !=nil {return _eafd ;
+};_aagg .Contents =_dad .MakeHexString (string (_abf ));return nil ;};
+
+// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
+func (_bgdg *adobeX509RSASHA1 )IsApplicable (sig *_dd .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0061d\u0062e\u002e\u0078\u0035\u0030\u0039.\u0072\u0073a\u005f\u0073\u0068\u0061\u0031";
+};
+
+// InitSignature initialization of the DocMDP signature.
+func (_fb *DocMDPHandler )InitSignature (sig *_dd .PdfSignature )error {_ag :=_fb ._ea .InitSignature (sig );if _ag !=nil {return _ag ;};sig .Handler =_fb ;if sig .Reference ==nil {sig .Reference =_dad .MakeArray ();};sig .Reference .Append (_dd .NewPdfSignatureReferenceDocMDP (_dd .NewPdfTransformParamsDocMDP (_fb .Permission )).ToPdfObject ());
+return nil ;};
+
+// GetCA returns the CA certificate for the signature handler.
+func (_dg *etsiPAdES )GetCA ()*_da .Certificate {return _dg ._bfb };func _cea (_dae ,_dcf _eb .DocMDPPermission )_eb .DocMDPPermission {if _dae ==_eb .NoRestrictions {return _dcf ;};if _dcf ==_eb .NoRestrictions ||_dae < _dcf {return _dae ;};return _dcf ;
+};
+
+// SetAppender sets the PDF appender.
+func (_bb *etsiPAdES )SetAppender (appender *_dd .PdfAppender ){_bb ._ga =appender };
+
+// NewEtsiPAdES creates a new PAdES signature handler with the specified algorithm and level.
+// The handler should be further configured using the available setter methods.
+func NewEtsiPAdES (level EtsiPAdESLevel )*etsiPAdES {return &etsiPAdES {_ceaa :level }};
+
+// NewDigest creates a new digest.
+func (_fbc *adobeX509RSASHA1 )NewDigest (sig *_dd .PdfSignature )(_dd .Hasher ,error ){if _dafbf ,_ecge :=_fbc .getHashAlgorithm (sig );_dafbf !=0&&_ecge ==nil {return _dafbf .New (),nil ;};return _ceg .New (),nil ;};
+
+// Sign adds a new reference to signature's references array.
+func (_daf *DocMDPHandler )Sign (sig *_dd .PdfSignature ,digest _dd .Hasher )error {return _daf ._ea .Sign (sig ,digest );};func _eaf (_abd *_dad .PdfObjectArray ,_faa _dad .PdfObject )*_dad .PdfObjectDictionary {_be :=make (map[int64 ]struct{});_gca :=_feg .Clone (_abd .Elements ());
+_feg .Reverse (_gca );for len (_gca )> 0{_edf :=_gca [len (_gca )-1];_gca =_gca [:len (_gca )-1];if _ca ,_cad :=_dad .GetIndirect (_edf );_cad {if _ ,_bf :=_be [_ca .ObjectNumber ];_bf {continue ;};_be [_ca .ObjectNumber ]=struct{}{};};_fg ,_daa :=_dad .GetDict (_edf );
+if !_daa {continue ;};if _afg ,_bg :=_dad .GetDict (_fg .Get ("\u0056"));_bg &&_dad .EqualObjects (_afg .Get ("\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"),_faa ){return _afg ;};if _fdg ,_gdc :=_dad .GetArray (_fg .Get ("\u004b\u0069\u0064\u0073"));
+_gdc {for _dee :=len (_fdg .Elements ())-1;_dee >=0;_dee --{_gca =append (_gca ,_fdg .Get (_dee ));};};};return nil ;};
+
+// Sign sets the Contents fields for the PdfSignature.
+func (_gcff *docTimeStamp )Sign (sig *_dd .PdfSignature ,digest _dd .Hasher )error {_afeb ,_bagg :=_fag .NewTimestampRequest (digest .(*_dc .Buffer ),&_ggf .RequestOptions {Hash :_gcff ._ddbg ,Certificates :true });if _bagg !=nil {return _bagg ;};_bbfe :=_gcff ._dbbb ;
+if _bbfe ==nil {_bbfe =_fag .NewTimestampClient ();};_bdac ,_bagg :=_bbfe .GetEncodedToken (_gcff ._accg ,_afeb );if _bagg !=nil {return _bagg ;};if sig .Contents !=nil {_ceca :=sig .Contents .Bytes ();if len (_bdac )> len (_ceca ){return _dd .ErrSignNotEnoughSpace ;
+};copy (_ceca ,_bdac );_bdac =_ceca ;};sig .Contents =_dad .MakeHexString (string (_bdac ));return nil ;};
+
+// InitSignature initialises the PdfSignature.
+func (_bgd *adobePKCS7Detached )InitSignature (sig *_dd .PdfSignature )error {if !_bgd ._dgb {if _bgd ._ged ==nil {return _d .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
+};if _bgd ._dgcg ==nil {return _d .New ("\u0070\u0072\u0069\u0076\u0061\u0074\u0065\u004b\u0065\u0079\u0020m\u0075\u0073\u0074\u0020\u006e\u006f\u0074\u0020\u0062\u0065 \u006e\u0069\u006c");};};_bgaa :=*_bgd ;sig .Handler =&_bgaa ;sig .Filter =_dad .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
+sig .SubFilter =_dad .MakeName ("\u0061\u0064\u0062\u0065.p\u006b\u0063\u0073\u0037\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064");sig .Reference =nil ;_ecg ,_efdd :=_bgaa .NewDigest (sig );if _efdd !=nil {return _efdd ;};_ecg .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
+return _bgaa .Sign (sig ,_ecg );};func _ffe (_aab _a .ObjectIdentifier )(_fe .Hash ,error ){switch {case _aab .Equal (_efd .OIDDigestAlgorithmSHA1 ),_aab .Equal (_efd .OIDDigestAlgorithmECDSASHA1 ),_aab .Equal (_efd .OIDDigestAlgorithmDSA ),_aab .Equal (_efd .OIDDigestAlgorithmDSASHA1 ),_aab .Equal (_efd .OIDEncryptionAlgorithmRSA ):return _fe .SHA1 ,nil ;
+case _aab .Equal (_efd .OIDDigestAlgorithmSHA256 ),_aab .Equal (_efd .OIDDigestAlgorithmECDSASHA256 ):return _fe .SHA256 ,nil ;case _aab .Equal (_efd .OIDDigestAlgorithmSHA384 ),_aab .Equal (_efd .OIDDigestAlgorithmECDSASHA384 ):return _fe .SHA384 ,nil ;
+case _aab .Equal (_efd .OIDDigestAlgorithmSHA512 ),_aab .Equal (_efd .OIDDigestAlgorithmECDSASHA512 ):return _fe .SHA512 ,nil ;};return _fe .Hash (0),_efd .ErrUnsupportedAlgorithm ;};
+
+// NewDigest creates a new digest.
+func (_gee *adobePKCS7Detached )NewDigest (sig *_dd .PdfSignature )(_dd .Hasher ,error ){return _dc .NewBuffer (nil ),nil ;};
+
+// NewEtsiPAdESLevelLT creates a new Adobe.PPKLite ETSI.CAdES.detached Level LT signature handler.
+func NewEtsiPAdESLevelLT (privateKey *_gf .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate ,certificateTimestampServerURL string ,appender *_dd .PdfAppender )(_dd .SignatureHandler ,error ){_ggd :=appender .Reader .DSS ;if _ggd ==nil {_ggd =_dd .NewDSS ();
+};if _ad :=_ggd .GenerateHashMaps ();_ad !=nil {return nil ,_ad ;};return &etsiPAdES {_ceaa :LevelLT ,_ff :certificate ,_cf :privateKey ,_bfb :caCert ,_cc :certificateTimestampServerURL ,CertClient :_fag .NewCertClient (),OCSPClient :_fag .NewOCSPClient (),CRLClient :_fag .NewCRLClient (),_ga :appender ,_aa :_ggd },nil ;
+};
+
+// NewEtsiPAdESLevelB creates a new Adobe.PPKLite ETSI.CAdES.detached Level B signature handler.
+func NewEtsiPAdESLevelB (privateKey *_gf .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate )(_dd .SignatureHandler ,error ){return &etsiPAdES {_ceaa :LevelB ,_ff :certificate ,_cf :privateKey ,_bfb :caCert },nil ;};
+
+// ValidateWithOpts validates a PDF signature by checking PdfReader or PdfParser by the DiffPolicy
+// params describes parameters for the DocMDP checks.
+func (_gfa *DocMDPHandler )ValidateWithOpts (sig *_dd .PdfSignature ,digest _dd .Hasher ,params _dd .SignatureHandlerDocMDPParams )(_dd .SignatureValidationResult ,error ){_fda ,_gcf :=_gfa ._ea .Validate (sig ,digest );if _gcf !=nil {return _fda ,_gcf ;
+};_af :=params .Parser ;if _af ==nil {return _dd .SignatureValidationResult {},_d .New ("p\u0061r\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027t\u0020\u0062\u0065\u0020nu\u006c\u006c");};if !_fda .IsVerified {return _fda ,nil ;};_cd :=params .DiffPolicy ;
+if _cd ==nil {_cd =_eb .NewDefaultDiffPolicy ();};for _ebd :=0;_ebd <=_af .GetRevisionNumber ();_ebd ++{_gba ,_ac :=_af .GetRevision (_ebd );if _ac !=nil {return _dd .SignatureValidationResult {},_ac ;};_dce :=_gba .GetTrailer ();if _dce ==nil {return _dd .SignatureValidationResult {},_d .New ("\u0075\u006e\u0064\u0065f\u0069\u006e\u0065\u0064\u0020\u0074\u0068\u0065\u0020\u0074r\u0061i\u006c\u0065\u0072\u0020\u006f\u0062\u006ae\u0063\u0074");
+};_gfe ,_fc :=_dad .GetDict (_dce .Get ("\u0052\u006f\u006f\u0074"));if !_fc {return _dd .SignatureValidationResult {},_d .New ("\u0075n\u0064\u0065\u0066\u0069n\u0065\u0064\u0020\u0074\u0068e\u0020r\u006fo\u0074\u0020\u006f\u0062\u006a\u0065\u0063t");
+};_ab ,_fc :=_dad .GetDict (_gfe .Get ("\u0041\u0063\u0072\u006f\u0046\u006f\u0072\u006d"));if !_fc {continue ;};_bc ,_fc :=_dad .GetArray (_ab .Get ("\u0046\u0069\u0065\u006c\u0064\u0073"));if !_fc {continue ;};_efb :=_eaf (_bc ,sig .Contents );if _efb ==nil {continue ;
+};_acd ,_ :=_dad .GetArray (_efb .Get ("\u0052e\u0066\u0065\u0072\u0065\u006e\u0063e"));_fda .DiffResults ,_ac =_cd .ReviewFile (_gba ,_af ,&_eb .MDPParameters {DocMDPLevel :_cea (_gfa .Permission ,_ba (_acd ))});if _ac !=nil {return _dd .SignatureValidationResult {},_ac ;
+};_fda .IsVerified =_fda .DiffResults .IsPermitted ();return _fda ,nil ;};return _dd .SignatureValidationResult {},_d .New ("\u0064\u006f\u006e\u0027\u0074\u0020\u0066o\u0075\u006e\u0064 \u0074\u0068\u0069\u0073 \u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e\u0073");
+};type adobeX509RSASHA1 struct{_gbb *_gf .PrivateKey ;_agg *_da .Certificate ;_bgec SignFunc ;_fgc bool ;_cec _fe .Hash ;};
+
+// Sign sets the Contents fields.
+func (_gac *adobePKCS7Detached )Sign (sig *_dd .PdfSignature ,digest _dd .Hasher )error {if _gac ._dgb {_bbg :=_gac ._baf ;if _bbg <=0{_bbg =_dabb ;};sig .Contents =_dad .MakeHexString (string (make ([]byte ,_bbg )));return nil ;};_bec ,_gdedd :=digest .(*_dc .Buffer );
+if !_gdedd {return _ed .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_bafc ,_eff :=_efd .NewSignedData (_bec .Bytes ());if _eff !=nil {return _eff ;};if _cac :=_bafc .AddSigner (_gac ._ged ,_gac ._dgcg ,_efd .SignerInfoConfig {});
+_cac !=nil {return _cac ;};_bafc .Detach ();_bbga ,_eff :=_bafc .Finish ();if _eff !=nil {return _eff ;};if len (_bbga )> _dabb {return _dd .ErrSignNotEnoughSpace ;};_aef :=make ([]byte ,_dabb );copy (_aef ,_bbga );sig .Contents =_dad .MakeHexString (string (_aef ));
+return nil ;};
+
+// EtsiPAdESLevel represents the PAdES signature level.
+type EtsiPAdESLevel int ;
+
+// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
+func (_fgbf *docTimeStamp )IsApplicable (sig *_dd .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0045\u0054\u0053I\u002e\u0052\u0046\u0043\u0033\u0031\u0036\u0031";
+};
+
+// NewAdobePKCS7Detached creates a new Adobe.PPKMS/Adobe.PPKLite adbe.pkcs7.detached signature handler.
+// Both parameters may be nil for the signature validation, which checks
+// integrity only; see model.PdfReader.ValidateSignaturesWithOpts for trust.
+func NewAdobePKCS7Detached (privateKey *_gf .PrivateKey ,certificate *_da .Certificate )(_dd .SignatureHandler ,error ){return &adobePKCS7Detached {_ged :certificate ,_dgcg :privateKey },nil ;};
+
+// SetTimestampServerURL sets the URL of the timestamp server.
+func (_cae *etsiPAdES )SetTimestampServerURL (timestampServerURL string ){_cae ._cc =timestampServerURL ;};
+
+// Sign sets the Contents fields for the PdfSignature.
+func (_gbab *adobeX509RSASHA1 )Sign (sig *_dd .PdfSignature ,digest _dd .Hasher )error {var _egce []byte ;var _daed error ;if _gbab ._bgec !=nil {_egce ,_daed =_gbab ._bgec (sig ,digest );if _daed !=nil {return _daed ;};}else {_dbf ,_ecbc :=digest .(_gc .Hash );
+if !_ecbc {return _d .New ("\u0068a\u0073h\u0020\u0074\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");};_efeb :=_ceg ;if _gbab ._cec !=0{_efeb =_gbab ._cec ;};_egce ,_daed =_gf .SignPKCS1v15 (_b .Reader ,_gbab ._gbb ,_efeb ,_dbf .Sum (nil ));if _daed !=nil {return _daed ;
+};};_egce ,_daed =_a .Marshal (_egce );if _daed !=nil {return _daed ;};sig .Contents =_dad .MakeHexString (string (_egce ));return nil ;};
+
+// SetOCSPClient sets the client for retrieving OCSP responses.
+func (_bgg *etsiPAdES )SetOCSPClient (ocspClient *_fag .OCSPClient ){_bgg .OCSPClient =ocspClient };
 
 // SetTimestampClient sets the HTTP client for timestamp requests.
-func (_gfc *etsiPAdES )SetTimestampClient (timestampClient *_bfe .TimestampClient ){_gfc .TimestampClient =timestampClient ;};
+func (_ceaf *etsiPAdES )SetTimestampClient (timestampClient *_fag .TimestampClient ){_ceaf .TimestampClient =timestampClient ;};
 
-// SetCRLClient sets the client for retrieving CRLs.
-func (_gega *etsiPAdES )SetCRLClient (crlClient *_bfe .CRLClient ){_gega .CRLClient =crlClient };
+// NewAdobeX509RSASHA1CustomWithOpts creates a new Adobe.PPKMS/Adobe.PPKLite
+// adbe.x509.rsa_sha1 signature handler with a custom signing function. The
+// handler is configured based on the provided options. If no options are
+// provided, default options will be used. Both the certificate and the sign
+// function can be nil for the signature validation.
+func NewAdobeX509RSASHA1CustomWithOpts (certificate *_da .Certificate ,signFunc SignFunc ,opts *AdobeX509RSASHA1Opts )(_dd .SignatureHandler ,error ){if opts ==nil {opts =&AdobeX509RSASHA1Opts {};};return &adobeX509RSASHA1 {_agg :certificate ,_bgec :signFunc ,_fgc :opts .EstimateSize ,_cec :opts .Algorithm },nil ;
+};
 
-// GetCertClient returns the client for retrieving certificates.
-func (_ead *etsiPAdES )GetCertClient ()*_bfe .CertClient {return _ead .CertClient };
+// NewAdobeX509RSASHA1 creates a new Adobe.PPKMS/Adobe.PPKLite
+// adbe.x509.rsa_sha1 signature handler. Both the private key and the
+// certificate can be nil for the signature validation, which checks integrity
+// only; see model.PdfReader.ValidateSignaturesWithOpts for trust.
+func NewAdobeX509RSASHA1 (privateKey *_gf .PrivateKey ,certificate *_da .Certificate )(_dd .SignatureHandler ,error ){return &adobeX509RSASHA1 {_agg :certificate ,_gbb :privateKey },nil ;};
+
+// GetPrivateKey returns the private key for the signature handler.
+func (_bae *etsiPAdES )GetPrivateKey ()_fe .PrivateKey {return _bae ._cf };
+
+// Validate validates PdfSignature.
+func (_bfa *docTimeStamp )Validate (sig *_dd .PdfSignature ,digest _dd .Hasher )(_dd .SignatureValidationResult ,error ){_cgaa :=sig .Contents .Bytes ();_eeb ,_ade :=_efd .Parse (_cgaa );if _ade !=nil {return _dd .SignatureValidationResult {},_ade ;};if _ade =_eeb .Verify ();
+_ade !=nil {return _dd .SignatureValidationResult {},_ade ;};_fedc :=_ecba (_eeb );var _bfge timestampInfo ;_ ,_ade =_a .Unmarshal (_eeb .Content ,&_bfge );if _ade !=nil {return _dd .SignatureValidationResult {},_ade ;};_dgbd ,_ade :=_ffe (_bfge .MessageImprint .HashAlgorithm .Algorithm );
+if _ade !=nil {return _dd .SignatureValidationResult {},_ade ;};_eggdf :=_dgbd .New ();_aagef ,_eaa :=digest .(*_dc .Buffer );if !_eaa {return _dd .SignatureValidationResult {},_ed .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");
+};_eggdf .Write (_aagef .Bytes ());_bggf :=_eggdf .Sum (nil );_ebc :=_dd .SignatureValidationResult {IsSigned :true ,IsVerified :_dc .Equal (_bggf ,_bfge .MessageImprint .HashedMessage ),GeneralizedTime :_bfge .GeneralizedTime ,Certificates :_fedc };return _ebc ,nil ;
+};
+
+// NewDigest creates a new digest.
+func (_cbc *etsiPAdES )NewDigest (_ *_dd .PdfSignature )(_dd .Hasher ,error ){return _dc .NewBuffer (nil ),nil ;};
+
+// NewDigest creates a new digest.
+func (_ec *DocMDPHandler )NewDigest (sig *_dd .PdfSignature )(_dd .Hasher ,error ){return _ec ._ea .NewDigest (sig );};
+
+// RevocationInfoArchival is OIDAttributeAdobeRevocation attribute.
+type RevocationInfoArchival =_de .RevocationInfoArchival ;
+
+// InitSignature initialises the PdfSignature.
+func (_fabe *docTimeStamp )InitSignature (sig *_dd .PdfSignature )error {sig .Type =_dad .MakeName ("\u0044\u006f\u0063T\u0069\u006d\u0065\u0053\u0074\u0061\u006d\u0070");sig .Filter =_dad .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
+sig .SubFilter =_dad .MakeName ("\u0045\u0054\u0053I\u002e\u0052\u0046\u0043\u0033\u0031\u0036\u0031");sig .Reference =nil ;if _fabe ._gab <=0{_febc ,_dccd :=_fabe .NewDigest (sig );if _dccd !=nil {return _dccd ;};_febc .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
+sig .Contents =nil ;if _dccd =_fabe .Sign (sig ,_febc );_dccd !=nil {return _dccd ;};_fabe ._gab =len (sig .Contents .Bytes ())+128;};sig .Contents =_dad .MakeHexString (string (make ([]byte ,_fabe ._gab )));_cdfa :=*_fabe ;sig .Handler =&_cdfa ;return nil ;
+};func (_fegg *etsiPAdES )makeTimestampRequest (_dafb []byte )(_a .RawValue ,error ){_ge :=_fe .SHA512 .New ();_ge .Write (_dafb );_eggd :=_ge .Sum (nil );_bbf :=_ggf .Request {HashAlgorithm :_fe .SHA512 ,HashedMessage :_eggd ,Certificates :true ,Extensions :nil ,ExtraExtensions :nil };
+var _aec *_fag .TimestampClient ;if _fegg .TimestampClient !=nil {_aec =_fegg .TimestampClient ;}else {_aec =_fag .NewTimestampClient ();};_fae ,_acg :=_aec .GetEncodedToken (_fegg ._cc ,&_bbf );if _acg !=nil {return _a .NullRawValue ,_acg ;};return _a .RawValue {FullBytes :_fae },nil ;
+};
 
 // NewEmptyAdobePKCS7Detached creates a new Adobe.PPKMS/Adobe.PPKLite adbe.pkcs7.detached
 // signature handler. The generated signature is empty and of size signatureLen.
 // The signatureLen parameter can be 0 for the signature validation.
-func NewEmptyAdobePKCS7Detached (signatureLen int )(_bbg .SignatureHandler ,error ){return &adobePKCS7Detached {_fcf :true ,_eda :signatureLen },nil ;};
+func NewEmptyAdobePKCS7Detached (signatureLen int )(_dd .SignatureHandler ,error ){return &adobePKCS7Detached {_dgb :true ,_baf :signatureLen },nil ;};
+
+// NewDocTimeStampWithOpts returns a new DocTimeStamp configured using the
+// specified options. If no options are provided, default options will be used.
+// Both the timestamp server URL and the hash algorithm can be empty for the
+// signature validation.
+// The following hash algorithms are supported:
+// crypto.SHA1, crypto.SHA256, crypto.SHA384, crypto.SHA512.
+func NewDocTimeStampWithOpts (timestampServerURL string ,hashAlgorithm _fe .Hash ,opts *DocTimeStampOpts )(_dd .SignatureHandler ,error ){if opts ==nil {opts =&DocTimeStampOpts {};};if opts .SignatureSize <=0{opts .SignatureSize =4192;};return &docTimeStamp {_accg :timestampServerURL ,_ddbg :hashAlgorithm ,_gab :opts .SignatureSize ,_dbbb :opts .Client },nil ;
+};func _ace (_cecg *_gf .PublicKey ,_bdd []byte )_fe .Hash {_gfc :=_cecg .Size ();if _gfc !=len (_bdd ){return 0;};_bdc :=func (_efc *_f .Int ,_efdc *_gf .PublicKey ,_cdc *_f .Int )*_f .Int {_gef :=_f .NewInt (int64 (_efdc .E ));_efc .Exp (_cdc ,_gef ,_efdc .N );
+return _efc ;};_badb :=new (_f .Int ).SetBytes (_bdd );_gdb :=_bdc (new (_f .Int ),_cecg ,_badb );_dcfd :=_gcfa (_gdb .Bytes (),_gfc );if _dcfd [0]!=0||_dcfd [1]!=1{return 0;};_bagc :=[]struct{Hash _fe .Hash ;Prefix []byte ;}{{Hash :_fe .SHA1 ,Prefix :[]byte {0x30,0x21,0x30,0x09,0x06,0x05,0x2b,0x0e,0x03,0x02,0x1a,0x05,0x00,0x04,0x14}},{Hash :_fe .SHA256 ,Prefix :[]byte {0x30,0x31,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x01,0x05,0x00,0x04,0x20}},{Hash :_fe .SHA384 ,Prefix :[]byte {0x30,0x41,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x02,0x05,0x00,0x04,0x30}},{Hash :_fe .SHA512 ,Prefix :[]byte {0x30,0x51,0x30,0x0d,0x06,0x09,0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x03,0x05,0x00,0x04,0x40}},{Hash :_fe .RIPEMD160 ,Prefix :[]byte {0x30,0x20,0x30,0x08,0x06,0x06,0x28,0xcf,0x06,0x03,0x00,0x31,0x04,0x14}}};
+for _ ,_bbca :=range _bagc {_bdb :=_bbca .Hash .Size ();_dafd :=len (_bbca .Prefix )+_bdb ;if _dc .Equal (_dcfd [_gfc -_dafd :_gfc -_bdb ],_bbca .Prefix ){return _bbca .Hash ;};};return 0;};func (_abca *docTimeStamp )getCertificate (_bda *_dd .PdfSignature )(*_da .Certificate ,error ){_geab ,_fcc :=_bda .GetCerts ();
+if _fcc !=nil {return nil ,_fcc ;};return _geab [0],nil ;};
+
+// Sign sets the Contents fields for the PdfSignature.
+func (_bad *etsiPAdES )Sign (sig *_dd .PdfSignature ,digest _dd .Hasher )error {_gga ,_faea :=digest .(*_dc .Buffer );if !_faea {return _ed .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_fff ,_aad :=_efd .NewSignedData (_gga .Bytes ());
+if _aad !=nil {return _aad ;};_fff .SetDigestAlgorithm (_efd .OIDDigestAlgorithmSHA256 );_caf :=_efd .SignerInfoConfig {};_bbc :=_fe .SHA256 .New ();_bbc .Write (_bad ._ff .Raw );var _bga struct{Seq struct{Seq struct{Value []byte ;};};};_bga .Seq .Seq .Value =_bbc .Sum (nil );
+var _adg []*_da .Certificate ;var _ada []*_da .Certificate ;if _bad ._bfb !=nil {_ada =[]*_da .Certificate {_bad ._bfb };};_bd :=RevocationInfoArchival {Crl :[]_a .RawValue {},Ocsp :[]_a .RawValue {},OtherRevInfo :[]_a .RawValue {}};_gaf :=0;if _bad ._ga !=nil &&(len (_bad ._cc )> 0||_bad .TimestampClient !=nil ){_ggc ,_ecd :=_bad .makeTimestampRequest (([]byte )(""));
+if _ecd !=nil {return _ecd ;};_afbg ,_ecd :=_ggf .Parse (_ggc .FullBytes );if _ecd !=nil {return _ecd ;};_adg =append (_adg ,_afbg .Certificates ...);};if _bad ._ga !=nil {_eafe ,_cdf :=_bad .addDss ([]*_da .Certificate {_bad ._ff },_ada ,&_bd );if _cdf !=nil {return _cdf ;
+};_gaf +=_eafe ;if len (_adg )> 0{_eafe ,_cdf =_bad .addDss (_adg ,nil ,&_bd );if _cdf !=nil {return _cdf ;};_gaf +=_eafe ;};if !_bad ._eg {_bad ._ga .SetDSS (_bad ._aa );};};if !_bad ._gbg {_caf .ExtraSignedAttributes =append (_caf .ExtraSignedAttributes ,_efd .Attribute {Type :_efd .OIDAttributeSigningCertificateV2 ,Value :_bga });
+};if !_bad ._dcc {_caf .ExtraSignedAttributes =append (_caf .ExtraSignedAttributes ,_efd .Attribute {Type :_efd .OIDAttributeAdobeRevocation ,Value :_bd });};if _bfg :=_fff .AddSignerChainPAdES (_bad ._ff ,_bad ._cf ,_ada ,_caf );_bfg !=nil {return _bfg ;
+};_fff .Detach ();if len (_bad ._cc )> 0{_ceag :=_fff .GetSignedData ().SignerInfos [0].EncryptedDigest ;_fed ,_fcg :=_bad .makeTimestampRequest (_ceag );if _fcg !=nil {return _fcg ;};_fcg =_fff .AddTimestampTokenToSigner (0,_fed .FullBytes );if _fcg !=nil {return _fcg ;
+};};_dda ,_aad :=_fff .Finish ();if _aad !=nil {return _aad ;};const _dgca =1024;_bde :=(len (_dda )/_dgca )+2;_ecb :=_dgca *_bde +_gaf ;if !_bad ._eg &&sig .Contents !=nil {_ecb =len (sig .Contents .Bytes ());if len (_dda )> _ecb {return _dd .ErrSignNotEnoughSpace ;
+};};_bcb :=make ([]byte ,_ecb );copy (_bcb ,_dda );sig .Contents =_dad .MakeHexString (string (_bcb ));if !_bad ._eg &&_bad ._aa !=nil {_bbc =_fe .SHA1 .New ();_bbc .Write (_bcb );_gfed :=_e .ToUpper (_c .EncodeToString (_bbc .Sum (nil )));if _gfed !=""{_bad ._aa .VRI [_gfed ]=&_dd .VRI {Cert :_bad ._aa .Certs ,OCSP :_bad ._aa .OCSPs ,CRL :_bad ._aa .CRLs };
+};_bad ._ga .SetDSS (_bad ._aa );};return nil ;};
+
+// Validate validates PdfSignature.
+func (_fdgf *etsiPAdES )Validate (sig *_dd .PdfSignature ,digest _dd .Hasher )(_dd .SignatureValidationResult ,error ){_gaa :=sig .Contents .Bytes ();_db ,_bab :=_efd .Parse (_gaa );if _bab !=nil {return _dd .SignatureValidationResult {},_bab ;};_dec ,_fgb :=digest .(*_dc .Buffer );
+if !_fgb {return _dd .SignatureValidationResult {},_ed .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_db .Content =_dec .Bytes ();if _bab =_db .Verify ();_bab !=nil {return _dd .SignatureValidationResult {},_bab ;
+};_gecd :=_ecba (_db );_ecc :=false ;_aff :=false ;var _fdf _fd .Time ;for _ ,_fdgd :=range _db .Signers {_fdd :=_fdgd .EncryptedDigest ;var _gdf RevocationInfoArchival ;_bab =_db .UnmarshalSignedAttribute (_efd .OIDAttributeAdobeRevocation ,&_gdf );if _bab ==nil {if len (_gdf .Crl )> 0{_aff =true ;
+};if len (_gdf .Ocsp )> 0{_ecc =true ;};};for _ ,_fedd :=range _fdgd .UnauthenticatedAttributes {if _fedd .Type .Equal (_efd .OIDAttributeTimeStampToken ){_gcd ,_abb :=_ggf .Parse (_fedd .Value .Bytes );if _abb !=nil {return _dd .SignatureValidationResult {},_abb ;
+};_fdf =_gcd .Time ;_bea :=_gcd .HashAlgorithm .New ();_bea .Write (_fdd );if !_dc .Equal (_bea .Sum (nil ),_gcd .HashedMessage ){return _dd .SignatureValidationResult {},_d .New ("\u0068\u0061\u0073\u0068\u0020i\u006e\u0020\u0074\u0069\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0069s\u0020\u0064\u0069\u0066\u0066\u0065\u0072\u0065\u006e\u0074\u0020\u0066\u0072\u006f\u006d\u0020\u0070\u006b\u0063\u0073\u0037");
+};break ;};};};_cba :=_dd .SignatureValidationResult {IsSigned :true ,IsVerified :true ,IsCrlFound :_aff ,IsOcspFound :_ecc ,GeneralizedTime :_fdf ,Certificates :_gecd };return _cba ,nil ;};
+
+// SetDSS sets the Document Security Store (DSS) for the signature handler.
+// The DSS contains validation-related information such as certificates, CRLs, and OCSP responses.
+func (_egg *etsiPAdES )SetDSS (dss *_dd .DSS ){_egg ._aa =dss };func (_dca *adobeX509RSASHA1 )getHashAlgorithm (_cacd *_dd .PdfSignature )(_fe .Hash ,error ){_dbd ,_dbe :=_dca .getCertificate (_cacd );if _dbe !=nil {if _dca ._cec !=0{return _dca ._cec ,nil ;
+};return _ceg ,_dbe ;};if _eggf ,_cgc :=_dbd .PublicKey .(*_gf .PublicKey );_cgc &&_cacd .Contents !=nil {_dabbc :=_cacd .Contents .Bytes ();var _aag []byte ;if _ ,_gea :=_a .Unmarshal (_dabbc ,&_aag );_gea ==nil {_ffa :=_ace (_eggf ,_aag );if _ffa > 0{return _ffa ,nil ;
+};};};if _dca ._cec !=0{return _dca ._cec ,nil ;};return _ceg ,nil ;};
+
+// NewAdobeX509RSASHA1Custom creates a new Adobe.PPKMS/Adobe.PPKLite
+// adbe.x509.rsa_sha1 signature handler with a custom signing function. Both the
+// certificate and the sign function can be nil for the signature validation.
+// A certificate given here is used as the verification key in place of the
+// one embedded in the document; it does not make the signature trusted (see
+// model.PdfReader.ValidateSignaturesWithOpts).
+// NOTE: the handler will do a mock Sign when initializing the signature in
+// order to estimate the signature size. Use NewAdobeX509RSASHA1CustomWithOpts
+// for configuring the handler to estimate the signature size.
+func NewAdobeX509RSASHA1Custom (certificate *_da .Certificate ,signFunc SignFunc )(_dd .SignatureHandler ,error ){return &adobeX509RSASHA1 {_agg :certificate ,_bgec :signFunc },nil ;};
+
+// NewDocTimeStamp creates a new DocTimeStamp signature handler.
+// Both the timestamp server URL and the hash algorithm can be empty for the
+// signature validation.
+// The following hash algorithms are supported:
+// crypto.SHA1, crypto.SHA256, crypto.SHA384, crypto.SHA512.
+// NOTE: the handler will do a mock Sign when initializing the signature
+// in order to estimate the signature size, and reserves that size plus 128
+// bytes. A longer token fails with model.ErrSignNotEnoughSpace. Use
+// NewDocTimeStampWithOpts for providing the signature size.
+func NewDocTimeStamp (timestampServerURL string ,hashAlgorithm _fe .Hash )(_dd .SignatureHandler ,error ){return &docTimeStamp {_accg :timestampServerURL ,_ddbg :hashAlgorithm },nil ;};type timestampInfo struct{Version int ;Policy _a .RawValue ;MessageImprint struct{HashAlgorithm _fa .AlgorithmIdentifier ;
+HashedMessage []byte ;};SerialNumber _a .RawValue ;GeneralizedTime _fd .Time ;};type docTimeStamp struct{_accg string ;_ddbg _fe .Hash ;_gab int ;_dbbb *_fag .TimestampClient ;};
+
+// GetAppender returns the PDF appender.
+func (_cb *etsiPAdES )GetAppender ()*_dd .PdfAppender {return _cb ._ga };
 
 // IsApplicable returns true if the signature handler is applicable for the PdfSignature.
-func (_fgb *docTimeStamp )IsApplicable (sig *_bbg .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0045\u0054\u0053I\u002e\u0052\u0046\u0043\u0033\u0031\u0036\u0031";
+// A signature is a certification when one of its references is a DocMDP
+// reference, whatever other references, such as FieldMDP or UR3, it holds.
+func (_ce *DocMDPHandler )IsApplicable (sig *_dd .PdfSignature )bool {_ ,_ae :=sig .GetDocMDPPermission ();return _ae &&_ce ._ea .IsApplicable (sig );};
+
+// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
+func (_egc *etsiPAdES )IsApplicable (sig *_dd .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0045\u0054\u0053\u0049.C\u0041\u0064\u0045\u0053\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064";
 };
+
+// IsApplicable returns true if the signature handler is applicable for the PdfSignature
+func (_cfc *adobePKCS7Detached )IsApplicable (sig *_dd .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0061\u0064\u0062\u0065.p\u006b\u0063\u0073\u0037\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064";
+};
+
+// NewEtsiPAdESLevelLTEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level LT signature handler.
+// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelLT.
+func NewEtsiPAdESLevelLTEcdsa (privateKey *_gg .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate ,certificateTimestampServerURL string ,appender *_dd .PdfAppender )(_dd .SignatureHandler ,error ){_ggb :=appender .Reader .DSS ;if _ggb ==nil {_ggb =_dd .NewDSS ();
+};if _bfe :=_ggb .GenerateHashMaps ();_bfe !=nil {return nil ,_bfe ;};return &etsiPAdES {_ceaa :LevelLT ,_ff :certificate ,_cf :privateKey ,_bfb :caCert ,_cc :certificateTimestampServerURL ,CertClient :_fag .NewCertClient (),OCSPClient :_fag .NewOCSPClient (),CRLClient :_fag .NewCRLClient (),_ga :appender ,_aa :_ggb },nil ;
+};func _gcfa (_dbb []byte ,_gcg int )(_bffc []byte ){_eea :=len (_dbb );if _eea > _gcg {_eea =_gcg ;};_bffc =make ([]byte ,_gcg );copy (_bffc [len (_bffc )-_eea :],_dbb );return ;};
+
+// NewEtsiPAdESLevelT creates a new Adobe.PPKLite ETSI.CAdES.detached Level T signature handler.
+func NewEtsiPAdESLevelT (privateKey *_gf .PrivateKey ,certificate *_da .Certificate ,caCert *_da .Certificate ,certificateTimestampServerURL string )(_dd .SignatureHandler ,error ){return &etsiPAdES {_ceaa :LevelT ,_ff :certificate ,_cf :privateKey ,_bfb :caCert ,_cc :certificateTimestampServerURL },nil ;
+};
+
+// NewDigest creates a new digest.
+func (_gaad *docTimeStamp )NewDigest (sig *_dd .PdfSignature )(_dd .Hasher ,error ){return _dc .NewBuffer (nil ),nil ;};
+
+// SignFunc represents a custom signing function. The function should return
+// the computed signature.
+type SignFunc func (_fgbc *_dd .PdfSignature ,_eaed _dd .Hasher )([]byte ,error );const _dabb =8192;
+
+// SetCertificate sets the signing certificate for the signature handler.
+func (_deee *etsiPAdES )SetCertificate (certificate *_da .Certificate ){_deee ._ff =certificate };
+
+// Validate validates PdfSignature.
+func (_fcd *adobePKCS7Detached )Validate (sig *_dd .PdfSignature ,digest _dd .Hasher )(_dd .SignatureValidationResult ,error ){_efa :=sig .Contents .Bytes ();_gfb ,_fdc :=_efd .Parse (_efa );if _fdc !=nil {return _dd .SignatureValidationResult {},_fdc ;
+};_cgb ,_fcf :=digest .(*_dc .Buffer );if !_fcf {return _dd .SignatureValidationResult {},_ed .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_gfb .Content =_cgb .Bytes ();if _fdc =_gfb .Verify ();
+_fdc !=nil {return _dd .SignatureValidationResult {},_fdc ;};return _dd .SignatureValidationResult {IsSigned :true ,IsVerified :true ,Certificates :_ecba (_gfb )},nil ;};
 
 // AdobeX509RSASHA1Opts defines options for configuring the adbe.x509.rsa_sha1
 // signature handler.
@@ -165,263 +414,13 @@ EstimateSize bool ;
 
 // Algorithm specifies the algorithm used for performing signing.
 // If not specified, defaults to SHA1.
-Algorithm _dd .Hash ;};
+Algorithm _fe .Hash ;};
 
-// SetAppender sets the PDF appender.
-func (_cdb *etsiPAdES )SetAppender (appender *_bbg .PdfAppender ){_cdb ._dcd =appender };
-
-// NewDocTimeStampWithOpts returns a new DocTimeStamp configured using the
-// specified options. If no options are provided, default options will be used.
-// Both the timestamp server URL and the hash algorithm can be empty for the
-// signature validation.
-// The following hash algorithms are supported:
-// crypto.SHA1, crypto.SHA256, crypto.SHA384, crypto.SHA512.
-func NewDocTimeStampWithOpts (timestampServerURL string ,hashAlgorithm _dd .Hash ,opts *DocTimeStampOpts )(_bbg .SignatureHandler ,error ){if opts ==nil {opts =&DocTimeStampOpts {};};if opts .SignatureSize <=0{opts .SignatureSize =4192;};return &docTimeStamp {_dad :timestampServerURL ,_fed :hashAlgorithm ,_fcgf :opts .SignatureSize ,_gcd :opts .Client },nil ;
-};func _geag (_fgga []byte ,_gfad int )(_dfe []byte ){_gdb :=len (_fgga );if _gdb > _gfad {_gdb =_gfad ;};_dfe =make ([]byte ,_gfad );copy (_dfe [len (_dfe )-_gdb :],_fgga );return ;};
-
-// ValidateWithOpts validates a PDF signature by checking PdfReader or PdfParser by the DiffPolicy
-// params describes parameters for the DocMDP checks.
-func (_dbc *DocMDPHandler )ValidateWithOpts (sig *_bbg .PdfSignature ,digest _bbg .Hasher ,params _bbg .SignatureHandlerDocMDPParams )(_bbg .SignatureValidationResult ,error ){_cfb ,_af :=_dbc ._bgf .Validate (sig ,digest );if _af !=nil {return _cfb ,_af ;
-};_fa :=params .Parser ;if _fa ==nil {return _bbg .SignatureValidationResult {},_e .New ("p\u0061r\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027t\u0020\u0062\u0065\u0020nu\u006c\u006c");};if !_cfb .IsVerified {return _cfb ,nil ;};_gb :=params .DiffPolicy ;
-if _gb ==nil {_gb =_bg .NewDefaultDiffPolicy ();};for _dbf :=0;_dbf <=_fa .GetRevisionNumber ();_dbf ++{_gae ,_fd :=_fa .GetRevision (_dbf );if _fd !=nil {return _bbg .SignatureValidationResult {},_fd ;};_dab :=_gae .GetTrailer ();if _dab ==nil {return _bbg .SignatureValidationResult {},_e .New ("\u0075\u006e\u0064\u0065f\u0069\u006e\u0065\u0064\u0020\u0074\u0068\u0065\u0020\u0074r\u0061i\u006c\u0065\u0072\u0020\u006f\u0062\u006ae\u0063\u0074");
-};_ef ,_eff :=_bf .GetDict (_dab .Get ("\u0052\u006f\u006f\u0074"));if !_eff {return _bbg .SignatureValidationResult {},_e .New ("\u0075n\u0064\u0065\u0066\u0069n\u0065\u0064\u0020\u0074\u0068e\u0020r\u006fo\u0074\u0020\u006f\u0062\u006a\u0065\u0063t");
-};_cff ,_eff :=_bf .GetDict (_ef .Get ("\u0041\u0063\u0072\u006f\u0046\u006f\u0072\u006d"));if !_eff {continue ;};_df ,_eff :=_bf .GetArray (_cff .Get ("\u0046\u0069\u0065\u006c\u0064\u0073"));if !_eff {continue ;};for _ ,_cb :=range _df .Elements (){_fga ,_fcb :=_bf .GetDict (_cb );
-if !_fcb {continue ;};_fb ,_fcb :=_bf .GetDict (_fga .Get ("\u0056"));if !_fcb {continue ;};if _bf .EqualObjects (_fb .Get ("\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"),sig .Contents ){_bca ,_ :=_bf .GetArray (_fb .Get ("\u0052e\u0066\u0065\u0072\u0065\u006e\u0063e"));
-_cfb .DiffResults ,_fd =_gb .ReviewFile (_gae ,_fa ,&_bg .MDPParameters {DocMDPLevel :_eb (_dbc .Permission ,_ede (_bca ))});if _fd !=nil {return _bbg .SignatureValidationResult {},_fd ;};_cfb .IsVerified =_cfb .DiffResults .IsPermitted ();return _cfb ,nil ;
-};};};return _bbg .SignatureValidationResult {},_e .New ("\u0064\u006f\u006e\u0027\u0074\u0020\u0066o\u0075\u006e\u0064 \u0074\u0068\u0069\u0073 \u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e\u0073");
-};func (_dff *adobeX509RSASHA1 )getCertificates (_ebag *_bbg .PdfSignature )([]*_ga .Certificate ,error ){if _dff ._aec !=nil {return []*_ga .Certificate {_dff ._aec },nil ;};return _ebag .GetCerts ();};
-
-// IsApplicable returns true if the signature handler is applicable for the PdfSignature
-func (_fdgg *adobePKCS7Detached )IsApplicable (sig *_bbg .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0061\u0064\u0062\u0065.p\u006b\u0063\u0073\u0037\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064";
-};
-
-// DocMDPHandler describes handler for the DocMDP realization.
-type DocMDPHandler struct{_bgf _bbg .SignatureHandler ;Permission _bg .DocMDPPermission ;};
-
-// NewDigest creates a new digest.
-func (_ffgc *adobePKCS7Detached )NewDigest (sig *_bbg .PdfSignature )(_bbg .Hasher ,error ){return _ff .NewBuffer (nil ),nil ;};
-
-// NewDocTimeStamp creates a new DocTimeStamp signature handler.
-// Both the timestamp server URL and the hash algorithm can be empty for the
-// signature validation.
-// The following hash algorithms are supported:
-// crypto.SHA1, crypto.SHA256, crypto.SHA384, crypto.SHA512.
-// NOTE: the handler will do a mock Sign when initializing the signature
-// in order to estimate the signature size, and reserves that size plus 128
-// bytes. A longer token fails with model.ErrSignNotEnoughSpace. Use
-// NewDocTimeStampWithOpts for providing the signature size.
-func NewDocTimeStamp (timestampServerURL string ,hashAlgorithm _dd .Hash )(_bbg .SignatureHandler ,error ){return &docTimeStamp {_dad :timestampServerURL ,_fed :hashAlgorithm },nil ;};
-
-// Validate implementation of the SignatureHandler interface
-// This check is impossible without checking the document's content.
-// Please, use ValidateWithOpts with the PdfParser.
-func (_cce *DocMDPHandler )Validate (sig *_bbg .PdfSignature ,digest _bbg .Hasher )(_bbg .SignatureValidationResult ,error ){return _bbg .SignatureValidationResult {},_e .New ("i\u006d\u0070\u006f\u0073\u0073\u0069b\u006c\u0065\u0020\u0076\u0061\u006ci\u0064\u0061\u0074\u0069\u006f\u006e\u0020w\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0070\u0061\u0072s\u0065");
-};
-
-// InitSignature initialises the PdfSignature.
-func (_bcg *etsiPAdES )InitSignature (sig *_bbg .PdfSignature )error {if _bcg ._afg ==nil {return _e .New ("c\u0065\u0072\u0074\u0069\u0066\u0069c\u0061\u0074\u0065\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");};if _bcg ._ddf ==nil {return _e .New ("p\u0072\u0069\u0076\u0061\u0074\u0065 \u006b\u0065\u0079\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020b\u0065 \u006e\u0069\u006c");
-};if _bcg ._feb >=LevelT {if _bcg ._cd ==""{return _e .New ("\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0074i\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0073e\u0072\u0076\u0065\u0072\u0020\u0055\u0052\u004c\u0020\u006d\u0075\u0073\u0074\u0020n\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0066\u006f\u0072\u0020\u004c\u0065\u0076\u0065\u006c\u0020\u0054\u0020\u0026\u0020\u004c\u0054\u0020\u0073i\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0068a\u006e\u0064l\u0065\u0072");
-};if _bcg .TimestampClient ==nil {if _bc .Log .IsLogLevel (_bc .LogLevelTrace ){_bc .Log .Trace ("\u0054\u0069\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0063\u006c\u0069\u0065\u006et\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u002c\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065fa\u0075\u006c\u0074\u0020\u0063\u006c\u0069\u0065\u006e\u0074");
-};_bcg .TimestampClient =_bfe .NewTimestampClient ();};};if _bcg ._feb ==LevelLT {if _bcg .CertClient ==nil {if _bc .Log .IsLogLevel (_bc .LogLevelTrace ){_bc .Log .Trace ("\u0063\u0065\u0072\u0074\u0020\u0063l\u0069\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u002c\u0020u\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074 \u0063l\u0069\u0065\u006e\u0074");
-};_bcg .CertClient =_bfe .NewCertClient ();};if _bcg .OCSPClient ==nil {if _bc .Log .IsLogLevel (_bc .LogLevelTrace ){_bc .Log .Trace ("\u004f\u0043\u0053\u0050\u0020\u0063l\u0069\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u002c\u0020u\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074 \u0063l\u0069\u0065\u006e\u0074");
-};_bcg .OCSPClient =_bfe .NewOCSPClient ();};if _bcg .CRLClient ==nil {if _bc .Log .IsLogLevel (_bc .LogLevelTrace ){_bc .Log .Trace ("\u0043\u0052\u004c\u0020\u0063\u006c\u0069\u0065n\u0074\u0020\u006eot\u0020\u0073\u0070\u0065\u0063\u0069f\u0069\u0065\u0064\u002c\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u0061\u0020\u0064\u0065f\u0061\u0075\u006c\u0074\u0020\u0063\u006c\u0069e\u006e\u0074");
-};_bcg .CRLClient =_bfe .NewCRLClient ();};if _bcg ._dcd ==nil {return _e .New ("\u0061\u0070\u0070\u0065\u006e\u0064\u0065r\u0020\u006d\u0075s\u0074\u0020\u006eo\u0074\u0020b\u0065\u0020\u006e\u0069\u006c\u0020f\u006fr \u004c\u0065\u0076\u0065\u006c\u0020\u004c\u0054\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072");
-};if _bcg ._ffd ==nil {_fbdd :=_bcg ._dcd .Reader .DSS ;if _fbdd ==nil {_fbdd =_bbg .NewDSS ();};if _dfc :=_fbdd .GenerateHashMaps ();_dfc !=nil {return _dfc ;};_bcg ._ffd =_fbdd ;};};_fcgd :=*_bcg ;sig .Handler =&_fcgd ;sig .Filter =_bf .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
-sig .SubFilter =_bf .MakeName ("\u0045\u0054\u0053\u0049.C\u0041\u0064\u0045\u0053\u002e\u0064\u0065\u0074\u0061\u0063\u0068\u0065\u0064");sig .Reference =nil ;_fcga ,_fggc :=_fcgd .NewDigest (sig );if _fggc !=nil {return _fggc ;};_ ,_fggc =_fcga .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
-if _fggc !=nil {return _fggc ;};_fcgd ._cfd =true ;_fggc =_fcgd .Sign (sig ,_fcga );_fcgd ._cfd =false ;return _fggc ;};
-
-// SetCA sets the CA certificate for the signature handler.
-func (_bfd *etsiPAdES )SetCA (certificate *_ga .Certificate ){_bfd ._gf =certificate };
-
-// DocTimeStampOpts defines options for configuring the timestamp handler.
-type DocTimeStampOpts struct{
-
-// SignatureSize is the estimated size of the signature contents in bytes.
-// If not provided, a default signature size of 4192 is used.
-// Signing reports the model.ErrSignNotEnoughSpace error if the timestamp
-// token is larger than the space reserved by InitSignature.
-SignatureSize int ;
-
-// Client is the timestamp client used to make the signature request.
-// If no client is provided, a default one is used.
-Client *_bfe .TimestampClient ;};type adobeX509RSASHA1 struct{_gca *_ea .PrivateKey ;_aec *_ga .Certificate ;_ccb SignFunc ;_ccf bool ;_fcgb _dd .Hash ;};func (_febg *etsiPAdES )addDss (_gff ,_gad []*_ga .Certificate ,_fbdf *RevocationInfoArchival )(int ,error ){_edg ,_febe ,_dfae :=_febg .BuildCertChain (_gff ,_gad );
-if _dfae !=nil {return 0,_dfae ;};_fgd ,_dfae :=_febg .GetCerts (_edg );if _dfae !=nil {return 0,_dfae ;};var _gfa ,_efg [][]byte ;_gfa ,_dfae =_febg .GetOCSPs (_edg ,_febe );if _dfae !=nil {return 0,_dfae ;};_efg ,_dfae =_febg .GetCRLs (_edg );if _dfae !=nil {return 0,_dfae ;
-};if !_febg ._cfd {_ ,_dfae =_febg ._ffd .AddCerts (_fgd );if _dfae !=nil {return 0,_dfae ;};_ ,_dfae =_febg ._ffd .AddOCSPs (_gfa );if _dfae !=nil {return 0,_dfae ;};_ ,_dfae =_febg ._ffd .AddCRLs (_efg );if _dfae !=nil {return 0,_dfae ;};};_fdf :=0;for _ ,_cgc :=range _efg {_fdf +=len (_cgc );
-_fbdf .Crl =append (_fbdf .Crl ,_dc .RawValue {FullBytes :_cgc });};for _ ,_dcgd :=range _gfa {_fdf +=len (_dcgd );_fbdf .Ocsp =append (_fbdf .Ocsp ,_dc .RawValue {FullBytes :_dcgd });};return _fdf ,nil ;};
-
-// GetAppender returns the PDF appender.
-func (_aebd *etsiPAdES )GetAppender ()*_bbg .PdfAppender {return _aebd ._dcd };
-
-// GetDSS returns the Document Security Store (DSS) for the signature handler.
-func (_dee *etsiPAdES )GetDSS ()*_bbg .DSS {return _dee ._ffd };
-
-// NewEtsiPAdESLevelT creates a new Adobe.PPKLite ETSI.CAdES.detached Level T signature handler.
-func NewEtsiPAdESLevelT (privateKey *_ea .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate ,certificateTimestampServerURL string )(_bbg .SignatureHandler ,error ){return &etsiPAdES {_feb :LevelT ,_afg :certificate ,_ddf :privateKey ,_gf :caCert ,_cd :certificateTimestampServerURL },nil ;
-};
-
-// NewEtsiPAdESLevelTEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level T signature handler.
-// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelT.
-func NewEtsiPAdESLevelTEcdsa (privateKey *_b .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate ,certificateTimestampServerURL string )(_bbg .SignatureHandler ,error ){return &etsiPAdES {_feb :LevelT ,_afg :certificate ,_ddf :privateKey ,_gf :caCert ,_cd :certificateTimestampServerURL },nil ;
-};
-
-// NewAdobePKCS7DetachedEcdsa creates a new Adobe.PPKMS/Adobe.PPKLite adbe.pkcs7.detached signature handler.
-// Both parameters may be nil for the signature validation.
-// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewAdobePKCS7Detached.
-func NewAdobePKCS7DetachedEcdsa (privateKey *_b .PrivateKey ,certificate *_ga .Certificate )(_bbg .SignatureHandler ,error ){return &adobePKCS7Detached {_dbg :certificate ,_bdd :privateKey },nil ;};func (_effb *etsiPAdES )GetCRLs (chain []*_ga .Certificate )([][]byte ,error ){_dde :=make ([][]byte ,0,len (chain ));
-if _effb .CRLClient ==nil {_bc .Log .Error ("\u0045\u0052\u0052OR\u003a\u0020\u006e\u006f\u0020\u0043\u0052\u004c\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");return _dde ,_bbg .ErrNoCrlClient ;};for _ ,_gga :=range chain {for _ ,_bbe :=range _gga .CRLDistributionPoints {if _effb .CertClient .IsCA (_gga ){continue ;
-};_fba ,_bfc :=_effb .CRLClient .MakeRequest (_bbe ,_gga );if _bfc !=nil {_bc .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043R\u004c\u0020\u0072\u0065\u0071\u0075\u0065\u0073\u0074 \u0065\u0072\u0072o\u0072:\u0020\u0025\u0076",_bfc );continue ;};_dde =append (_dde ,_fba );
-};};return _dde ,nil ;};
-
-// NewAdobeX509RSASHA1CustomWithOpts creates a new Adobe.PPKMS/Adobe.PPKLite
-// adbe.x509.rsa_sha1 signature handler with a custom signing function. The
-// handler is configured based on the provided options. If no options are
-// provided, default options will be used. Both the certificate and the sign
-// function can be nil for the signature validation.
-func NewAdobeX509RSASHA1CustomWithOpts (certificate *_ga .Certificate ,signFunc SignFunc ,opts *AdobeX509RSASHA1Opts )(_bbg .SignatureHandler ,error ){if opts ==nil {opts =&AdobeX509RSASHA1Opts {};};return &adobeX509RSASHA1 {_aec :certificate ,_ccb :signFunc ,_ccf :opts .EstimateSize ,_fcgb :opts .Algorithm },nil ;
-};type docTimeStamp struct{_dad string ;_fed _dd .Hash ;_fcgf int ;_gcd *_bfe .TimestampClient ;};func (_agd *adobeX509RSASHA1 )getCertificate (_bfbb *_bbg .PdfSignature )(*_ga .Certificate ,error ){_bgg ,_bbfa :=_agd .getCertificates (_bfbb );if _bbfa !=nil {return nil ,_bbfa ;
-};return _bgg [0],nil ;};const _bbb =_dd .SHA1 ;
-
-// NewDigest creates a new digest.
-func (_efbg *adobeX509RSASHA1 )NewDigest (sig *_bbg .PdfSignature )(_bbg .Hasher ,error ){if _acdf ,_cdg :=_efbg .getHashAlgorithm (sig );_acdf !=0&&_cdg ==nil {return _acdf .New (),nil ;};return _bbb .New (),nil ;};
-
-// Sign sets the Contents fields for the PdfSignature.
-func (_beb *adobeX509RSASHA1 )Sign (sig *_bbg .PdfSignature ,digest _bbg .Hasher )error {var _dcb []byte ;var _abb error ;if _beb ._ccb !=nil {_dcb ,_abb =_beb ._ccb (sig ,digest );if _abb !=nil {return _abb ;};}else {_dda ,_bfef :=digest .(_c .Hash );
-if !_bfef {return _e .New ("\u0068a\u0073h\u0020\u0074\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");};_ace :=_bbb ;if _beb ._fcgb !=0{_ace =_beb ._fcgb ;};_dcb ,_abb =_ea .SignPKCS1v15 (_f .Reader ,_beb ._gca ,_ace ,_dda .Sum (nil ));if _abb !=nil {return _abb ;
-};};_dcb ,_abb =_dc .Marshal (_dcb );if _abb !=nil {return _abb ;};sig .Contents =_bf .MakeHexString (string (_dcb ));return nil ;};func (_gde *docTimeStamp )getCertificate (_gfd *_bbg .PdfSignature )(*_ga .Certificate ,error ){_gdd ,_fgc :=_gfd .GetCerts ();
-if _fgc !=nil {return nil ,_fgc ;};return _gdd [0],nil ;};
-
-// NewDigest creates a new digest.
-func (_fdd *DocMDPHandler )NewDigest (sig *_bbg .PdfSignature )(_bbg .Hasher ,error ){return _fdd ._bgf .NewDigest (sig );};const (LevelB EtsiPAdESLevel =iota ;LevelT ;LevelLT ;);
-
-// SignFunc represents a custom signing function. The function should return
-// the computed signature.
-type SignFunc func (_ffb *_bbg .PdfSignature ,_gffg _bbg .Hasher )([]byte ,error );
-
-// NewAdobePKCS7Detached creates a new Adobe.PPKMS/Adobe.PPKLite adbe.pkcs7.detached signature handler.
-// Both parameters may be nil for the signature validation, which checks
-// integrity only; see model.PdfReader.ValidateSignaturesWithOpts for trust.
-func NewAdobePKCS7Detached (privateKey *_ea .PrivateKey ,certificate *_ga .Certificate )(_bbg .SignatureHandler ,error ){return &adobePKCS7Detached {_dbg :certificate ,_bdd :privateKey },nil ;};
-
-// GetTimestampClient returns the HTTP client for timestamp requests.
-func (_ddda *etsiPAdES )GetTimestampClient ()*_bfe .TimestampClient {return _ddda .TimestampClient };type timestampInfo struct{Version int ;Policy _dc .RawValue ;MessageImprint struct{HashAlgorithm _bb .AlgorithmIdentifier ;HashedMessage []byte ;};SerialNumber _dc .RawValue ;
-GeneralizedTime _ce .Time ;};const _fef =8192;func _bfdb (_ddff *_db .PKCS7 )[]*_ga .Certificate {_ddgc :=_ddff .GetOnlySigner ();if _ddgc ==nil {return nil ;};_abf :=make ([]*_ga .Certificate ,0,len (_ddff .Certificates ));_abf =append (_abf ,_ddgc );
-for _ ,_eef :=range _ddff .Certificates {if _eef !=_ddgc {_abf =append (_abf ,_eef );};};return _abf ;};
-
-// GetPrivateKey returns the private key for the signature handler.
-func (_fgg *etsiPAdES )GetPrivateKey ()_dd .PrivateKey {return _fgg ._ddf };func (_egff *adobeX509RSASHA1 )sign (_eada *_bbg .PdfSignature ,_aacd _bbg .Hasher ,_gcf bool )error {if !_gcf {return _egff .Sign (_eada ,_aacd );};_aff ,_eag :=_egff ._aec .PublicKey .(*_ea .PublicKey );
-if !_eag {return _g .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0070\u0075\u0062\u006c\u0069\u0063\u0020\u006b\u0065y\u0020\u0074\u0079p\u0065:\u0020\u0025\u0054",_aff );};_bagb ,_abc :=_dc .Marshal (make ([]byte ,_aff .Size ()));if _abc !=nil {return _abc ;
-};_eada .Contents =_bf .MakeHexString (string (_bagb ));return nil ;};
-
-// InitSignature initialization of the DocMDP signature.
-func (_ae *DocMDPHandler )InitSignature (sig *_bbg .PdfSignature )error {_fe :=_ae ._bgf .InitSignature (sig );if _fe !=nil {return _fe ;};sig .Handler =_ae ;if sig .Reference ==nil {sig .Reference =_bf .MakeArray ();};sig .Reference .Append (_bbg .NewPdfSignatureReferenceDocMDP (_bbg .NewPdfTransformParamsDocMDP (_ae .Permission )).ToPdfObject ());
-return nil ;};
-
-// BuildCertChain returns sigCerts and extraCerts without duplicates, followed
-// by the issuers downloaded through the cert client, and a map from subject
-// common name to the first chain certificate with that name.
-func (_gd *etsiPAdES )BuildCertChain (sigCerts ,extraCerts []*_ga .Certificate )([]*_ga .Certificate ,map[string ]*_ga .Certificate ,error ){if _gd .CertClient ==nil {_bc .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u006e\u006f\u0020\u0043\u0065\u0072t\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");
-return nil ,nil ,_bbg .ErrNoCertClient ;};_ad :=_cfc .Build (_gd .CertClient ,sigCerts ,extraCerts );if len (_ad )==0{return nil ,nil ,_bbg .ErrSignNoCertificates ;};_gegad :=map[string ]*_ga .Certificate {};for _ ,_dgd :=range _ad {if _ ,_ebc :=_gegad [_dgd .Subject .CommonName ];
-!_ebc {_gegad [_dgd .Subject .CommonName ]=_dgd ;};};return _ad ,_gegad ,nil ;};
-
-// RevocationInfoArchival is OIDAttributeAdobeRevocation attribute.
-type RevocationInfoArchival =_ca .RevocationInfoArchival ;
-
-// InitSignature initialises the PdfSignature.
-func (_dfd *docTimeStamp )InitSignature (sig *_bbg .PdfSignature )error {sig .Type =_bf .MakeName ("\u0044\u006f\u0063T\u0069\u006d\u0065\u0053\u0074\u0061\u006d\u0070");sig .Filter =_bf .MakeName ("\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065");
-sig .SubFilter =_bf .MakeName ("\u0045\u0054\u0053I\u002e\u0052\u0046\u0043\u0033\u0031\u0036\u0031");sig .Reference =nil ;if _dfd ._fcgf <=0{_bdb ,_dgg :=_dfd .NewDigest (sig );if _dgg !=nil {return _dgg ;};_bdb .Write ([]byte ("\u0063\u0061\u006c\u0063\u0075\u006ca\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0043\u006f\u006e\u0074\u0065\u006et\u0073\u0020\u0066\u0069\u0065\u006c\u0064 \u0073\u0069\u007a\u0065"));
-sig .Contents =nil ;if _dgg =_dfd .Sign (sig ,_bdb );_dgg !=nil {return _dgg ;};_dfd ._fcgf =len (sig .Contents .Bytes ())+128;};sig .Contents =_bf .MakeHexString (string (make ([]byte ,_dfd ._fcgf )));_dbb :=*_dfd ;sig .Handler =&_dbb ;return nil ;};
-
-// NewAdobeX509RSASHA1Custom creates a new Adobe.PPKMS/Adobe.PPKLite
-// adbe.x509.rsa_sha1 signature handler with a custom signing function. Both the
-// certificate and the sign function can be nil for the signature validation.
-// A certificate given here is used as the verification key in place of the
-// one embedded in the document; it does not make the signature trusted (see
-// model.PdfReader.ValidateSignaturesWithOpts).
-// NOTE: the handler will do a mock Sign when initializing the signature in
-// order to estimate the signature size. Use NewAdobeX509RSASHA1CustomWithOpts
-// for configuring the handler to estimate the signature size.
-func NewAdobeX509RSASHA1Custom (certificate *_ga .Certificate ,signFunc SignFunc )(_bbg .SignatureHandler ,error ){return &adobeX509RSASHA1 {_aec :certificate ,_ccb :signFunc },nil ;};
-
-// NewEtsiPAdES creates a new PAdES signature handler with the specified algorithm and level.
-// The handler should be further configured using the available setter methods.
-func NewEtsiPAdES (level EtsiPAdESLevel )*etsiPAdES {return &etsiPAdES {_feb :level }};
-
-// SetCertificate sets the signing certificate for the signature handler.
-func (_dfa *etsiPAdES )SetCertificate (certificate *_ga .Certificate ){_dfa ._afg =certificate };
-
-// NewEtsiPAdESLevelLTEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level LT signature handler.
-// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelLT.
-func NewEtsiPAdESLevelLTEcdsa (privateKey *_b .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate ,certificateTimestampServerURL string ,appender *_bbg .PdfAppender )(_bbg .SignatureHandler ,error ){_def :=appender .Reader .DSS ;if _def ==nil {_def =_bbg .NewDSS ();
-};if _ee :=_def .GenerateHashMaps ();_ee !=nil {return nil ,_ee ;};return &etsiPAdES {_feb :LevelLT ,_afg :certificate ,_ddf :privateKey ,_gf :caCert ,_cd :certificateTimestampServerURL ,CertClient :_bfe .NewCertClient (),OCSPClient :_bfe .NewOCSPClient (),CRLClient :_bfe .NewCRLClient (),_dcd :appender ,_ffd :_def },nil ;
-};
-
-// SetCertClient sets the client for retrieving certificates.
-func (_cef *etsiPAdES )SetCertClient (certClient *_bfe .CertClient ){_cef .CertClient =certClient };
-
-// NewDocMDPHandler returns the new DocMDP handler with the specific DocMDP restriction level.
-// Signing writes `permission` into the certification. Validation enforces the
-// stricter of `permission` and the level stored in the signed revision of the
-// certifying signature, so mdp.NoRestrictions validates at the certified level.
-func NewDocMDPHandler (handler _bbg .SignatureHandler ,permission _bg .DocMDPPermission )(_bbg .SignatureHandler ,error ){return &DocMDPHandler {_bgf :handler ,Permission :permission },nil ;};
-
-// NewEtsiPAdESLevelBEcdsa creates a new Adobe.PPKLite ETSI.CAdES.detached Level B signature handler.
-// ECDSA keys are supported by PDF version >= 2.0, for earlier versions use NewEtsiPAdESLevelB.
-func NewEtsiPAdESLevelBEcdsa (privateKey *_b .PrivateKey ,certificate *_ga .Certificate ,caCert *_ga .Certificate )(_bbg .SignatureHandler ,error ){return &etsiPAdES {_feb :LevelB ,_afg :certificate ,_ddf :privateKey ,_gf :caCert },nil ;};
-
-// Validate validates PdfSignature.
-func (_fdde *docTimeStamp )Validate (sig *_bbg .PdfSignature ,digest _bbg .Hasher )(_bbg .SignatureValidationResult ,error ){_ddbfa :=sig .Contents .Bytes ();_dffb ,_ddcf :=_db .Parse (_ddbfa );if _ddcf !=nil {return _bbg .SignatureValidationResult {},_ddcf ;
-};if _ddcf =_dffb .Verify ();_ddcf !=nil {return _bbg .SignatureValidationResult {},_ddcf ;};_fbc :=_bfdb (_dffb );var _dedd timestampInfo ;_ ,_ddcf =_dc .Unmarshal (_dffb .Content ,&_dedd );if _ddcf !=nil {return _bbg .SignatureValidationResult {},_ddcf ;
-};_faa ,_ddcf :=_ffda (_dedd .MessageImprint .HashAlgorithm .Algorithm );if _ddcf !=nil {return _bbg .SignatureValidationResult {},_ddcf ;};_eadcb :=_faa .New ();_dec ,_ebf :=digest .(*_ff .Buffer );if !_ebf {return _bbg .SignatureValidationResult {},_g .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");
-};_eadcb .Write (_dec .Bytes ());_edga :=_eadcb .Sum (nil );_cagf :=_bbg .SignatureValidationResult {IsSigned :true ,IsVerified :_ff .Equal (_edga ,_dedd .MessageImprint .HashedMessage ),GeneralizedTime :_dedd .GeneralizedTime ,Certificates :_fbc };return _cagf ,nil ;
-};
-
-// GetCRLClient returns the client for retrieving CRLs.
-func (_dbe *etsiPAdES )GetCRLClient ()*_bfe .CRLClient {return _dbe .CRLClient };
-
-// SkipSigningCertificateAttribute skips adding signing certificate attribute during signing process.
-// Generally, it is not recommended, call it only in case your signature validator requires it.
-func (_ceac *etsiPAdES )SkipSigningCertificateAttribute (){_ceac ._bgd =true };
-
-// GetOCSPs returns the OCSP responses for the certificates in chain. Each
-// request names the certificate's issuer from chain. chainMap is not used.
-func (_cg *etsiPAdES )GetOCSPs (chain []*_ga .Certificate ,chainMap map[string ]*_ga .Certificate )([][]byte ,error ){if _cg .OCSPClient ==nil {_bc .Log .Error ("\u0045R\u0052\u004f\u0052\u003a\u0020\u006e\u006f\u0020\u004f\u0043\u0053P\u0043\u006c\u0069\u0065\u006e\u0074\u0020\u0073\u0065\u0074");
-return [][]byte {},_bbg .ErrNoOcspClient ;};return _cfc .OCSPs (_cg .CertClient ,_cg .OCSPClient ,chain ),nil ;};
-
-// NewAdobeX509RSASHA1 creates a new Adobe.PPKMS/Adobe.PPKLite
-// adbe.x509.rsa_sha1 signature handler. Both the private key and the
-// certificate can be nil for the signature validation, which checks integrity
-// only; see model.PdfReader.ValidateSignaturesWithOpts for trust.
-func NewAdobeX509RSASHA1 (privateKey *_ea .PrivateKey ,certificate *_ga .Certificate )(_bbg .SignatureHandler ,error ){return &adobeX509RSASHA1 {_aec :certificate ,_gca :privateKey },nil ;};func (_fdfc *adobeX509RSASHA1 )getHashAlgorithm (_bba *_bbg .PdfSignature )(_dd .Hash ,error ){_fea ,_agb :=_fdfc .getCertificate (_bba );
-if _agb !=nil {if _fdfc ._fcgb !=0{return _fdfc ._fcgb ,nil ;};return _bbb ,_agb ;};if _eded ,_debd :=_fea .PublicKey .(*_ea .PublicKey );_debd &&_bba .Contents !=nil {_cdc :=_bba .Contents .Bytes ();var _ffgcg []byte ;if _ ,_bbda :=_dc .Unmarshal (_cdc ,&_ffgcg );
-_bbda ==nil {_bgb :=_eddg (_eded ,_ffgcg );if _bgb > 0{return _bgb ,nil ;};};};if _fdfc ._fcgb !=0{return _fdfc ._fcgb ,nil ;};return _bbb ,nil ;};func _ede (_fbg *_bf .PdfObjectArray )_bg .DocMDPPermission {for _ ,_bd :=range _fbg .Elements (){_eaf ,_deb :=_bf .GetDict (_bd );
-if !_deb {continue ;};if _fbd ,_ :=_bf .GetNameVal (_eaf .Get ("\u0054r\u0061n\u0073\u0066\u006f\u0072\u006d\u004d\u0065\u0074\u0068\u006f\u0064"));_fbd !="\u0044\u006f\u0063\u004d\u0044\u0050"{continue ;};_gcg ,_deb :=_bf .GetDict (_eaf .Get ("\u0054r\u0061n\u0073\u0066\u006f\u0072\u006d\u0050\u0061\u0072\u0061\u006d\u0073"));
-if !_deb ||_gcg .Get ("\u0050")==nil {return _bg .FillForms ;};_dbd ,_deb :=_bf .GetIntVal (_gcg .Get ("\u0050"));if !_deb ||_dbd < int (_bg .NoRestrictions )||_dbd > int (_bg .FillFormsAndAnnots ){return _bg .NoChanges ;};return _bg .DocMDPPermission (_dbd );
-};return _bg .NoChanges ;};func _ffda (_bfbf _dc .ObjectIdentifier )(_dd .Hash ,error ){switch {case _bfbf .Equal (_db .OIDDigestAlgorithmSHA1 ),_bfbf .Equal (_db .OIDDigestAlgorithmECDSASHA1 ),_bfbf .Equal (_db .OIDDigestAlgorithmDSA ),_bfbf .Equal (_db .OIDDigestAlgorithmDSASHA1 ),_bfbf .Equal (_db .OIDEncryptionAlgorithmRSA ):return _dd .SHA1 ,nil ;
-case _bfbf .Equal (_db .OIDDigestAlgorithmSHA256 ),_bfbf .Equal (_db .OIDDigestAlgorithmECDSASHA256 ):return _dd .SHA256 ,nil ;case _bfbf .Equal (_db .OIDDigestAlgorithmSHA384 ),_bfbf .Equal (_db .OIDDigestAlgorithmECDSASHA384 ):return _dd .SHA384 ,nil ;
-case _bfbf .Equal (_db .OIDDigestAlgorithmSHA512 ),_bfbf .Equal (_db .OIDDigestAlgorithmECDSASHA512 ):return _dd .SHA512 ,nil ;};return _dd .Hash (0),_db .ErrUnsupportedAlgorithm ;};
-
-// GetCA returns the CA certificate for the signature handler.
-func (_cfe *etsiPAdES )GetCA ()*_ga .Certificate {return _cfe ._gf };
-
-// SetTimestampServerURL sets the URL of the timestamp server.
-func (_bcd *etsiPAdES )SetTimestampServerURL (timestampServerURL string ){_bcd ._cd =timestampServerURL ;};
-
-// Validate validates PdfSignature.
-func (_bfb *adobePKCS7Detached )Validate (sig *_bbg .PdfSignature ,digest _bbg .Hasher )(_bbg .SignatureValidationResult ,error ){_cge :=sig .Contents .Bytes ();_aad ,_bag :=_db .Parse (_cge );if _bag !=nil {return _bbg .SignatureValidationResult {},_bag ;
-};_bfaf ,_bffd :=digest .(*_ff .Buffer );if !_bffd {return _bbg .SignatureValidationResult {},_g .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_aad .Content =_bfaf .Bytes ();if _bag =_aad .Verify ();
-_bag !=nil {return _bbg .SignatureValidationResult {},_bag ;};return _bbg .SignatureValidationResult {IsSigned :true ,IsVerified :true ,Certificates :_bfdb (_aad )},nil ;};
-
-// IsApplicable returns true if the signature handler is applicable for the PdfSignature.
-func (_aacc *adobeX509RSASHA1 )IsApplicable (sig *_bbg .PdfSignature )bool {if sig ==nil ||sig .Filter ==nil ||sig .SubFilter ==nil {return false ;};return (*sig .Filter =="A\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004d\u0053"||*sig .Filter =="\u0041\u0064\u006f\u0062\u0065\u002e\u0050\u0050\u004b\u004c\u0069\u0074\u0065")&&*sig .SubFilter =="\u0061d\u0062e\u002e\u0078\u0035\u0030\u0039.\u0072\u0073a\u005f\u0073\u0068\u0061\u0031";
-};
-
-// Validate validates PdfSignature.
-func (_ffec *etsiPAdES )Validate (sig *_bbg .PdfSignature ,digest _bbg .Hasher )(_bbg .SignatureValidationResult ,error ){_cafg :=sig .Contents .Bytes ();_cbg ,_ec :=_db .Parse (_cafg );if _ec !=nil {return _bbg .SignatureValidationResult {},_ec ;};_ded ,_gaf :=digest .(*_ff .Buffer );
-if !_gaf {return _bbg .SignatureValidationResult {},_g .Errorf ("c\u0061s\u0074\u0020\u0074\u006f\u0020\u0062\u0075\u0066f\u0065\u0072\u0020\u0066ai\u006c\u0073");};_cbg .Content =_ded .Bytes ();if _ec =_cbg .Verify ();_ec !=nil {return _bbg .SignatureValidationResult {},_ec ;
-};_dcdg :=_bfdb (_cbg );_bcb :=false ;_gbbc :=false ;var _gea _ce .Time ;for _ ,_ggaf :=range _cbg .Signers {_fdb :=_ggaf .EncryptedDigest ;var _fff RevocationInfoArchival ;_ec =_cbg .UnmarshalSignedAttribute (_db .OIDAttributeAdobeRevocation ,&_fff );
-if _ec ==nil {if len (_fff .Crl )> 0{_gbbc =true ;};if len (_fff .Ocsp )> 0{_bcb =true ;};};for _ ,_ddb :=range _ggaf .UnauthenticatedAttributes {if _ddb .Type .Equal (_db .OIDAttributeTimeStampToken ){_gfgc ,_ccg :=_ed .Parse (_ddb .Value .Bytes );if _ccg !=nil {return _bbg .SignatureValidationResult {},_ccg ;
-};_gea =_gfgc .Time ;_eadc :=_gfgc .HashAlgorithm .New ();_eadc .Write (_fdb );if !_ff .Equal (_eadc .Sum (nil ),_gfgc .HashedMessage ){return _bbg .SignatureValidationResult {},_e .New ("\u0068\u0061\u0073\u0068\u0020i\u006e\u0020\u0074\u0069\u006d\u0065\u0073\u0074\u0061\u006d\u0070\u0020\u0069s\u0020\u0064\u0069\u0066\u0066\u0065\u0072\u0065\u006e\u0074\u0020\u0066\u0072\u006f\u006d\u0020\u0070\u006b\u0063\u0073\u0037");
-};break ;};};};_ddg :=_bbg .SignatureValidationResult {IsSigned :true ,IsVerified :true ,IsCrlFound :_gbbc ,IsOcspFound :_bcb ,GeneralizedTime :_gea ,Certificates :_dcdg };return _ddg ,nil ;};
+// GetCertificate returns the signing certificate for the signature handler.
+func (_eedc *etsiPAdES )GetCertificate ()*_da .Certificate {return _eedc ._ff };
 
 // GetTimestampServerURL returns the URL of the timestamp server.
-func (_ac *etsiPAdES )GetTimestampServerURL ()string {return _ac ._cd };
+func (_afb *etsiPAdES )GetTimestampServerURL ()string {return _afb ._cc };
+
+// SetCA sets the CA certificate for the signature handler.
+func (_eafc *etsiPAdES )SetCA (certificate *_da .Certificate ){_eafc ._bfb =certificate };

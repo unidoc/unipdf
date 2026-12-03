@@ -10,148 +10,40 @@
 // terms that can be accessed at https://unidoc.io/eula/
 
 // Package xmputil provides abstraction used by the pdf document XMP Metadata.
-package xmputil ;import (_eg "bytes";_d "encoding/binary";_g "errors";_ff "fmt";_a "github.com/unidoc/go-xmp/models/dc";_fa "github.com/unidoc/go-xmp/models/pdf";_c "github.com/unidoc/go-xmp/models/xmp_base";_ed "github.com/unidoc/go-xmp/models/xmp_mm";
-_gc "github.com/unidoc/go-xmp/xmp";_gg "github.com/unidoc/unipdf/v5/core";_bb "github.com/unidoc/unipdf/v5/internal/timeutils";_ca "github.com/unidoc/unipdf/v5/internal/uuid";_aa "github.com/unidoc/unipdf/v5/model/xmputil/pdfaextension";_egb "github.com/unidoc/unipdf/v5/model/xmputil/pdfaid";
-_dg "github.com/unidoc/unipdf/v5/model/xmputil/pdfuaid";_f "strconv";_b "time";_fd "unicode/utf16";_bf "unicode/utf8";);
-
-// Encoding returns the character encoding the XMP packet was stored in.
-// A document that was not loaded from a packet reports EncodingUTF8.
-func (_cd *Document )Encoding ()string {if _cd ._bcf ==""{return EncodingUTF8 ;};return _cd ._bcf ;};
-
-// MediaManagementDerivedFrom is a structure that contains references of identifiers and versions
-// from which given document was derived.
-type MediaManagementDerivedFrom struct{OriginalDocumentID GUID ;DocumentID GUID ;InstanceID GUID ;VersionID string ;};func _aad (_abd []byte )bool {var _aab byte ;for _ ,_ba :=range _abd {switch {case _ba ==0x00:case _ba ==0x09||_ba ==0x0A||_ba ==0x0D||_ba ==0x20:if _aab !=0{return false ;
-};_aab =_ba ;default:return false ;};};return _aab !=0;};
-
-// PacketEncoding reports the character encoding an XMP packet is stored in, without
-// parsing it. A packet that cannot be parsed still has a detectable encoding.
-func PacketEncoding (stream []byte )string {_ ,_df :=_bg (stream );return _df };
-
-// NewDocument creates a new document without any previous xmp information.
-func NewDocument ()*Document {_dgg :=_gc .NewDocument ();return &Document {_eb :_dgg }};
-
-// MarshalIndent the document into xml byte stream with predefined prefix and indent.
-func (_bca *Document )MarshalIndent (prefix ,indent string )([]byte ,error ){if _bca ._eb .IsDirty (){if _ae :=_bca ._eb .SyncModels ();_ae !=nil {return nil ,_ae ;};};return _gc .MarshalIndent (_bca ._eb ,prefix ,indent );};func _fbgc (_gga []rune )[]byte {var _aeaa _eg .Buffer ;
-_aeaa .Grow (len (_gga )*_bf .UTFMax );for _ ,_gcf :=range _gga {_aeaa .WriteRune (_gcf );};return _aeaa .Bytes ();};
-
-// GetPdfUAID gets the pdfuaid xmp metadata model.
-func (_fcf *Document )GetPdfUAID ()(*PdfUAID ,bool ){_egbbc ,_ffg :=_fcf ._eb .FindModel (_dg .Namespace ).(*_dg .Model );if !_ffg {return nil ,false ;};return &PdfUAID {Part :_egbbc .Part ,Amd :_egbbc .Amd ,Corr :_egbbc .Corr ,Rev :_egbbc .Rev },true ;
-};
-
-// GetPdfAID gets the pdfaid xmp metadata model.
-func (_eef *Document )GetPdfAID ()(*PdfAID ,bool ){_bdc ,_ef :=_eef ._eb .FindModel (_egb .Namespace ).(*_egb .Model );if !_ef {return nil ,false ;};return &PdfAID {Part :_bdc .Part ,Conformance :_bdc .Conformance ,Rev :_bdc .Rev },true ;};
-
-// MediaManagementVersion is the version of the media management xmp metadata.
-type MediaManagementVersion struct{VersionID string ;ModifyDate _b .Time ;Comments string ;Modifier string ;};
-
-// SetPdfInfo sets the pdf info into selected document.
-func (_ffdc *Document )SetPdfInfo (options *PdfInfoOptions )error {if options ==nil {return _g .New ("\u006ei\u006c\u0020\u0070\u0064\u0066\u0020\u006f\u0070\u0074\u0069\u006fn\u0073\u0020\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064");};_gca ,_edf :=_fa .MakeModel (_ffdc ._eb );
-if _edf !=nil {return _edf ;};if options .Overwrite {*_gca =_fa .PDFInfo {};};if options .InfoDict !=nil {_aae ,_bab :=_gg .GetDict (options .InfoDict );if !_bab {return _ff .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0070\u0064\u0066\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0074\u0079p\u0065:\u0020\u0025\u0054",options .InfoDict );
-};var _db *_gg .PdfObjectString ;for _ ,_aefe :=range _aae .Keys (){switch _aefe {case "\u0054\u0069\u0074l\u0065":_db ,_bab =_gg .GetString (_aae .Get ("\u0054\u0069\u0074l\u0065"));if _bab {_gca .Title =_gc .NewAltString (_db );};case "\u0041\u0075\u0074\u0068\u006f\u0072":_db ,_bab =_gg .GetString (_aae .Get ("\u0041\u0075\u0074\u0068\u006f\u0072"));
-if _bab {_gca .Author =_gc .NewStringList (_db .String ());};case "\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073":_db ,_bab =_gg .GetString (_aae .Get ("\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"));if _bab {_gca .Keywords =_db .String ();};case "\u0043r\u0065\u0061\u0074\u006f\u0072":_db ,_bab =_gg .GetString (_aae .Get ("\u0043r\u0065\u0061\u0074\u006f\u0072"));
-if _bab {_gca .Creator =_gc .AgentName (_db .String ());};case "\u0053u\u0062\u006a\u0065\u0063\u0074":_db ,_bab =_gg .GetString (_aae .Get ("\u0053u\u0062\u006a\u0065\u0063\u0074"));if _bab {_gca .Subject =_gc .NewAltString (_db .String ());};case "\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072":_db ,_bab =_gg .GetString (_aae .Get ("\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072"));
-if _bab {_gca .Producer =_gc .AgentName (_db .String ());};case "\u0054r\u0061\u0070\u0070\u0065\u0064":_aaf ,_agd :=_gg .GetName (_aae .Get ("\u0054r\u0061\u0070\u0070\u0065\u0064"));if _agd {switch _aaf .String (){case "\u0054\u0072\u0075\u0065":_gca .Trapped =true ;
-case "\u0046\u0061\u006cs\u0065":_gca .Trapped =false ;default:_gca .Trapped =true ;};};case "\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065":if _bgd ,_fed :=_gg .GetString (_aae .Get ("\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065"));
-_fed &&_bgd .String ()!=""{_dc ,_fag :=_bb .ParsePdfTime (_bgd .String ());if _fag !=nil {return _ff .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0043\u0072e\u0061\u0074\u0069\u006f\u006e\u0044\u0061t\u0065\u0020\u0066\u0069\u0065\u006c\u0064\u003a\u0020\u0025\u0077",_fag );
-};_gca .CreationDate =_gc .NewDate (_dc );};case "\u004do\u0064\u0044\u0061\u0074\u0065":if _bba ,_cg :=_gg .GetString (_aae .Get ("\u004do\u0064\u0044\u0061\u0074\u0065"));_cg &&_bba .String ()!=""{_dbe ,_ee :=_bb .ParsePdfTime (_bba .String ());if _ee !=nil {return _ff .Errorf ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u004d\u006f\u0064\u0044a\u0074e\u0020f\u0069\u0065\u006c\u0064\u003a\u0020\u0025w",_ee );
-};_gca .ModifyDate =_gc .NewDate (_dbe );};};};};if options .PdfVersion !=""{_gca .PDFVersion =options .PdfVersion ;};if options .Marked {_gca .Marked =_gc .Bool (options .Marked );};if options .Copyright !=""{_gca .Copyright =options .Copyright ;};if _edf =_gca .SyncToXMP (_ffdc ._eb );
-_edf !=nil {return _edf ;};return nil ;};func _cfg (_aead _gc .AltString )string {if _ddg :=_aead .Default ();_ddg !=""{return _ddg ;};for _ ,_cde :=range _aead {if _cde .Value !=""{return _cde .Value ;};};return "";};func _feg (_ag []byte )[]byte {for _ ,_cf :=range []int {4,2,1}{for len (_ag )>=_cf &&_aad (_ag [:_cf ]){_ag =_ag [_cf :];
-};};return _ag ;};
-
-// LoadDocument loads up the xmp document from provided input stream.
-//
-// The packet may be encoded as UTF-8, UTF-16 or UTF-32, as the XMP
-// specification allows; it is transcoded to UTF-8 before decoding.
-//
-// The decoder runs in lenient mode: a single malformed or unknown property
-// (e.g. a loosely formatted date or an extension field with no matching model)
-// is skipped rather than failing the whole packet, so well-formed properties
-// such as pdfuaid:part and dc:title remain readable. Genuinely malformed XML
-// and I/O errors still fail.
-func LoadDocument (stream []byte )(*Document ,error ){stream ,_cc :=_bg (stream );_bc :=_gc .NewDocument ();_ffd :=_gc .NewDecoder (_eg .NewReader (stream ));_ffd .SetStrict (false );if _fb :=_ffd .Decode (_bc );_fb !=nil {return nil ,_fb ;};return &Document {_eb :_bc ,_bcf :_cc ,_ea :stream },nil ;
-};
-
-// GetMediaManagement gets the media management metadata from provided xmp document.
-func (_cfc *Document )GetMediaManagement ()(*MediaManagement ,bool ){_eea :=_ed .FindModel (_cfc ._eb );if _eea ==nil {return nil ,false ;};_dcb :=make ([]MediaManagementVersion ,len (_eea .Versions ));for _dda ,_gda :=range _eea .Versions {_dcb [_dda ]=MediaManagementVersion {VersionID :_gda .Version ,ModifyDate :_gda .ModifyDate .Value (),Comments :_gda .Comments ,Modifier :_gda .Modifier };
-};_cad :=&MediaManagement {OriginalDocumentID :GUID (_eea .OriginalDocumentID .Value ()),DocumentID :GUID (_eea .DocumentID .Value ()),InstanceID :GUID (_eea .InstanceID .Value ()),VersionID :_eea .VersionID ,Versions :_dcb };if _eea .DerivedFrom !=nil {_cad .DerivedFrom =&MediaManagementDerivedFrom {OriginalDocumentID :GUID (_eea .DerivedFrom .OriginalDocumentID ),DocumentID :GUID (_eea .DerivedFrom .DocumentID ),InstanceID :GUID (_eea .DerivedFrom .InstanceID ),VersionID :_eea .DerivedFrom .VersionID };
-};return _cad ,true ;};
-
-// PdfInfo is the xmp document pdf info.
-type PdfInfo struct{InfoDict _gg .PdfObject ;PdfVersion string ;Copyright string ;Marked bool ;};func _ebf (_ce []byte ,_ga _d .ByteOrder )[]byte {if len (_ce )%2!=0{return _ce ;};_caf :=make ([]uint16 ,len (_ce )/2);for _gee :=range _caf {_caf [_gee ]=_ga .Uint16 (_ce [_gee *2:]);
-};if _ege (_caf ){return _ce ;};return _fbgc (_fd .Decode (_caf ));};const (EncodingUTF8 ="\u0055\u0054\u0046-\u0038";EncodingUTF16 ="\u0055\u0054\u0046\u002d\u0031\u0036";EncodingUTF32 ="\u0055\u0054\u0046\u002d\u0033\u0032";);func _ege (_af []uint16 )bool {for _faf :=0;
-_faf < len (_af );_faf ++{switch {case _af [_faf ]>=0xD800&&_af [_faf ]< 0xDC00:if _faf +1>=len (_af )||_af [_faf +1]< 0xDC00||_af [_faf +1]> 0xDFFF{return true ;};_faf ++;case _af [_faf ]>=0xDC00&&_af [_faf ]<=0xDFFF:return true ;};};return false ;};
-
-// GetGoXmpDocument gets direct access to the go-xmp.Document.
-// All changes done to specified document would result in change of this document 'd'.
-func (_dd *Document )GetGoXmpDocument ()*_gc .Document {return _dd ._eb };func _bg (_aef []byte )([]byte ,string ){_aef =_feg (_aef );switch {case _eg .HasPrefix (_aef ,[]byte {0x00,0x00,0xFE,0xFF}):return _aea (_aef [4:],_d .BigEndian ),EncodingUTF32 ;
-case _eg .HasPrefix (_aef ,[]byte {0xFF,0xFE,0x00,0x00}):return _aea (_aef [4:],_d .LittleEndian ),EncodingUTF32 ;case _eg .HasPrefix (_aef ,[]byte {0xFE,0xFF}):return _ebf (_aef [2:],_d .BigEndian ),EncodingUTF16 ;case _eg .HasPrefix (_aef ,[]byte {0xFF,0xFE}):return _ebf (_aef [2:],_d .LittleEndian ),EncodingUTF16 ;
-case _eg .HasPrefix (_aef ,[]byte {0xEF,0xBB,0xBF}):return _aef [3:],EncodingUTF8 ;case _eg .HasPrefix (_aef ,[]byte {0x00,0x00,0x00,'<'}):return _aea (_aef ,_d .BigEndian ),EncodingUTF32 ;case _eg .HasPrefix (_aef ,[]byte {'<',0x00,0x00,0x00}):return _aea (_aef ,_d .LittleEndian ),EncodingUTF32 ;
-case _eg .HasPrefix (_aef ,[]byte {0x00,'<',0x00}):return _ebf (_aef ,_d .BigEndian ),EncodingUTF16 ;case _eg .HasPrefix (_aef ,[]byte {'<',0x00}):return _ebf (_aef ,_d .LittleEndian ),EncodingUTF16 ;};return _aef ,EncodingUTF8 ;};func _aea (_bcab []byte ,_cdd _d .ByteOrder )[]byte {if len (_bcab )%4!=0{return _bcab ;
-};_fbg :=make ([]rune ,len (_bcab )/4);for _bfd :=range _fbg {_fbg [_bfd ]=rune (_cdd .Uint32 (_bcab [_bfd *4:]));if !_bf .ValidRune (_fbg [_bfd ]){return _bcab ;};};return _fbgc (_fbg );};
-
-// GUID is a string representing a globally unique identifier.
-type GUID string ;
-
-// PdfAID is the result of the XMP pdfaid metadata.
-type PdfAID struct{Part int ;Conformance string ;Rev int ;};
-
-// SetPdfUAIDCorrigendum sets the optional pdfuaid:corr corrigendum identifier
-// (ISO 14289-1). An empty value is left unset on marshal. Combine with
-// SetPdfUAID to set the part identifier.
-func (_adbg *Document )SetPdfUAIDCorrigendum (corr string )error {_gcbb ,_aafc :=_dg .MakeModel (_adbg ._eb );if _aafc !=nil {return _aafc ;};_gcbb .Corr =corr ;if _ddc :=_gcbb .SyncToXMP (_adbg ._eb );_ddc !=nil {return _ddc ;};return nil ;};
-
-// SetPdfAExtension sets the pdfaExtension XMP metadata.
-func (_ad *Document )SetPdfAExtension ()error {_abdb ,_bd :=_aa .MakeModel (_ad ._eb );if _bd !=nil {return _bd ;};if _bd =_aa .FillModel (_ad ._eb ,_abdb );_bd !=nil {return _bd ;};if _bd =_abdb .SyncToXMP (_ad ._eb );_bd !=nil {return _bd ;};return nil ;
-};
-
-// SetPdfAID sets up pdfaid xmp metadata.
-// In example: Part: '1' Conformance: 'B' states for PDF/A 1B.
-func (_aec *Document )SetPdfAID (part int ,conformance string )error {_dae ,_bdg :=_egb .MakeModel (_aec ._eb );if _bdg !=nil {return _bdg ;};_dae .Part =part ;_dae .Conformance =conformance ;if _fcb :=_dae .SyncToXMP (_aec ._eb );_fcb !=nil {return _fcb ;
-};return nil ;};
-
-// MediaManagement are the values from the document media management metadata.
-type MediaManagement struct{
-
-// OriginalDocumentID  as media is imported and projects is started, an original-document ID
-// must be created to identify a new document. This identifies a document as a conceptual entity.
-OriginalDocumentID GUID ;
-
-// DocumentID when a document is copied to a new file path or converted to a new format with
-// Save As, another new document ID should usually be assigned. This identifies a general version or
-// branch of a document. You can use it to track different versions or extracted portions of a document
-// with the same original-document ID.
-DocumentID GUID ;
-
-// InstanceID to track a document’s editing history, you must assign a new instance ID
-// whenever a document is saved after any changes. This uniquely identifies an exact version of a
-// document. It is used in resource references (to identify both the document or part itself and the
-// referenced or referencing documents), and in document-history resource events (to identify the
-// document instance that resulted from the change).
-InstanceID GUID ;
-
-// DerivedFrom references the source document from which this one is derived,
-// typically through a Save As operation that changes the file name or format. It is a minimal reference;
-// missing components can be assumed to be unchanged. For example, a new version might only need
-// to specify the instance ID and version number of the previous version, or a rendition might only need
-// to specify the instance ID and rendition class of the original.
-DerivedFrom *MediaManagementDerivedFrom ;
-
-// VersionID are meant to associate the document with a product version that is part of a release process. They can be useful in tracking the
-// document history, but should not be used to identify a document uniquely in any context.
-// Usually it simply works by incrementing integers 1,2,3...
-VersionID string ;
-
-// Versions is the history of the document versions along with the comments, timestamps and issuers.
-Versions []MediaManagementVersion ;};
-
-// SetPdfUAIDAmendment sets the optional pdfuaid:amd amendment identifier
-// (ISO 14289-1). An empty value is left unset on marshal. Combine with
-// SetPdfUAID to set the part identifier.
-func (_gdf *Document )SetPdfUAIDAmendment (amd string )error {_bad ,_bea :=_dg .MakeModel (_gdf ._eb );if _bea !=nil {return _bea ;};_bad .Amd =amd ;if _gcb :=_bad .SyncToXMP (_gdf ._eb );_gcb !=nil {return _gcb ;};return nil ;};
+package xmputil ;import (_df "bytes";_g "encoding/binary";_dg "errors";_e "fmt";_bf "github.com/unidoc/go-xmp/models/dc";_dd "github.com/unidoc/go-xmp/models/pdf";_dc "github.com/unidoc/go-xmp/models/xmp_base";_ed "github.com/unidoc/go-xmp/models/xmp_mm";
+_ce "github.com/unidoc/go-xmp/xmp";_eb "github.com/unidoc/unipdf/v5/core";_dff "github.com/unidoc/unipdf/v5/internal/timeutils";_ad "github.com/unidoc/unipdf/v5/internal/uuid";_ba "github.com/unidoc/unipdf/v5/model/xmputil/pdfaextension";_ga "github.com/unidoc/unipdf/v5/model/xmputil/pdfaid";
+_ag "github.com/unidoc/unipdf/v5/model/xmputil/pdfuaid";_c "strconv";_b "time";_a "unicode/utf16";_dfg "unicode/utf8";);func _bc (_geg []byte ,_agf _g .ByteOrder )[]byte {if len (_geg )%2!=0{return _geg ;};_cd :=make ([]uint16 ,len (_geg )/2);for _ec :=range _cd {_cd [_ec ]=_agf .Uint16 (_geg [_ec *2:]);
+};if _gea (_cd ){return _geg ;};return _ced (_a .Decode (_cd ));};
 
 // Packet returns the XMP packet the document was loaded from, transcoded to UTF-8.
 // It is nil for a document that was not loaded from a packet.
-func (_fe *Document )Packet ()[]byte {return _fe ._ea };
+func (_eba *Document )Packet ()[]byte {return _eba ._ab };
+
+// SetPdfUAID sets up pdfuaid xmp metadata.
+// In example: Part: '1' states for PDF/UA-1.
+func (_cfb *Document )SetPdfUAID (part int )error {_dffg ,_dad :=_ag .MakeModel (_cfb ._bb );if _dad !=nil {return _dad ;};_dffg .Part =part ;if _cea :=_dffg .SyncToXMP (_cfb ._bb );_cea !=nil {return _cea ;};return nil ;};func _ced (_aee []rune )[]byte {var _cgb _df .Buffer ;
+_cgb .Grow (len (_aee )*_dfg .UTFMax );for _ ,_gb :=range _aee {_cgb .WriteRune (_gb );};return _cgb .Bytes ();};
+
+// Encoding returns the character encoding the XMP packet was stored in.
+// A document that was not loaded from a packet reports EncodingUTF8.
+func (_eg *Document )Encoding ()string {if _eg ._gd ==""{return EncodingUTF8 ;};return _eg ._gd ;};
+
+// SetMediaManagement sets up XMP media management metadata: namespace xmpMM.
+func (_ebf *Document )SetMediaManagement (options *MediaManagementOptions )error {_bec ,_ccd :=_ed .MakeModel (_ebf ._bb );if _ccd !=nil {return _ccd ;};if options ==nil {options =new (MediaManagementOptions );};_cbc :=_ed .ResourceRef {};switch {case options .DocumentID !="":_bec .DocumentID =_ce .GUID (options .DocumentID );
+case options .NewDocumentID ||_bec .DocumentID .IsZero ():if !_bec .DocumentID .IsZero (){_cbc .DocumentID =_bec .DocumentID ;};_bce ,_ceee :=_ad .NewUUID ();if _ceee !=nil {return _ceee ;};_bec .DocumentID =_ce .GUID (_bce .String ());};if !_bec .InstanceID .IsZero (){_cbc .InstanceID =_bec .InstanceID ;
+};_bec .InstanceID =_ce .GUID (options .InstanceID );if _bec .InstanceID ==""{_eee ,_edcb :=_ad .NewUUID ();if _edcb !=nil {return _edcb ;};_bec .InstanceID =_ce .GUID (_eee .String ());};if !_cbc .IsZero (){_bec .DerivedFrom =&_cbc ;};_dbd :=options .VersionID ;
+if _bec .VersionID !=""{_cca ,_cbd :=_c .Atoi (_bec .VersionID );if _cbd !=nil {_dbd =_c .Itoa (len (_bec .Versions )+1);}else {_dbd =_c .Itoa (_cca +1);};};if _dbd ==""{_dbd ="\u0031";};_bec .VersionID =_dbd ;if _ccd =_bec .SyncToXMP (_ebf ._bb );_ccd !=nil {return _ccd ;
+};return nil ;};
+
+// GetGoXmpDocument gets direct access to the go-xmp.Document.
+// All changes done to specified document would result in change of this document 'd'.
+func (_ebd *Document )GetGoXmpDocument ()*_ce .Document {return _ebd ._bb };
+
+// PdfUAID is the result of the XMP pdfuaid metadata.
+type PdfUAID struct{Part int ;Amd string ;Corr string ;Rev int ;};
+
+// PdfInfo is the xmp document pdf info.
+type PdfInfo struct{InfoDict _eb .PdfObject ;PdfVersion string ;Copyright string ;Marked bool ;};
 
 // MediaManagementOptions are the options for the Media management xmp metadata.
 type MediaManagementOptions struct{
@@ -205,50 +97,159 @@ ModifyDate _b .Time ;
 // Modifier is a person who did the modification.
 Modifier string ;};
 
-// PdfUAID is the result of the XMP pdfuaid metadata.
-type PdfUAID struct{Part int ;Amd string ;Corr string ;Rev int ;};
-
-// Marshal the document into xml byte stream.
-func (_ge *Document )Marshal ()([]byte ,error ){if _ge ._eb .IsDirty (){if _ab :=_ge ._eb .SyncModels ();_ab !=nil {return nil ,_ab ;};};return _gc .Marshal (_ge ._eb );};
-
-// SetPdfUAID sets up pdfuaid xmp metadata.
-// In example: Part: '1' states for PDF/UA-1.
-func (_de *Document )SetPdfUAID (part int )error {_fg ,_ffdce :=_dg .MakeModel (_de ._eb );if _ffdce !=nil {return _ffdce ;};_fg .Part =part ;if _cda :=_fg .SyncToXMP (_de ._eb );_cda !=nil {return _cda ;};return nil ;};
-
-// SetPdfAIDWithRev sets up pdfaid xmp metadata.
-// In example: Part: '4' Conformance: 'F' Rev '2025' states for PDF/A 4F revised in 2025.
-func (_ceb *Document )SetPdfAIDWithRev (part int ,conformance string ,rev int )error {_ced ,_dcc :=_egb .MakeModel (_ceb ._eb );if _dcc !=nil {return _dcc ;};_ced .Part =part ;_ced .Conformance =conformance ;_ced .Rev =rev ;if _cdg :=_ced .SyncToXMP (_ceb ._eb );
-_cdg !=nil {return _cdg ;};return nil ;};
-
-// SetMediaManagement sets up XMP media management metadata: namespace xmpMM.
-func (_dce *Document )SetMediaManagement (options *MediaManagementOptions )error {_aee ,_cb :=_ed .MakeModel (_dce ._eb );if _cb !=nil {return _cb ;};if options ==nil {options =new (MediaManagementOptions );};_bbb :=_ed .ResourceRef {};switch {case options .DocumentID !="":_aee .DocumentID =_gc .GUID (options .DocumentID );
-case options .NewDocumentID ||_aee .DocumentID .IsZero ():if !_aee .DocumentID .IsZero (){_bbb .DocumentID =_aee .DocumentID ;};_cdeb ,_gd :=_ca .NewUUID ();if _gd !=nil {return _gd ;};_aee .DocumentID =_gc .GUID (_cdeb .String ());};if !_aee .InstanceID .IsZero (){_bbb .InstanceID =_aee .InstanceID ;
-};_aee .InstanceID =_gc .GUID (options .InstanceID );if _aee .InstanceID ==""{_bcg ,_bgdd :=_ca .NewUUID ();if _bgdd !=nil {return _bgdd ;};_aee .InstanceID =_gc .GUID (_bcg .String ());};if !_bbb .IsZero (){_aee .DerivedFrom =&_bbb ;};_afd :=options .VersionID ;
-if _aee .VersionID !=""{_aeae ,_ggg :=_f .Atoi (_aee .VersionID );if _ggg !=nil {_afd =_f .Itoa (len (_aee .Versions )+1);}else {_afd =_f .Itoa (_aeae +1);};};if _afd ==""{_afd ="\u0031";};_aee .VersionID =_afd ;if _cb =_aee .SyncToXMP (_dce ._eb );_cb !=nil {return _cb ;
-};return nil ;};
-
 // GetPdfInfo gets the document pdf info.
-func (_fc *Document )GetPdfInfo ()(*PdfInfo ,bool ){_fdf :=PdfInfo {};var _bgg *_gg .PdfObjectDictionary ;_da :=func (_fad string ,_gac _gg .PdfObject ){if _bgg ==nil {_bgg =_gg .MakeDict ();};_bgg .Set (_gg .PdfObjectName (_fad ),_gac );};_gb ,_eec :=_fc ._eb .FindModel (_fa .NsPDF ).(*_fa .PDFInfo );
-_gbd ,_afg :=_fc ._eb .FindModel (_c .NsXmp ).(*_c .XmpBase );_bbf ,_fab :=_fc ._eb .FindModel (_a .NsDc ).(*_a .DublinCore );if !_eec &&!_afg &&!_fab {return nil ,false ;};if _fab {if _abb :=_cfg (_bbf .Title );_abb !=""{_da ("\u0054\u0069\u0074l\u0065",_gg .MakeString (_abb ));
-};if len (_bbf .Creator )> 0{_da ("\u0041\u0075\u0074\u0068\u006f\u0072",_gg .MakeString (_bbf .Creator [0]));};if _afe :=_cfg (_bbf .Description );_afe !=""{_da ("\u0053u\u0062\u006a\u0065\u0063\u0074",_gg .MakeString (_afe ));};};if _afg {if _gbd .CreatorTool !=""{_da ("\u0043r\u0065\u0061\u0074\u006f\u0072",_gg .MakeString (string (_gbd .CreatorTool )));
-};if !_gbd .CreateDate .IsZero (){_da ("\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065",_gg .MakeString (_bb .FormatPdfTime (_gbd .CreateDate .Value ())));};if !_gbd .ModifyDate .IsZero (){_da ("\u004do\u0064\u0044\u0061\u0074\u0065",_gg .MakeString (_bb .FormatPdfTime (_gbd .ModifyDate .Value ())));
-};};if _eec {_fdf .Copyright =_gb .Copyright ;_fdf .PdfVersion =_gb .PDFVersion ;_fdf .Marked =bool (_gb .Marked );if _gb .Keywords !=""{_da ("\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073",_gg .MakeString (_gb .Keywords ));};if _gb .Producer !=""{_da ("\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072",_gg .MakeString (string (_gb .Producer )));
-};if _gb .Trapped {_da ("\u0054r\u0061\u0070\u0070\u0065\u0064",_gg .MakeName ("\u0054\u0072\u0075\u0065"));};};_fdf .InfoDict =_bgg ;return &_fdf ,true ;};
+func (_db *Document )GetPdfInfo ()(*PdfInfo ,bool ){_dea :=PdfInfo {};var _ecb *_eb .PdfObjectDictionary ;_cee :=func (_adg string ,_ac _eb .PdfObject ){if _ecb ==nil {_ecb =_eb .MakeDict ();};_ecb .Set (_eb .PdfObjectName (_adg ),_ac );};_ee ,_gef :=_db ._bb .FindModel (_dd .NsPDF ).(*_dd .PDFInfo );
+_ea ,_ebab :=_db ._bb .FindModel (_dc .NsXmp ).(*_dc .XmpBase );_bfb ,_fd :=_db ._bb .FindModel (_bf .NsDc ).(*_bf .DublinCore );if !_gef &&!_ebab &&!_fd {return nil ,false ;};if _fd {if _dcc :=_ca (_bfb .Title );_dcc !=""{_cee ("\u0054\u0069\u0074l\u0065",_eb .MakeString (_dcc ));
+};if len (_bfb .Creator )> 0{_cee ("\u0041\u0075\u0074\u0068\u006f\u0072",_eb .MakeString (_bfb .Creator [0]));};if _fcd :=_ca (_bfb .Description );_fcd !=""{_cee ("\u0053u\u0062\u006a\u0065\u0063\u0074",_eb .MakeString (_fcd ));};};if _ebab {if _ea .CreatorTool !=""{_cee ("\u0043r\u0065\u0061\u0074\u006f\u0072",_eb .MakeString (string (_ea .CreatorTool )));
+};if !_ea .CreateDate .IsZero (){_cee ("\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065",_eb .MakeString (_dff .FormatPdfTime (_ea .CreateDate .Value ())));};if !_ea .ModifyDate .IsZero (){_cee ("\u004do\u0064\u0044\u0061\u0074\u0065",_eb .MakeString (_dff .FormatPdfTime (_ea .ModifyDate .Value ())));
+};};if _gef {_dea .Copyright =_ee .Copyright ;_dea .PdfVersion =_ee .PDFVersion ;_dea .Marked =bool (_ee .Marked );if _ee .Keywords !=""{_cee ("\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073",_eb .MakeString (_ee .Keywords ));};if _ee .Producer !=""{_cee ("\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072",_eb .MakeString (string (_ee .Producer )));
+};if _ee .Trapped {_cee ("\u0054r\u0061\u0070\u0070\u0065\u0064",_eb .MakeName ("\u0054\u0072\u0075\u0065"));};};_dea .InfoDict =_ecb ;return &_dea ,true ;};
 
-// GetPdfaExtensionSchemas gets a pdfa extension schemas.
-func (_be *Document )GetPdfaExtensionSchemas ()([]_aa .Schema ,error ){_adb :=_be ._eb .FindModel (_aa .Namespace );if _adb ==nil {return nil ,nil ;};_gef ,_ead :=_adb .(*_aa .Model );if !_ead {return nil ,_ff .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u006d\u006f\u0064\u0065l f\u006fr \u0070\u0064\u0066\u0061\u0045\u0078\u0074en\u0073\u0069\u006f\u006e\u0073\u003a\u0020%\u0054",_adb );
-};return _gef .Schemas ,nil ;};
+// GetPdfAID gets the pdfaid xmp metadata model.
+func (_cbdg *Document )GetPdfAID ()(*PdfAID ,bool ){_fgf ,_gcgc :=_cbdg ._bb .FindModel (_ga .Namespace ).(*_ga .Model );if !_gcgc {return nil ,false ;};return &PdfAID {Part :_fgf .Part ,Conformance :_fgf .Conformance ,Rev :_fgf .Rev },true ;};
+
+// PdfAID is the result of the XMP pdfaid metadata.
+type PdfAID struct{Part int ;Conformance string ;Rev int ;};
+
+// LoadDocument loads up the xmp document from provided input stream.
+//
+// The packet may be encoded as UTF-8, UTF-16 or UTF-32, as the XMP
+// specification allows; it is transcoded to UTF-8 before decoding.
+//
+// The decoder runs in lenient mode: a single malformed or unknown property
+// (e.g. a loosely formatted date or an extension field with no matching model)
+// is skipped rather than failing the whole packet, so well-formed properties
+// such as pdfuaid:part and dc:title remain readable. Genuinely malformed XML
+// and I/O errors still fail.
+func LoadDocument (stream []byte )(*Document ,error ){stream ,_edc :=_efc (stream );_cg :=_ce .NewDocument ();_ge :=_ce .NewDecoder (_df .NewReader (stream ));_ge .SetStrict (false );if _f :=_ge .Decode (_cg );_f !=nil {return nil ,_f ;};return &Document {_bb :_cg ,_gd :_edc ,_ab :stream },nil ;
+};
 
 // SetPdfUAIDWithRev sets up pdfuaid xmp metadata with a revision year.
 // In example: Part: '2' Rev: '2024' states for PDF/UA-2 revised in 2024.
-func (_agb *Document )SetPdfUAIDWithRev (part ,rev int )error {_gf ,_egbb :=_dg .MakeModel (_agb ._eb );if _egbb !=nil {return _egbb ;};_gf .Part =part ;_gf .Rev =rev ;if _cba :=_gf .SyncToXMP (_agb ._eb );_cba !=nil {return _cba ;};return nil ;};
+func (_aef *Document )SetPdfUAIDWithRev (part ,rev int )error {_fbb ,_ceg :=_ag .MakeModel (_aef ._bb );if _ceg !=nil {return _ceg ;};_fbb .Part =part ;_fbb .Rev =rev ;if _eed :=_fbb .SyncToXMP (_aef ._bb );_eed !=nil {return _eed ;};return nil ;};
+
+// GetMediaManagement gets the media management metadata from provided xmp document.
+func (_edf *Document )GetMediaManagement ()(*MediaManagement ,bool ){_bcb :=_ed .FindModel (_edf ._bb );if _bcb ==nil {return nil ,false ;};_bfe :=make ([]MediaManagementVersion ,len (_bcb .Versions ));for _cab ,_gcab :=range _bcb .Versions {_bfe [_cab ]=MediaManagementVersion {VersionID :_gcab .Version ,ModifyDate :_gcab .ModifyDate .Value (),Comments :_gcab .Comments ,Modifier :_gcab .Modifier };
+};_bbg :=&MediaManagement {OriginalDocumentID :GUID (_bcb .OriginalDocumentID .Value ()),DocumentID :GUID (_bcb .DocumentID .Value ()),InstanceID :GUID (_bcb .InstanceID .Value ()),VersionID :_bcb .VersionID ,Versions :_bfe };if _bcb .DerivedFrom !=nil {_bbg .DerivedFrom =&MediaManagementDerivedFrom {OriginalDocumentID :GUID (_bcb .DerivedFrom .OriginalDocumentID ),DocumentID :GUID (_bcb .DerivedFrom .DocumentID ),InstanceID :GUID (_bcb .DerivedFrom .InstanceID ),VersionID :_bcb .DerivedFrom .VersionID };
+};return _bbg ,true ;};
+
+// MediaManagementDerivedFrom is a structure that contains references of identifiers and versions
+// from which given document was derived.
+type MediaManagementDerivedFrom struct{OriginalDocumentID GUID ;DocumentID GUID ;InstanceID GUID ;VersionID string ;};
+
+// GetPdfaExtensionSchemas gets a pdfa extension schemas.
+func (_ffa *Document )GetPdfaExtensionSchemas ()([]_ba .Schema ,error ){_fba :=_ffa ._bb .FindModel (_ba .Namespace );if _fba ==nil {return nil ,nil ;};_bag ,_cc :=_fba .(*_ba .Model );if !_cc {return nil ,_e .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u006d\u006f\u0064\u0065l f\u006fr \u0070\u0064\u0066\u0061\u0045\u0078\u0074en\u0073\u0069\u006f\u006e\u0073\u003a\u0020%\u0054",_fba );
+};return _bag .Schemas ,nil ;};
+
+// PacketEncoding reports the character encoding an XMP packet is stored in, without
+// parsing it. A packet that cannot be parsed still has a detectable encoding.
+func PacketEncoding (stream []byte )string {_ ,_fec :=_efc (stream );return _fec };
+
+// SetPdfInfo sets the pdf info into selected document.
+func (_agd *Document )SetPdfInfo (options *PdfInfoOptions )error {if options ==nil {return _dg .New ("\u006ei\u006c\u0020\u0070\u0064\u0066\u0020\u006f\u0070\u0074\u0069\u006fn\u0073\u0020\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064");};_dfa ,_edb :=_dd .MakeModel (_agd ._bb );
+if _edb !=nil {return _edb ;};if options .Overwrite {*_dfa =_dd .PDFInfo {};};if options .InfoDict !=nil {_ege ,_cde :=_eb .GetDict (options .InfoDict );if !_cde {return _e .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0070\u0064\u0066\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0074\u0079p\u0065:\u0020\u0025\u0054",options .InfoDict );
+};var _fbf *_eb .PdfObjectString ;for _ ,_gdg :=range _ege .Keys (){switch _gdg {case "\u0054\u0069\u0074l\u0065":_fbf ,_cde =_eb .GetString (_ege .Get ("\u0054\u0069\u0074l\u0065"));if _cde {_dfa .Title =_ce .NewAltString (_fbf );};case "\u0041\u0075\u0074\u0068\u006f\u0072":_fbf ,_cde =_eb .GetString (_ege .Get ("\u0041\u0075\u0074\u0068\u006f\u0072"));
+if _cde {_dfa .Author =_ce .NewStringList (_fbf .String ());};case "\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073":_fbf ,_cde =_eb .GetString (_ege .Get ("\u004b\u0065\u0079\u0077\u006f\u0072\u0064\u0073"));if _cde {_dfa .Keywords =_fbf .String ();};
+case "\u0043r\u0065\u0061\u0074\u006f\u0072":_fbf ,_cde =_eb .GetString (_ege .Get ("\u0043r\u0065\u0061\u0074\u006f\u0072"));if _cde {_dfa .Creator =_ce .AgentName (_fbf .String ());};case "\u0053u\u0062\u006a\u0065\u0063\u0074":_fbf ,_cde =_eb .GetString (_ege .Get ("\u0053u\u0062\u006a\u0065\u0063\u0074"));
+if _cde {_dfa .Subject =_ce .NewAltString (_fbf .String ());};case "\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072":_fbf ,_cde =_eb .GetString (_ege .Get ("\u0050\u0072\u006f\u0064\u0075\u0063\u0065\u0072"));if _cde {_dfa .Producer =_ce .AgentName (_fbf .String ());
+};case "\u0054r\u0061\u0070\u0070\u0065\u0064":_fad ,_gdge :=_eb .GetName (_ege .Get ("\u0054r\u0061\u0070\u0070\u0065\u0064"));if _gdge {switch _fad .String (){case "\u0054\u0072\u0075\u0065":_dfa .Trapped =true ;case "\u0046\u0061\u006cs\u0065":_dfa .Trapped =false ;
+default:_dfa .Trapped =true ;};};case "\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065":if _bg ,_bbf :=_eb .GetString (_ege .Get ("\u0043\u0072\u0065a\u0074\u0069\u006f\u006e\u0044\u0061\u0074\u0065"));_bbf &&_bg .String ()!=""{_cb ,_efd :=_dff .ParsePdfTime (_bg .String ());
+if _efd !=nil {return _e .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0043\u0072e\u0061\u0074\u0069\u006f\u006e\u0044\u0061t\u0065\u0020\u0066\u0069\u0065\u006c\u0064\u003a\u0020\u0025\u0077",_efd );};_dfa .CreationDate =_ce .NewDate (_cb );
+};case "\u004do\u0064\u0044\u0061\u0074\u0065":if _cedc ,_dcd :=_eb .GetString (_ege .Get ("\u004do\u0064\u0044\u0061\u0074\u0065"));_dcd &&_cedc .String ()!=""{_deb ,_ffc :=_dff .ParsePdfTime (_cedc .String ());if _ffc !=nil {return _e .Errorf ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u004d\u006f\u0064\u0044a\u0074e\u0020f\u0069\u0065\u006c\u0064\u003a\u0020\u0025w",_ffc );
+};_dfa .ModifyDate =_ce .NewDate (_deb );};};};};if options .PdfVersion !=""{_dfa .PDFVersion =options .PdfVersion ;};if options .Marked {_dfa .Marked =_ce .Bool (options .Marked );};if options .Copyright !=""{_dfa .Copyright =options .Copyright ;};if _edb =_dfa .SyncToXMP (_agd ._bb );
+_edb !=nil {return _edb ;};return nil ;};
+
+// SetPdfAExtension sets the pdfaExtension XMP metadata.
+func (_fab *Document )SetPdfAExtension ()error {_add ,_fc :=_ba .MakeModel (_fab ._bb );if _fc !=nil {return _fc ;};if _fc =_ba .FillModel (_fab ._bb ,_add );_fc !=nil {return _fc ;};if _fc =_add .SyncToXMP (_fab ._bb );_fc !=nil {return _fc ;};return nil ;
+};
+
+// GetPdfUAID gets the pdfuaid xmp metadata model.
+func (_ccda *Document )GetPdfUAID ()(*PdfUAID ,bool ){_fae ,_eab :=_ccda ._bb .FindModel (_ag .Namespace ).(*_ag .Model );if !_eab {return nil ,false ;};return &PdfUAID {Part :_fae .Part ,Amd :_fae .Amd ,Corr :_fae .Corr ,Rev :_fae .Rev },true ;};const (EncodingUTF8 ="\u0055\u0054\u0046-\u0038";
+EncodingUTF16 ="\u0055\u0054\u0046\u002d\u0031\u0036";EncodingUTF32 ="\u0055\u0054\u0046\u002d\u0033\u0032";);func _gea (_bca []uint16 )bool {for _de :=0;_de < len (_bca );_de ++{switch {case _bca [_de ]>=0xD800&&_bca [_de ]< 0xDC00:if _de +1>=len (_bca )||_bca [_de +1]< 0xDC00||_bca [_de +1]> 0xDFFF{return true ;
+};_de ++;case _bca [_de ]>=0xDC00&&_bca [_de ]<=0xDFFF:return true ;};};return false ;};
+
+// MarshalIndent the document into xml byte stream with predefined prefix and indent.
+func (_bd *Document )MarshalIndent (prefix ,indent string )([]byte ,error ){if _bd ._bb .IsDirty (){if _ef :=_bd ._bb .SyncModels ();_ef !=nil {return nil ,_ef ;};};return _ce .MarshalIndent (_bd ._bb ,prefix ,indent );};
+
+// GUID is a string representing a globally unique identifier.
+type GUID string ;
 
 // Document is an implementation of the xmp document.
 // It is a wrapper over go-xmp/xmp.Document that provides some Pdf predefined functionality.
-type Document struct{_eb *_gc .Document ;_bcf string ;_ea []byte ;};
+type Document struct{_bb *_ce .Document ;_gd string ;_ab []byte ;};func _ca (_cf _ce .AltString )string {if _ede :=_cf .Default ();_ede !=""{return _ede ;};for _ ,_gca :=range _cf {if _gca .Value !=""{return _gca .Value ;};};return "";};
+
+// SetPdfAID sets up pdfaid xmp metadata.
+// In example: Part: '1' Conformance: 'B' states for PDF/A 1B.
+func (_cbca *Document )SetPdfAID (part int ,conformance string )error {_gcg ,_ead :=_ga .MakeModel (_cbca ._bb );if _ead !=nil {return _ead ;};_gcg .Part =part ;_gcg .Conformance =conformance ;if _aeee :=_gcg .SyncToXMP (_cbca ._bb );_aeee !=nil {return _aeee ;
+};return nil ;};func _dec (_edg []byte )[]byte {for _ ,_ff :=range []int {4,2,1}{for len (_edg )>=_ff &&_daf (_edg [:_ff ]){_edg =_edg [_ff :];};};return _edg ;};
+
+// SetPdfAIDWithRev sets up pdfaid xmp metadata.
+// In example: Part: '4' Conformance: 'F' Rev '2025' states for PDF/A 4F revised in 2025.
+func (_fg *Document )SetPdfAIDWithRev (part int ,conformance string ,rev int )error {_cfc ,_aeg :=_ga .MakeModel (_fg ._bb );if _aeg !=nil {return _aeg ;};_cfc .Part =part ;_cfc .Conformance =conformance ;_cfc .Rev =rev ;if _ddb :=_cfc .SyncToXMP (_fg ._bb );
+_ddb !=nil {return _ddb ;};return nil ;};
+
+// SetPdfUAIDCorrigendum sets the optional pdfuaid:corr corrigendum identifier
+// (ISO 14289-1). An empty value is left unset on marshal. Combine with
+// SetPdfUAID to set the part identifier.
+func (_ffd *Document )SetPdfUAIDCorrigendum (corr string )error {_bga ,_gge :=_ag .MakeModel (_ffd ._bb );if _gge !=nil {return _gge ;};_bga .Corr =corr ;if _cff :=_bga .SyncToXMP (_ffd ._bb );_cff !=nil {return _cff ;};return nil ;};
+
+// Marshal the document into xml byte stream.
+func (_ae *Document )Marshal ()([]byte ,error ){if _ae ._bb .IsDirty (){if _bff :=_ae ._bb .SyncModels ();_bff !=nil {return nil ,_bff ;};};return _ce .Marshal (_ae ._bb );};
+
+// NewDocument creates a new document without any previous xmp information.
+func NewDocument ()*Document {_ddc :=_ce .NewDocument ();return &Document {_bb :_ddc }};
+
+// MediaManagementVersion is the version of the media management xmp metadata.
+type MediaManagementVersion struct{VersionID string ;ModifyDate _b .Time ;Comments string ;Modifier string ;};
+
+// SetPdfUAIDAmendment sets the optional pdfuaid:amd amendment identifier
+// (ISO 14289-1). An empty value is left unset on marshal. Combine with
+// SetPdfUAID to set the part identifier.
+func (_ebfa *Document )SetPdfUAIDAmendment (amd string )error {_fcdf ,_cegb :=_ag .MakeModel (_ebfa ._bb );if _cegb !=nil {return _cegb ;};_fcdf .Amd =amd ;if _bbb :=_fcdf .SyncToXMP (_ebfa ._bb );_bbb !=nil {return _bbb ;};return nil ;};func _efc (_da []byte )([]byte ,string ){_da =_dec (_da );
+switch {case _df .HasPrefix (_da ,[]byte {0x00,0x00,0xFE,0xFF}):return _gc (_da [4:],_g .BigEndian ),EncodingUTF32 ;case _df .HasPrefix (_da ,[]byte {0xFF,0xFE,0x00,0x00}):return _gc (_da [4:],_g .LittleEndian ),EncodingUTF32 ;case _df .HasPrefix (_da ,[]byte {0xFE,0xFF}):return _bc (_da [2:],_g .BigEndian ),EncodingUTF16 ;
+case _df .HasPrefix (_da ,[]byte {0xFF,0xFE}):return _bc (_da [2:],_g .LittleEndian ),EncodingUTF16 ;case _df .HasPrefix (_da ,[]byte {0xEF,0xBB,0xBF}):return _da [3:],EncodingUTF8 ;case _df .HasPrefix (_da ,[]byte {0x00,0x00,0x00,'<'}):return _gc (_da ,_g .BigEndian ),EncodingUTF32 ;
+case _df .HasPrefix (_da ,[]byte {'<',0x00,0x00,0x00}):return _gc (_da ,_g .LittleEndian ),EncodingUTF32 ;case _df .HasPrefix (_da ,[]byte {0x00,'<',0x00}):return _bc (_da ,_g .BigEndian ),EncodingUTF16 ;case _df .HasPrefix (_da ,[]byte {'<',0x00}):return _bc (_da ,_g .LittleEndian ),EncodingUTF16 ;
+};return _da ,EncodingUTF8 ;};
+
+// MediaManagement are the values from the document media management metadata.
+type MediaManagement struct{
+
+// OriginalDocumentID  as media is imported and projects is started, an original-document ID
+// must be created to identify a new document. This identifies a document as a conceptual entity.
+OriginalDocumentID GUID ;
+
+// DocumentID when a document is copied to a new file path or converted to a new format with
+// Save As, another new document ID should usually be assigned. This identifies a general version or
+// branch of a document. You can use it to track different versions or extracted portions of a document
+// with the same original-document ID.
+DocumentID GUID ;
+
+// InstanceID to track a document’s editing history, you must assign a new instance ID
+// whenever a document is saved after any changes. This uniquely identifies an exact version of a
+// document. It is used in resource references (to identify both the document or part itself and the
+// referenced or referencing documents), and in document-history resource events (to identify the
+// document instance that resulted from the change).
+InstanceID GUID ;
+
+// DerivedFrom references the source document from which this one is derived,
+// typically through a Save As operation that changes the file name or format. It is a minimal reference;
+// missing components can be assumed to be unchanged. For example, a new version might only need
+// to specify the instance ID and version number of the previous version, or a rendition might only need
+// to specify the instance ID and rendition class of the original.
+DerivedFrom *MediaManagementDerivedFrom ;
+
+// VersionID are meant to associate the document with a product version that is part of a release process. They can be useful in tracking the
+// document history, but should not be used to identify a document uniquely in any context.
+// Usually it simply works by incrementing integers 1,2,3...
+VersionID string ;
+
+// Versions is the history of the document versions along with the comments, timestamps and issuers.
+Versions []MediaManagementVersion ;};func _daf (_bafd []byte )bool {var _gdd byte ;for _ ,_bfc :=range _bafd {switch {case _bfc ==0x00:case _bfc ==0x09||_bfc ==0x0A||_bfc ==0x0D||_bfc ==0x20:if _gdd !=0{return false ;};_gdd =_bfc ;default:return false ;
+};};return _gdd !=0;};func _gc (_fb []byte ,_dag _g .ByteOrder )[]byte {if len (_fb )%4!=0{return _fb ;};_gg :=make ([]rune ,len (_fb )/4);for _baf :=range _gg {_gg [_baf ]=rune (_dag .Uint32 (_fb [_baf *4:]));if !_dfg .ValidRune (_gg [_baf ]){return _fb ;
+};};return _ced (_gg );};
 
 // PdfInfoOptions are the options used for setting pdf info.
-type PdfInfoOptions struct{InfoDict _gg .PdfObject ;PdfVersion string ;Copyright string ;Marked bool ;
+type PdfInfoOptions struct{InfoDict _eb .PdfObject ;PdfVersion string ;Copyright string ;Marked bool ;
 
 // Overwrite if set to true, overwrites all values found in the current pdf info xmp model to the ones provided.
 Overwrite bool ;};
