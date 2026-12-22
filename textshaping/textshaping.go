@@ -9,8 +9,8 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package textshaping ;import (_a "github.com/unidoc/garabic";_e "golang.org/x/text/unicode/bidi";_c "strings";);
+package textshaping ;import (_c "github.com/unidoc/garabic";_ab "golang.org/x/text/unicode/bidi";_a "strings";);
 
 // ArabicShape returns shaped arabic glyphs string.
-func ArabicShape (text string )(string ,error ){_ae :=_e .Paragraph {};_ae .SetString (text );_d ,_ca :=_ae .Order ();if _ca !=nil {return "",_ca ;};for _eb :=0;_eb < _d .NumRuns ();_eb ++{_ebd :=_d .Run (_eb );_ea :=_ebd .String ();if _ebd .Direction ()==_e .RightToLeft {var (_dd =_a .Shape (_ea );
-_ed =[]rune (_dd );_f =make ([]rune ,len (_ed )););_ag :=0;for _ee :=len (_ed )-1;_ee >=0;_ee --{_f [_ag ]=_ed [_ee ];_ag ++;};_ea =string (_f );text =_c .Replace (text ,_c .TrimSpace (_ebd .String ()),_ea ,1);};};return text ,nil ;};
+func ArabicShape (text string )(string ,error ){_dg :=_ab .Paragraph {};_dg .SetString (text );_aa ,_af :=_dg .Order ();if _af !=nil {return "",_af ;};for _b :=0;_b < _aa .NumRuns ();_b ++{_afe :=_aa .Run (_b );_f :=_afe .String ();if _afe .Direction ()==_ab .RightToLeft {var (_fa =_c .Shape (_f );
+_fc =[]rune (_fa );_g =make ([]rune ,len (_fc )););_aaa :=0;for _dgd :=len (_fc )-1;_dgd >=0;_dgd --{_g [_aaa ]=_fc [_dgd ];_aaa ++;};_f =string (_g );text =_a .Replace (text ,_a .TrimSpace (_afe .String ()),_f ,1);};};return text ,nil ;};

@@ -9,40 +9,27 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package ocr ;import (_e "bytes";_fc "context";_b "fmt";_fd "github.com/unidoc/unipdf/v5/model";_c "io";_g "mime/multipart";_fb "net/http";_ec "os";_d "path/filepath";_eg "time";);func (_ccd *HTTPOCRService )executeRequestWithRetry (_edc _fc .Context ,_da *_fb .Request )([]byte ,error ){_ab :=_ccd ._cec .Client ;
-if _ab ==nil {_ab =&_fb .Client {Timeout :_eg .Duration (_ccd ._cec .TimeoutSeconds )*_eg .Second };};_egf :=_ccd ._cec .MaxRetries +1;var (_ef error ;_bea []byte ;_gfc error ;);if _da .Body !=nil {_bea ,_gfc =_c .ReadAll (_da .Body );if _gfc !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069l\u0065\u0064\u0020\u0074o\u0020\u0072\u0065\u0061\u0064\u0020\u0072e\u0071\u0075\u0065\u0073\u0074\u0020\u0062\u006f\u0064\u0079\u003a\u0020\u0025\u0077",_gfc );
-};_da .Body .Close ();};for _egff :=0;_egff < _egf ;_egff ++{_fde :=_da .Clone (_edc );if _bea !=nil {_fde .Body =_c .NopCloser (_e .NewReader (_bea ));};_bb ,_cgc :=_ab .Do (_fde );if _cgc !=nil {_ef =_b .Errorf ("\u0066a\u0069\u006ce\u0064\u0020\u0074o\u0020\u0065\u0078\u0065\u0063\u0075\u0074e\u0020\u0072\u0065\u0071\u0075\u0065s\u0074\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020%\u0064\u002f\u0025\u0064\u0029\u003a\u0020\u0025\u0077",_egff +1,_egf ,_cgc );
-if _egff < _egf -1{_eg .Sleep (_eg .Duration (_egff +1)*_eg .Second );continue ;};break ;};defer _bb .Body .Close ();_ag ,_cgc :=_c .ReadAll (_bb .Body );if _cgc !=nil {_ef =_b .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020t\u006f\u0020\u0072e\u0061\u0064\u0020\u0072e\u0073\u0070\u006f\u006e\u0073\u0065\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0025\u0064\u002f\u0025\u0064\u0029\u003a\u0020\u0025\u0077",_egff +1,_egf ,_cgc );
-if _egff < _egf -1{continue ;};break ;};if _bb .StatusCode < 200||_bb .StatusCode >=300{_ef =_b .Errorf ("\u0072\u0065\u0071\u0075\u0065\u0073t\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0077\u0069\u0074\u0068\u0020\u0073\u0074\u0061\u0074\u0075\u0073\u0020%\u0073\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0025\u0064\u002f%\u0064)\u003a\u0020\u0025\u0073",_bb .Status ,_egff +1,_egf ,string (_ag ));
-if _egff < _egf -1{continue ;};break ;};return _ag ,nil ;};return nil ,_ef ;};
+package ocr ;import (_d "bytes";_ag "context";_cb "fmt";_fe "github.com/unidoc/unipdf/v5/model";_af "io";_a "mime/multipart";_c "net/http";_bb "os";_fa "path/filepath";_b "time";);
 
-// HTTPOCRService implements OCRService using HTTP requests.
-//
-// This service is mainly designed to work with https://github.com/unidoc/ocrserver
-// but can be adapted to other HTTP-based OCR services with similar APIs.
-type HTTPOCRService struct{_cec OCROptions };
-
-// NewClient creates a new OCR client with the given service.
-func NewClient (service OCRService )*Client {return &Client {_fbc :service }};
-
-// NewOCRHTTPClient creates a new OCR client using HTTP service with the given options.
-func NewOCRHTTPClient (options OCROptions )*Client {return &Client {_fbc :NewHTTPOCRService (options )}};
-
-// BatchProcess processes multiple images concurrently.
-func (_cg *Client )BatchProcess (ctx _fc .Context ,images []*_fd .Image )([][]byte ,[]error ){if len (images )==0{return nil ,nil ;};_cde :=make ([][]byte ,len (images ));_fdb :=make ([]error ,len (images ));_df :=make (chan struct{},10);type result struct{_caf int ;
-_dc []byte ;_cb error ;};_cc :=make (chan result ,len (images ));for _dg ,_bff :=range images {go func (_fgf int ,_fcb *_fd .Image ){_df <-struct{}{};defer func (){<-_df }();_ea ,_fa :=_cg .ExtractTextFromImage (ctx ,_fcb );_cc <-result {_caf :_fgf ,_dc :_ea ,_cb :_fa };
-}(_dg ,_bff );};for _db :=0;_db < len (images );_db ++{_bc :=<-_cc ;_cde [_bc ._caf ]=_bc ._dc ;_fdb [_bc ._caf ]=_bc ._cb ;};return _cde ,_fdb ;};
-
-// Service returns the underlying OCR service.
-func (_ba *Client )Service ()OCRService {return _ba ._fbc };
+// Client provides a high-level interface for OCR operations.
+type Client struct{_fee OCRService };
 
 // NewHTTPOCRService creates a new HTTP-based OCR service.
 func NewHTTPOCRService (options OCROptions )*HTTPOCRService {if options .Method ==""{options .Method ="\u0050\u004f\u0053\u0054";};if options .FileFieldName ==""{options .FileFieldName ="\u0066\u0069\u006c\u0065";};if options .TimeoutSeconds ==0{options .TimeoutSeconds =30;
-};if options .Headers ==nil {options .Headers =make (map[string ]string );};if options .FormFields ==nil {options .FormFields =make (map[string ]string );};return &HTTPOCRService {_cec :options };};
+};if options .Headers ==nil {options .Headers =make (map[string ]string );};if options .FormFields ==nil {options .FormFields =make (map[string ]string );};return &HTTPOCRService {_cbb :options };};
 
-// ExtractTextFromImage extracts text from a UniPDF image
-func (_ed *Client )ExtractTextFromImage (ctx _fc .Context ,image *_fd .Image )([]byte ,error ){if image ==nil {return nil ,_b .Errorf ("\u0069\u006d\u0061\u0067e \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");};if len (image .Data )==0{return nil ,_b .Errorf ("\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u0069\u0073\u0020\u0065\u006d\u0070\u0074\u0079");
-};_eda :=_e .NewReader (image .Data );_ce :="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";return _ed ._fbc .ExtractText (ctx ,_eda ,_ce );};
+// BatchProcessFiles processes multiple image files concurrently from a list of file paths.
+func (_abb *Client )BatchProcessFiles (ctx _ag .Context ,filePaths []string )([][]byte ,[]error ){if len (filePaths )==0{return nil ,nil ;};_aef :=make ([][]byte ,len (filePaths ));_ga :=make ([]error ,len (filePaths ));_ec :=make (chan struct{},10);type result struct{_cbf int ;
+_fb []byte ;_ee error ;};_bg :=make (chan result ,len (filePaths ));for _bdd ,_ceg :=range filePaths {go func (_gb int ,_dcg string ){_ec <-struct{}{};defer func (){<-_ec }();_eb ,_bgc :=_abb .ExtractTextFromFile (ctx ,_dcg );_bg <-result {_cbf :_gb ,_fb :_eb ,_ee :_bgc };
+}(_bdd ,_ceg );};for _ddc :=0;_ddc < len (filePaths );_ddc ++{_feed :=<-_bg ;_aef [_feed ._cbf ]=_feed ._fb ;_ga [_feed ._cbf ]=_feed ._ee ;};return _aef ,_ga ;};
+
+// NewClient creates a new OCR client with the given service.
+func NewClient (service OCRService )*Client {return &Client {_fee :service }};
+
+// BatchProcess processes multiple images concurrently.
+func (_cg *Client )BatchProcess (ctx _ag .Context ,images []*_fe .Image )([][]byte ,[]error ){if len (images )==0{return nil ,nil ;};_dd :=make ([][]byte ,len (images ));_bd :=make ([]error ,len (images ));_gd :=make (chan struct{},10);type result struct{_df int ;
+_gdb []byte ;_de error ;};_fg :=make (chan result ,len (images ));for _dae ,_aa :=range images {go func (_ca int ,_cgd *_fe .Image ){_gd <-struct{}{};defer func (){<-_gd }();_dac ,_ce :=_cg .ExtractTextFromImage (ctx ,_cgd );_fg <-result {_df :_ca ,_gdb :_dac ,_de :_ce };
+}(_dae ,_aa );};for _ddg :=0;_ddg < len (images );_ddg ++{_dec :=<-_fg ;_dd [_dec ._df ]=_dec ._gdb ;_bd [_dec ._df ]=_dec ._de ;};return _dd ,_bd ;};
 
 // ExtractText extracts text from an image reader.
 // The filename parameter is used to set the filename in the multipart form data.
@@ -51,35 +38,16 @@ func (_ed *Client )ExtractTextFromImage (ctx _fc .Context ,image *_fd .Image )([
 // Parameters:
 //   - reader: Image data reader (e.g., file, buffer)
 //   - filename: Optional filename for the uploaded file (used in multipart form)
-func (_abd *HTTPOCRService )ExtractText (ctx _fc .Context ,reader _c .Reader ,filename string )([]byte ,error ){if _abd ._cec .Url ==""{return nil ,_b .Errorf ("n\u006f\u0020\u004f\u0043\u0052\u0020s\u0065\u0072\u0076\u0069\u0063\u0065\u0020\u0055\u0052L\u0020\u0070\u0072o\u0076i\u0064\u0065\u0064");
-};if reader ==nil {return nil ,_b .Errorf ("r\u0065a\u0064\u0065\u0072\u0020\u0063\u0061\u006e\u006eo\u0074\u0020\u0062\u0065 n\u0069\u006c");};var _aab _e .Buffer ;_dbg :=_g .NewWriter (&_aab );if filename ==""{_dgf :=make ([]byte ,512);_cag ,_gbe :=reader .Read (_dgf );
-if _gbe !=nil &&_gbe !=_c .EOF {return nil ,_b .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020r\u0065\u0061\u0064\u0020\u0066\u0072\u006fm\u0020\u0072\u0065\u0061\u0064\u0065\u0072\u003a\u0020\u0025\u0077",_gbe );};_bd :=_fb .DetectContentType (_dgf [:_cag ]);
-switch _bd {case "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067":filename ="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";case "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg":filename ="\u0069m\u0061\u0067\u0065\u002e\u0070\u006eg";case "\u0069m\u0061\u0067\u0065\u002f\u0067\u0069f":filename ="\u0069m\u0061\u0067\u0065\u002e\u0067\u0069f";
-default:filename ="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";};reader =_c .MultiReader (_e .NewReader (_dgf [:_cag ]),reader );};_bbc ,_de :=_dbg .CreateFormFile (_abd ._cec .FileFieldName ,filename );if _de !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020c\u0072\u0065\u0061\u0074\u0065\u0020\u0066o\u0072\u006d\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0077",_de );
-};_ ,_de =_c .Copy (_bbc ,reader );if _de !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069le\u0064\u0020\u0074\u006f\u0020\u0063\u006f\u0070\u0079\u0020\u0064\u0061\u0074\u0061\u003a\u0020\u0025\u0077",_de );};for _def ,_fgde :=range _abd ._cec .FormFields {_de =_dbg .WriteField (_def ,_fgde );
-if _de !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069l\u0065\u0064\u0020\u0074o\u0020\u0061\u0064\u0064\u0020\u0066\u006fr\u006d\u0020\u0066\u0069\u0065\u006c\u0064\u0020\u0025\u0073\u003a\u0020\u0025\u0077",_def ,_de );};};_de =_dbg .Close ();if _de !=nil {return nil ,_b .Errorf ("\u0066\u0061il\u0065\u0064\u0020t\u006f\u0020\u0063\u006cose\u0020mu\u006c\u0074\u0069\u0070\u0061\u0072\u0074 w\u0072\u0069\u0074\u0065\u0072\u003a\u0020%\u0077",_de );
-};_ad ,_de :=_fb .NewRequestWithContext (ctx ,_abd ._cec .Method ,_abd ._cec .Url ,&_aab );if _de !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069\u006ce\u0064\u0020\u0074\u006f\u0020\u0063\u0072\u0065\u0061\u0074e\u0020r\u0065\u0071\u0075\u0065\u0073\u0074\u003a \u0025\u0077",_de );
-};_ad .Header .Set ("\u0043\u006f\u006et\u0065\u006e\u0074\u002d\u0054\u0079\u0070\u0065",_dbg .FormDataContentType ());for _cgd ,_dbd :=range _abd ._cec .Headers {_ad .Header .Set (_cgd ,_dbd );};if _abd ._cec .RequestModifier !=nil {if _abc :=_abd ._cec .RequestModifier (_ad );
-_abc !=nil {return nil ,_b .Errorf ("r\u0065\u0071\u0075\u0065\u0073\u0074 \u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0072\u0020f\u0061\u0069\u006ce\u0064:\u0020\u0025\u0077",_abc );};};return _abd .executeRequestWithRetry (ctx ,_ad );};
-
-// CallEndpoint executes an HTTP request to the configured URL.
-// This provides a general method for users to execute HTTP requests using
-// the service's configured options (URL, method, headers, timeout, etc.).
-//
-// The URL, method, and headers are taken from the OCROptions used to create this service.
-// To call different endpoints, create separate service instances with different URLs.
-//
-// Parameters:
-//   - body: Request body (can be nil for GET requests or when no body is needed)
-func (_fbcf *HTTPOCRService )CallEndpoint (ctx _fc .Context ,body _c .Reader )([]byte ,error ){if _fbcf ._cec .Url ==""{return nil ,_b .Errorf ("\u006e\u006f\u0020U\u0052\u004c\u0020\u0063o\u006e\u0066\u0069\u0067\u0075\u0072\u0065d\u0020\u0069\u006e\u0020\u004f\u0043\u0052\u004f\u0070\u0074\u0069\u006f\u006e\u0073");
-};_ee :=_fbcf ._cec .Method ;if _ee ==""{_ee ="\u0047\u0045\u0054";};_dgc ,_gg :=_fb .NewRequestWithContext (ctx ,_ee ,_fbcf ._cec .Url ,body );if _gg !=nil {return nil ,_b .Errorf ("\u0066\u0061\u0069\u006ce\u0064\u0020\u0074\u006f\u0020\u0063\u0072\u0065\u0061\u0074e\u0020r\u0065\u0071\u0075\u0065\u0073\u0074\u003a \u0025\u0077",_gg );
-};for _beg ,_adc :=range _fbcf ._cec .Headers {_dgc .Header .Set (_beg ,_adc );};if _fbcf ._cec .RequestModifier !=nil {if _aeb :=_fbcf ._cec .RequestModifier (_dgc );_aeb !=nil {return nil ,_b .Errorf ("r\u0065\u0071\u0075\u0065\u0073\u0074 \u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0072\u0020f\u0061\u0069\u006ce\u0064:\u0020\u0025\u0077",_aeb );
-};};return _fbcf .executeRequestWithRetry (ctx ,_dgc );};
-
-// BatchProcessFiles processes multiple image files concurrently from a list of file paths.
-func (_ae *Client )BatchProcessFiles (ctx _fc .Context ,filePaths []string )([][]byte ,[]error ){if len (filePaths )==0{return nil ,nil ;};_ge :=make ([][]byte ,len (filePaths ));_fgd :=make ([]error ,len (filePaths ));_dfd :=make (chan struct{},10);type result struct{_gf int ;
-_gb []byte ;_cf error ;};_cca :=make (chan result ,len (filePaths ));for _ga ,_aa :=range filePaths {go func (_bcc int ,_dcb string ){_dfd <-struct{}{};defer func (){<-_dfd }();_ff ,_be :=_ae .ExtractTextFromFile (ctx ,_dcb );_cca <-result {_gf :_bcc ,_gb :_ff ,_cf :_be };
-}(_ga ,_aa );};for _fcg :=0;_fcg < len (filePaths );_fcg ++{_edaf :=<-_cca ;_ge [_edaf ._gf ]=_edaf ._gb ;_fgd [_edaf ._gf ]=_edaf ._cf ;};return _ge ,_fgd ;};
+func (_eca *HTTPOCRService )ExtractText (ctx _ag .Context ,reader _af .Reader ,filename string )([]byte ,error ){if _eca ._cbb .Url ==""{return nil ,_cb .Errorf ("n\u006f\u0020\u004f\u0043\u0052\u0020s\u0065\u0072\u0076\u0069\u0063\u0065\u0020\u0055\u0052L\u0020\u0070\u0072o\u0076i\u0064\u0065\u0064");
+};if reader ==nil {return nil ,_cb .Errorf ("r\u0065a\u0064\u0065\u0072\u0020\u0063\u0061\u006e\u006eo\u0074\u0020\u0062\u0065 n\u0069\u006c");};var _fgg _d .Buffer ;_cf :=_a .NewWriter (&_fgg );if filename ==""{_caee :=make ([]byte ,512);_bbfe ,_cgg :=reader .Read (_caee );
+if _cgg !=nil &&_cgg !=_af .EOF {return nil ,_cb .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020r\u0065\u0061\u0064\u0020\u0066\u0072\u006fm\u0020\u0072\u0065\u0061\u0064\u0065\u0072\u003a\u0020\u0025\u0077",_cgg );};_dad :=_c .DetectContentType (_caee [:_bbfe ]);
+switch _dad {case "\u0069\u006d\u0061\u0067\u0065\u002f\u006a\u0070\u0065\u0067":filename ="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";case "\u0069m\u0061\u0067\u0065\u002f\u0070\u006eg":filename ="\u0069m\u0061\u0067\u0065\u002e\u0070\u006eg";case "\u0069m\u0061\u0067\u0065\u002f\u0067\u0069f":filename ="\u0069m\u0061\u0067\u0065\u002e\u0067\u0069f";
+default:filename ="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";};reader =_af .MultiReader (_d .NewReader (_caee [:_bbfe ]),reader );};_ba ,_gag :=_cf .CreateFormFile (_eca ._cbb .FileFieldName ,filename );if _gag !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020c\u0072\u0065\u0061\u0074\u0065\u0020\u0066o\u0072\u006d\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0077",_gag );
+};_ ,_gag =_af .Copy (_ba ,reader );if _gag !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069le\u0064\u0020\u0074\u006f\u0020\u0063\u006f\u0070\u0079\u0020\u0064\u0061\u0074\u0061\u003a\u0020\u0025\u0077",_gag );};for _bda ,_gdf :=range _eca ._cbb .FormFields {_gag =_cf .WriteField (_bda ,_gdf );
+if _gag !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069l\u0065\u0064\u0020\u0074o\u0020\u0061\u0064\u0064\u0020\u0066\u006fr\u006d\u0020\u0066\u0069\u0065\u006c\u0064\u0020\u0025\u0073\u003a\u0020\u0025\u0077",_bda ,_gag );};};_gag =_cf .Close ();if _gag !=nil {return nil ,_cb .Errorf ("\u0066\u0061il\u0065\u0064\u0020t\u006f\u0020\u0063\u006cose\u0020mu\u006c\u0074\u0069\u0070\u0061\u0072\u0074 w\u0072\u0069\u0074\u0065\u0072\u003a\u0020%\u0077",_gag );
+};_gc ,_gag :=_c .NewRequestWithContext (ctx ,_eca ._cbb .Method ,_eca ._cbb .Url ,&_fgg );if _gag !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069\u006ce\u0064\u0020\u0074\u006f\u0020\u0063\u0072\u0065\u0061\u0074e\u0020r\u0065\u0071\u0075\u0065\u0073\u0074\u003a \u0025\u0077",_gag );
+};_gc .Header .Set ("\u0043\u006f\u006et\u0065\u006e\u0074\u002d\u0054\u0079\u0070\u0065",_cf .FormDataContentType ());for _ge ,_gca :=range _eca ._cbb .Headers {_gc .Header .Set (_ge ,_gca );};if _eca ._cbb .RequestModifier !=nil {if _aga :=_eca ._cbb .RequestModifier (_gc );
+_aga !=nil {return nil ,_cb .Errorf ("r\u0065\u0071\u0075\u0065\u0073\u0074 \u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0072\u0020f\u0061\u0069\u006ce\u0064:\u0020\u0025\u0077",_aga );};};return _eca .executeRequestWithRetry (ctx ,_gc );};
 
 // OCRService defines the interface for OCR services.
 type OCRService interface{
@@ -91,19 +59,35 @@ type OCRService interface{
 // Parameters:
 //   - reader: Image data reader (e.g., file, buffer)
 //   - filename: Optional filename for the uploaded file (used in multipart form)
-ExtractText (_dd _fc .Context ,_bbb _c .Reader ,_gec string )([]byte ,error );
+ExtractText (_dab _ag .Context ,_cgb _af .Reader ,_gfbb string )([]byte ,error );
 
 // CallEndpoint executes an HTTP request using the service's configured URL and options.
-CallEndpoint (_dag _fc .Context ,_bbe _c .Reader )([]byte ,error );};
+CallEndpoint (_ecf _ag .Context ,_abc _af .Reader )([]byte ,error );};
 
-// ExtractTextFromFile extracts text from an image file.
-func (_fdf *Client )ExtractTextFromFile (ctx _fc .Context ,filePath string )([]byte ,error ){if filePath ==""{return nil ,_b .Errorf ("\u0066i\u006c\u0065\u0020\u0070a\u0074\u0068\u0020\u0063\u0061n\u006eo\u0074 \u0062\u0065\u0020\u0065\u006d\u0070\u0074y");
-};_a ,_ca :=_ec .Open (filePath );if _ca !=nil {return nil ,_b .Errorf ("\u0065r\u0072\u006f\u0072\u0020o\u0070\u0065\u006e\u0069\u006eg\u0020f\u0069l\u0065\u0020\u0025\u0073\u003a\u0020\u0025w",filePath ,_ca );};defer _a .Close ();_fg :=_d .Base (filePath );
-return _fdf ._fbc .ExtractText (ctx ,_a ,_fg );};
+// NewOCRHTTPClient creates a new OCR client using HTTP service with the given options.
+func NewOCRHTTPClient (options OCROptions )*Client {return &Client {_fee :NewHTTPOCRService (options )}};
 
-// ExtractText extracts text from an image reader
-func (_bf *Client )ExtractText (ctx _fc .Context ,reader _c .Reader ,filename string )([]byte ,error ){if reader ==nil {return nil ,_b .Errorf ("r\u0065a\u0064\u0065\u0072\u0020\u0063\u0061\u006e\u006eo\u0074\u0020\u0062\u0065 n\u0069\u006c");};return _bf ._fbc .ExtractText (ctx ,reader ,filename );
-};
+// CallEndpoint executes an HTTP request using the underlying service's configured options.
+// The URL, method, headers, and other settings are taken from the OCROptions
+// used to create the service.
+//
+// To call different endpoints, create separate service instances with different URLs:
+//
+//	statusService := NewHTTPOCRService(OCROptions{Url: "http://localhost:8080/status", Method: "GET"})
+//	ocrService := NewHTTPOCRService(OCROptions{Url: "http://localhost:8080/ocr", Method: "POST"})
+//
+// Parameters:
+//   - body: Request body (can be nil for GET requests or when no body is needed)
+//
+// Example usage:
+//
+//	result, err := client.CallEndpoint(ctx, nil)              // GET request
+//	result, err := client.CallEndpoint(ctx, requestBody)      // POST request with body
+func (_dbb *Client )CallEndpoint (ctx _ag .Context ,body _af .Reader )([]byte ,error ){return _dbb ._fee .CallEndpoint (ctx ,body );};
+
+// ExtractTextFromImage extracts text from a UniPDF image
+func (_dc *Client )ExtractTextFromImage (ctx _ag .Context ,image *_fe .Image )([]byte ,error ){if image ==nil {return nil ,_cb .Errorf ("\u0069\u006d\u0061\u0067e \u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");};if len (image .Data )==0{return nil ,_cb .Errorf ("\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u0069\u0073\u0020\u0065\u006d\u0070\u0074\u0079");
+};_ae :=_d .NewReader (image .Data );_gfb :="\u0069m\u0061\u0067\u0065\u002e\u006a\u0070g";return _dc ._fee .ExtractText (ctx ,_ae ,_gfb );};
 
 // OCROptions provides configuration for HTTP-based OCR services.
 type OCROptions struct{
@@ -130,31 +114,47 @@ TimeoutSeconds int ;
 MaxRetries int ;
 
 // Custom HTTP client (optional - if provided, TimeoutSeconds is ignored).
-Client *_fb .Client ;
+Client *_c .Client ;
 
 // Custom request modifier function (called after request is created).
-RequestModifier func (*_fb .Request )error ;};
-
-// Client provides a high-level interface for OCR operations.
-type Client struct{_fbc OCRService };
+RequestModifier func (*_c .Request )error ;};
 
 // WithService returns a new client with the given service.
-func (_cd *Client )WithService (service OCRService )*Client {return &Client {_fbc :service }};
+func (_da *Client )WithService (service OCRService )*Client {return &Client {_fee :service }};
 
-// CallEndpoint executes an HTTP request using the underlying service's configured options.
-// The URL, method, headers, and other settings are taken from the OCROptions
-// used to create the service.
+// ExtractText extracts text from an image reader
+func (_gf *Client )ExtractText (ctx _ag .Context ,reader _af .Reader ,filename string )([]byte ,error ){if reader ==nil {return nil ,_cb .Errorf ("r\u0065a\u0064\u0065\u0072\u0020\u0063\u0061\u006e\u006eo\u0074\u0020\u0062\u0065 n\u0069\u006c");};return _gf ._fee .ExtractText (ctx ,reader ,filename );
+};func (_be *HTTPOCRService )executeRequestWithRetry (_ad _ag .Context ,_aad *_c .Request )([]byte ,error ){_bdf :=_be ._cbb .Client ;if _bdf ==nil {_bdf =&_c .Client {Timeout :_b .Duration (_be ._cbb .TimeoutSeconds )*_b .Second };};_fae :=_be ._cbb .MaxRetries +1;
+var (_cbg error ;_bbf []byte ;_ecg error ;);if _aad .Body !=nil {_bbf ,_ecg =_af .ReadAll (_aad .Body );if _ecg !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069l\u0065\u0064\u0020\u0074o\u0020\u0072\u0065\u0061\u0064\u0020\u0072e\u0071\u0075\u0065\u0073\u0074\u0020\u0062\u006f\u0064\u0079\u003a\u0020\u0025\u0077",_ecg );
+};_aad .Body .Close ();};for _fba :=0;_fba < _fae ;_fba ++{_ed :=_aad .Clone (_ad );if _bbf !=nil {_ed .Body =_af .NopCloser (_d .NewReader (_bbf ));};_cc ,_dba :=_bdf .Do (_ed );if _dba !=nil {_cbg =_cb .Errorf ("\u0066a\u0069\u006ce\u0064\u0020\u0074o\u0020\u0065\u0078\u0065\u0063\u0075\u0074e\u0020\u0072\u0065\u0071\u0075\u0065s\u0074\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020%\u0064\u002f\u0025\u0064\u0029\u003a\u0020\u0025\u0077",_fba +1,_fae ,_dba );
+if _fba < _fae -1{_b .Sleep (_b .Duration (_fba +1)*_b .Second );continue ;};break ;};defer _cc .Body .Close ();_cae ,_dba :=_af .ReadAll (_cc .Body );if _dba !=nil {_cbg =_cb .Errorf ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020t\u006f\u0020\u0072e\u0061\u0064\u0020\u0072e\u0073\u0070\u006f\u006e\u0073\u0065\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0025\u0064\u002f\u0025\u0064\u0029\u003a\u0020\u0025\u0077",_fba +1,_fae ,_dba );
+if _fba < _fae -1{continue ;};break ;};if _cc .StatusCode < 200||_cc .StatusCode >=300{_cbg =_cb .Errorf ("\u0072\u0065\u0071\u0075\u0065\u0073t\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0077\u0069\u0074\u0068\u0020\u0073\u0074\u0061\u0074\u0075\u0073\u0020%\u0073\u0020\u0028\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0025\u0064\u002f%\u0064)\u003a\u0020\u0025\u0073",_cc .Status ,_fba +1,_fae ,string (_cae ));
+if _fba < _fae -1{continue ;};break ;};return _cae ,nil ;};return nil ,_cbg ;};
+
+// Service returns the underlying OCR service.
+func (_db *Client )Service ()OCRService {return _db ._fee };
+
+// CallEndpoint executes an HTTP request to the configured URL.
+// This provides a general method for users to execute HTTP requests using
+// the service's configured options (URL, method, headers, timeout, etc.).
 //
-// To call different endpoints, create separate service instances with different URLs:
-//
-//	statusService := NewHTTPOCRService(OCROptions{Url: "http://localhost:8080/status", Method: "GET"})
-//	ocrService := NewHTTPOCRService(OCROptions{Url: "http://localhost:8080/ocr", Method: "POST"})
+// The URL, method, and headers are taken from the OCROptions used to create this service.
+// To call different endpoints, create separate service instances with different URLs.
 //
 // Parameters:
 //   - body: Request body (can be nil for GET requests or when no body is needed)
+func (_gbc *HTTPOCRService )CallEndpoint (ctx _ag .Context ,body _af .Reader )([]byte ,error ){if _gbc ._cbb .Url ==""{return nil ,_cb .Errorf ("\u006e\u006f\u0020U\u0052\u004c\u0020\u0063o\u006e\u0066\u0069\u0067\u0075\u0072\u0065d\u0020\u0069\u006e\u0020\u004f\u0043\u0052\u004f\u0070\u0074\u0069\u006f\u006e\u0073");
+};_cfb :=_gbc ._cbb .Method ;if _cfb ==""{_cfb ="\u0047\u0045\u0054";};_bfb ,_gcd :=_c .NewRequestWithContext (ctx ,_cfb ,_gbc ._cbb .Url ,body );if _gcd !=nil {return nil ,_cb .Errorf ("\u0066\u0061\u0069\u006ce\u0064\u0020\u0074\u006f\u0020\u0063\u0072\u0065\u0061\u0074e\u0020r\u0065\u0071\u0075\u0065\u0073\u0074\u003a \u0025\u0077",_gcd );
+};for _edb ,_bgcc :=range _gbc ._cbb .Headers {_bfb .Header .Set (_edb ,_bgcc );};if _gbc ._cbb .RequestModifier !=nil {if _gg :=_gbc ._cbb .RequestModifier (_bfb );_gg !=nil {return nil ,_cb .Errorf ("r\u0065\u0071\u0075\u0065\u0073\u0074 \u006d\u006f\u0064\u0069\u0066\u0069\u0065\u0072\u0020f\u0061\u0069\u006ce\u0064:\u0020\u0025\u0077",_gg );
+};};return _gbc .executeRequestWithRetry (ctx ,_bfb );};
+
+// ExtractTextFromFile extracts text from an image file.
+func (_g *Client )ExtractTextFromFile (ctx _ag .Context ,filePath string )([]byte ,error ){if filePath ==""{return nil ,_cb .Errorf ("\u0066i\u006c\u0065\u0020\u0070a\u0074\u0068\u0020\u0063\u0061n\u006eo\u0074 \u0062\u0065\u0020\u0065\u006d\u0070\u0074y");
+};_e ,_ab :=_bb .Open (filePath );if _ab !=nil {return nil ,_cb .Errorf ("\u0065r\u0072\u006f\u0072\u0020o\u0070\u0065\u006e\u0069\u006eg\u0020f\u0069l\u0065\u0020\u0025\u0073\u003a\u0020\u0025w",filePath ,_ab );};defer _e .Close ();_fd :=_fa .Base (filePath );
+return _g ._fee .ExtractText (ctx ,_e ,_fd );};
+
+// HTTPOCRService implements OCRService using HTTP requests.
 //
-// Example usage:
-//
-//	result, err := client.CallEndpoint(ctx, nil)              // GET request
-//	result, err := client.CallEndpoint(ctx, requestBody)      // POST request with body
-func (_gef *Client )CallEndpoint (ctx _fc .Context ,body _c .Reader )([]byte ,error ){return _gef ._fbc .CallEndpoint (ctx ,body );};
+// This service is mainly designed to work with https://github.com/unidoc/ocrserver
+// but can be adapted to other HTTP-based OCR services with similar APIs.
+type HTTPOCRService struct{_cbb OCROptions };

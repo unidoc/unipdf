@@ -9,103 +9,112 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package security ;import (_ef "bytes";_eb "crypto";_f "crypto/aes";_a "crypto/cipher";_fe "crypto/md5";_gb "crypto/rand";_ba "crypto/rc4";_fa "crypto/rsa";_aa "crypto/sha1";_fb "crypto/sha256";_b "crypto/sha512";_bc "crypto/x509";_baf "encoding/binary";
-_ea "errors";_fg "fmt";_gc "github.com/unidoc/pkcs7";_ed "github.com/unidoc/unipdf/v5/common";_ebf "github.com/unidoc/unipdf/v5/internal/stringprep";_d "hash";_g "io";_ce "math";_c "unicode/utf8";);const (PermOwner =Permissions (_ce .MaxUint32 );PermPrinting =Permissions (1<<2);
-PermModify =Permissions (1<<3);PermExtractGraphics =Permissions (1<<4);PermAnnotate =Permissions (1<<5);PermFillForms =Permissions (1<<8);PermDisabilityExtract =Permissions (1<<9);PermRotateInsert =Permissions (1<<10);PermFullPrintQuality =Permissions (1<<11);
-);func _dc (_ag _a .Block )_a .BlockMode {return (*ecbEncrypter )(_cc (_ag ))};func (_fd errInvalidField )Error ()string {return _fg .Sprintf ("\u0025s\u003a\u0020e\u0078\u0070\u0065\u0063t\u0065\u0064\u0020%\u0073\u0020\u0066\u0069\u0065\u006c\u0064\u0020\u0074o \u0062\u0065\u0020%\u0064\u0020b\u0079\u0074\u0065\u0073\u002c\u0020g\u006f\u0074 \u0025\u0064",_fd .Func ,_fd .Field ,_fd .Exp ,_fd .Got );
-};const _gge =Permissions (1)|Permissions (1<<9);func (_dabc stdHandlerR6 )alg11 (_ccea *StdEncryptDict ,_dca []byte )([]byte ,error ){if _gce :=_fbb ("\u0061\u006c\u00671\u0031","\u0055",48,_ccea .U );_gce !=nil {return nil ,_gce ;};_dcad :=make ([]byte ,len (_dca )+8);
-_gcef :=copy (_dcad ,_dca );_gcef +=copy (_dcad [_gcef :],_ccea .U [32:40]);_cadg ,_gdce :=_dabc .alg2b (_ccea .R ,_dcad ,_dca ,nil );if _gdce !=nil {return nil ,_gdce ;};_cadg =_cadg [:32];if !_ef .Equal (_cadg ,_ccea .U [:32]){return nil ,nil ;};return _cadg ,nil ;
-};var ErrNotRecipient =_ea .New ("\u0063\u0065\u0072\u0074\u0069\u0066i\u0063\u0061\u0074e\u0020\u0069\u0073 \u006e\u006f\u0074\u0020\u0061\u006d\u006f\u006e\u0067\u0020t\u0068\u0065\u0020\u0072\u0065ci\u0070\u0069\u0065\u006e\u0074\u0073\u0020\u006f\u0066\u0020\u0074\u0068\u0069\u0073\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074");
-func (stdHandlerR4 )paddedPass (_gf []byte )[]byte {_eg :=make ([]byte ,32);_ggc :=copy (_eg ,_gf );for ;_ggc < 32;_ggc ++{_eg [_ggc ]=_bcc [_ggc -len (_gf )];};return _eg ;};func _dbb (_bgd []byte )bool {for _ ,_fda :=range _bgd {if _fda < 0x20||_fda > 0x7e{return false ;
-};};return true ;};func _fbe (_dfc []byte )(_a .Block ,error ){_cdb ,_ead :=_f .NewCipher (_dfc );if _ead !=nil {_ed .Log .Error ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0063\u0072\u0065\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0063\u0069p\u0068\u0065r\u003a\u0020\u0025\u0076",_ead );
-return nil ,_ead ;};return _cdb ,nil ;};func (_ceg stdHandlerR4 )alg3Key (R int ,_ecc []byte )[]byte {_egd :=_fe .New ();_cea :=_ceg .paddedPass (_ecc );_egd .Write (_cea );if R >=3{for _ace :=0;_ace < 50;_ace ++{_cec :=_egd .Sum (nil );_egd =_fe .New ();
-_egd .Write (_cec );};};_ffg :=_egd .Sum (nil );if R ==2{_ffg =_ffg [0:5];}else {_ffg =_ffg [0:_ceg .Length /8];};return _ffg ;};
+package security ;import (_ag "bytes";_cg "crypto";_e "crypto/aes";_c "crypto/cipher";_g "crypto/md5";_f "crypto/rand";_b "crypto/rc4";_gc "crypto/rsa";_bg "crypto/sha1";_eg "crypto/sha256";_a "crypto/sha512";_ga "crypto/x509";_ba "encoding/binary";_af "errors";
+_ff "fmt";_gab "github.com/unidoc/pkcs7";_bb "github.com/unidoc/unipdf/v5/common";_cb "github.com/unidoc/unipdf/v5/internal/stringprep";_aa "hash";_ca "io";_ee "math";_ae "unicode/utf8";);func _afa (_eee _c .Block )_c .BlockMode {return (*ecbEncrypter )(_cd (_eee ))};
+func (_ecd stdHandlerR4 )alg2 (_baa *StdEncryptDict ,_bfg []byte )[]byte {if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0061\u006c\u0067\u0032");};_fdf :=_ecd .paddedPass (_bfg );_fcf :=_g .New ();_fcf .Write (_fdf );_fcf .Write (_baa .O );
+var _ffg [4]byte ;_ba .LittleEndian .PutUint32 (_ffg [:],uint32 (_baa .P ));_fcf .Write (_ffg [:]);if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0067o\u0020\u0050\u003a\u0020\u0025\u0020x",_ffg );};_fcf .Write ([]byte (_ecd .ID0 ));
+if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0074\u0068\u0069\u0073\u002e\u0052\u0020\u003d\u0020\u0025d\u0020\u0065\u006e\u0063\u0072\u0079\u0070t\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061\u0020\u0025\u0076",_baa .R ,_baa .EncryptMetadata );
+};if (_baa .R >=4)&&!_baa .EncryptMetadata {_fcf .Write ([]byte {0xff,0xff,0xff,0xff});};_dad :=_fcf .Sum (nil );if _baa .R >=3{_fcf =_g .New ();for _eac :=0;_eac < 50;_eac ++{_fcf .Reset ();_fcf .Write (_dad [0:_ecd .Length /8]);_dad =_fcf .Sum (nil );
+};};if _baa .R >=3{return _dad [0:_ecd .Length /8];};return _dad [0:5];};func (_eccd stdHandlerR6 )alg12 (_ccbef *StdEncryptDict ,_gfg []byte )([]byte ,error ){if _fcdg :=_gd ("\u0061\u006c\u00671\u0032","\u0055",48,_ccbef .U );_fcdg !=nil {return nil ,_fcdg ;
+};if _fcfd :=_gd ("\u0061\u006c\u00671\u0032","\u004f",48,_ccbef .O );_fcfd !=nil {return nil ,_fcfd ;};_efe :=make ([]byte ,len (_gfg )+8+48);_eddc :=copy (_efe ,_gfg );_eddc +=copy (_efe [_eddc :],_ccbef .O [32:40]);_eddc +=copy (_efe [_eddc :],_ccbef .U [0:48]);
+_caeb ,_dcf :=_eccd .alg2b (_ccbef .R ,_efe ,_gfg ,_ccbef .U [0:48]);if _dcf !=nil {return nil ,_dcf ;};_caeb =_caeb [:32];if !_ag .Equal (_caeb ,_ccbef .O [:32]){return nil ,nil ;};return _caeb ,nil ;};var _ StdHandler =stdHandlerR6 {};func _bcf (_fge []byte )(_c .Block ,error ){_dba ,_fca :=_e .NewCipher (_fge );
+if _fca !=nil {_bb .Log .Error ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0063\u0072\u0065\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0063\u0069p\u0068\u0065r\u003a\u0020\u0025\u0076",_fca );
+return nil ,_fca ;};return _dba ,nil ;};func _dddg (_fda []byte )([]byte ,error ){if _bgb (_fda )||!_ae .Valid (_fda ){return _fda ,nil ;};_gec ,_bd :=_cb .SASLprep .Prepare (string (_fda ));if _bd !=nil {return nil ,_fec ;};return []byte (_gec ),nil ;
+};const (EventDocOpen =AuthEvent ("\u0044o\u0063\u004f\u0070\u0065\u006e");EventEFOpen =AuthEvent ("\u0045\u0046\u004f\u0070\u0065\u006e"););
+
+// PubSecWrap builds the /Recipients entries for recipients, which all get
+// the same permission bytes: one CMS EnvelopedData object addressed to every
+// certificate (Table 23: one object per set of equal access rights),
+// enveloping the 20-byte seed followed by the 4 permission bytes. The content
+// is encrypted with AES-128-CBC and its key transported with RSA PKCS#1
+// v1.5; every certificate must carry an RSA public key.
+func PubSecWrap (seed []byte ,perm [4]byte ,recipients []*_ga .Certificate )([][]byte ,error ){if len (seed )!=PubSecSeedLength {return nil ,_ff .Errorf ("\u0073e\u0065\u0064\u0020\u0069s\u0020\u0025\u0064\u0020\u0062y\u0074e\u0073,\u0020\u0077\u0061\u006e\u0074\u0020\u0025d",len (seed ),PubSecSeedLength );
+};if len (recipients )==0{return nil ,_af .New ("\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0069\u0073\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064");
+};_egd :=make ([]byte ,PubSecEnvelopeLength );copy (_egd ,seed );copy (_egd [PubSecSeedLength :],perm [:]);for _cae ,_cgc :=range recipients {if _cgc ==nil {return nil ,_ff .Errorf ("\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0063e\u0072t\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0069\u0073\u0020\u006e\u0069\u006c",_cae );
+};if _ ,_fbc :=_cgc .PublicKey .(*_gc .PublicKey );!_fbc {return nil ,_ff .Errorf ("\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0070\u0075\u0062\u006c\u0069\u0063 \u006b\u0065\u0079\u0020\u0069\u0073\u0020\u0025\u0054\u002c\u0020\u006f\u006e\u006c\u0079\u0020\u0052\u0053\u0041\u0020\u006b\u0065\u0079\u0073\u0020\u0061\u0072\u0065\u0020\u0073u\u0070\u0070\u006f\u0072\u0074e\u0064",_cae ,_cgc .PublicKey );
+};};_bc ,_faa :=_gab .EncryptWithAlgorithm (_egd ,recipients ,_gab .EncryptionAlgorithmAES128CBC );if _faa !=nil {return nil ,_faa ;};return [][]byte {_bc },nil ;};
+
+// NewHandlerR6 creates a new standard security handler for R=5 and R=6.
+func NewHandlerR6 ()StdHandler {return stdHandlerR6 {}};func (_eed stdHandlerR4 )alg4 (_afae []byte ,_ []byte )([]byte ,error ){_fdfd ,_bfd :=_b .NewCipher (_afae );if _bfd !=nil {return nil ,_af .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
+};_ggc :=[]byte (_fafe );_aab :=make ([]byte ,len (_ggc ));_fdfd .XORKeyStream (_aab ,_ggc );return _aab ,nil ;};type ecb struct{_dd _c .Block ;_gf int ;};var _fec =_af .New ("\u0070\u0061\u0073\u0073\u0077o\u0072\u0064\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0073\u0020\u0063h\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u0020\u0070\u0072\u006f\u0068\u0069\u0062\u0069\u0074\u0065\u0064\u0020\u0062\u0079\u0020\u0053\u0041\u0053\u004c\u0070\u0072\u0065p");
+type ecbDecrypter ecb ;
+
+// AuthEvent is an event type that triggers authentication.
+type AuthEvent string ;func (_ddb stdHandlerR4 )alg7 (_ege *StdEncryptDict ,_eab []byte )([]byte ,error ){_gde :=_ddb .alg3Key (_ege .R ,_eab );_bdd :=make ([]byte ,len (_ege .O ));if _ege .R ==2{_adac ,_gda :=_b .NewCipher (_gde );if _gda !=nil {return nil ,_af .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u0069\u0070\u0068\u0065\u0072");
+};_adac .XORKeyStream (_bdd ,_ege .O );}else if _ege .R >=3{_afc :=append ([]byte {},_ege .O ...);for _gaa :=0;_gaa < 20;_gaa ++{_fed :=append ([]byte {},_gde ...);for _ccb :=0;_ccb < len (_gde );_ccb ++{_fed [_ccb ]^=byte (19-_gaa );};_cab ,_adf :=_b .NewCipher (_fed );
+if _adf !=nil {return nil ,_af .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u0069\u0070\u0068\u0065\u0072");};_cab .XORKeyStream (_bdd ,_afc );_afc =append ([]byte {},_bdd ...);};}else {return nil ,_af .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020R");
+};_bdb ,_ggf :=_ddb .alg6 (_ege ,_bdd );if _ggf !=nil {return nil ,nil ;};return _bdb ,nil ;};func (_adee stdHandlerR4 )alg3 (R int ,_bbf ,_dde []byte )([]byte ,error ){var _cgg []byte ;if len (_dde )> 0{_cgg =_adee .alg3Key (R ,_dde );}else {_cgg =_adee .alg3Key (R ,_bbf );
+};_ada ,_baae :=_b .NewCipher (_cgg );if _baae !=nil {return nil ,_af .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");};_ed :=_adee .paddedPass (_bbf );_bec :=make ([]byte ,len (_ed ));_ada .XORKeyStream (_bec ,_ed );
+if R >=3{_dbb :=make ([]byte ,len (_cgg ));for _fgb :=0;_fgb < 19;_fgb ++{for _ccc :=0;_ccc < len (_cgg );_ccc ++{_dbb [_ccc ]=_cgg [_ccc ]^byte (_fgb +1);};_bfgc ,_age :=_b .NewCipher (_dbb );if _age !=nil {return nil ,_af .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
+};_bfgc .XORKeyStream (_bec ,_bec );};};return _bec ,nil ;};func (_cdb *ecbEncrypter )CryptBlocks (dst ,src []byte ){if len (src )%_cdb ._gf !=0{_bb .Log .Error ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0045\u0043\u0042\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u003a \u0069\u006e\u0070\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u0075\u006c\u006c\u0020\u0062\u006c\u006f\u0063\u006b\u0073");
+return ;};if len (dst )< len (src ){_bb .Log .Error ("\u0045R\u0052\u004fR\u003a\u0020\u0045C\u0042\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u003a\u0020\u006f\u0075\u0074p\u0075\u0074\u0020\u0073\u006d\u0061\u006c\u006c\u0065\u0072\u0020t\u0068\u0061\u006e\u0020\u0069\u006e\u0070\u0075\u0074");
+return ;};for len (src )> 0{_cdb ._dd .Encrypt (dst ,src [:_cdb ._gf ]);src =src [_cdb ._gf :];dst =dst [_cdb ._gf :];};};
+
+// StdEncryptDict is a set of additional fields used in standard encryption dictionary.
+type StdEncryptDict struct{R int ;P Permissions ;EncryptMetadata bool ;O ,U []byte ;OE ,UE []byte ;Perms []byte ;};var ErrUnsupportedRecipient =_af .New ("a\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u006f\u0066\u0020\u0074\u0068\u0069\u0073\u0020\u0064o\u0063u\u006d\u0065\u006e\u0074 \u0075\u0073e\u0073\u0020\u0061\u006e\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");
+
+
+// PubSecPermissionBytes encodes p as the 4 big-endian permission bytes that
+// follow the seed in a recipient's envelope: the Table 24 bits of p, bits 1
+// and 10 always set, and the owner bit (bit 2) when p grants every
+// permission (PermOwner, or all Perm* flags), which makes the recipient
+// owner-equivalent. PubSecPermissions reads the result back as PermOwner, or
+// as p masked to Table 24 plus PermDisabilityExtract.
+func PubSecPermissionBytes (p Permissions )[4]byte {_afaa :=(p &_egb )|_fg ;if _afaa &_egb ==_egb {_afaa |=_dff ;};var _fab [4]byte ;_ba .BigEndian .PutUint32 (_fab [:],uint32 (_afaa ));return _fab ;};func _cad (_afg []byte ,_dae int ){_gea :=_dae ;for _gea < len (_afg ){copy (_afg [_gea :],_afg [:_gea ]);
+_gea *=2;};};const _egb =_geb &^_dff ;func _bgb (_gdc []byte )bool {for _ ,_eb :=range _gdc {if _eb < 0x20||_eb > 0x7e{return false ;};};return true ;};func (_ddce stdHandlerR6 )alg10 (_fac *StdEncryptDict ,_caab []byte )error {if _ecfg :=_gd ("\u0061\u006c\u00671\u0030","\u004b\u0065\u0079",32,_caab );
+_ecfg !=nil {return _ecfg ;};_abgf :=uint64 (uint32 (_fac .P ))|(_ee .MaxUint32 <<32);Perms :=make ([]byte ,16);_ba .LittleEndian .PutUint64 (Perms [:8],_abgf );if _fac .EncryptMetadata {Perms [8]='T';}else {Perms [8]='F';};copy (Perms [9:12],"\u0061\u0064\u0062");
+if _ ,_ccbe :=_ca .ReadFull (_f .Reader ,Perms [12:16]);_ccbe !=nil {return _ccbe ;};_egg ,_ebf :=_bcf (_caab [:32]);if _ebf !=nil {return _ebf ;};_cffg :=_afa (_egg );_cffg .CryptBlocks (Perms ,Perms );_fac .Perms =Perms [:16];return nil ;};func (_dgg stdHandlerR4 )alg5 (_bcb []byte ,_ []byte )([]byte ,error ){_ce :=_g .New ();
+_ce .Write ([]byte (_fafe ));_ce .Write ([]byte (_dgg .ID0 ));_ged :=_ce .Sum (nil );if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0061\u006c\u0067\u0035");};if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0065k\u0065\u0079\u003a\u0020\u0025\u0020x",_bcb );
+};if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0049D\u003a\u0020\u0025\u0020\u0078",_dgg .ID0 );};if len (_ged )!=16{return nil ,_af .New ("\u0068a\u0073\u0068\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006eo\u0074\u0020\u0031\u0036\u0020\u0062\u0079\u0074\u0065\u0073");
+};_acb ,_ded :=_b .NewCipher (_bcb );if _ded !=nil {return nil ,_af .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");};_bdc :=make ([]byte ,16);_acb .XORKeyStream (_bdc ,_ged );_afd :=make ([]byte ,len (_bcb ));
+for _beg :=0;_beg < 19;_beg ++{for _fdg :=0;_fdg < len (_bcb );_fdg ++{_afd [_fdg ]=_bcb [_fdg ]^byte (_beg +1);};_acb ,_ded =_b .NewCipher (_afd );if _ded !=nil {return nil ,_af .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
+};_acb .XORKeyStream (_bdc ,_bdc );if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0069\u0020\u003d\u0020\u0025\u0064\u002c\u0020\u0065\u006b\u0065\u0079:\u0020\u0025\u0020\u0078",_beg ,_afd );};if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0069\u0020\u003d\u0020\u0025\u0064\u0020\u002d\u003e\u0020\u0025\u0020\u0078",_beg ,_bdc );
+};};_bed :=make ([]byte ,32);for _cbe :=0;_cbe < 16;_cbe ++{_bed [_cbe ]=_bdc [_cbe ];};_ ,_ded =_f .Read (_bed [16:32]);if _ded !=nil {return nil ,_af .New ("\u0066a\u0069\u006c\u0065\u0064 \u0074\u006f\u0020\u0067\u0065n\u0020r\u0061n\u0064\u0020\u006e\u0075\u006d\u0062\u0065r");
+};return _bed ,nil ;};const _fafe ="\x28\277\116\136\x4e\x75\x8a\x41\x64\000\x4e\x56\377"+"\xfa\001\010\056\x2e\x00\xb6\xd0\x68\076\x80\x2f\014"+"\251\xfe\x64\x53\x69\172";func _aea (_efc []byte )[]byte {if len (_efc )> _dee {return _efc [:_dee ];};return _efc ;
+};const (_dff =Permissions (1<<1);_geb =Permissions (0x0F3E););func (_dbg stdHandlerR6 )alg2aFileKey (_bbd *StdEncryptDict ,_ccd ,_abc ,_deec ,_ffc []byte ,_bef Permissions )([]byte ,Permissions ,error ){if _ebbc :=_gd ("\u0061\u006c\u00672\u0061","\u004b\u0065\u0079",32,_ffc );
+_ebbc !=nil {return nil ,0,_ebbc ;};_ffc =_ffc [:32];_ccde ,_ecbf :=_dbg .alg2b (_bbd .R ,_ccd ,_abc ,_deec );if _ecbf !=nil {return nil ,0,_ecbf ;};_cce ,_ecbf :=_e .NewCipher (_ccde [:32]);if _ecbf !=nil {return nil ,0,_ecbf ;};_gcc :=make ([]byte ,_e .BlockSize );
+_dfc :=_c .NewCBCDecrypter (_cce ,_gcc );_dadb :=make ([]byte ,32);_dfc .CryptBlocks (_dadb ,_ffc );if _bbd .R ==5{return _dadb ,_bef ,nil ;};_ecbf =_dbg .alg13 (_bbd ,_dadb );if _ecbf !=nil {return nil ,0,_ecbf ;};return _dadb ,_bef ,nil ;};func (_gabd stdHandlerR4 )alg6 (_ace *StdEncryptDict ,_gce []byte )([]byte ,error ){var (_afag []byte ;
+_feg error ;);_bfe :=_gabd .alg2 (_ace ,_gce );if _ace .R ==2{_afag ,_feg =_gabd .alg4 (_bfe ,_gce );}else if _ace .R >=3{_afag ,_feg =_gabd .alg5 (_bfe ,_gce );}else {return nil ,_af .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020R");};if _feg !=nil {return nil ,_feg ;
+};if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0063\u0068\u0065\u0063k:\u0020\u0025\u0020\u0078\u0020\u003d\u003d\u0020\u0025\u0020\u0078\u0020\u003f",string (_afag ),string (_ace .U ));};_cef :=_afag ;_adg :=_ace .U ;if _ace .R >=3{if len (_cef )> 16{_cef =_cef [0:16];
+};if len (_adg )> 16{_adg =_adg [0:16];};};if !_ag .Equal (_cef ,_adg ){return nil ,nil ;};return _bfe ,nil ;};type errInvalidField struct{Func string ;Field string ;Exp int ;Got int ;};
+
+// Allowed checks if a set of permissions can be granted.
+func (_ac Permissions )Allowed (p2 Permissions )bool {return _ac &p2 ==p2 };var _ StdHandler =stdHandlerR4 {};func (_bafc stdHandlerR6 )alg9 (_caac *StdEncryptDict ,_gaad []byte ,_aabad []byte )error {if _gage :=_gd ("\u0061\u006c\u0067\u0039","\u004b\u0065\u0079",32,_gaad );
+_gage !=nil {return _gage ;};if _dda :=_gd ("\u0061\u006c\u0067\u0039","\u0055",48,_caac .U );_dda !=nil {return _dda ;};var _ecdbe [16]byte ;if _ ,_gbb :=_ca .ReadFull (_f .Reader ,_ecdbe [:]);_gbb !=nil {return _gbb ;};_ecc :=_ecdbe [0:8];_fdc :=_ecdbe [8:16];
+_fced :=_caac .U [:48];_aaf :=make ([]byte ,len (_aabad )+len (_ecc )+len (_fced ));_aad :=copy (_aaf ,_aabad );_aad +=copy (_aaf [_aad :],_ecc );_aad +=copy (_aaf [_aad :],_fced );_dagb ,_ffac :=_bafc .alg2b (_caac .R ,_aaf ,_aabad ,_fced );if _ffac !=nil {return _ffac ;
+};O :=make ([]byte ,len (_dagb )+len (_ecc )+len (_fdc ));_aad =copy (O ,_dagb [:32]);_aad +=copy (O [_aad :],_ecc );_aad +=copy (O [_aad :],_fdc );_caac .O =O ;_aad =len (_aabad );_aad +=copy (_aaf [_aad :],_fdc );_dagb ,_ffac =_bafc .alg2b (_caac .R ,_aaf ,_aabad ,_fced );
+if _ffac !=nil {return _ffac ;};_adc ,_ffac :=_bcf (_dagb [:32]);if _ffac !=nil {return _ffac ;};_gfa :=make ([]byte ,_e .BlockSize );_ffgg :=_c .NewCBCEncrypter (_adc ,_gfa );OE :=make ([]byte ,32);_ffgg .CryptBlocks (OE ,_gaad [:32]);_caac .OE =OE ;return nil ;
+};const (_ge =Permissions (0xFFFFF0C0);_fe =Permissions (0x3););
+
+// Authenticate implements StdHandler interface.
+func (_bfea stdHandlerR4 )Authenticate (d *StdEncryptDict ,pass []byte )([]byte ,Permissions ,error ){if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0044\u0065b\u0075\u0067\u0067\u0069n\u0067\u0020a\u0075\u0074\u0068\u0065\u006e\u0074\u0069\u0063a\u0074\u0069\u006f\u006e\u0020\u002d\u0020\u006f\u0077\u006e\u0065\u0072 \u0070\u0061\u0073\u0073");
+};_dgb ,_bdcd :=_bfea .alg7 (d ,pass );if _bdcd !=nil {return nil ,0,_bdcd ;};if _dgb !=nil {if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0074h\u0069\u0073\u002e\u0061u\u0074\u0068\u0065\u006e\u0074i\u0063a\u0074e\u0064\u0020\u003d\u0020\u0054\u0072\u0075e");
+};return _dgb ,PermOwner ,nil ;};if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0044\u0065bu\u0067\u0067\u0069n\u0067\u0020\u0061\u0075the\u006eti\u0063\u0061\u0074\u0069\u006f\u006e\u0020- \u0075\u0073\u0065\u0072\u0020\u0070\u0061s\u0073");
+};_dgb ,_bdcd =_bfea .alg6 (d ,pass );if _bdcd !=nil {return nil ,0,_bdcd ;};if _dgb !=nil {if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0074h\u0069\u0073\u002e\u0061u\u0074\u0068\u0065\u006e\u0074i\u0063a\u0074e\u0064\u0020\u003d\u0020\u0054\u0072\u0075e");
+};return _dgb ,d .P ,nil ;};return nil ,0,nil ;};
+
+// GenerateParams generates and sets O and U parameters for the encryption dictionary.
+// It expects R, P and EncryptMetadata fields to be set.
+func (_dga stdHandlerR4 )GenerateParams (d *StdEncryptDict ,opass ,upass []byte )([]byte ,error ){O ,_feb :=_dga .alg3 (d .R ,upass ,opass );if _feb !=nil {_bb .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0045r\u0072\u006f\u0072\u0020\u0067\u0065\u006ee\u0072\u0061\u0074\u0069\u006e\u0067 \u004f\u0020\u0066\u006f\u0072\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u0069\u006f\u006e\u0020\u0028\u0025\u0073\u0029",_feb );
+return nil ,_feb ;};d .O =O ;if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0067\u0065\u006e\u0020\u004f\u003a\u0020\u0025\u0020\u0078",O );};_acda :=_dga .alg2 (d ,upass );U ,_feb :=_dga .alg5 (_acda ,upass );if _feb !=nil {_bb .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0045r\u0072\u006f\u0072\u0020\u0067\u0065\u006ee\u0072\u0061\u0074\u0069\u006e\u0067 \u004f\u0020\u0066\u006f\u0072\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u0069\u006f\u006e\u0020\u0028\u0025\u0073\u0029",_feb );
+return nil ,_feb ;};d .U =U ;if _bb .Log .IsLogLevel (_bb .LogLevelTrace ){_bb .Log .Trace ("\u0067\u0065\u006e\u0020\u0055\u003a\u0020\u0025\u0020\u0078",U );};return _acda ,nil ;};func (_cf stdHandlerR6 )alg2a (_dac *StdEncryptDict ,_dea []byte )([]byte ,Permissions ,error ){if _cbag :=_gd ("\u0061\u006c\u00672\u0061","\u004f",48,_dac .O );
+_cbag !=nil {return nil ,0,_cbag ;};if _deef :=_gd ("\u0061\u006c\u00672\u0061","\u0055",48,_dac .U );_deef !=nil {return nil ,0,_deef ;};_dbac :=_aea (_dea );_fae :=[][]byte {_dbac };_afb ,_agec :=_dddg (_dea );if _agec !=nil {_bb .Log .Debug ("\u0041\u0045\u0053\u0056\u0033 \u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0070\u0072\u0065\u0070a\u0072\u0061\u0074\u0069\u006f\u006e\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003b\u0020\u0074\u0072\u0079\u0069\u006e\u0067\u0020\u0072\u0061\u0077\u0020\u0062\u0079\u0074\u0065s");
+}else if _afb =_aea (_afb );!_ag .Equal (_afb ,_dbac ){_fae =[][]byte {_afb ,_dbac };};for _ ,_egc :=range _fae {_aeg ,_fcag ,_bba :=_cf .alg2aOwner (_dac ,_egc );if _bba !=nil ||len (_aeg )!=0{return _aeg ,_fcag ,_bba ;};};for _ ,_fcd :=range _fae {_acf ,_gdf ,_bfgf :=_cf .alg2aUser (_dac ,_fcd );
+if _bfgf !=nil ||len (_acf )!=0{return _acf ,_gdf ,_bfgf ;};};if len (_fae [0])!=0&&len (_dbac )!=0{return _cf .alg2aUser (_dac ,nil );};return nil ,0,nil ;};
 
 // StdHandler is an interface for standard security handlers.
 type StdHandler interface{
 
 // GenerateParams uses owner and user passwords to set encryption parameters and generate an encryption key.
 // It assumes that R, P and EncryptMetadata are already set.
-GenerateParams (_bgc *StdEncryptDict ,_agf ,_bga []byte )([]byte ,error );
+GenerateParams (_ffa *StdEncryptDict ,_caa ,_db []byte )([]byte ,error );
 
 // Authenticate uses encryption dictionary parameters and the password to calculate
 // the document encryption key. It also returns permissions that should be granted to a user.
 // In case of failed authentication, it returns an empty key with no error.
 // Permissions may be zero even when authentication succeeds.
-Authenticate (_baa *StdEncryptDict ,_ge []byte )([]byte ,Permissions ,error );};func _eaa (_bg _a .Block )_a .BlockMode {return (*ecbDecrypter )(_cc (_bg ))};func _gda (_decg []byte )([]byte ,error ){_bge :=_fb .New ();_bge .Write (_decg );return _bge .Sum (nil ),nil ;
-};const (_db =Permissions (0xFFFFF0C0);_gg =Permissions (0x3););func (_abg stdHandlerR6 )alg2aOwner (_ddg *StdEncryptDict ,_aaa []byte )([]byte ,Permissions ,error ){_abd ,_afa :=_abg .alg12 (_ddg ,_aaa );if _afa !=nil {return nil ,0,_afa ;};if len (_abd )==0{return nil ,0,nil ;
-};_defa :=make ([]byte ,len (_aaa )+8+48);_acc :=copy (_defa ,_aaa );_acc +=copy (_defa [_acc :],_ddg .O [40:48]);copy (_defa [_acc :],_ddg .U [0:48]);return _abg .alg2aFileKey (_ddg ,_defa ,_aaa ,_ddg .U [0:48],_ddg .OE ,PermOwner );};func _cc (_bd _a .Block )*ecb {return &ecb {_bb :_bd ,_be :_bd .BlockSize ()}};
-var ErrUnsupportedRecipient =_ea .New ("a\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0065\u006e\u0074\u0072\u0079\u0020\u006f\u0066\u0020\u0074\u0068\u0069\u0073\u0020\u0064o\u0063u\u006d\u0065\u006e\u0074 \u0075\u0073e\u0073\u0020\u0061\u006e\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");
-
-
-// PubSecUnwrap finds the /Recipients entry that cert can open, decrypts it
-// with key and returns the 20-byte seed, the 4 permission bytes and the index
-// of the entry. Entries are tried in array order and the first match wins
-// (ISO 32000-2 Table 23: a recipient listed twice gets the permissions of the
-// first list). An entry that cannot be read, or whose recipient matches cert
-// by issuer and serial but does not decrypt with key (two certificates can
-// share an issuer and serial), does not stop the search. When nothing opens,
-// the error is, in order: ErrRecipientNotOpened if an entry addressed to cert
-// did not open, ErrUnsupportedRecipient if some entry could not be read,
-// otherwise ErrNotRecipient.
-//
-// key must be a complete *rsa.PrivateKey; RSA key transport is the only
-// recipient type the CMS library decrypts. Problems with the key itself are
-// reported as such, since they reveal nothing about the document.
-func PubSecUnwrap (recipients [][]byte ,cert *_bc .Certificate ,key _eb .PrivateKey )(_df []byte ,_deac [4]byte ,_efa int ,_bce error ){if cert ==nil ||key ==nil {return nil ,_deac ,-1,_ea .New ("c\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0061\u006e\u0064\u0020\u0070\u0072\u0069v\u0061\u0074\u0065\u0020\u006b\u0065\u0079\u0020\u0061\u0072e \u0072\u0065\u0071u\u0069r\u0065\u0064");
-};_ae ,_da :=key .(*_fa .PrivateKey );if !_da {return nil ,_deac ,-1,_fg .Errorf ("\u0070\u0072i\u0076\u0061\u0074\u0065\u0020k\u0065\u0079\u0020\u0069\u0073 \u0025\u0054\u002c\u0020\u006f\u006e\u006c\u0079\u0020\u002a\u0072\u0073\u0061\u002e\u0050\u0072\u0069\u0076\u0061\u0074\u0065\u004b\u0065\u0079\u0020\u0069\u0073\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064",key );
-};if _ae .N ==nil ||_ae .D ==nil {return nil ,_deac ,-1,_ea .New ("\u0070r\u0069\u0076\u0061\u0074e\u0020\u006b\u0065\u0079\u0020i\u0073 \u0069n\u0063\u006f\u006d\u0070\u006c\u0065\u0074e");};var _bceg ,_af error ;for _bef ,_bag :=range recipients {_ddd ,_dgb :=_gc .Parse (_bag );
-if _dgb !=nil {if _bceg ==nil {_bceg =_fg .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_bef ,_dgb );};continue ;};_eba ,_dgb :=_ddd .Decrypt (cert ,key );if _dgb !=nil {if _ea .Is (_dgb ,_gc .ErrNotEncryptedContent ){if _bceg ==nil {_bceg =_fg .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_bef ,_dgb );
-};continue ;};if _ea .Is (_dgb ,_gc .ErrNoRecipient ){continue ;};if _ea .Is (_dgb ,_gc .ErrUnsupportedAlgorithm ){if _bceg ==nil {_bceg =_fg .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_bef ,_dgb );
-};continue ;};if _af ==nil {_af =_fg .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_bef ,ErrRecipientNotOpened );};continue ;};if len (_eba )!=PubSecEnvelopeLength {if _af ==nil {_af =_fg .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_bef ,ErrRecipientNotOpened );
-};continue ;};copy (_deac [:],_eba [PubSecSeedLength :]);return _eba [:PubSecSeedLength ],_deac ,_bef ,nil ;};switch {case _af !=nil :return nil ,_deac ,-1,_af ;case _bceg !=nil :return nil ,_deac ,-1,_fg .Errorf ("\u0025w\u0020\u0028\u0025\u0076\u0029",ErrUnsupportedRecipient ,_bceg );
-};return nil ,_deac ,-1,ErrNotRecipient ;};
-
-// Authenticate implements StdHandler interface.
-func (_aeg stdHandlerR4 )Authenticate (d *StdEncryptDict ,pass []byte )([]byte ,Permissions ,error ){if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0044\u0065b\u0075\u0067\u0067\u0069n\u0067\u0020a\u0075\u0074\u0068\u0065\u006e\u0074\u0069\u0063a\u0074\u0069\u006f\u006e\u0020\u002d\u0020\u006f\u0077\u006e\u0065\u0072 \u0070\u0061\u0073\u0073");
-};_daa ,_dgbg :=_aeg .alg7 (d ,pass );if _dgbg !=nil {return nil ,0,_dgbg ;};if _daa !=nil {if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0074h\u0069\u0073\u002e\u0061u\u0074\u0068\u0065\u006e\u0074i\u0063a\u0074e\u0064\u0020\u003d\u0020\u0054\u0072\u0075e");
-};return _daa ,PermOwner ,nil ;};if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0044\u0065bu\u0067\u0067\u0069n\u0067\u0020\u0061\u0075the\u006eti\u0063\u0061\u0074\u0069\u006f\u006e\u0020- \u0075\u0073\u0065\u0072\u0020\u0070\u0061s\u0073");
-};_daa ,_dgbg =_aeg .alg6 (d ,pass );if _dgbg !=nil {return nil ,0,_dgbg ;};if _daa !=nil {if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0074h\u0069\u0073\u002e\u0061u\u0074\u0068\u0065\u006e\u0074i\u0063a\u0074e\u0064\u0020\u003d\u0020\u0054\u0072\u0075e");
-};return _daa ,d .P ,nil ;};return nil ,0,nil ;};
-
-// PubSecFileKey derives the file encryption key from a recipient's seed and
-// the complete /Recipients array (ISO 32000-1 §7.6.4.3). The hash is SHA-1 for
-// V up to 4 and SHA-256 for V 5; its input is the seed, the raw bytes of every
-// recipient entry in array order, and four 0xFF bytes when the metadata is
-// not encrypted. The first lengthBits/8 bytes of the digest form the key.
-//
-// The digest is selected by V and not by SubFilter: PDFBox labels V4 AESV2
-// files adbe.pkcs7.s5 and still hashes with SHA-1. EncryptMetadata exists
-// from V4 on, on the crypt filter dictionary (ISO 32000-2 Table 27); for V1
-// and V2 the flag is ignored and the key never carries the 0xFF bytes.
-func PubSecFileKey (seed []byte ,recipients [][]byte ,v ,lengthBits int ,encryptMetadata bool )[]byte {var _cg _d .Hash ;if v >=5{_cg =_fb .New ();}else {_cg =_aa .New ();};_cg .Write (seed );for _ ,_bff :=range recipients {_cg .Write (_bff );};if v >=4&&!encryptMetadata {_cg .Write ([]byte {0xff,0xff,0xff,0xff});
-};_fgc :=_cg .Sum (nil );_dg :=lengthBits /8;if _dg <=0||_dg > len (_fgc ){_dg =len (_fgc );};return _fgc [:_dg ];};func (_gea stdHandlerR4 )alg7 (_dae *StdEncryptDict ,_caa []byte )([]byte ,error ){_gdbg :=_gea .alg3Key (_dae .R ,_caa );_cee :=make ([]byte ,len (_dae .O ));
-if _dae .R ==2{_daeg ,_ffc :=_ba .NewCipher (_gdbg );if _ffc !=nil {return nil ,_ea .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u0069\u0070\u0068\u0065\u0072");};_daeg .XORKeyStream (_cee ,_dae .O );}else if _dae .R >=3{_ecf :=append ([]byte {},_dae .O ...);
-for _bad :=0;_bad < 20;_bad ++{_ceda :=append ([]byte {},_gdbg ...);for _eee :=0;_eee < len (_gdbg );_eee ++{_ceda [_eee ]^=byte (19-_bad );};_cfb ,_bdb :=_ba .NewCipher (_ceda );if _bdb !=nil {return nil ,_ea .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u0069\u0070\u0068\u0065\u0072");
-};_cfb .XORKeyStream (_cee ,_ecf );_ecf =append ([]byte {},_cee ...);};}else {return nil ,_ea .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020R");};_cdf ,_ccce :=_gea .alg6 (_dae ,_cee );if _ccce !=nil {return nil ,nil ;};return _cdf ,nil ;};func (_cgf stdHandlerR6 )alg2aFileKey (_bed *StdEncryptDict ,_adb ,_eac ,_adbg ,_dcba []byte ,_bde Permissions )([]byte ,Permissions ,error ){if _egcd :=_fbb ("\u0061\u006c\u00672\u0061","\u004b\u0065\u0079",32,_dcba );
-_egcd !=nil {return nil ,0,_egcd ;};_dcba =_dcba [:32];_eddf ,_aad :=_cgf .alg2b (_bed .R ,_adb ,_eac ,_adbg );if _aad !=nil {return nil ,0,_aad ;};_aea ,_aad :=_f .NewCipher (_eddf [:32]);if _aad !=nil {return nil ,0,_aad ;};_afc :=make ([]byte ,_f .BlockSize );
-_adg :=_a .NewCBCDecrypter (_aea ,_afc );_dfb :=make ([]byte ,32);_adg .CryptBlocks (_dfb ,_dcba );if _bed .R ==5{return _dfb ,_bde ,nil ;};_aad =_cgf .alg13 (_bed ,_dfb );if _aad !=nil {return nil ,0,_aad ;};return _dfb ,_bde ,nil ;};func (_ade stdHandlerR6 )alg2b (R int ,_aec ,_aeag ,_ebed []byte )([]byte ,error ){if R ==5{return _gda (_aec );
-};return _gcd (_aec ,_aeag ,_ebed );};func (_cae stdHandlerR6 )alg8 (_gebe *StdEncryptDict ,_feb []byte ,_cad []byte )error {if _dacg :=_fbb ("\u0061\u006c\u0067\u0038","\u004b\u0065\u0079",32,_feb );_dacg !=nil {return _dacg ;};var _ebc [16]byte ;if _ ,_efae :=_g .ReadFull (_gb .Reader ,_ebc [:]);
-_efae !=nil {return _efae ;};_afaf :=_ebc [0:8];_bfe :=_ebc [8:16];_cfaf :=make ([]byte ,len (_cad )+len (_afaf ));_bfg :=copy (_cfaf ,_cad );copy (_cfaf [_bfg :],_afaf );_defc ,_eab :=_cae .alg2b (_gebe .R ,_cfaf ,_cad ,nil );if _eab !=nil {return _eab ;
-};U :=make ([]byte ,len (_defc )+len (_afaf )+len (_bfe ));_bfg =copy (U ,_defc [:32]);_bfg +=copy (U [_bfg :],_afaf );copy (U [_bfg :],_bfe );_gebe .U =U ;_bfg =len (_cad );copy (_cfaf [_bfg :],_bfe );_defc ,_eab =_cae .alg2b (_gebe .R ,_cfaf ,_cad ,nil );
-if _eab !=nil {return _eab ;};_aacd ,_eab :=_fbe (_defc [:32]);if _eab !=nil {return _eab ;};_bcg :=make ([]byte ,_f .BlockSize );_befg :=_a .NewCBCEncrypter (_aacd ,_bcg );UE :=make ([]byte ,32);_befg .CryptBlocks (UE ,_feb [:32]);_gebe .UE =UE ;return nil ;
-};func (_dbg stdHandlerR6 )alg9 (_ebedg *StdEncryptDict ,_feaa []byte ,_fgg []byte )error {if _cde :=_fbb ("\u0061\u006c\u0067\u0039","\u004b\u0065\u0079",32,_feaa );_cde !=nil {return _cde ;};if _fead :=_fbb ("\u0061\u006c\u0067\u0039","\u0055",48,_ebedg .U );
-_fead !=nil {return _fead ;};var _dba [16]byte ;if _ ,_agcc :=_g .ReadFull (_gb .Reader ,_dba [:]);_agcc !=nil {return _agcc ;};_fef :=_dba [0:8];_dfe :=_dba [8:16];_abc :=_ebedg .U [:48];_bab :=make ([]byte ,len (_fgg )+len (_fef )+len (_abc ));_cbe :=copy (_bab ,_fgg );
-_cbe +=copy (_bab [_cbe :],_fef );_cbe +=copy (_bab [_cbe :],_abc );_efec ,_dfd :=_dbg .alg2b (_ebedg .R ,_bab ,_fgg ,_abc );if _dfd !=nil {return _dfd ;};O :=make ([]byte ,len (_efec )+len (_fef )+len (_dfe ));_cbe =copy (O ,_efec [:32]);_cbe +=copy (O [_cbe :],_fef );
-_cbe +=copy (O [_cbe :],_dfe );_ebedg .O =O ;_cbe =len (_fgg );_cbe +=copy (_bab [_cbe :],_dfe );_efec ,_dfd =_dbg .alg2b (_ebedg .R ,_bab ,_fgg ,_abc );if _dfd !=nil {return _dfd ;};_adge ,_dfd :=_fbe (_efec [:32]);if _dfd !=nil {return _dfd ;};_cfc :=make ([]byte ,_f .BlockSize );
-_daef :=_a .NewCBCEncrypter (_adge ,_cfc );OE :=make ([]byte ,32);_daef .CryptBlocks (OE ,_feaa [:32]);_ebedg .OE =OE ;return nil ;};func (_edd stdHandlerR4 )alg3 (R int ,_cfe ,_cdd []byte )([]byte ,error ){var _bcca []byte ;if len (_cdd )> 0{_bcca =_edd .alg3Key (R ,_cdd );
-}else {_bcca =_edd .alg3Key (R ,_cfe );};_bgce ,_fgb :=_ba .NewCipher (_bcca );if _fgb !=nil {return nil ,_ea .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");};_cbd :=_edd .paddedPass (_cfe );_cda :=make ([]byte ,len (_cbd ));
-_bgce .XORKeyStream (_cda ,_cbd );if R >=3{_gcf :=make ([]byte ,len (_bcca ));for _aac :=0;_aac < 19;_aac ++{for _dec :=0;_dec < len (_bcca );_dec ++{_gcf [_dec ]=_bcca [_dec ]^byte (_aac +1);};_ceca ,_cef :=_ba .NewCipher (_gcf );if _cef !=nil {return nil ,_ea .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
-};_ceca .XORKeyStream (_cda ,_cda );};};return _cda ,nil ;};func (_agb stdHandlerR6 )alg2a (_dcf *StdEncryptDict ,_eeb []byte )([]byte ,Permissions ,error ){if _edf :=_fbb ("\u0061\u006c\u00672\u0061","\u004f",48,_dcf .O );_edf !=nil {return nil ,0,_edf ;
-};if _eae :=_fbb ("\u0061\u006c\u00672\u0061","\u0055",48,_dcf .U );_eae !=nil {return nil ,0,_eae ;};_bae :=_efg (_eeb );_ddde :=[][]byte {_bae };_aef ,_ffa :=_fga (_eeb );if _ffa !=nil {_ed .Log .Debug ("\u0041\u0045\u0053\u0056\u0033 \u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0070\u0072\u0065\u0070a\u0072\u0061\u0074\u0069\u006f\u006e\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003b\u0020\u0074\u0072\u0079\u0069\u006e\u0067\u0020\u0072\u0061\u0077\u0020\u0062\u0079\u0074\u0065s");
-}else if _aef =_efg (_aef );!_ef .Equal (_aef ,_bae ){_ddde =[][]byte {_aef ,_bae };};for _ ,_ggd :=range _ddde {_cgg ,_bdd ,_abe :=_agb .alg2aOwner (_dcf ,_ggd );if _abe !=nil ||len (_cgg )!=0{return _cgg ,_bdd ,_abe ;};};for _ ,_egc :=range _ddde {_gef ,_agef ,_aegc :=_agb .alg2aUser (_dcf ,_egc );
-if _aegc !=nil ||len (_gef )!=0{return _gef ,_agef ,_aegc ;};};if len (_ddde [0])!=0&&len (_bae )!=0{return _agb .alg2aUser (_dcf ,nil );};return nil ,0,nil ;};func _efg (_def []byte )[]byte {if len (_def )> _gec {return _def [:_gec ];};return _def ;};
-func _fbb (_bee ,_geb string ,_ced int ,_bf []byte )error {if len (_bf )< _ced {return errInvalidField {Func :_bee ,Field :_geb ,Exp :_ced ,Got :len (_bf )};};return nil ;};func (_ab stdHandlerR4 )alg6 (_dcca *StdEncryptDict ,_afec []byte )([]byte ,error ){var (_dafd []byte ;
-_agfd error ;);_bbe :=_ab .alg2 (_dcca ,_afec );if _dcca .R ==2{_dafd ,_agfd =_ab .alg4 (_bbe ,_afec );}else if _dcca .R >=3{_dafd ,_agfd =_ab .alg5 (_bbe ,_afec );}else {return nil ,_ea .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020R");};if _agfd !=nil {return nil ,_agfd ;
-};if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0063\u0068\u0065\u0063k:\u0020\u0025\u0020\u0078\u0020\u003d\u003d\u0020\u0025\u0020\u0078\u0020\u003f",string (_dafd ),string (_dcca .U ));};_afg :=_dafd ;_ccb :=_dcca .U ;if _dcca .R >=3{if len (_afg )> 16{_afg =_afg [0:16];
-};if len (_ccb )> 16{_ccb =_ccb [0:16];};};if !_ef .Equal (_afg ,_ccb ){return nil ,nil ;};return _bbe ,nil ;};func (_fbd *ecbEncrypter )BlockSize ()int {return _fbd ._be };func (_de *ecbEncrypter )CryptBlocks (dst ,src []byte ){if len (src )%_de ._be !=0{_ed .Log .Error ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0045\u0043\u0042\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u003a \u0069\u006e\u0070\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u0075\u006c\u006c\u0020\u0062\u006c\u006f\u0063\u006b\u0073");
-return ;};if len (dst )< len (src ){_ed .Log .Error ("\u0045R\u0052\u004fR\u003a\u0020\u0045C\u0042\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u003a\u0020\u006f\u0075\u0074p\u0075\u0074\u0020\u0073\u006d\u0061\u006c\u006c\u0065\u0072\u0020t\u0068\u0061\u006e\u0020\u0069\u006e\u0070\u0075\u0074");
-return ;};for len (src )> 0{_de ._bb .Encrypt (dst ,src [:_de ._be ]);src =src [_de ._be :];dst =dst [_de ._be :];};};type ecbEncrypter ecb ;
+Authenticate (_df *StdEncryptDict ,_bfa []byte )([]byte ,Permissions ,error );};func (_ade stdHandlerR4 )alg3Key (R int ,_ecb []byte )[]byte {_fce :=_g .New ();_bff :=_ade .paddedPass (_ecb );_fce .Write (_bff );if R >=3{for _geg :=0;_geg < 50;_geg ++{_agd :=_fce .Sum (nil );
+_fce =_g .New ();_fce .Write (_agd );};};_baf :=_fce .Sum (nil );if R ==2{_baf =_baf [0:5];}else {_baf =_baf [0:_ade .Length /8];};return _baf ;};
 
 // GenerateParams is the algorithm opposite to alg2a (R>=5).
 // It generates U,O,UE,OE,Perms fields using AESv3 encryption.
@@ -114,64 +123,18 @@ return ;};for len (src )> 0{_de ._bb .Encrypt (dst ,src [:_de ._be ]);src =src [
 // Both passwords are prepared with SASLprep and truncated to 127 bytes
 // (Algorithm 2.A steps a and b); an error is returned if a password contains
 // characters the profile prohibits or consists only of characters it removes.
-func (_daefa stdHandlerR6 )GenerateParams (d *StdEncryptDict ,opass ,upass []byte )([]byte ,error ){upass ,_gdbe :=_fff (upass );if _gdbe !=nil {return nil ,_fg .Errorf ("\u0075\u0073\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006fr\u0064\u0020\u0063\u0061\u006e\u006e\u006f\u0074 \u0062e\u0020\u0075\u0073\u0065\u0064\u0020\u0066\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0065\u006ec\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0077",_gdbe );
-};opass ,_gdbe =_fff (opass );if _gdbe !=nil {return nil ,_fg .Errorf ("\u006f\u0077\u006e\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020c\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0075\u0073\u0065\u0064 \u0066\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0065\u006ecr\u0079\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0077",_gdbe );
-};if len (opass )==0{opass =upass ;};_dgc :=make ([]byte ,32);if _ ,_abf :=_g .ReadFull (_gb .Reader ,_dgc );_abf !=nil {return nil ,_abf ;};d .U =nil ;d .O =nil ;d .UE =nil ;d .OE =nil ;d .Perms =nil ;if _bffa :=_daefa .alg8 (d ,_dgc ,upass );_bffa !=nil {return nil ,_bffa ;
-};if _dgbe :=_daefa .alg9 (d ,_dgc ,opass );_dgbe !=nil {return nil ,_dgbe ;};if d .R ==5{return _dgc ,nil ;};if _edcb :=_daefa .alg10 (d ,_dgc );_edcb !=nil {return nil ,_edcb ;};return _dgc ,nil ;};
+func (_fgce stdHandlerR6 )GenerateParams (d *StdEncryptDict ,opass ,upass []byte )([]byte ,error ){upass ,_facb :=_dgbb (upass );if _facb !=nil {return nil ,_ff .Errorf ("\u0075\u0073\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006fr\u0064\u0020\u0063\u0061\u006e\u006e\u006f\u0074 \u0062e\u0020\u0075\u0073\u0065\u0064\u0020\u0066\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0065\u006ec\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0077",_facb );
+};opass ,_facb =_dgbb (opass );if _facb !=nil {return nil ,_ff .Errorf ("\u006f\u0077\u006e\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020c\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0075\u0073\u0065\u0064 \u0066\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0065\u006ecr\u0079\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0077",_facb );
+};if len (opass )==0{opass =upass ;};_efcb :=make ([]byte ,32);if _ ,_dgdc :=_ca .ReadFull (_f .Reader ,_efcb );_dgdc !=nil {return nil ,_dgdc ;};d .U =nil ;d .O =nil ;d .UE =nil ;d .OE =nil ;d .Perms =nil ;if _dcb :=_fgce .alg8 (d ,_efcb ,upass );_dcb !=nil {return nil ,_dcb ;
+};if _ece :=_fgce .alg9 (d ,_efcb ,opass );_ece !=nil {return nil ,_ece ;};if d .R ==5{return _efcb ,nil ;};if _gdcf :=_fgce .alg10 (d ,_efcb );_gdcf !=nil {return nil ,_gdcf ;};return _efcb ,nil ;};
 
 // PubSecPermissions decodes the 4 big-endian permission bytes that follow the
 // seed in a recipient's envelope. Bits outside those defined by Table 24 are
 // ignored. A recipient with the owner bit set gets PermOwner.
-func PubSecPermissions (p [4]byte )Permissions {_ad :=Permissions (_baf .BigEndian .Uint32 (p [:]))&_gdc ;if _ad &_ccc !=0{return PermOwner ;};return _ad ;};
-
-// NewHandlerR6 creates a new standard security handler for R=5 and R=6.
-func NewHandlerR6 ()StdHandler {return stdHandlerR6 {}};func _fga (_cb []byte )([]byte ,error ){if _dbb (_cb )||!_c .Valid (_cb ){return _cb ,nil ;};_aab ,_dcc :=_ebf .SASLprep .Prepare (string (_cb ));if _dcc !=nil {return nil ,_beg ;};return []byte (_aab ),nil ;
-};func (_ga *ecbDecrypter )CryptBlocks (dst ,src []byte ){if len (src )%_ga ._be !=0{_ed .Log .Error ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0045\u0043\u0042\u0020\u0064\u0065\u0063\u0072\u0079\u0070\u0074\u003a \u0069\u006e\u0070\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u0075\u006c\u006c\u0020\u0062\u006c\u006f\u0063\u006b\u0073");
-return ;};if len (dst )< len (src ){_ed .Log .Error ("\u0045R\u0052\u004fR\u003a\u0020\u0045C\u0042\u0020\u0064\u0065\u0063\u0072\u0079p\u0074\u003a\u0020\u006f\u0075\u0074p\u0075\u0074\u0020\u0073\u006d\u0061\u006c\u006c\u0065\u0072\u0020t\u0068\u0061\u006e\u0020\u0069\u006e\u0070\u0075\u0074");
-return ;};for len (src )> 0{_ga ._bb .Decrypt (dst ,src [:_ga ._be ]);src =src [_ga ._be :];dst =dst [_ga ._be :];};};
-
-// AuthEvent is an event type that triggers authentication.
-type AuthEvent string ;const (PubSecSubFilterS3 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0033";PubSecSubFilterS4 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0034";PubSecSubFilterS5 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0035";
-PubSecSeedLength =20;PubSecEnvelopeLength =PubSecSeedLength +4;);
-
-// PubSecWrap builds the /Recipients entries for recipients, which all get
-// the same permission bytes: one CMS EnvelopedData object addressed to every
-// certificate (Table 23: one object per set of equal access rights),
-// enveloping the 20-byte seed followed by the 4 permission bytes. The content
-// is encrypted with AES-128-CBC and its key transported with RSA PKCS#1
-// v1.5; every certificate must carry an RSA public key.
-func PubSecWrap (seed []byte ,perm [4]byte ,recipients []*_bc .Certificate )([][]byte ,error ){if len (seed )!=PubSecSeedLength {return nil ,_fg .Errorf ("\u0073e\u0065\u0064\u0020\u0069s\u0020\u0025\u0064\u0020\u0062y\u0074e\u0073,\u0020\u0077\u0061\u006e\u0074\u0020\u0025d",len (seed ),PubSecSeedLength );
-};if len (recipients )==0{return nil ,_ea .New ("\u0061\u0074 \u006c\u0065\u0061\u0073\u0074\u0020\u006f\u006e\u0065\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0069\u0073\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064");
-};_fc :=make ([]byte ,PubSecEnvelopeLength );copy (_fc ,seed );copy (_fc [PubSecSeedLength :],perm [:]);for _bcf ,_ee :=range recipients {if _ee ==nil {return nil ,_fg .Errorf ("\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0063e\u0072t\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0069\u0073\u0020\u006e\u0069\u006c",_bcf );
-};if _ ,_efag :=_ee .PublicKey .(*_fa .PublicKey );!_efag {return nil ,_fg .Errorf ("\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0070\u0075\u0062\u006c\u0069\u0063 \u006b\u0065\u0079\u0020\u0069\u0073\u0020\u0025\u0054\u002c\u0020\u006f\u006e\u006c\u0079\u0020\u0052\u0053\u0041\u0020\u006b\u0065\u0079\u0073\u0020\u0061\u0072\u0065\u0020\u0073u\u0070\u0070\u006f\u0072\u0074e\u0064",_bcf ,_ee .PublicKey );
-};};_dee ,_ac :=_gc .EncryptWithAlgorithm (_fc ,recipients ,_gc .EncryptionAlgorithmAES128CBC );if _ac !=nil {return nil ,_ac ;};return [][]byte {_dee },nil ;};func _fff (_bagb []byte )([]byte ,error ){_cggd ,_geac :=_fga (_bagb );if _geac !=nil {return nil ,_geac ;
-};if len (_cggd )==0&&len (_bagb )!=0{return nil ,_ea .New ("\u0070a\u0073\u0073w\u006f\u0072\u0064\u0020i\u0073\u0020\u0065m\u0070\u0074\u0079\u0020\u0061\u0066\u0074\u0065\u0072 S\u0041\u0053\u004cp\u0072\u0065p\u0020\u0070\u0072\u0065\u0070\u0061r\u0061\u0074i\u006f\u006e");
-};if !_c .Valid (_bagb ){_ed .Log .Warning ("\u0041\u0045\u0053\u0056\u0033\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u0076\u0061\u006c\u0069\u0064\u0020\u0055\u0054\u0046\u002d\u0038\u003b\u0020\u0069\u0074\u0020\u0069\u0073\u0020\u0075\u0073\u0065\u0064 \u0075\u006e\u0070\u0072\u0065\u0070\u0061\u0072ed\u0020\u0061\u006e\u0064\u0020\u0063\u006f\u006e\u0066\u006f\u0072\u006d\u0069\u006e\u0067\u0020\u0072\u0065\u0061\u0064\u0065\u0072\u0073\u0020\u0077i\u006c\u006c\u0020\u006e\u006f\u0074\u0020\u0061\u0063\u0063e\u0070\u0074\u0020\u0069\u0074\u0020\u0061\u0073 \u0074\u0079\u0070\u0065\u0064");
-};return _efg (_cggd ),nil ;};
-
-// Authenticate implements StdHandler interface.
-func (_eef stdHandlerR6 )Authenticate (d *StdEncryptDict ,pass []byte )([]byte ,Permissions ,error ){return _eef .alg2a (d ,pass );};
-
-// Allowed checks if a set of permissions can be granted.
-func (_dd Permissions )Allowed (p2 Permissions )bool {return _dd &p2 ==p2 };func (_cag stdHandlerR6 )alg12 (_gefa *StdEncryptDict ,_fagb []byte )([]byte ,error ){if _afb :=_fbb ("\u0061\u006c\u00671\u0032","\u0055",48,_gefa .U );_afb !=nil {return nil ,_afb ;
-};if _eadb :=_fbb ("\u0061\u006c\u00671\u0032","\u004f",48,_gefa .O );_eadb !=nil {return nil ,_eadb ;};_gbd :=make ([]byte ,len (_fagb )+8+48);_dcae :=copy (_gbd ,_fagb );_dcae +=copy (_gbd [_dcae :],_gefa .O [32:40]);_dcae +=copy (_gbd [_dcae :],_gefa .U [0:48]);
-_edcc ,_ega :=_cag .alg2b (_gefa .R ,_gbd ,_fagb ,_gefa .U [0:48]);if _ega !=nil {return nil ,_ega ;};_edcc =_edcc [:32];if !_ef .Equal (_edcc ,_gefa .O [:32]){return nil ,nil ;};return _edcc ,nil ;};
-
-// Permissions is a bitmask of access permissions for a PDF file.
-type Permissions uint32 ;type ecbDecrypter ecb ;const (_ccc =Permissions (1<<1);_gdc =Permissions (0x0F3E););type stdHandlerR6 struct{};
-
-// GenerateParams generates and sets O and U parameters for the encryption dictionary.
-// It expects R, P and EncryptMetadata fields to be set.
-func (_gddc stdHandlerR4 )GenerateParams (d *StdEncryptDict ,opass ,upass []byte )([]byte ,error ){O ,_agc :=_gddc .alg3 (d .R ,upass ,opass );if _agc !=nil {_ed .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0045r\u0072\u006f\u0072\u0020\u0067\u0065\u006ee\u0072\u0061\u0074\u0069\u006e\u0067 \u004f\u0020\u0066\u006f\u0072\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u0069\u006f\u006e\u0020\u0028\u0025\u0073\u0029",_agc );
-return nil ,_agc ;};d .O =O ;if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0067\u0065\u006e\u0020\u004f\u003a\u0020\u0025\u0020\u0078",O );};_ceb :=_gddc .alg2 (d ,upass );U ,_agc :=_gddc .alg5 (_ceb ,upass );if _agc !=nil {_ed .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0045r\u0072\u006f\u0072\u0020\u0067\u0065\u006ee\u0072\u0061\u0074\u0069\u006e\u0067 \u004f\u0020\u0066\u006f\u0072\u0020\u0065\u006e\u0063\u0072\u0079p\u0074\u0069\u006f\u006e\u0020\u0028\u0025\u0073\u0029",_agc );
-return nil ,_agc ;};d .U =U ;if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0067\u0065\u006e\u0020\u0055\u003a\u0020\u0025\u0020\u0078",U );};return _ceb ,nil ;};var _ StdHandler =stdHandlerR4 {};
-
-// Normalized returns p with the reserved bits of the P entry set to the
-// values required by the PDF specification.
-func (_gd Permissions )Normalized ()Permissions {return (_gd |_db )&^_gg };var _ StdHandler =stdHandlerR6 {};func (_ccfg stdHandlerR6 )alg10 (_dga *StdEncryptDict ,_dccb []byte )error {if _ecga :=_fbb ("\u0061\u006c\u00671\u0030","\u004b\u0065\u0079",32,_dccb );
-_ecga !=nil {return _ecga ;};_bfff :=uint64 (uint32 (_dga .P ))|(_ce .MaxUint32 <<32);Perms :=make ([]byte ,16);_baf .LittleEndian .PutUint64 (Perms [:8],_bfff );if _dga .EncryptMetadata {Perms [8]='T';}else {Perms [8]='F';};copy (Perms [9:12],"\u0061\u0064\u0062");
-if _ ,_baaa :=_g .ReadFull (_gb .Reader ,Perms [12:16]);_baaa !=nil {return _baaa ;};_egfc ,_dfa :=_fbe (_dccb [:32]);if _dfa !=nil {return _dfa ;};_egfcd :=_dc (_egfc );_egfcd .CryptBlocks (Perms ,Perms );_dga .Perms =Perms [:16];return nil ;};func _eff (_adgf []byte ,_bafg int ){_bdfc :=_bafg ;
-for _bdfc < len (_adgf ){copy (_adgf [_bdfc :],_adgf [:_bdfc ]);_bdfc *=2;};};
+func PubSecPermissions (p [4]byte )Permissions {_da :=Permissions (_ba .BigEndian .Uint32 (p [:]))&_geb ;if _da &_dff !=0{return PermOwner ;};return _da ;};const _dee =127;func (_fb *ecbDecrypter )BlockSize ()int {return _fb ._gf };var ErrNotRecipient =_af .New ("\u0063\u0065\u0072\u0074\u0069\u0066i\u0063\u0061\u0074e\u0020\u0069\u0073 \u006e\u006f\u0074\u0020\u0061\u006d\u006f\u006e\u0067\u0020t\u0068\u0065\u0020\u0072\u0065ci\u0070\u0069\u0065\u006e\u0074\u0073\u0020\u006f\u0066\u0020\u0074\u0068\u0069\u0073\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074");
+const _fg =Permissions (1)|Permissions (1<<9);const (PermOwner =Permissions (_ee .MaxUint32 );PermPrinting =Permissions (1<<2);PermModify =Permissions (1<<3);PermExtractGraphics =Permissions (1<<4);PermAnnotate =Permissions (1<<5);PermFillForms =Permissions (1<<8);
+PermDisabilityExtract =Permissions (1<<9);PermRotateInsert =Permissions (1<<10);PermFullPrintQuality =Permissions (1<<11););func _gd (_cba ,_ec string ,_ad int ,_eeg []byte )error {if len (_eeg )< _ad {return errInvalidField {Func :_cba ,Field :_ec ,Exp :_ad ,Got :len (_eeg )};
+};return nil ;};
 
 // PubSecEncryptDict holds the entries specific to a public-key encryption
 // dictionary. For V4 and V5 the /Recipients array and EncryptMetadata live in
@@ -189,45 +152,83 @@ Recipients [][]byte ;
 
 // EncryptMetadata indicates whether the document-level metadata stream
 // is encrypted. For V4 and V5 it changes the derived key.
-EncryptMetadata bool ;};var ErrRecipientNotOpened =_ea .New ("\u0061 \u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0065\u006e\u0074r\u0079\u0020\u0061d\u0064\u0072\u0065\u0073\u0073\u0065d\u0020\u0074o\u0020\u0074\u0068\u0065\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0062\u0065 \u006f\u0070\u0065\u006e\u0065d\u0020\u0077\u0069t\u0068\u0020\u0074\u0068\u0065 \u0070\u0072\u0069\u0076\u0061\u0074\u0065\u0020\u006b\u0065\u0079");
-func (_bgf stdHandlerR4 )alg2 (_cd *StdEncryptDict ,_fcf []byte )[]byte {if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0061\u006c\u0067\u0032");};_age :=_bgf .paddedPass (_fcf );_gba :=_fe .New ();_gba .Write (_age );_gba .Write (_cd .O );
-var _agg [4]byte ;_baf .LittleEndian .PutUint32 (_agg [:],uint32 (_cd .P ));_gba .Write (_agg [:]);if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0067o\u0020\u0050\u003a\u0020\u0025\u0020x",_agg );};_gba .Write ([]byte (_bgf .ID0 ));
-if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0074\u0068\u0069\u0073\u002e\u0052\u0020\u003d\u0020\u0025d\u0020\u0065\u006e\u0063\u0072\u0079\u0070t\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061\u0020\u0025\u0076",_cd .R ,_cd .EncryptMetadata );
-};if (_cd .R >=4)&&!_cd .EncryptMetadata {_gba .Write ([]byte {0xff,0xff,0xff,0xff});};_gbc :=_gba .Sum (nil );if _cd .R >=3{_gba =_fe .New ();for _ec :=0;_ec < 50;_ec ++{_gba .Reset ();_gba .Write (_gbc [0:_bgf .Length /8]);_gbc =_gba .Sum (nil );};};
-if _cd .R >=3{return _gbc [0:_bgf .Length /8];};return _gbc [0:5];};type ecb struct{_bb _a .Block ;_be int ;};var _beg =_ea .New ("\u0070\u0061\u0073\u0073\u0077o\u0072\u0064\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0073\u0020\u0063h\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0073\u0020\u0070\u0072\u006f\u0068\u0069\u0062\u0069\u0074\u0065\u0064\u0020\u0062\u0079\u0020\u0053\u0041\u0053\u004c\u0070\u0072\u0065p");
+EncryptMetadata bool ;};
 
+// PubSecFileKey derives the file encryption key from a recipient's seed and
+// the complete /Recipients array (ISO 32000-1 §7.6.4.3). The hash is SHA-1 for
+// V up to 4 and SHA-256 for V 5; its input is the seed, the raw bytes of every
+// recipient entry in array order, and four 0xFF bytes when the metadata is
+// not encrypted. The first lengthBits/8 bytes of the digest form the key.
+//
+// The digest is selected by V and not by SubFilter: PDFBox labels V4 AESV2
+// files adbe.pkcs7.s5 and still hashes with SHA-1. EncryptMetadata exists
+// from V4 on, on the crypt filter dictionary (ISO 32000-2 Table 27); for V1
+// and V2 the flag is ignored and the key never carries the 0xFF bytes.
+func PubSecFileKey (seed []byte ,recipients [][]byte ,v ,lengthBits int ,encryptMetadata bool )[]byte {var _cgf _aa .Hash ;if v >=5{_cgf =_eg .New ();}else {_cgf =_bg .New ();};_cgf .Write (seed );for _ ,_dc :=range recipients {_cgf .Write (_dc );};if v >=4&&!encryptMetadata {_cgf .Write ([]byte {0xff,0xff,0xff,0xff});
+};_de :=_cgf .Sum (nil );_cc :=lengthBits /8;if _cc <=0||_cc > len (_de ){_cc =len (_de );};return _de [:_cc ];};type stdHandlerR6 struct{};func _cd (_bf _c .Block )*ecb {return &ecb {_dd :_bf ,_gf :_bf .BlockSize ()}};type ecbEncrypter ecb ;func _caaa (_afgg ,_gaag ,_bcd []byte )([]byte ,error ){var (_acee ,_fdb ,_abb _aa .Hash ;
+);_acee =_eg .New ();_cgd :=make ([]byte ,64);_fdag :=_acee ;_fdag .Write (_afgg );K :=_fdag .Sum (_cgd [:0]);_aca :=make ([]byte ,64*(127+64+48));_gac :=func (_ int )([]byte ,error ){_acfc :=len (_gaag )+len (K )+len (_bcd );_ecf :=_aca [:_acfc ];_bae :=copy (_ecf ,_gaag );
+_bae +=copy (_ecf [_bae :],K [:]);_bae +=copy (_ecf [_bae :],_bcd );if _bae !=_acfc {_bb .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020u\u006e\u0065\u0078\u0070\u0065\u0063t\u0065\u0064\u0020\u0072\u006f\u0075\u006ed\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0073\u0069\u007ae\u002e");
+return nil ,_af .New ("\u0077\u0072\u006f\u006e\u0067\u0020\u0073\u0069\u007a\u0065");};K1 :=_aca [:_acfc *64];_cad (K1 ,_acfc );_abce ,_gebd :=_bcf (K [0:16]);if _gebd !=nil {return nil ,_gebd ;};_gge :=_c .NewCBCEncrypter (_abce ,K [16:32]);_gge .CryptBlocks (K1 ,K1 );
+E :=K1 ;_bcfd :=0;for _acef :=0;_acef < 16;_acef ++{_bcfd +=int (E [_acef ]%3);};var _ffb _aa .Hash ;switch _bcfd %3{case 0:_ffb =_acee ;case 1:if _fdb ==nil {_fdb =_a .New384 ();};_ffb =_fdb ;case 2:if _abb ==nil {_abb =_a .New ();};_ffb =_abb ;};_ffb .Reset ();
+_ffb .Write (E );K =_ffb .Sum (_cgd [:0]);return E ,nil ;};for _gafb :=0;;{E ,_acag :=_gac (_gafb );if _acag !=nil {return nil ,_acag ;};_bcbd :=E [len (E )-1];_gafb ++;if _gafb >=64&&_bcbd <=uint8 (_gafb -32){break ;};};return K [:32],nil ;};const (PubSecSubFilterS3 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0033";
+PubSecSubFilterS4 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0034";PubSecSubFilterS5 ="\u0061\u0064\u0062\u0065\u002e\u0070\u006b\u0063\u0073\u0037\u002e\u0073\u0035";PubSecSeedLength =20;PubSecEnvelopeLength =PubSecSeedLength +4;
+);type stdHandlerR4 struct{Length int ;ID0 string ;};func (_gdg errInvalidField )Error ()string {return _ff .Sprintf ("\u0025s\u003a\u0020e\u0078\u0070\u0065\u0063t\u0065\u0064\u0020%\u0073\u0020\u0066\u0069\u0065\u006c\u0064\u0020\u0074o \u0062\u0065\u0020%\u0064\u0020b\u0079\u0074\u0065\u0073\u002c\u0020g\u006f\u0074 \u0025\u0064",_gdg .Func ,_gdg .Field ,_gdg .Exp ,_gdg .Got );
+};func (stdHandlerR4 )paddedPass (_cca []byte )[]byte {_cdba :=make ([]byte ,32);_ea :=copy (_cdba ,_cca );for ;_ea < 32;_ea ++{_cdba [_ea ]=_fafe [_ea -len (_cca )];};return _cdba ;};func (_be *ecbEncrypter )BlockSize ()int {return _be ._gf };func _fcb (_eaa []byte )([]byte ,error ){_bad :=_eg .New ();
+_bad .Write (_eaa );return _bad .Sum (nil ),nil ;};func (_gae stdHandlerR6 )alg2b (R int ,_dfg ,_abg ,_dbfg []byte )([]byte ,error ){if R ==5{return _fcb (_dfg );};return _caaa (_dfg ,_abg ,_dbfg );};func _dgbb (_fffc []byte )([]byte ,error ){_dcc ,_cde :=_dddg (_fffc );
+if _cde !=nil {return nil ,_cde ;};if len (_dcc )==0&&len (_fffc )!=0{return nil ,_af .New ("\u0070a\u0073\u0073w\u006f\u0072\u0064\u0020i\u0073\u0020\u0065m\u0070\u0074\u0079\u0020\u0061\u0066\u0074\u0065\u0072 S\u0041\u0053\u004cp\u0072\u0065p\u0020\u0070\u0072\u0065\u0070\u0061r\u0061\u0074i\u006f\u006e");
+};if !_ae .Valid (_fffc ){_bb .Log .Warning ("\u0041\u0045\u0053\u0056\u0033\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u0076\u0061\u006c\u0069\u0064\u0020\u0055\u0054\u0046\u002d\u0038\u003b\u0020\u0069\u0074\u0020\u0069\u0073\u0020\u0075\u0073\u0065\u0064 \u0075\u006e\u0070\u0072\u0065\u0070\u0061\u0072ed\u0020\u0061\u006e\u0064\u0020\u0063\u006f\u006e\u0066\u006f\u0072\u006d\u0069\u006e\u0067\u0020\u0072\u0065\u0061\u0064\u0065\u0072\u0073\u0020\u0077i\u006c\u006c\u0020\u006e\u006f\u0074\u0020\u0061\u0063\u0063e\u0070\u0074\u0020\u0069\u0074\u0020\u0061\u0073 \u0074\u0079\u0070\u0065\u0064");
+};return _aea (_dcc ),nil ;};func _gaf (_fa _c .Block )_c .BlockMode {return (*ecbDecrypter )(_cd (_fa ))};
 
 // NewHandlerR4 creates a new standard security handler for R<=4.
-func NewHandlerR4 (id0 string ,length int )StdHandler {return stdHandlerR4 {ID0 :id0 ,Length :length }};func (_fdg stdHandlerR6 )alg13 (_eade *StdEncryptDict ,_gbde []byte )error {if _cfd :=_fbb ("\u0061\u006c\u00671\u0033","\u004b\u0065\u0079",32,_gbde );
-_cfd !=nil {return _cfd ;};if _fbgf :=_fbb ("\u0061\u006c\u00671\u0033","\u0050\u0065\u0072m\u0073",16,_eade .Perms );_fbgf !=nil {return _fbgf ;};_gdad :=make ([]byte ,16);copy (_gdad ,_eade .Perms [:16]);_fbde ,_aacdd :=_f .NewCipher (_gbde [:32]);if _aacdd !=nil {return _aacdd ;
-};_bfb :=_eaa (_fbde );_bfb .CryptBlocks (_gdad ,_gdad );if !_ef .Equal (_gdad [9:12],[]byte ("\u0061\u0064\u0062")){return _ea .New ("\u0064\u0065\u0063o\u0064\u0065\u0064\u0020p\u0065\u0072\u006d\u0069\u0073\u0073\u0069o\u006e\u0073\u0020\u0061\u0072\u0065\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");
-};_cgb :=Permissions (_baf .LittleEndian .Uint32 (_gdad [0:4]));if _cgb !=_eade .P {return _ea .New ("\u0070\u0065r\u006d\u0069\u0073\u0073\u0069\u006f\u006e\u0073\u0020\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0066\u0061il\u0065\u0064");
-};var _bgde bool ;switch _gdad [8]{case 'T':_bgde =true ;case 'F':_bgde =false ;default:return _ea .New ("\u0064\u0065\u0063\u006f\u0064\u0065\u0064 \u006d\u0065\u0074a\u0064\u0061\u0074\u0061 \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u006c\u0061\u0067\u0020\u0069\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");
-};if _bgde !=_eade .EncryptMetadata {return _ea .New ("\u006d\u0065t\u0061\u0064\u0061\u0074a\u0020\u0065n\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e \u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0066a\u0069\u006c\u0065\u0064");
-};return nil ;};func _gcd (_efgb ,_ecba ,_ecgb []byte )([]byte ,error ){var (_ccf ,_cge ,_cedf _d .Hash ;);_ccf =_fb .New ();_dab :=make ([]byte ,64);_baff :=_ccf ;_baff .Write (_efgb );K :=_baff .Sum (_dab [:0]);_bcd :=make ([]byte ,64*(127+64+48));_bada :=func (_ int )([]byte ,error ){_ded :=len (_ecba )+len (K )+len (_ecgb );
-_egg :=_bcd [:_ded ];_gcfd :=copy (_egg ,_ecba );_gcfd +=copy (_egg [_gcfd :],K [:]);_gcfd +=copy (_egg [_gcfd :],_ecgb );if _gcfd !=_ded {_ed .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020u\u006e\u0065\u0078\u0070\u0065\u0063t\u0065\u0064\u0020\u0072\u006f\u0075\u006ed\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0073\u0069\u007ae\u002e");
-return nil ,_ea .New ("\u0077\u0072\u006f\u006e\u0067\u0020\u0073\u0069\u007a\u0065");};K1 :=_bcd [:_ded *64];_eff (K1 ,_ded );_acd ,_dedc :=_fbe (K [0:16]);if _dedc !=nil {return nil ,_dedc ;};_dac :=_a .NewCBCEncrypter (_acd ,K [16:32]);_dac .CryptBlocks (K1 ,K1 );
-E :=K1 ;_fbdd :=0;for _fce :=0;_fce < 16;_fce ++{_fbdd +=int (E [_fce ]%3);};var _fbc _d .Hash ;switch _fbdd %3{case 0:_fbc =_ccf ;case 1:if _cge ==nil {_cge =_b .New384 ();};_fbc =_cge ;case 2:if _cedf ==nil {_cedf =_b .New ();};_fbc =_cedf ;};_fbc .Reset ();
-_fbc .Write (E );K =_fbc .Sum (_dab [:0]);return E ,nil ;};for _abgd :=0;;{E ,_fea :=_bada (_abgd );if _fea !=nil {return nil ,_fea ;};_aaac :=E [len (E )-1];_abgd ++;if _abgd >=64&&_aaac <=uint8 (_abgd -32){break ;};};return K [:32],nil ;};func (_dea *ecbDecrypter )BlockSize ()int {return _dea ._be };
-const _bcb =_gdc &^_ccc ;
+func NewHandlerR4 (id0 string ,length int )StdHandler {return stdHandlerR4 {ID0 :id0 ,Length :length }};func (_cefb stdHandlerR6 )alg11 (_ccg *StdEncryptDict ,_affe []byte )([]byte ,error ){if _dcd :=_gd ("\u0061\u006c\u00671\u0031","\u0055",48,_ccg .U );
+_dcd !=nil {return nil ,_dcd ;};_bee :=make ([]byte ,len (_affe )+8);_gbf :=copy (_bee ,_affe );_gbf +=copy (_bee [_gbf :],_ccg .U [32:40]);_bea ,_agf :=_cefb .alg2b (_ccg .R ,_bee ,_affe ,nil );if _agf !=nil {return nil ,_agf ;};_bea =_bea [:32];if !_ag .Equal (_bea ,_ccg .U [:32]){return nil ,nil ;
+};return _bea ,nil ;};func (_ef *ecbDecrypter )CryptBlocks (dst ,src []byte ){if len (src )%_ef ._gf !=0{_bb .Log .Error ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0045\u0043\u0042\u0020\u0064\u0065\u0063\u0072\u0079\u0070\u0074\u003a \u0069\u006e\u0070\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u0075\u006c\u006c\u0020\u0062\u006c\u006f\u0063\u006b\u0073");
+return ;};if len (dst )< len (src ){_bb .Log .Error ("\u0045R\u0052\u004fR\u003a\u0020\u0045C\u0042\u0020\u0064\u0065\u0063\u0072\u0079p\u0074\u003a\u0020\u006f\u0075\u0074p\u0075\u0074\u0020\u0073\u006d\u0061\u006c\u006c\u0065\u0072\u0020t\u0068\u0061\u006e\u0020\u0069\u006e\u0070\u0075\u0074");
+return ;};for len (src )> 0{_ef ._dd .Decrypt (dst ,src [:_ef ._gf ]);src =src [_ef ._gf :];dst =dst [_ef ._gf :];};};
 
-// PubSecPermissionBytes encodes p as the 4 big-endian permission bytes that
-// follow the seed in a recipient's envelope: the Table 24 bits of p, bits 1
-// and 10 always set, and the owner bit (bit 2) when p grants every
-// permission (PermOwner, or all Perm* flags), which makes the recipient
-// owner-equivalent. PubSecPermissions reads the result back as PermOwner, or
-// as p masked to Table 24 plus PermDisabilityExtract.
-func PubSecPermissionBytes (p Permissions )[4]byte {_ebaa :=(p &_bcb )|_gge ;if _ebaa &_bcb ==_bcb {_ebaa |=_ccc ;};var _aaf [4]byte ;_baf .BigEndian .PutUint32 (_aaf [:],uint32 (_ebaa ));return _aaf ;};const _bcc ="\x28\277\116\136\x4e\x75\x8a\x41\x64\000\x4e\x56\377"+"\xfa\001\010\056\x2e\x00\xb6\xd0\x68\076\x80\x2f\014"+"\251\xfe\x64\x53\x69\172";
-const (EventDocOpen =AuthEvent ("\u0044o\u0063\u004f\u0070\u0065\u006e");EventEFOpen =AuthEvent ("\u0045\u0046\u004f\u0070\u0065\u006e"););const _gec =127;func (_fae stdHandlerR6 )alg2aUser (_eca *StdEncryptDict ,_efe []byte )([]byte ,Permissions ,error ){_dcb ,_cba :=_fae .alg11 (_eca ,_efe );
-if _cba !=nil {return nil ,0,_cba ;};if len (_dcb )==0{return nil ,0,nil ;};_fag :=make ([]byte ,len (_efe )+8);_fcfb :=copy (_fag ,_efe );copy (_fag [_fcfb :],_eca .U [40:48]);return _fae .alg2aFileKey (_eca ,_fag ,_efe ,nil ,_eca .UE ,_eca .P );};
+// Authenticate implements StdHandler interface.
+func (_cadd stdHandlerR6 )Authenticate (d *StdEncryptDict ,pass []byte )([]byte ,Permissions ,error ){return _cadd .alg2a (d ,pass );};func (_ebb stdHandlerR6 )alg2aOwner (_cff *StdEncryptDict ,_dbf []byte )([]byte ,Permissions ,error ){_gad ,_ecdb :=_ebb .alg12 (_cff ,_dbf );
+if _ecdb !=nil {return nil ,0,_ecdb ;};if len (_gad )==0{return nil ,0,nil ;};_acc :=make ([]byte ,len (_dbf )+8+48);_eae :=copy (_acc ,_dbf );_eae +=copy (_acc [_eae :],_cff .O [40:48]);copy (_acc [_eae :],_cff .U [0:48]);return _ebb .alg2aFileKey (_cff ,_acc ,_dbf ,_cff .U [0:48],_cff .OE ,PermOwner );
+};var ErrRecipientNotOpened =_af .New ("\u0061 \u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020\u0065\u006e\u0074r\u0079\u0020\u0061d\u0064\u0072\u0065\u0073\u0073\u0065d\u0020\u0074o\u0020\u0074\u0068\u0065\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0062\u0065 \u006f\u0070\u0065\u006e\u0065d\u0020\u0077\u0069t\u0068\u0020\u0074\u0068\u0065 \u0070\u0072\u0069\u0076\u0061\u0074\u0065\u0020\u006b\u0065\u0079");
 
-// StdEncryptDict is a set of additional fields used in standard encryption dictionary.
-type StdEncryptDict struct{R int ;P Permissions ;EncryptMetadata bool ;O ,U []byte ;OE ,UE []byte ;Perms []byte ;};type errInvalidField struct{Func string ;Field string ;Exp int ;Got int ;};func (_bcee stdHandlerR4 )alg5 (_daf []byte ,_ []byte )([]byte ,error ){_ebeg :=_fe .New ();
-_ebeg .Write ([]byte (_bcc ));_ebeg .Write ([]byte (_bcee .ID0 ));_edb :=_ebeg .Sum (nil );if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0061\u006c\u0067\u0035");};if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0065k\u0065\u0079\u003a\u0020\u0025\u0020x",_daf );
-};if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0049D\u003a\u0020\u0025\u0020\u0078",_bcee .ID0 );};if len (_edb )!=16{return nil ,_ea .New ("\u0068a\u0073\u0068\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006eo\u0074\u0020\u0031\u0036\u0020\u0062\u0079\u0074\u0065\u0073");
-};_gdd ,_cce :=_ba .NewCipher (_daf );if _cce !=nil {return nil ,_ea .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");};_ca :=make ([]byte ,16);_gdd .XORKeyStream (_ca ,_edb );_dcg :=make ([]byte ,len (_daf ));for _bcbc :=0;
-_bcbc < 19;_bcbc ++{for _cdg :=0;_cdg < len (_daf );_cdg ++{_dcg [_cdg ]=_daf [_cdg ]^byte (_bcbc +1);};_gdd ,_cce =_ba .NewCipher (_dcg );if _cce !=nil {return nil ,_ea .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
-};_gdd .XORKeyStream (_ca ,_ca );if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0069\u0020\u003d\u0020\u0025\u0064\u002c\u0020\u0065\u006b\u0065\u0079:\u0020\u0025\u0020\u0078",_bcbc ,_dcg );};if _ed .Log .IsLogLevel (_ed .LogLevelTrace ){_ed .Log .Trace ("\u0069\u0020\u003d\u0020\u0025\u0064\u0020\u002d\u003e\u0020\u0025\u0020\u0078",_bcbc ,_ca );
-};};_ecg :=make ([]byte ,32);for _ggf :=0;_ggf < 16;_ggf ++{_ecg [_ggf ]=_ca [_ggf ];};_ ,_cce =_gb .Read (_ecg [16:32]);if _cce !=nil {return nil ,_ea .New ("\u0066a\u0069\u006c\u0065\u0064 \u0074\u006f\u0020\u0067\u0065n\u0020r\u0061n\u0064\u0020\u006e\u0075\u006d\u0062\u0065r");
-};return _ecg ,nil ;};type stdHandlerR4 struct{Length int ;ID0 string ;};func (_afe stdHandlerR4 )alg4 (_aeb []byte ,_ []byte )([]byte ,error ){_ecb ,_gdb :=_ba .NewCipher (_aeb );if _gdb !=nil {return nil ,_ea .New ("\u0066a\u0069l\u0065\u0064\u0020\u0072\u0063\u0034\u0020\u0063\u0069\u0070\u0068");
-};_edc :=[]byte (_bcc );_eaf :=make ([]byte ,len (_edc ));_ecb .XORKeyStream (_eaf ,_edc );return _eaf ,nil ;};
+
+// PubSecUnwrap finds the /Recipients entry that cert can open, decrypts it
+// with key and returns the 20-byte seed, the 4 permission bytes and the index
+// of the entry. Entries are tried in array order and the first match wins
+// (ISO 32000-2 Table 23: a recipient listed twice gets the permissions of the
+// first list). An entry that cannot be read, or whose recipient matches cert
+// by issuer and serial but does not decrypt with key (two certificates can
+// share an issuer and serial), does not stop the search. When nothing opens,
+// the error is, in order: ErrRecipientNotOpened if an entry addressed to cert
+// did not open, ErrUnsupportedRecipient if some entry could not be read,
+// otherwise ErrNotRecipient.
+//
+// key must be a complete *rsa.PrivateKey; RSA key transport is the only
+// recipient type the CMS library decrypts. Problems with the key itself are
+// reported as such, since they reveal nothing about the document.
+func PubSecUnwrap (recipients [][]byte ,cert *_ga .Certificate ,key _cg .PrivateKey )(_ddd []byte ,_agg [4]byte ,_eeee int ,_gg error ){if cert ==nil ||key ==nil {return nil ,_agg ,-1,_af .New ("c\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065\u0020\u0061\u006e\u0064\u0020\u0070\u0072\u0069v\u0061\u0074\u0065\u0020\u006b\u0065\u0079\u0020\u0061\u0072e \u0072\u0065\u0071u\u0069r\u0065\u0064");
+};_eeb ,_fc :=key .(*_gc .PrivateKey );if !_fc {return nil ,_agg ,-1,_ff .Errorf ("\u0070\u0072i\u0076\u0061\u0074\u0065\u0020k\u0065\u0079\u0020\u0069\u0073 \u0025\u0054\u002c\u0020\u006f\u006e\u006c\u0079\u0020\u002a\u0072\u0073\u0061\u002e\u0050\u0072\u0069\u0076\u0061\u0074\u0065\u004b\u0065\u0079\u0020\u0069\u0073\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064",key );
+};if _eeb .N ==nil ||_eeb .D ==nil {return nil ,_agg ,-1,_af .New ("\u0070r\u0069\u0076\u0061\u0074e\u0020\u006b\u0065\u0079\u0020i\u0073 \u0069n\u0063\u006f\u006d\u0070\u006c\u0065\u0074e");};var _gcd ,_gag error ;for _egf ,_bge :=range recipients {_cdg ,_acd :=_gab .Parse (_bge );
+if _acd !=nil {if _gcd ==nil {_gcd =_ff .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_egf ,_acd );};continue ;};_faf ,_acd :=_cdg .Decrypt (cert ,key );if _acd !=nil {if _af .Is (_acd ,_gab .ErrNotEncryptedContent ){if _gcd ==nil {_gcd =_ff .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_egf ,_acd );
+};continue ;};if _af .Is (_acd ,_gab .ErrNoRecipient ){continue ;};if _af .Is (_acd ,_gab .ErrUnsupportedAlgorithm ){if _gcd ==nil {_gcd =_ff .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_egf ,_acd );
+};continue ;};if _gag ==nil {_gag =_ff .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_egf ,ErrRecipientNotOpened );};continue ;};if len (_faf )!=PubSecEnvelopeLength {if _gag ==nil {_gag =_ff .Errorf ("\u0072\u0065c\u0069\u0070\u0069e\u006e\u0074\u0020\u0025\u0064\u003a\u0020\u0025\u0077",_egf ,ErrRecipientNotOpened );
+};continue ;};copy (_agg [:],_faf [PubSecSeedLength :]);return _faf [:PubSecSeedLength ],_agg ,_egf ,nil ;};switch {case _gag !=nil :return nil ,_agg ,-1,_gag ;case _gcd !=nil :return nil ,_agg ,-1,_ff .Errorf ("\u0025w\u0020\u0028\u0025\u0076\u0029",ErrUnsupportedRecipient ,_gcd );
+};return nil ,_agg ,-1,ErrNotRecipient ;};func (_fcfb stdHandlerR6 )alg8 (_dbgc *StdEncryptDict ,_fde []byte ,_fcdb []byte )error {if _dgd :=_gd ("\u0061\u006c\u0067\u0038","\u004b\u0065\u0079",32,_fde );_dgd !=nil {return _dgd ;};var _cccc [16]byte ;if _ ,_fade :=_ca .ReadFull (_f .Reader ,_cccc [:]);
+_fade !=nil {return _fade ;};_bab :=_cccc [0:8];_edd :=_cccc [8:16];_gbe :=make ([]byte ,len (_fcdb )+len (_bab ));_ffe :=copy (_gbe ,_fcdb );copy (_gbe [_ffe :],_bab );_ebd ,_bbad :=_fcfb .alg2b (_dbgc .R ,_gbe ,_fcdb ,nil );if _bbad !=nil {return _bbad ;
+};U :=make ([]byte ,len (_ebd )+len (_bab )+len (_edd ));_ffe =copy (U ,_ebd [:32]);_ffe +=copy (U [_ffe :],_bab );copy (U [_ffe :],_edd );_dbgc .U =U ;_ffe =len (_fcdb );copy (_gbe [_ffe :],_edd );_ebd ,_bbad =_fcfb .alg2b (_dbgc .R ,_gbe ,_fcdb ,nil );
+if _bbad !=nil {return _bbad ;};_ebc ,_bbad :=_bcf (_ebd [:32]);if _bbad !=nil {return _bbad ;};_becf :=make ([]byte ,_e .BlockSize );_bddb :=_c .NewCBCEncrypter (_ebc ,_becf );UE :=make ([]byte ,32);_bddb .CryptBlocks (UE ,_fde [:32]);_dbgc .UE =UE ;return nil ;
+};
+
+// Permissions is a bitmask of access permissions for a PDF file.
+type Permissions uint32 ;
+
+// Normalized returns p with the reserved bits of the P entry set to the
+// values required by the PDF specification.
+func (_dg Permissions )Normalized ()Permissions {return (_dg |_ge )&^_fe };func (_bgd stdHandlerR6 )alg2aUser (_dce *StdEncryptDict ,_aff []byte )([]byte ,Permissions ,error ){_gfb ,_cfe :=_bgd .alg11 (_dce ,_aff );if _cfe !=nil {return nil ,0,_cfe ;};
+if len (_gfb )==0{return nil ,0,nil ;};_ddc :=make ([]byte ,len (_aff )+8);_bda :=copy (_ddc ,_aff );copy (_ddc [_bda :],_dce .U [40:48]);return _bgd .alg2aFileKey (_dce ,_ddc ,_aff ,nil ,_dce .UE ,_dce .P );};func (_baaee stdHandlerR6 )alg13 (_efeb *StdEncryptDict ,_dbd []byte )error {if _gfba :=_gd ("\u0061\u006c\u00671\u0033","\u004b\u0065\u0079",32,_dbd );
+_gfba !=nil {return _gfba ;};if _badc :=_gd ("\u0061\u006c\u00671\u0033","\u0050\u0065\u0072m\u0073",16,_efeb .Perms );_badc !=nil {return _badc ;};_fgc :=make ([]byte ,16);copy (_fgc ,_efeb .Perms [:16]);_ccef ,_gfbf :=_e .NewCipher (_dbd [:32]);if _gfbf !=nil {return _gfbf ;
+};_ddad :=_gaf (_ccef );_ddad .CryptBlocks (_fgc ,_fgc );if !_ag .Equal (_fgc [9:12],[]byte ("\u0061\u0064\u0062")){return _af .New ("\u0064\u0065\u0063o\u0064\u0065\u0064\u0020p\u0065\u0072\u006d\u0069\u0073\u0073\u0069o\u006e\u0073\u0020\u0061\u0072\u0065\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");
+};_eeeeb :=Permissions (_ba .LittleEndian .Uint32 (_fgc [0:4]));if _eeeeb !=_efeb .P {return _af .New ("\u0070\u0065r\u006d\u0069\u0073\u0073\u0069\u006f\u006e\u0073\u0020\u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0066\u0061il\u0065\u0064");
+};var _cdd bool ;switch _fgc [8]{case 'T':_cdd =true ;case 'F':_cdd =false ;default:return _af .New ("\u0064\u0065\u0063\u006f\u0064\u0065\u0064 \u006d\u0065\u0074a\u0064\u0061\u0074\u0061 \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u006c\u0061\u0067\u0020\u0069\u0073\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");
+};if _cdd !=_efeb .EncryptMetadata {return _af .New ("\u006d\u0065t\u0061\u0064\u0061\u0074a\u0020\u0065n\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e \u0076\u0061\u006c\u0069\u0064\u0061\u0074\u0069\u006f\u006e\u0020\u0066a\u0069\u006c\u0065\u0064");
+};return nil ;};
