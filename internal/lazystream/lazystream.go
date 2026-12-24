@@ -9,4 +9,5 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package lazystream ;var Drop func (_eg any );var Take func (_f ,_e any )(_ea []byte ,_ce bool );
+package lazystream ;import _e "io";var Drop func (_df any );const ChunkSize =64*1024;type EncryptFunc func (_dd _e .Writer ,_bd _e .Reader )error ;type Filter interface{EncryptedLen (_f int64 )int64 ;EncryptStream (_d _e .Writer ,_b _e .Reader ,_ba []byte )(int64 ,error );
+};var Take func (_ec ,_da any )(_dg EncryptFunc ,_g bool );

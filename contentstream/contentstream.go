@@ -20,624 +20,114 @@
 // be converted to a string for embedding in a PDF file.
 //
 // The contentstream package uses the core and model packages.
-package contentstream ;import (_ca "bufio";_ec "bytes";_e "encoding/hex";_c "errors";_gc "fmt";_fc "github.com/unidoc/unipdf/v5/common";_f "github.com/unidoc/unipdf/v5/core";_be "github.com/unidoc/unipdf/v5/internal/decodescope";_ab "github.com/unidoc/unipdf/v5/internal/imageutil";
-_ga "github.com/unidoc/unipdf/v5/internal/inlineimage";_cac "github.com/unidoc/unipdf/v5/internal/transform";_gb "github.com/unidoc/unipdf/v5/model";_g "image/color";_gg "image/jpeg";_b "io";_eb "math";_d "regexp";_ac "strconv";);
+package contentstream ;import (_c "bufio";_gb "bytes";_e "encoding/hex";_b "errors";_fg "fmt";_cgf "github.com/unidoc/unipdf/v5/common";_fb "github.com/unidoc/unipdf/v5/core";_fgg "github.com/unidoc/unipdf/v5/internal/decodescope";_cf "github.com/unidoc/unipdf/v5/internal/imageutil";
+_fe "github.com/unidoc/unipdf/v5/internal/inlineimage";_a "github.com/unidoc/unipdf/v5/internal/transform";_fc "github.com/unidoc/unipdf/v5/model";_bb "image/color";_cg "image/jpeg";_g "io";_gd "math";_bd "regexp";_f "strconv";);func _bed (_cdb *ContentStreamInlineImage )(*_fb .DCTEncoder ,error ){_edea :=_fb .NewDCTEncoder ();
+_dae :=_gb .NewReader (_cdb ._fag );_eaa ,_gbf :=_cg .DecodeConfig (_dae );if _gbf !=nil {_cgf .Log .Debug ("\u0045\u0072\u0072or\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0073",_gbf );return nil ,_gbf ;
+};switch _eaa .ColorModel {case _bb .RGBAModel :_edea .BitsPerComponent =8;_edea .ColorComponents =3;case _bb .RGBA64Model :_edea .BitsPerComponent =16;_edea .ColorComponents =3;case _bb .GrayModel :_edea .BitsPerComponent =8;_edea .ColorComponents =1;
+case _bb .Gray16Model :_edea .BitsPerComponent =16;_edea .ColorComponents =1;case _bb .CMYKModel :_edea .BitsPerComponent =8;_edea .ColorComponents =4;case _bb .YCbCrModel :_edea .BitsPerComponent =8;_edea .ColorComponents =3;default:return nil ,_b .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u006d\u006f\u0064\u0065\u006c");
+};_edea .Width =_eaa .Width ;_edea .Height =_eaa .Height ;if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0044\u0043T\u0020\u0045\u006ec\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076",_edea );};return _edea ,nil ;};
 
-// IsMask checks if an image is a mask.
-// The image mask entry in the image dictionary specifies that the image data shall be used as a stencil
-// mask for painting in the current color. The mask data is 1bpc, grayscale.
-func (_gabc *ContentStreamInlineImage )IsMask ()(bool ,error ){if _gabc .ImageMask !=nil {_bde ,_bgcg :=_gabc .ImageMask .(*_f .PdfObjectBool );if !_bgcg {_fc .Log .Debug ("\u0049m\u0061\u0067\u0065\u0020\u006d\u0061\u0073\u006b\u0020\u006e\u006ft\u0020\u0061\u0020\u0062\u006f\u006f\u006c\u0065\u0061\u006e");
-return false ,_c .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0074\u0079\u0070\u0065");};return bool (*_bde ),nil ;};return false ,nil ;};func _efde (_age string )bool {_ ,_ddag :=_ebd [_age ];return _ddag };
-func (_ecg *ContentStreamParser )parseNumber ()(_f .PdfObject ,error ){return _f .ParseNumber (_ecg ._fcbf );};func (_geec *ContentStreamParser )parseString ()(*_f .PdfObjectString ,error ){_geec ._fcbf .ReadByte ();var _bced []byte ;_deca :=1;for {_ggd ,_ada :=_geec ._fcbf .Peek (1);
-if _ada !=nil {return _f .MakeString (string (_bced )),_ada ;};if _ggd [0]=='\\'{_geec ._fcbf .ReadByte ();_ceda ,_ffc :=_geec ._fcbf .ReadByte ();if _ffc !=nil {return _f .MakeString (string (_bced )),_ffc ;};if _f .IsOctalDigit (_ceda ){_abf ,_bgg :=_geec ._fcbf .Peek (2);
-if _bgg !=nil {return _f .MakeString (string (_bced )),_bgg ;};var _deb []byte ;_deb =append (_deb ,_ceda );for _ ,_gcfg :=range _abf {if _f .IsOctalDigit (_gcfg ){_deb =append (_deb ,_gcfg );}else {break ;};};_geec ._fcbf .Discard (len (_deb )-1);if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u004e\u0075\u006d\u0065ri\u0063\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0022\u0025\u0073\u0022",_deb );
-};_aebg ,_bgg :=_ac .ParseUint (string (_deb ),8,32);if _bgg !=nil {return _f .MakeString (string (_bced )),_bgg ;};_bced =append (_bced ,byte (_aebg ));continue ;};switch _ceda {case 'n':_bced =append (_bced ,'\n');case 'r':_bced =append (_bced ,'\r');
-case 't':_bced =append (_bced ,'\t');case 'b':_bced =append (_bced ,'\b');case 'f':_bced =append (_bced ,'\f');case '(':_bced =append (_bced ,'(');case ')':_bced =append (_bced ,')');case '\\':_bced =append (_bced ,'\\');};continue ;}else if _ggd [0]=='('{_deca ++;
-}else if _ggd [0]==')'{_deca --;if _deca ==0{_geec ._fcbf .ReadByte ();break ;};};_bac ,_ :=_geec ._fcbf .ReadByte ();_bced =append (_bced ,_bac );};return _f .MakeString (string (_bced )),nil ;};
+// AddOperand adds a specified operand.
+func (_ae *ContentCreator )AddOperand (op ContentStreamOperation )*ContentCreator {_ae ._aag =append (_ae ._aag ,&op );return _ae ;};
 
-// Wrap ensures that the contentstream is wrapped within a balanced q ... Q expression.
-func (_fcf *ContentCreator )Wrap (){_fcf ._gee .WrapIfNeeded ()};
+// Add_W_starred appends 'W*' operand to the content stream:
+// Modify the current clipping path by intersecting with the current path (even odd rule).
+//
+// See section 8.5.4 "Clipping Path Operators" and Table 61 (p. 146 PDF32000_2008).
+func (_bba *ContentCreator )Add_W_starred ()*ContentCreator {_gbg :=ContentStreamOperation {};_gbg .Operand ="\u0057\u002a";_bba ._aag =append (_bba ._aag ,&_gbg );return _bba ;};
 
-// ParseInlineImage parses an inline image from a content stream, both reading its properties and binary data.
-// When called, "BI" has already been read from the stream.  This function
-// finishes reading through "EI" and then returns the ContentStreamInlineImage.
-func (_fed *ContentStreamParser )ParseInlineImage ()(*ContentStreamInlineImage ,error ){_ead :=ContentStreamInlineImage {};for {_fed .skipSpaces ();_cfdf ,_acd ,_gfef :=_fed .parseObject ();if _gfef !=nil {return nil ,_gfef ;};if !_acd {_bfbc ,_fecg :=_f .GetName (_cfdf );
-if !_fecg {_fc .Log .Debug ("\u0049\u006e\u0076\u0061\u006ci\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067e\u0020\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0079\u0020\u0028\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020\u006e\u0061\u006d\u0065\u0029\u0020\u002d\u0020\u0025T",_cfdf );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067e\u0020\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0079\u0020\u0028\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020\u006e\u0061\u006d\u0065\u0029\u0020\u002d\u0020\u0025T",_cfdf );
-};_egcf ,_cgdf ,_aff :=_fed .parseObject ();if _aff !=nil {return nil ,_aff ;};if _cgdf {return nil ,_gc .Errorf ("\u006eo\u0074\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067 \u0061\u006e\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
-};switch *_bfbc {case "\u0042\u0050\u0043","\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074":_ead .BitsPerComponent =_egcf ;case "\u0043\u0053","\u0043\u006f\u006c\u006f\u0072\u0053\u0070\u0061\u0063\u0065":_ead .ColorSpace =_egcf ;
-case "\u0044","\u0044\u0065\u0063\u006f\u0064\u0065":_ead .Decode =_egcf ;case "\u0044\u0050","D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073":_ead .DecodeParms =_egcf ;case "\u0046","\u0046\u0069\u006c\u0074\u0065\u0072":_ead .Filter =_egcf ;
-case "\u0048","\u0048\u0065\u0069\u0067\u0068\u0074":_ead .Height =_egcf ;case "\u0049\u004d","\u0049m\u0061\u0067\u0065\u004d\u0061\u0073k":_ead .ImageMask =_egcf ;case "\u0049\u006e\u0074\u0065\u006e\u0074":_ead .Intent =_egcf ;case "\u0049","I\u006e\u0074\u0065\u0072\u0070\u006f\u006c\u0061\u0074\u0065":_ead .Interpolate =_egcf ;
-case "\u0057","\u0057\u0069\u0064t\u0068":_ead .Width =_egcf ;case "\u004c\u0065\u006e\u0067\u0074\u0068","\u004c","\u0053u\u0062\u0074\u0079\u0070\u0065","\u0054\u0079\u0070\u0065":_fc .Log .Debug ("\u0049\u0067\u006e\u006fr\u0069\u006e\u0067\u0020\u0069\u006e\u006c\u0069\u006e\u0065 \u0070a\u0072\u0061\u006d\u0065\u0074\u0065\u0072 \u0025\u0073",*_bfbc );
-default:return nil ,_gc .Errorf ("\u0075\u006e\u006b\u006e\u006f\u0077n\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0020\u0025\u0073",*_bfbc );};};if _acd {_bce ,_ggb :=_cfdf .(*_f .PdfObjectString );
-if !_ggb {return nil ,_gc .Errorf ("\u0066a\u0069\u006ce\u0064\u0020\u0074o\u0020\u0072\u0065\u0061\u0064\u0020\u0069n\u006c\u0069\u006e\u0065\u0020\u0069m\u0061\u0067\u0065\u0020\u002d\u0020\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
-};if _bce .Str ()=="\u0045\u0049"{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0049n\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020f\u0069\u006e\u0069\u0073\u0068\u0065\u0064\u002e\u002e\u002e");};return &_ead ,nil ;
-}else if _bce .Str ()=="\u0049\u0044"{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0049\u0044\u0020\u0073\u0074\u0061\u0072\u0074");};_ffgg ,_bgca :=_fed ._fcbf .Peek (1);if _bgca !=nil {return nil ,_bgca ;};if _f .IsWhiteSpace (_ffgg [0]){_fed ._fcbf .Discard (1);
-};_ead ._ggcb =[]byte {};_cccc :=0;var _egeb []byte ;for {_ebee ,_fceg :=_fed ._fcbf .ReadByte ();if _fceg !=nil {_fc .Log .Debug ("\u0055\u006e\u0061\u0062\u006ce\u0020\u0074\u006f\u0020\u0066\u0069\u006e\u0064\u0020\u0065\u006e\u0064\u0020o\u0066\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0045\u0049\u0020\u0069\u006e\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0064\u0061\u0074a");
-return nil ,_fceg ;};if _cccc ==0{if _f .IsWhiteSpace (_ebee ){_egeb =[]byte {};_egeb =append (_egeb ,_ebee );_cccc =1;}else if _ebee =='E'{_egeb =append (_egeb ,_ebee );_cccc =2;}else {_ead ._ggcb =append (_ead ._ggcb ,_ebee );};}else if _cccc ==1{_egeb =append (_egeb ,_ebee );
-if _ebee =='E'{_cccc =2;}else {_ead ._ggcb =append (_ead ._ggcb ,_egeb ...);_egeb =[]byte {};if _f .IsWhiteSpace (_ebee ){_cccc =1;}else {_cccc =0;};};}else if _cccc ==2{_egeb =append (_egeb ,_ebee );if _ebee =='I'{_cccc =3;}else {_ead ._ggcb =append (_ead ._ggcb ,_egeb ...);
-_egeb =[]byte {};_cccc =0;};}else if _cccc ==3{_egeb =append (_egeb ,_ebee );if _f .IsWhiteSpace (_ebee ){_eab ,_eagf :=_fed ._fcbf .Peek (20);if _eagf !=nil &&_eagf !=_b .EOF {return nil ,_eagf ;};_aedg :=NewContentStreamParser (string (_eab ));_eagd :=true ;
-for _eda :=0;_eda < 3;_eda ++{_aaga ,_cabd ,_cbdf :=_aedg .parseObject ();if _cbdf !=nil {if _cbdf ==_b .EOF {break ;};_eagd =false ;continue ;};if _cabd &&!_efde (_aaga .String ()){_eagd =false ;break ;};};if _eagd {if len (_ead ._ggcb )> 100{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0049\u006d\u0061\u0067\u0065\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078 \u002e\u002e\u002e",len (_ead ._ggcb ),_ead ._ggcb [:100]);
-};}else {if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0049\u006d\u0061\u0067e \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025 \u0078",len (_ead ._ggcb ),_ead ._ggcb );};};return &_ead ,nil ;};};
-_ead ._ggcb =append (_ead ._ggcb ,_egeb ...);_egeb =[]byte {};_cccc =0;};};};};};};
+// Add_w adds 'w' operand to the content stream, which sets the line width.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_df *ContentCreator )Add_w (lineWidth float64 )*ContentCreator {_ab :=ContentStreamOperation {};_ab .Operand ="\u0077";_ab .Params =_fcbg ([]float64 {lineWidth });_df ._aag =append (_df ._aag ,&_ab );return _df ;};func (_cfga *ContentStreamParser )skipComments ()error {if _ ,_agfe :=_cfga .skipSpaces ();
+_agfe !=nil {return _agfe ;};_cfdc :=true ;for {_agcf ,_eged :=_cfga ._aad .Peek (1);if _eged !=nil {_cgf .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_eged .Error ());return _eged ;};if _cfdc &&_agcf [0]!='%'{return nil ;};_cfdc =false ;
+if (_agcf [0]!='\r')&&(_agcf [0]!='\n'){_cfga ._aad .ReadByte ();}else {break ;};};return _cfga .skipComments ();};func _afbe (_bgaf []int64 )[]_fb .PdfObject {var _acag []_fb .PdfObject ;for _ ,_afbd :=range _bgaf {_acag =append (_acag ,_fb .MakeInteger (_afbd ));
+};return _acag ;};
 
 // Add_K appends 'K' operand to the content stream:
 // Set the stroking colorspace to DeviceCMYK and sets the c,m,y,k color (0-1 each component).
 //
 // See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_ecag *ContentCreator )Add_K (c ,m ,y ,k float64 )*ContentCreator {_gga :=ContentStreamOperation {};_gga .Operand ="\u004b";_gga .Params =_bbgf ([]float64 {c ,m ,y ,k });_ecag ._gee =append (_ecag ._gee ,&_gga );return _ecag ;};func (_bcfa *ContentStreamInlineImage )toImage (_ceddc *_gb .PdfPageResources ,_cbaa _f .PdfObject ,_egge *_be .Scope )(*_gb .Image ,error ){_bfdf ,_dgb :=_bcfa .toImageBase (_ceddc );
-if _dgb !=nil {return nil ,_dgb ;};_bcaa ,_dgb :=_ebe (_bcfa );if _dgb !=nil {return nil ,_dgb ;};_fgg ,_afbg :=_f .GetDict (_bcfa .DecodeParms );if _afbg {_bcaa .UpdateParams (_fgg );};_be .Apply (_bcaa ,_cbaa ,_egge );if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0065n\u0063o\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076\u0020\u0025\u0054",_bcaa ,_bcaa );
-};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u002b\u0076",_bcfa );};_aae ,_dgb :=_bcaa .DecodeBytes (_bcfa ._ggcb );if _dgb !=nil {return nil ,_dgb ;
-};if _ ,_dbedb :=_bcaa .(*_f .RawEncoder );_dbedb &&_egge !=nil {if _agce :=_egge .Charge (int64 (len (_aae )));_agce !=nil {return nil ,_agce ;};};_afg :=&_gb .Image {Width :int64 (_bfdf .Width ),Height :int64 (_bfdf .Height ),BitsPerComponent :int64 (_bfdf .BitsPerComponent ),ColorComponents :_bfdf .ColorComponents ,Data :_aae };
-if len (_bfdf .Decode )> 0{_afee :=append ([]float64 (nil ),_bfdf .Decode ...);_fgf :=false ;switch _fbc :=_bcfa ._ccafg .(type ){case *_gb .PdfColorspaceSpecialIndexed :_afee ,_ =_ab .NormalizeIndexedDecode (_afee ,_bfdf .BitsPerComponent );case *_gb .PdfColorspaceDeviceRGB ,*_gb .PdfColorspaceDeviceCMYK :_fgf =true ;
-case *_gb .PdfColorspaceICCBased :_fgf =!_fbc .IsColorManaged ()&&(_fbc .N ==3||_fbc .N ==4);};if _fgf {_agf :=float64 ((int (1)<<uint (_bfdf .BitsPerComponent ))-1);for _befg :=range _afee {_afee [_befg ]*=_agf ;};};if _afee !=nil {_afg .SetDecode (_afee );
-};};return _afg ,nil ;};var _gcc =_d .MustCompile ("\u005e\u002f\u007b\u0032\u002c\u007d");func (_gcf *ContentStreamOperations )isWrapped ()bool {if len (*_gcf )< 2{return false ;};_ed :=0;for _ ,_fg :=range *_gcf {switch _fg .Operand {case "\u0071":_ed ++;
-case "\u0051":_ed --;default:if _ed < 1{return false ;};};};return _ed ==0;};
+func (_edf *ContentCreator )Add_K (c ,m ,y ,k float64 )*ContentCreator {_gdc :=ContentStreamOperation {};_gdc .Operand ="\u004b";_gdc .Params =_fcbg ([]float64 {c ,m ,y ,k });_edf ._aag =append (_edf ._aag ,&_gdc );return _edf ;};
 
-// Add_Ts appends 'Ts' operand to the content stream:
-// Set text rise.
-//
-// See section 9.3 "Text State Parameters and Operators" and
-// Table 105 (pp. 251-252 PDF32000_2008).
-func (_bag *ContentCreator )Add_Ts (rise float64 )*ContentCreator {_ceb :=ContentStreamOperation {};_ceb .Operand ="\u0054\u0073";_ceb .Params =_bbgf ([]float64 {rise });_bag ._gee =append (_bag ._gee ,&_ceb );return _bag ;};
-
-// String returns `ops.Bytes()` as a string.
-func (_fd *ContentStreamOperations )String ()string {return string (_fd .Bytes ())};
-
-// RotateDeg applies a rotation to the transformation matrix.
-func (_edg *ContentCreator )RotateDeg (angle float64 )*ContentCreator {_fcb :=_eb .Cos (angle *_eb .Pi /180.0);_ef :=_eb .Sin (angle *_eb .Pi /180.0);_ff :=-_eb .Sin (angle *_eb .Pi /180.0);_aag :=_eb .Cos (angle *_eb .Pi /180.0);return _edg .Add_cm (_fcb ,_ef ,_ff ,_aag ,0,0);
-};func (_gff *ContentStreamProcessor )handleCommand_k (_befgd *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_fdbbb :=_gb .NewPdfColorspaceDeviceCMYK ();if len (_befgd .Params )!=_fdbbb .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_befgd .Params ),_fdbbb );return _ddde ;};_gbgg ,_geeca :=_fdbbb .ColorFromPdfObjects (_befgd .Params );
-if _geeca !=nil {return _geeca ;};_gff ._abba .ColorspaceNonStroking =_fdbbb ;_gff ._abba .ColorNonStroking =_gbgg ;return nil ;};
-
-// Add_S appends 'S' operand to the content stream: Stroke the path.
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_cf *ContentCreator )Add_S ()*ContentCreator {_adc :=ContentStreamOperation {};_adc .Operand ="\u0053";_cf ._gee =append (_cf ._gee ,&_adc );return _cf ;};
-
-// NewInlineImageFromImage makes a new content stream inline image object from an image.
-func NewInlineImageFromImage (img _gb .Image ,encoder _f .StreamEncoder )(*ContentStreamInlineImage ,error ){if encoder ==nil {encoder =_f .NewRawEncoder ();};encoder .UpdateParams (img .GetParamsDict ());_fbf :=ContentStreamInlineImage {};switch img .ColorComponents {case 1:_fbf .ColorSpace =_f .MakeName ("\u0047");
-case 3:_fbf .ColorSpace =_f .MakeName ("\u0052\u0047\u0042");case 4:_fbf .ColorSpace =_f .MakeName ("\u0043\u004d\u0059\u004b");default:_fc .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006db\u0065\u0072\u0020o\u0066\u0020c\u006f\u006c\u006f\u0072\u0020\u0063o\u006dpo\u006e\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0064",img .ColorComponents );
-return nil ,_c .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020c\u006fl\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073");};_fbf .BitsPerComponent =_f .MakeInteger (img .BitsPerComponent );
-_fbf .Width =_f .MakeInteger (img .Width );_fbf .Height =_f .MakeInteger (img .Height );_cebce ,_gbg :=encoder .EncodeBytes (img .Data );if _gbg !=nil {return nil ,_gbg ;};_fbf ._ggcb =_cebce ;_dca :=encoder .GetFilterName ();if _dca !=_f .StreamEncodingFilterNameRaw {_fbf .Filter =_f .MakeName (_dca );
-};return &_fbf ,nil ;};
-
-// Add_scn appends 'scn' operand to the content stream:
-// Same as SC but for nonstroking operations.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_cba *ContentCreator )Add_scn (c ...float64 )*ContentCreator {_dfg :=ContentStreamOperation {};_dfg .Operand ="\u0073\u0063\u006e";_dfg .Params =_bbgf (c );_cba ._gee =append (_cba ._gee ,&_dfg );return _cba ;};
-
-// Parse parses all commands in content stream, returning a list of operation data.
-func (_cdc *ContentStreamParser )Parse ()(*ContentStreamOperations ,error ){_aedc :=ContentStreamOperations {};for {_fcc :=ContentStreamOperation {};for {_bcc ,_aga ,_fee :=_cdc .parseObject ();if _fee !=nil {if _fee ==_b .EOF {return &_aedc ,nil ;};return &_aedc ,_fee ;
-};if _aga {_fcc .Operand ,_ =_f .GetStringVal (_bcc );_aedc =append (_aedc ,&_fcc );break ;}else {_fcc .Params =append (_fcc .Params ,_bcc );};};if _fcc .Operand =="\u0042\u0049"{_gdbd ,_afc :=_cdc .ParseInlineImage ();if _afc !=nil {return &_aedc ,_afc ;
-};_fcc .Params =append (_fcc .Params ,_gdbd );};};};
-
-// Add_CS appends 'CS' operand to the content stream:
-// Set the current colorspace for stroking operations.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_gggg *ContentCreator )Add_CS (name _f .PdfObjectName )*ContentCreator {_ced :=ContentStreamOperation {};_ced .Operand ="\u0043\u0053";_ced .Params =_efdg ([]_f .PdfObjectName {name });_gggg ._gee =append (_gggg ._gee ,&_ced );return _gggg ;};func (_dceg *ContentStreamParser )parseObject ()(_efc _f .PdfObject ,_fffa bool ,_cffd error ){_dceg .skipSpaces ();
-for {_ecga ,_ede :=_dceg ._fcbf .Peek (2);if _ede !=nil {return nil ,false ,_ede ;};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_ecga ));};if _ecga [0]=='%'{_dceg .skipComments ();
-continue ;}else if _ecga [0]=='/'{_aaf ,_dea :=_dceg .parseName ();if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d\u003e\u004ea\u006d\u0065\u003a\u0020\u0027\u0025\u0073\u0027",_aaf );};return &_aaf ,false ,_dea ;}else if _ecga [0]=='('{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d>\u0053\u0074\u0072\u0069\u006e\u0067!");
-};_gbe ,_dada :=_dceg .parseString ();return _gbe ,false ,_dada ;}else if _ecga [0]=='<'&&_ecga [1]!='<'{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d\u003e\u0048\u0065\u0078\u0020\u0053\u0074\u0072\u0069\u006e\u0067\u0021");};
-_cdca ,_dgcdg :=_dceg .parseHexString ();return _cdca ,false ,_dgcdg ;}else if _ecga [0]=='['{if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d\u003e\u0041\u0072\u0072\u0061\u0079\u0021");};_eeag ,_bcaf :=_dceg .parseArray ();return _eeag ,false ,_bcaf ;
-}else if _f .IsFloatDigit (_ecga [0])||(_ecga [0]=='-'&&_f .IsFloatDigit (_ecga [1]))||(_ecga [0]=='+'&&_f .IsFloatDigit (_ecga [1])){if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d>\u004e\u0075\u006d\u0062\u0065\u0072!");};_feced ,_dbbc :=_dceg .parseNumber ();
-return _feced ,false ,_dbbc ;}else if _ecga [0]=='<'&&_ecga [1]=='<'{_eead ,_dfc :=_dceg .parseDict ();return _eead ,false ,_dfc ;}else {if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u002d>\u004fp\u0065\u0072\u0061\u006e\u0064 \u006f\u0072 \u0062\u006f\u006f\u006c\u003f");
-};_ecga ,_ =_dceg ._fcbf .Peek (5);_babf :=string (_ecga );if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0063\u006f\u006e\u0074\u0020\u0050\u0065\u0065\u006b\u0020\u0073\u0074r\u003a\u0020\u0025\u0073",_babf );};if (len (_babf )> 3)&&(_babf [:4]=="\u006e\u0075\u006c\u006c"){_egcfa ,_gbca :=_dceg .parseNull ();
-return &_egcfa ,false ,_gbca ;}else if (len (_babf )> 4)&&(_babf [:5]=="\u0066\u0061\u006cs\u0065"){_ecb ,_deee :=_dceg .parseBool ();return &_ecb ,false ,_deee ;}else if (len (_babf )> 3)&&(_babf [:4]=="\u0074\u0072\u0075\u0065"){_bbgcc ,_fbe :=_dceg .parseBool ();
-return &_bbgcc ,false ,_fbe ;};_gda ,_dbf :=_dceg .parseOperand ();if _dbf !=nil {return _gda ,false ,_dbf ;};if len (_gda .String ())< 1{return _gda ,false ,ErrInvalidOperand ;};return _gda ,true ,nil ;};};};
-
-// Add_quote appends "'" operand to the content stream:
-// Move to next line and show a string.
-//
-// See section 9.4.3 "Text Showing Operators" and
-// Table 209 (pp. 258-259 PDF32000_2008).
-func (_dcd *ContentCreator )Add_quote (textstr _f .PdfObjectString )*ContentCreator {_fab :=ContentStreamOperation {};_fab .Operand ="\u0027";_fab .Params =_ccd ([]_f .PdfObjectString {textstr });_dcd ._gee =append (_dcd ._gee ,&_fab );return _dcd ;};
-
-// Add_l adds 'l' operand to the content stream:
-// Append a straight line segment from the current point to (x,y).
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_gdd *ContentCreator )Add_l (x ,y float64 )*ContentCreator {_gae :=ContentStreamOperation {};_gae .Operand ="\u006c";_gae .Params =_bbgf ([]float64 {x ,y });_gdd ._gee =append (_gdd ._gee ,&_gae );return _gdd ;};
-
-// ContentStreamOperations is a slice of ContentStreamOperations.
-type ContentStreamOperations []*ContentStreamOperation ;
-
-// Add_BT appends 'BT' operand to the content stream:
-// Begin text.
-//
-// See section 9.4 "Text Objects" and Table 107 (p. 256 PDF32000_2008).
-func (_edf *ContentCreator )Add_BT ()*ContentCreator {_ddff :=ContentStreamOperation {};_ddff .Operand ="\u0042\u0054";_edf ._gee =append (_edf ._gee ,&_ddff );return _edf ;};
-
-// Add_G appends 'G' operand to the content stream:
-// Set the stroking colorspace to DeviceGray and sets the gray level (0-1).
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_ffg *ContentCreator )Add_G (gray float64 )*ContentCreator {_ddf :=ContentStreamOperation {};_ddf .Operand ="\u0047";_ddf .Params =_bbgf ([]float64 {gray });_ffg ._gee =append (_ffg ._gee ,&_ddf );return _ffg ;};
-
-// Add_b_starred appends 'b*' operand to the content stream:
-// Close, fill and then stroke the path (even-odd winding number rule).
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_bcg *ContentCreator )Add_b_starred ()*ContentCreator {_fcfc :=ContentStreamOperation {};_fcfc .Operand ="\u0062\u002a";_bcg ._gee =append (_bcg ._gee ,&_fcfc );return _bcg ;};func (_fddg *ContentStreamProcessor )handleCommand_G (_fggd *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_aeeb :=_gb .NewPdfColorspaceDeviceGray ();
-_aec :=_fggd .Params ;if len (_aec )!=_aeeb .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_aec ),_aeeb );if !_fddg ._fea {return _ddde ;};_afec ,_defe :=_gag (_aec );
-if _defe !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_aec );
-return _defe ;};_aec =[]_f .PdfObject {_afec };};_aeec ,_gfgd :=_aeeb .ColorFromPdfObjects (_aec );if _gfgd !=nil {return _gfgd ;};_fddg ._abba .ColorspaceStroking =_aeeb ;_fddg ._abba .ColorStroking =_aeec ;return nil ;};
-
-// Add_TJ appends 'TJ' operand to the content stream:
-// Show one or more text string. Array of numbers (displacement) and strings.
-//
-// See section 9.4.3 "Text Showing Operators" and
-// Table 209 (pp. 258-259 PDF32000_2008).
-func (_cbbg *ContentCreator )Add_TJ (vals ..._f .PdfObject )*ContentCreator {_cca :=ContentStreamOperation {};_cca .Operand ="\u0054\u004a";_cca .Params =[]_f .PdfObject {_f .MakeArray (vals ...)};_cbbg ._gee =append (_cbbg ._gee ,&_cca );return _cbbg ;
-};
-
-// Add_h appends 'h' operand to the content stream:
-// Close the current subpath by adding a line between the current position and the starting position.
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_dga *ContentCreator )Add_h ()*ContentCreator {_dcc :=ContentStreamOperation {};_dcc .Operand ="\u0068";_dga ._gee =append (_dga ._gee ,&_dcc );return _dga ;};
-
-// GetEncoder returns the encoder of the inline image.
-func (_gcg *ContentStreamInlineImage )GetEncoder ()(_f .StreamEncoder ,error ){return _ebe (_gcg )};
-
-// ContentCreator is a builder for PDF content streams.
-type ContentCreator struct{_gee ContentStreamOperations };
-
-// Transform returns coordinates x, y transformed by the CTM.
-func (_egec *GraphicsState )Transform (x ,y float64 )(float64 ,float64 ){return _egec .CTM .Transform (x ,y );};
-
-// Add_B appends 'B' operand to the content stream:
-// Fill and then stroke the path (nonzero winding number rule).
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_cff *ContentCreator )Add_B ()*ContentCreator {_ade :=ContentStreamOperation {};_ade .Operand ="\u0042";_cff ._gee =append (_cff ._gee ,&_ade );return _cff ;};func (_adbe *ContentStreamInlineImage )String ()string {var _cfd _ec .Buffer ;_cfd .WriteString (_gc .Sprintf ("I\u006el\u0069\u006e\u0065\u0049\u006d\u0061\u0067\u0065(\u006c\u0065\u006e\u003d%d\u0029\u000a",len (_adbe ._ggcb )));
-if _adbe .BitsPerComponent !=nil {_cfd .WriteString ("\u002f\u0042\u0050C\u0020");_cfd .Write (_adbe .BitsPerComponent .Write ());_cfd .WriteByte ('\n');};if _adbe .ColorSpace !=nil {_cfd .WriteString ("\u002f\u0043\u0053\u0020");_cfd .Write (_adbe .ColorSpace .Write ());
-_cfd .WriteByte ('\n');};if _adbe .Decode !=nil {_cfd .WriteString ("\u002f\u0044\u0020");_cfd .Write (_adbe .Decode .Write ());_cfd .WriteByte ('\n');};if _adbe .DecodeParms !=nil {_cfd .WriteString ("\u002f\u0044\u0050\u0020");_cfd .Write (_adbe .DecodeParms .Write ());
-_cfd .WriteByte ('\n');};if _adbe .Filter !=nil {_cfd .WriteString ("\u002f\u0046\u0020");_cfd .Write (_adbe .Filter .Write ());_cfd .WriteByte ('\n');};if _adbe .Height !=nil {_cfd .WriteString ("\u002f\u0048\u0020");_cfd .Write (_adbe .Height .Write ());
-_cfd .WriteByte ('\n');};if _adbe .ImageMask !=nil {_cfd .WriteString ("\u002f\u0049\u004d\u0020");_cfd .Write (_adbe .ImageMask .Write ());_cfd .WriteByte ('\n');};if _adbe .Intent !=nil {_cfd .WriteString ("\u002f\u0049\u006e\u0074\u0065\u006e\u0074\u0020");
-_cfd .Write (_adbe .Intent .Write ());_cfd .WriteByte ('\n');};if _adbe .Interpolate !=nil {_cfd .WriteString ("\u002f\u0049\u0020");_cfd .Write (_adbe .Interpolate .Write ());_cfd .WriteByte ('\n');};if _adbe .Width !=nil {_cfd .WriteString ("\u002f\u0057\u0020");
-_cfd .Write (_adbe .Width .Write ());_cfd .WriteByte ('\n');};return _cfd .String ();};
-
-// Add_BMC appends 'BMC' operand to the content stream:
-// Begins a marked-content sequence terminated by a balancing EMC operator.
-// `tag` shall be a name object indicating the role or significance of
-// the sequence.
-//
-// See section 14.6 "Marked Content" and Table 320 (p. 561 PDF32000_2008).
-func (_faa *ContentCreator )Add_BMC (tag _f .PdfObjectName )*ContentCreator {_fca :=ContentStreamOperation {};_fca .Operand ="\u0042\u004d\u0043";_fca .Params =_efdg ([]_f .PdfObjectName {tag });_faa ._gee =append (_faa ._gee ,&_fca );return _faa ;};
-
-// Direct returns the object itself; an inline image is always a direct object.
-func (_ecc *ContentStreamInlineImage )Direct ()_f .PdfObject {return _ecc };
-
-// Operand returns true if `hce` is equivalent to HandlerConditionEnumOperand.
-func (_aagb HandlerConditionEnum )Operand ()bool {return _aagb ==HandlerConditionEnumOperand };
-
-// ContentStreamProcessor defines a data structure and methods for processing a content stream, keeping track of the
-// current graphics state, and allowing external handlers to define their own functions as a part of the processing,
-// for example rendering or extracting certain information.
-type ContentStreamProcessor struct{_fedc GraphicStateStack ;_ccgd []*ContentStreamOperation ;_abba GraphicsState ;_eeb *GraphicsState ;_ffd []handlerEntry ;_dfcf int ;_fea bool ;};
-
-// Add_n appends 'n' operand to the content stream:
-// End the path without filling or stroking.
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_ag *ContentCreator )Add_n ()*ContentCreator {_ggf :=ContentStreamOperation {};_ggf .Operand ="\u006e";_ag ._gee =append (_ag ._gee ,&_ggf );return _ag ;};
-
-// Add_TD appends 'TD' operand to the content stream:
-// Move to start of next line with offset (`tx`, `ty`).
+// Add_Tm appends 'Tm' operand to the content stream:
+// Set the text line matrix.
 //
 // See section 9.4.2 "Text Positioning Operators" and
 // Table 108 (pp. 257-258 PDF32000_2008).
-func (_cedd *ContentCreator )Add_TD (tx ,ty float64 )*ContentCreator {_gddc :=ContentStreamOperation {};_gddc .Operand ="\u0054\u0044";_gddc .Params =_bbgf ([]float64 {tx ,ty });_cedd ._gee =append (_cedd ._gee ,&_gddc );return _cedd ;};
-
-// HandlerConditionEnum represents the type of operand content stream processor (handler).
-// The handler may process a single specific named operand or all operands.
-type HandlerConditionEnum int ;func (_ddfa *ContentStreamParser )parseNull ()(_f .PdfObjectNull ,error ){_ ,_dbg :=_ddfa ._fcbf .Discard (4);return _f .PdfObjectNull {},_dbg ;};
+func (_caf *ContentCreator )Add_Tm (a ,b ,c ,d ,e ,f float64 )*ContentCreator {_agg :=ContentStreamOperation {};_agg .Operand ="\u0054\u006d";_agg .Params =_fcbg ([]float64 {a ,b ,c ,d ,e ,f });_caf ._aag =append (_caf ._aag ,&_agg );return _caf ;};
 
 // Add_g appends 'g' operand to the content stream:
 // Same as G but used for nonstroking operations.
 //
 // See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_ddb *ContentCreator )Add_g (gray float64 )*ContentCreator {_dbcc :=ContentStreamOperation {};_dbcc .Operand ="\u0067";_dbcc .Params =_bbgf ([]float64 {gray });_ddb ._gee =append (_ddb ._gee ,&_dbcc );return _ddb ;};
+func (_aff *ContentCreator )Add_g (gray float64 )*ContentCreator {_fbgd :=ContentStreamOperation {};_fbgd .Operand ="\u0067";_fbgd .Params =_fcbg ([]float64 {gray });_aff ._aag =append (_aff ._aag ,&_fbgd );return _aff ;};
 
-// Add_Q adds 'Q' operand to the content stream: Pops the most recently stored state from the stack.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_bee *ContentCreator )Add_Q ()*ContentCreator {_geea :=ContentStreamOperation {};_geea .Operand ="\u0051";_bee ._gee =append (_bee ._gee ,&_geea );return _bee ;};
-
-// Add_k appends 'k' operand to the content stream:
-// Same as K but used for nonstroking operations.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_adbc *ContentCreator )Add_k (c ,m ,y ,k float64 )*ContentCreator {_fgd :=ContentStreamOperation {};_fgd .Operand ="\u006b";_fgd .Params =_bbgf ([]float64 {c ,m ,y ,k });_adbc ._gee =append (_adbc ._gee ,&_fgd );return _adbc ;};func (_bacb *ContentStreamProcessor )getColorspace (_dacg string ,_gad *_gb .PdfPageResources )(_gb .PdfColorspace ,error ){switch _dacg {case "\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":return _gb .NewPdfColorspaceDeviceGray (),nil ;
-case "\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":return _gb .NewPdfColorspaceDeviceRGB (),nil ;case "\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":return _gb .NewPdfColorspaceDeviceCMYK (),nil ;case "\u0050a\u0074\u0074\u0065\u0072\u006e":return _gb .NewPdfColorspaceSpecialPattern (),nil ;
-};if _gad !=nil {_gabee ,_fcfcd :=_gad .GetColorspaceByName (_f .PdfObjectName (_dacg ));if _fcfcd {return _gabee ,nil ;};};switch _dacg {case "\u0043a\u006c\u0047\u0072\u0061\u0079":return _gb .NewPdfColorspaceCalGray (),nil ;case "\u0043\u0061\u006c\u0052\u0047\u0042":return _gb .NewPdfColorspaceCalRGB (),nil ;
-case "\u004c\u0061\u0062":return _gb .NewPdfColorspaceLab (),nil ;};_fc .Log .Debug ("\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070a\u0063e\u0020\u0072\u0065\u0071\u0075\u0065\u0073\u0074\u0065\u0064\u003a\u0020\u0025\u0073",_dacg );
-return nil ,_gc .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065:\u0020\u0025\u0073",_dacg );};func _eagfc (_efdee _gb .PdfColorspace )bool {_ ,_gcaf :=_efdee .(*_gb .PdfColorspaceSpecialPattern );
-return _gcaf ;};func (_aacfb *ContentStreamProcessor )handleCommand_CS (_def *ContentStreamOperation ,_ebgg *_gb .PdfPageResources )error {if len (_def .Params )< 1{_fc .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0063\u0073\u0020\u0063\u006f\u006d\u006d\u0061\u006e\u0064\u002c\u0020s\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u006f\u0076\u0065\u0072");
-return _c .New ("\u0074o\u006f \u0066\u0065\u0077\u0020\u0070a\u0072\u0061m\u0065\u0074\u0065\u0072\u0073");};if len (_def .Params )> 1{_fc .Log .Debug ("\u0063\u0073\u0020\u0063\u006f\u006d\u006d\u0061n\u0064\u0020\u0077it\u0068\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020-\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075i\u006e\u0067");
-return _c .New ("\u0074\u006f\u006f\u0020ma\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");};_dafc ,_dbfa :=_def .Params [0].(*_f .PdfObjectName );if !_dbfa {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020c\u0073\u0020\u0063o\u006d\u006d\u0061n\u0064\u0020w\u0069\u0074\u0068\u0020\u0069\u006ev\u0061li\u0064\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u006f\u0076\u0065\u0072");
-return _c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_add ,_cec :=_aacfb .getColorspace (string (*_dafc ),_ebgg );if _cec !=nil {return _cec ;};_aacfb ._abba .ColorspaceStroking =_add ;_dae ,_cec :=_aacfb .getInitialColor (_add );
-if _cec !=nil {return _cec ;};_aacfb ._abba .ColorStroking =_dae ;return nil ;};
-
-// Add_Tf appends 'Tf' operand to the content stream:
-// Set font and font size specified by font resource `fontName` and `fontSize`.
+// Add_Tr appends 'Tr' operand to the content stream:
+// Set text rendering mode.
 //
 // See section 9.3 "Text State Parameters and Operators" and
 // Table 105 (pp. 251-252 PDF32000_2008).
-func (_dgd *ContentCreator )Add_Tf (fontName _f .PdfObjectName ,fontSize float64 )*ContentCreator {_fbd :=ContentStreamOperation {};_fbd .Operand ="\u0054\u0066";_fbd .Params =_efdg ([]_f .PdfObjectName {fontName });_fbd .Params =append (_fbd .Params ,_bbgf ([]float64 {fontSize })...);
-_dgd ._gee =append (_dgd ._gee ,&_fbd );return _dgd ;};
+func (_agfa *ContentCreator )Add_Tr (render int64 )*ContentCreator {_fcd :=ContentStreamOperation {};_fcd .Operand ="\u0054\u0072";_fcd .Params =_afbe ([]int64 {render });_agfa ._aag =append (_agfa ._aag ,&_fcd );return _agfa ;};func (_bcbb *ContentStreamParser )parseDict ()(*_fb .PdfObjectDictionary ,error ){if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0052\u0065\u0061\u0064i\u006e\u0067\u0020\u0063\u006f\u006e\u0074\u0065\u006e\u0074 \u0073t\u0072\u0065\u0061\u006d\u0020\u0064\u0069c\u0074\u0021");
+};_fbag :=_fb .MakeDict ();_gdba ,_ :=_bcbb ._aad .ReadByte ();if _gdba !='<'{return nil ,_b .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");};_gdba ,_ =_bcbb ._aad .ReadByte ();if _gdba !='<'{return nil ,_b .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");
+};for {_bcbb .skipSpaces ();_afc ,_bae :=_bcbb ._aad .Peek (2);if _bae !=nil {return nil ,_bae ;};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("D\u0069c\u0074\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_afc ),string (_afc ));
+};if (_afc [0]=='>')&&(_afc [1]=='>'){if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0045\u004f\u0046\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_bcbb ._aad .ReadByte ();_bcbb ._aad .ReadByte ();break ;};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0050a\u0072s\u0065\u0020\u0074\u0068\u0065\u0020\u006e\u0061\u006d\u0065\u0021");
+};_gabf ,_bae :=_bcbb .parseName ();if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u004be\u0079\u003a\u0020\u0025\u0073",_gabf );};if _bae !=nil {_cgf .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0052e\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006ea\u006d\u0065\u0020e\u0072r\u0020\u0025\u0073",_bae );
+return nil ,_bae ;};if len (_gabf )> 4&&_gabf [len (_gabf )-4:]=="\u006e\u0075\u006c\u006c"{_fad :=_gabf [0:len (_gabf )-4];if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0054\u0061\u006b\u0069n\u0067\u0020\u0063\u0061\u0072\u0065\u0020\u006f\u0066\u0020n\u0075l\u006c\u0020\u0062\u0075\u0067\u0020\u0028%\u0073\u0029",_gabf );
+};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u004e\u0065\u0077\u0020ke\u0079\u0020\u0022\u0025\u0073\u0022\u0020\u003d\u0020\u006e\u0075\u006c\u006c",_fad );};_bcbb .skipSpaces ();_bbf ,_ :=_bcbb ._aad .Peek (1);if _bbf [0]=='/'{_fbag .Set (_fad ,_fb .MakeNull ());
+continue ;};};_bcbb .skipSpaces ();_adb ,_ ,_bae :=_bcbb .parseObject ();if _bae !=nil {return nil ,_bae ;};_fbag .Set (_gabf ,_adb );if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0064\u0069\u0063\u0074\u005b\u0025\u0073\u005d\u0020\u003d\u0020\u0025\u0073",_gabf ,_adb .String ());
+};};return _fbag ,nil ;};
 
-// Add_cm adds 'cm' operation to the content stream: Modifies the current transformation matrix (ctm)
-// of the graphics state.
+// GetEncoder returns the encoder of the inline image.
+func (_cad *ContentStreamInlineImage )GetEncoder ()(_fb .StreamEncoder ,error ){return _afe (_cad )};func (_geb *ContentStreamParser )parseHexString ()(*_fb .PdfObjectString ,error ){_geb ._aad .ReadByte ();_bee :=[]byte ("\u0030\u0031\u0032\u003345\u0036\u0037\u0038\u0039\u0061\u0062\u0063\u0064\u0065\u0066\u0041\u0042\u0043\u0044E\u0046");
+var _cbg []byte ;for {_geb .skipSpaces ();_dgfd ,_dfega :=_geb ._aad .Peek (1);if _dfega !=nil {return _fb .MakeString (""),_dfega ;};if _dgfd [0]=='>'{_geb ._aad .ReadByte ();break ;};_aegd ,_ :=_geb ._aad .ReadByte ();if _gb .IndexByte (_bee ,_aegd )>=0{_cbg =append (_cbg ,_aegd );
+};};if len (_cbg )%2==1{_cbg =append (_cbg ,'0');};_agfb ,_ :=_e .DecodeString (string (_cbg ));return _fb .MakeHexString (string (_agfb )),nil ;};
+
+// Add_M adds 'M' operand to the content stream: Set the miter limit (graphics state).
 //
 // See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_eec *ContentCreator )Add_cm (a ,b ,c ,d ,e ,f float64 )*ContentCreator {_dbc :=ContentStreamOperation {};_dbc .Operand ="\u0063\u006d";_dbc .Params =_bbgf ([]float64 {a ,b ,c ,d ,e ,f });_eec ._gee =append (_eec ._gee ,&_dbc );return _eec ;};
-
-// Scale applies x-y scaling to the transformation matrix.
-func (_eed *ContentCreator )Scale (sx ,sy float64 )*ContentCreator {return _eed .Add_cm (sx ,0,0,sy ,0,0);};func _cda (_afe *ContentStreamInlineImage ,_gddd *_f .PdfObjectDictionary )(*_f .FlateEncoder ,error ){_becg :=_f .NewFlateEncoder ();if _afe ._cdbd !=nil {_becg .SetImage (_afe ._cdbd );
-};if _gddd ==nil {_befa :=_afe .DecodeParms ;if _befa !=nil {_gaae ,_aacf :=_f .GetDict (_befa );if !_aacf {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_befa );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};_gddd =_gaae ;};};if _gddd ==nil {return _becg ,nil ;};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_gddd .String ());
-};_baa :=_gddd .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _baa ==nil {_fc .Log .Debug ("E\u0072\u0072o\u0072\u003a\u0020\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067 \u0066\u0072\u006f\u006d\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073 \u002d\u0020\u0043\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020\u0077\u0069t\u0068\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u0020\u00281\u0029");
-}else {_cebc ,_bcgd :=_baa .(*_f .PdfObjectInteger );if !_bcgd {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_baa );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_becg .Predictor =int (*_cebc );};_baa =_gddd .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-if _baa !=nil {_dbd ,_adg :=_baa .(*_f .PdfObjectInteger );if !_adg {_fc .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-return nil ,_gc .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_becg .BitsPerComponent =int (*_dbd );};if _becg .Predictor > 1{_becg .Columns =1;_baa =_gddd .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
-if _baa !=nil {_dgc ,_eecd :=_baa .(*_f .PdfObjectInteger );if !_eecd {return nil ,_gc .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_becg .Columns =int (*_dgc );
-};_becg .Colors =1;_ceaf :=_gddd .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _ceaf !=nil {_bfd ,_cedb :=_ceaf .(*_f .PdfObjectInteger );if !_cedb {return nil ,_gc .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
-};_becg .Colors =int (*_bfd );};};return _becg ,nil ;};
-
-// GetColorSpace returns the colorspace of the inline image.
-func (_acb *ContentStreamInlineImage )GetColorSpace (resources *_gb .PdfPageResources )(_gb .PdfColorspace ,error ){if _acb .ColorSpace ==nil {_fc .Log .Debug ("\u0049\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076i\u006e\u0067\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u002c\u0020\u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u0047\u0072a\u0079");
-return _gb .NewPdfColorspaceDeviceGray (),nil ;};if _bbgc ,_aee :=_acb .ColorSpace .(*_f .PdfObjectArray );_aee {return _dbgd (_bbgc );};_bca ,_dffg :=_acb .ColorSpace .(*_f .PdfObjectName );if !_dffg {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020I\u006e\u0076\u0061\u006c\u0069\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020t\u0079\u0070\u0065\u0020\u0028\u0025\u0054\u003b\u0025\u002bv\u0029",_acb .ColorSpace ,_acb .ColorSpace );
-return nil ,_c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};switch *_bca {case "\u0047","\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":return _gb .NewPdfColorspaceDeviceGray (),nil ;case "\u0052\u0047\u0042","\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":return _gb .NewPdfColorspaceDeviceRGB (),nil ;
-case "\u0043\u004d\u0059\u004b","\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":return _gb .NewPdfColorspaceDeviceCMYK (),nil ;case "\u0049","\u0049n\u0064\u0065\u0078\u0065\u0064":return nil ,_c .New ("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0049\u006e\u0064e\u0078 \u0063\u006f\u006c\u006f\u0072\u0073\u0070a\u0063\u0065");
-default:if resources .ColorSpace ==nil {_fc .Log .Debug ("\u0045\u0072r\u006f\u0072\u002c\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u003a\u0020\u0025\u0073",*_bca );
-return nil ,_c .New ("\u0075n\u006bn\u006f\u0077\u006e\u0020\u0063o\u006c\u006fr\u0073\u0070\u0061\u0063\u0065");};_gbf ,_cedc :=resources .GetColorspaceByName (*_bca );if !_cedc {_fc .Log .Debug ("\u0045\u0072r\u006f\u0072\u002c\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u003a\u0020\u0025\u0073",*_bca );
-return nil ,_c .New ("\u0075n\u006bn\u006f\u0077\u006e\u0020\u0063o\u006c\u006fr\u0073\u0070\u0061\u0063\u0065");};return _gbf ,nil ;};};func _efdg (_cdaaa []_f .PdfObjectName )[]_f .PdfObject {var _ddbb []_f .PdfObject ;for _ ,_caea :=range _cdaaa {_ddbb =append (_ddbb ,_f .MakeName (string (_caea )));
-};return _ddbb ;};
-
-// Process processes the entire list of operations. Maintains the graphics state that is passed to any
-// handlers that are triggered during processing (either on specific operators or all).
-func (_ffdd *ContentStreamProcessor )Process (resources *_gb .PdfPageResources )error {_ffdd ._abba .ColorspaceStroking =_gb .NewPdfColorspaceDeviceGray ();_ffdd ._abba .ColorspaceNonStroking =_gb .NewPdfColorspaceDeviceGray ();_ffdd ._abba .ColorStroking =_gb .NewPdfColorDeviceGray (0);
-_ffdd ._abba .ColorNonStroking =_gb .NewPdfColorDeviceGray (0);_ffdd ._abba .CTM =_cac .IdentityMatrix ();if init :=_ffdd ._eeb ;init !=nil {if init .ColorspaceStroking !=nil {_ffdd ._abba .ColorspaceStroking =init .ColorspaceStroking ;if init .ColorStroking !=nil {_ffdd ._abba .ColorStroking =init .ColorStroking ;
-}else {_ceee ,_bcgc :=_ffdd .getInitialColor (init .ColorspaceStroking );if _bcgc !=nil {return _bcgc ;};_ffdd ._abba .ColorStroking =_ceee ;};};if init .ColorspaceNonStroking !=nil {_ffdd ._abba .ColorspaceNonStroking =init .ColorspaceNonStroking ;if init .ColorNonStroking !=nil {_ffdd ._abba .ColorNonStroking =init .ColorNonStroking ;
-}else {_aadb ,_dafe :=_ffdd .getInitialColor (init .ColorspaceNonStroking );if _dafe !=nil {return _dafe ;};_ffdd ._abba .ColorNonStroking =_aadb ;};};if init .CTM !=(_cac .Matrix {}){_ffdd ._abba .CTM =init .CTM ;};};for _ ,_abef :=range _ffdd ._ccgd {var _fafc error ;
-switch _abef .Operand {case "\u0071":_ffdd ._fedc .Push (_ffdd ._abba );case "\u0051":if len (_ffdd ._fedc )==0{_fc .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0060\u0051\u0060\u0020\u006f\u0070e\u0072\u0061\u0074\u006f\u0072\u002e\u0020\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0073\u0020\u0073\u0074\u0061\u0074\u0065 \u0073\u0074\u0061\u0063\u006b\u0020\u0069\u0073\u0020\u0065\u006d\u0070\u0074\u0079.\u0020\u0053\u006bi\u0070\u0070\u0069\u006e\u0067\u002e");
-continue ;};_ffdd ._abba =_ffdd ._fedc .Pop ();case "\u0043\u0053":_fafc =_ffdd .handleCommand_CS (_abef ,resources );case "\u0063\u0073":_fafc =_ffdd .handleCommand_cs (_abef ,resources );case "\u0053\u0043":_fafc =_ffdd .handleCommand_SC (_abef ,resources );
-case "\u0053\u0043\u004e":_fafc =_ffdd .handleCommand_SCN (_abef ,resources );case "\u0073\u0063":_fafc =_ffdd .handleCommand_sc (_abef ,resources );case "\u0073\u0063\u006e":_fafc =_ffdd .handleCommand_scn (_abef ,resources );case "\u0047":_fafc =_ffdd .handleCommand_G (_abef ,resources );
-case "\u0067":_fafc =_ffdd .handleCommand_g (_abef ,resources );case "\u0052\u0047":_fafc =_ffdd .handleCommand_RG (_abef ,resources );case "\u0072\u0067":_fafc =_ffdd .handleCommand_rg (_abef ,resources );case "\u004b":_fafc =_ffdd .handleCommand_K (_abef ,resources );
-case "\u006b":_fafc =_ffdd .handleCommand_k (_abef ,resources );case "\u0063\u006d":_fafc =_ffdd .handleCommand_cm (_abef ,resources );};if _fafc !=nil {_fc .Log .Debug ("\u0050\u0072\u006f\u0063\u0065\u0073s\u006f\u0072\u0020\u0068\u0061\u006e\u0064\u006c\u0069\u006e\u0067\u0020\u0065r\u0072\u006f\u0072\u0020\u0028\u0025\u0073)\u003a\u0020\u0025\u0076",_abef .Operand ,_fafc );
-_fc .Log .Debug ("\u004f\u0070\u0065r\u0061\u006e\u0064\u003a\u0020\u0025\u0023\u0076",_abef .Operand );return _fafc ;};for _ ,_fdbb :=range _ffdd ._ffd {var _cfba error ;if _fdbb .Condition .All (){_cfba =_fdbb .Handler (_abef ,_ffdd ._abba ,resources );
-}else if _fdbb .Condition .Operand ()&&_abef .Operand ==_fdbb .Operand {_cfba =_fdbb .Handler (_abef ,_ffdd ._abba ,resources );};if _cfba !=nil {_fc .Log .Debug ("P\u0072\u006f\u0063\u0065\u0073\u0073o\u0072\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072 \u0065\u0072\u0072o\u0072:\u0020\u0025\u0076",_cfba );
-return _cfba ;};};};return nil ;};
-
-// NewContentStreamParser creates a new instance of the content stream parser from an input content
-// stream string.
-func NewContentStreamParser (contentStr string )*ContentStreamParser {_abd :=ContentStreamParser {};contentStr =string (_gcc .ReplaceAll ([]byte (contentStr ),[]byte ("\u002f")));_aege :=_ec .NewBufferString (contentStr +"\u000a");_abd ._fcbf =_ca .NewReader (_aege );
-return &_abd ;};
-
-// GraphicsState is a basic graphics state implementation for PDF processing.
-// Initially only implementing and tracking a portion of the information specified. Easy to add more.
-type GraphicsState struct{ColorspaceStroking _gb .PdfColorspace ;ColorspaceNonStroking _gb .PdfColorspace ;ColorStroking _gb .PdfColor ;ColorNonStroking _gb .PdfColor ;CTM _cac .Matrix ;};func (_fef *ContentStreamProcessor )handleCommand_scn (_gfefe *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_dcca :=_fef ._abba .ColorspaceNonStroking ;
-_cga :=_gfefe .Params ;if !_eagfc (_dcca ){if len (_cga )!=_dcca .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_cga ),_dcca );if !_fef ._fea {return _ddde ;};_dbgc ,_bgbf :=_gag (_cga );
-if _bgbf !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_cga );
-return _bgbf ;};_cga =[]_f .PdfObject {_dbgc };};};_agfcc ,_abga :=_dcca .ColorFromPdfObjects (_cga );if _abga !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c \u0074\u006f\u0020\u0067\u0065\u0074\u0020\u0063o\u006co\u0072\u0020\u0066\u0072\u006f\u006d\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u003a\u0020\u0025\u002b\u0076 \u0028\u0043\u0053\u0020\u0069\u0073\u0020\u0025\u002b\u0076\u0029",_cga ,_dcca );
-return _abga ;};_fef ._abba .ColorNonStroking =_agfcc ;return nil ;};
-
-// HasUnclosedQ checks if all the `q` operator is properly closed by `Q` operator.
-func (_gf *ContentStreamOperations )HasUnclosedQ ()bool {_aa :=0;for _ ,_aac :=range *_gf {switch _aac .Operand {case "\u0071":_aa ++;case "\u0051":_aa --;};};return _aa !=0;};func _ccd (_cbe []_f .PdfObjectString )[]_f .PdfObject {var _ecae []_f .PdfObject ;
-for _ ,_afbe :=range _cbe {_ecae =append (_ecae ,_f .MakeString (_afbe .Str ()));};return _ecae ;};
-
-// NewContentCreator returns a new initialized ContentCreator.
-func NewContentCreator ()*ContentCreator {_ce :=&ContentCreator {};_ce ._gee =ContentStreamOperations {};return _ce ;};
-
-// ToImage exports the inline image to Image which can be transformed or exported easily.
-// Page resources are needed to look up colorspace information. The image decodes under the
-// package default limits.
-func (_bded *ContentStreamInlineImage )ToImage (resources *_gb .PdfPageResources )(*_gb .Image ,error ){return _bded .toImage (resources ,nil ,nil );};func (_gdde *ContentStreamParser )parseBool ()(_f .PdfObjectBool ,error ){_fde ,_gdda :=_gdde ._fcbf .Peek (4);
-if _gdda !=nil {return _f .PdfObjectBool (false ),_gdda ;};if (len (_fde )>=4)&&(string (_fde [:4])=="\u0074\u0072\u0075\u0065"){_gdde ._fcbf .Discard (4);return _f .PdfObjectBool (true ),nil ;};_fde ,_gdda =_gdde ._fcbf .Peek (5);if _gdda !=nil {return _f .PdfObjectBool (false ),_gdda ;
-};if (len (_fde )>=5)&&(string (_fde [:5])=="\u0066\u0061\u006cs\u0065"){_gdde ._fcbf .Discard (5);return _f .PdfObjectBool (false ),nil ;};return _f .PdfObjectBool (false ),_c .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");
-};func (_eaf *ContentStreamInlineImage )toImageBase (_ceea *_gb .PdfPageResources )(*_ab .ImageBase ,error ){if _eaf ._cdbd !=nil {return _eaf ._cdbd ,nil ;};_bfb :=_ab .ImageBase {};if _eaf .Height ==nil {return nil ,_c .New ("\u0068e\u0069\u0067\u0068\u0074\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067");
-};_gfb ,_ddc :=_eaf .Height .(*_f .PdfObjectInteger );if !_ddc {return nil ,_c .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0068e\u0069\u0067\u0068\u0074");};_bfb .Height =int (*_gfb );if _eaf .Width ==nil {return nil ,_c .New ("\u0077\u0069\u0064th\u0020\u0061\u0074\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067");
-};_fdb ,_ddc :=_eaf .Width .(*_f .PdfObjectInteger );if !_ddc {return nil ,_c .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0077\u0069\u0064\u0074\u0068");};_bfb .Width =int (*_fdb );_cag ,_deed :=_eaf .IsMask ();if _deed !=nil {return nil ,_deed ;
-};if _cag {_bfb .BitsPerComponent =1;_bfb .ColorComponents =1;}else {if _eaf .BitsPerComponent ==nil {_fc .Log .Debug ("\u0049\u006el\u0069\u006e\u0065\u0020\u0042\u0069\u0074\u0073\u0020\u0070\u0065\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u002d\u0020\u0061\u0073\u0073\u0075\u006d\u0069\u006e\u0067\u0020\u0038");
-_bfb .BitsPerComponent =8;}else {_eeac ,_dgee :=_eaf .BitsPerComponent .(*_f .PdfObjectInteger );if !_dgee {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u0020\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u0062\u0069\u0074\u0073 p\u0065\u0072\u0020\u0063o\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0020\u0076al\u0075\u0065,\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0054",_eaf .BitsPerComponent );
-return nil ,_c .New ("\u0042\u0050\u0043\u0020\u0054\u0079\u0070\u0065\u0020e\u0072\u0072\u006f\u0072");};_bfb .BitsPerComponent =int (*_eeac );};if _eaf .ColorSpace !=nil {_gaad ,_cbd :=_eaf .GetColorSpace (_ceea );if _cbd !=nil {return nil ,_cbd ;};_eaf ._ccafg =_gaad ;
-_bfb .ColorComponents =_gaad .GetNumComponents ();}else {_fc .Log .Debug ("\u0049\u006el\u0069\u006e\u0065\u0020\u0049\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063e\u0020\u006e\u006f\u0074\u0020\u0073p\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u0020\u002d\u0020\u0061\u0073\u0073\u0075m\u0069\u006eg\u0020\u0031\u0020\u0063o\u006c\u006f\u0072\u0020\u0063o\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-_bfb .ColorComponents =1;};};if _bfab ,_fcea :=_f .GetArray (_eaf .Decode );_fcea {_bfb .Decode ,_deed =_bfab .ToFloat64Array ();if _deed !=nil {return nil ,_deed ;};};_eaf ._cdbd =&_bfb ;return _eaf ._cdbd ,nil ;};
-
-// Add_f appends 'f' operand to the content stream:
-// Fill the path using the nonzero winding number rule to determine fill region.
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_cbb *ContentCreator )Add_f ()*ContentCreator {_eg :=ContentStreamOperation {};_eg .Operand ="\u0066";_cbb ._gee =append (_cbb ._gee ,&_eg );return _cbb ;};func (_aagg *ContentStreamProcessor )handleCommand_SC (_gbbd *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_edag :=_aagg ._abba .ColorspaceStroking ;
-_ffggf :=_gbbd .Params ;if len (_ffggf )!=_edag .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_ffggf ),_edag );if !_aagg ._fea {return _ddde ;};_edec ,_cdgd :=_gag (_ffggf );
-if _cdgd !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_ffggf );
-return _cdgd ;};_ffggf =[]_f .PdfObject {_edec };};_gcdf ,_ebgb :=_edag .ColorFromPdfObjects (_ffggf );if _ebgb !=nil {return _ebgb ;};_aagg ._abba .ColorStroking =_gcdf ;return nil ;};
-
-// SetRelaxedMode sets the relaxed mode for the content stream processor.
-func (_dgce *ContentStreamProcessor )SetRelaxedMode (val bool ){_dgce ._fea =val };
+func (_ee *ContentCreator )Add_M (miterlimit float64 )*ContentCreator {_aee :=ContentStreamOperation {};_aee .Operand ="\u004d";_aee .Params =_fcbg ([]float64 {miterlimit });_ee ._aag =append (_ee ._aag ,&_aee );return _ee ;};
 
 // Add_rg appends 'rg' operand to the content stream:
 // Same as RG but used for nonstroking operations.
 //
 // See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_aeg *ContentCreator )Add_rg (r ,g ,b float64 )*ContentCreator {_cfbg :=ContentStreamOperation {};_cfbg .Operand ="\u0072\u0067";_cfbg .Params =_bbgf ([]float64 {r ,g ,b });_aeg ._gee =append (_aeg ._gee ,&_cfbg );return _aeg ;};func (_agd *ContentStreamProcessor )handleCommand_RG (_cdd *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_acfc :=_gb .NewPdfColorspaceDeviceRGB ();
-_gbbb :=_cdd .Params ;if len (_gbbb )!=_acfc .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020R\u0047");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_gbbb ),_acfc );if !_agd ._fea {return _ddde ;};_bfdb ,_fcfb :=_gag (_gbbb );
-if _fcfb !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_gbbb );
-return _fcfb ;};_gbbb =[]_f .PdfObject {_bfdb };};_geca ,_gcgbf :=_acfc .ColorFromPdfObjects (_gbbb );if _gcgbf !=nil {return _gcgbf ;};_agd ._abba .ColorspaceStroking =_acfc ;_agd ._abba .ColorStroking =_geca ;return nil ;};func (_aeag *ContentStreamProcessor )getInitialColor (_eeeg _gb .PdfColorspace )(_gb .PdfColor ,error ){switch _fbda :=_eeeg .(type ){case *_gb .PdfColorspaceDeviceGray :return _gb .NewPdfColorDeviceGray (0.0),nil ;
-case *_gb .PdfColorspaceDeviceRGB :return _gb .NewPdfColorDeviceRGB (0.0,0.0,0.0),nil ;case *_gb .PdfColorspaceDeviceCMYK :return _gb .NewPdfColorDeviceCMYK (0.0,0.0,0.0,1.0),nil ;case *_gb .PdfColorspaceCalGray :return _gb .NewPdfColorCalGray (0.0),nil ;
-case *_gb .PdfColorspaceCalRGB :return _gb .NewPdfColorCalRGB (0.0,0.0,0.0),nil ;case *_gb .PdfColorspaceLab :_bcca :=0.0;_ceeg :=0.0;_ega :=0.0;if _fbda .Range [0]> 0{_bcca =_fbda .Range [0];};if _fbda .Range [2]> 0{_ceeg =_fbda .Range [2];};return _gb .NewPdfColorLab (_bcca ,_ceeg ,_ega ),nil ;
-case *_gb .PdfColorspaceICCBased :if _fbda .Alternate ==nil {if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0049\u0043\u0043\u0020\u0042\u0061\u0073\u0065\u0064\u0020\u006eo\u0074\u0020\u0064\u0065\u0066\u0069\u006e\u0065d\u0020-\u0020\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0066\u0061\u006c\u006c\u0020\u0062a\u0063\u006b\u0020\u0028\u004e\u0020\u003d\u0020\u0025\u0064\u0029",_fbda .N );
-};switch _fbda .N {case 1:if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0046\u0061\u006c\u006c\u0069\u006e\u0067\u0020\u0062\u0061\u0063k\u0020\u0074\u006f\u0020\u0044\u0065\u0076\u0069\u0063\u0065G\u0072\u0061\u0079");};return _aeag .getInitialColor (_gb .NewPdfColorspaceDeviceGray ());
-case 3:if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0046a\u006c\u006c\u0069\u006eg\u0020\u0062\u0061\u0063\u006b \u0074o\u0020D\u0065\u0076\u0069\u0063\u0065\u0052\u0047B");};return _aeag .getInitialColor (_gb .NewPdfColorspaceDeviceRGB ());
-case 4:if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0046\u0061\u006c\u006c\u0069\u006e\u0067\u0020\u0062\u0061\u0063k\u0020\u0074\u006f\u0020\u0044\u0065\u0076\u0069\u0063\u0065C\u004d\u0059\u004b");};return _aeag .getInitialColor (_gb .NewPdfColorspaceDeviceCMYK ());
-default:return nil ,_c .New ("a\u006c\u0074\u0065\u0072\u006e\u0061t\u0065\u0020\u0073\u0070\u0061\u0063e\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064\u0020\u0066\u006f\u0072\u0020\u0049C\u0043");};};return _aeag .getInitialColor (_fbda .Alternate );
-case *_gb .PdfColorspaceSpecialIndexed :if _fbda .Base ==nil {return nil ,_c .New ("\u0069\u006e\u0064\u0065\u0078\u0065\u0064\u0020\u0062\u0061\u0073e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069f\u0069\u0065\u0064");};return _aeag .getInitialColor (_fbda .Base );
-case *_gb .PdfColorspaceSpecialSeparation :if _fbda .AlternateSpace ==nil {return nil ,_c .New ("\u0061\u006ct\u0065\u0072\u006e\u0061\u0074\u0065\u0020\u0073\u0070\u0061\u0063\u0065\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069fi\u0065\u0064");
-};return _aeag .getInitialColor (_fbda .AlternateSpace );case *_gb .PdfColorspaceDeviceN :if _fbda .AlternateSpace ==nil {return nil ,_c .New ("\u0061\u006ct\u0065\u0072\u006e\u0061\u0074\u0065\u0020\u0073\u0070\u0061\u0063\u0065\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069fi\u0065\u0064");
-};return _aeag .getInitialColor (_fbda .AlternateSpace );case *_gb .PdfColorspaceSpecialPattern :return _gb .NewPdfColorPattern (),nil ;};_fc .Log .Debug ("Un\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065r\u006d\u0069\u006e\u0065\u0020\u0069\u006e\u0069\u0074\u0069\u0061\u006c\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0066\u006f\u0072\u0020\u0075\u006e\u006b\u006e\u006fw\u006e \u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061c\u0065:\u0020\u0025T",_eeeg );
-return nil ,_c .New ("\u0075\u006e\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061c\u0065");};func (_ebf *ContentStreamProcessor )handleCommand_SCN (_fdcb *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_dcfa :=_ebf ._abba .ColorspaceStroking ;
-_aab :=_fdcb .Params ;if !_eagfc (_dcfa ){if len (_aab )!=_dcfa .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_aab ),_dcfa );if !_ebf ._fea {return _ddde ;};_cef ,_bbbe :=_gag (_aab );
-if _bbbe !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_aab );
-return _bbbe ;};_aab =[]_f .PdfObject {_cef };};};_cfg ,_dab :=_dcfa .ColorFromPdfObjects (_aab );if _dab !=nil {return _dab ;};_ebf ._abba .ColorStroking =_cfg ;return nil ;};
+func (_gdf *ContentCreator )Add_rg (r ,g ,b float64 )*ContentCreator {_agf :=ContentStreamOperation {};_agf .Operand ="\u0072\u0067";_agf .Params =_fcbg ([]float64 {r ,g ,b });_gdf ._aag =append (_gdf ._aag ,&_agf );return _gdf ;};
 
-// Add_sh appends 'sh' operand to the content stream:
-// Paints the shape and colour shading described by a shading dictionary specified by `name`,
-// subject to the current clipping path
-//
-// See section 8.7.4 "Shading Patterns" and Table 77 (p. 190 PDF32000_2008).
-func (_gfa *ContentCreator )Add_sh (name _f .PdfObjectName )*ContentCreator {_cacb :=ContentStreamOperation {};_cacb .Operand ="\u0073\u0068";_cacb .Params =_efdg ([]_f .PdfObjectName {name });_gfa ._gee =append (_gfa ._gee ,&_cacb );return _gfa ;};
-
-// Add_c adds 'c' operand to the content stream: Append a Bezier curve to the current path from
-// the current point to (x3,y3) with (x1,x1) and (x2,y2) as control points.
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_ba *ContentCreator )Add_c (x1 ,y1 ,x2 ,y2 ,x3 ,y3 float64 )*ContentCreator {_cee :=ContentStreamOperation {};_cee .Operand ="\u0063";_cee .Params =_bbgf ([]float64 {x1 ,y1 ,x2 ,y2 ,x3 ,y3 });_ba ._gee =append (_ba ._gee ,&_cee );return _ba ;};
-
-// Pop pops and returns the topmost GraphicsState off the `gsStack`.
-func (_bbc *GraphicStateStack )Pop ()GraphicsState {_dcgc :=(*_bbc )[len (*_bbc )-1];*_bbc =(*_bbc )[:len (*_bbc )-1];return _dcgc ;};
-
-// Add_quotes appends `"` operand to the content stream:
-// Move to next line and show a string, using `aw` and `ac` as word
-// and character spacing respectively.
-//
-// See section 9.4.3 "Text Showing Operators" and
-// Table 209 (pp. 258-259 PDF32000_2008).
-func (_eaa *ContentCreator )Add_quotes (textstr _f .PdfObjectString ,aw ,ac float64 )*ContentCreator {_fba :=ContentStreamOperation {};_fba .Operand ="\u0022";_fba .Params =_bbgf ([]float64 {aw ,ac });_fba .Params =append (_fba .Params ,_ccd ([]_f .PdfObjectString {textstr })...);
-_eaa ._gee =append (_eaa ._gee ,&_fba );return _eaa ;};
-
-// Add_ri adds 'ri' operand to the content stream, which sets the color rendering intent.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_gd *ContentCreator )Add_ri (intent _f .PdfObjectName )*ContentCreator {_bg :=ContentStreamOperation {};_bg .Operand ="\u0072\u0069";_bg .Params =_efdg ([]_f .PdfObjectName {intent });_gd ._gee =append (_gd ._gee ,&_bg );return _gd ;};var _ebd =map[string ]struct{}{"\u0062":{},"\u0042":{},"\u0062\u002a":{},"\u0042\u002a":{},"\u0042\u0044\u0043":{},"\u0042\u0049":{},"\u0042\u004d\u0043":{},"\u0042\u0054":{},"\u0042\u0058":{},"\u0063":{},"\u0063\u006d":{},"\u0043\u0053":{},"\u0063\u0073":{},"\u0064":{},"\u0064\u0030":{},"\u0064\u0031":{},"\u0044\u006f":{},"\u0044\u0050":{},"\u0045\u0049":{},"\u0045\u004d\u0043":{},"\u0045\u0054":{},"\u0045\u0058":{},"\u0066":{},"\u0046":{},"\u0066\u002a":{},"\u0047":{},"\u0067":{},"\u0067\u0073":{},"\u0068":{},"\u0069":{},"\u0049\u0044":{},"\u006a":{},"\u004a":{},"\u004b":{},"\u006b":{},"\u006c":{},"\u006d":{},"\u004d":{},"\u004d\u0050":{},"\u006e":{},"\u0071":{},"\u0051":{},"\u0072\u0065":{},"\u0052\u0047":{},"\u0072\u0067":{},"\u0072\u0069":{},"\u0073":{},"\u0053":{},"\u0053\u0043":{},"\u0073\u0063":{},"\u0053\u0043\u004e":{},"\u0073\u0063\u006e":{},"\u0073\u0068":{},"\u0054\u002a":{},"\u0054\u0063":{},"\u0054\u0064":{},"\u0054\u0044":{},"\u0054\u0066":{},"\u0054\u006a":{},"\u0054\u004a":{},"\u0054\u004c":{},"\u0054\u006d":{},"\u0054\u0072":{},"\u0054\u0073":{},"\u0054\u0077":{},"\u0054\u007a":{},"\u0076":{},"\u0077":{},"\u0057":{},"\u0057\u002a":{},"\u0079":{},"\u0027":{},"\u0022":{}};
-
-
-// Add_J adds 'J' operand to the content stream: Set the line cap style (graphics state).
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_ebg *ContentCreator )Add_J (lineCapStyle string )*ContentCreator {_df :=ContentStreamOperation {};_df .Operand ="\u004a";_df .Params =_efdg ([]_f .PdfObjectName {_f .PdfObjectName (lineCapStyle )});_ebg ._gee =append (_ebg ._gee ,&_df );return _ebg ;
-};
-
-// Bytes converts the content stream operations to a content stream byte presentation, i.e. the kind that can be
-// stored as a PDF stream or string format.
-func (_bf *ContentCreator )Bytes ()[]byte {return _bf ._gee .Bytes ()};
-
-// HandlerFunc is the function syntax that the ContentStreamProcessor handler must implement.
-type HandlerFunc func (_fgc *ContentStreamOperation ,_aedb GraphicsState ,_eeaf *_gb .PdfPageResources )error ;func (_egfb *ContentStreamProcessor )handleCommand_g (_aafb *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_geee :=_gb .NewPdfColorspaceDeviceGray ();
-_aeac :=_aafb .Params ;if len (_aeac )!=_geee .GetNumComponents (){_fc .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020p\u0061r\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020\u0067");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_aeac ),_geee );if !_egfb ._fea {return _ddde ;};_agg ,_ffb :=_gag (_aeac );
-if _ffb !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_aeac );
-return _ffb ;};_aeac =[]_f .PdfObject {_agg };};_cbdd ,_gfc :=_geee .ColorFromPdfObjects (_aeac );if _gfc !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004fR\u003a\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0043o\u006d\u006d\u0061\u006e\u0064\u005f\u0067\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0061r\u0061\u006d\u0073\u002e\u0020c\u0073\u003d\u0025\u0054\u0020\u006f\u0070\u003d\u0025\u0073\u0020\u0065\u0072\u0072\u003d\u0025\u0076",_geee ,_aafb ,_gfc );
-return _gfc ;};_egfb ._abba .ColorspaceNonStroking =_geee ;_egfb ._abba .ColorNonStroking =_cbdd ;return nil ;};
-
-// Add_y appends 'y' operand to the content stream: Append a Bezier curve to the current path from the
-// current point to (x3,y3) with (x1, y1) and (x3,y3) as control points.
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_beb *ContentCreator )Add_y (x1 ,y1 ,x3 ,y3 float64 )*ContentCreator {_eea :=ContentStreamOperation {};_eea .Operand ="\u0079";_eea .Params =_bbgf ([]float64 {x1 ,y1 ,x3 ,y3 });_beb ._gee =append (_beb ._gee ,&_eea );return _beb ;};
-
-// Bytes converts a set of content stream operations to a content stream byte presentation,
-// i.e. the kind that can be stored as a PDF stream or string format.
-func (_gab *ContentStreamOperations )Bytes ()[]byte {var _cg _ec .Buffer ;for _ ,_dd :=range *_gab {if _dd ==nil {continue ;};if _dd .Operand =="\u0042\u0049"{_cg .WriteString (_dd .Operand +"\u000a");_cg .Write (_dd .Params [0].Write ());}else {for _ ,_adf :=range _dd .Params {_cg .Write (_adf .Write ());
-_cg .WriteString ("\u0020");};_cg .WriteString (_dd .Operand +"\u000a");};};return _cg .Bytes ();};
-
-// WrapIfNeeded wraps the entire contents within q ... Q.  If unbalanced, then adds extra Qs at the end.
-// Only does if needed. Ensures that when adding new content, one start with all states
-// in the default condition.
-func (_ad *ContentStreamOperations )WrapIfNeeded ()*ContentStreamOperations {if len (*_ad )==0{return _ad ;};if _ad .isWrapped (){return _ad ;};*_ad =append ([]*ContentStreamOperation {{Operand :"\u0071"}},*_ad ...);_adb :=0;for _ ,_abg :=range *_ad {switch _abg .Operand {case "\u0071":_adb ++;
-case "\u0051":_adb --;};};for _adb > 0{*_ad =append (*_ad ,&ContentStreamOperation {Operand :"\u0051"});_adb --;};return _ad ;};
-
-// Equals reports whether other is an inline image with the same serialized contents.
-func (_gdbg *ContentStreamInlineImage )Equals (other _f .PdfObject )bool {_fadf ,_fdd :=other .(*ContentStreamInlineImage );if !_fdd {return false ;};if _gdbg ==nil ||_fadf ==nil {return _gdbg ==nil &&_fadf ==nil ;};return _ec .Equal (_gdbg .Write (),_fadf .Write ());
+// RotateDeg applies a rotation to the transformation matrix.
+func (_efg *ContentCreator )RotateDeg (angle float64 )*ContentCreator {_be :=_gd .Cos (angle *_gd .Pi /180.0);_ba :=_gd .Sin (angle *_gd .Pi /180.0);_gf :=-_gd .Sin (angle *_gd .Pi /180.0);_gae :=_gd .Cos (angle *_gd .Pi /180.0);return _efg .Add_cm (_be ,_ba ,_gf ,_gae ,0,0);
 };
 
 // Add_W appends 'W' operand to the content stream:
 // Modify the current clipping path by intersecting with the current path (nonzero winding rule).
 //
 // See section 8.5.4 "Clipping Path Operators" and Table 61 (p. 146 PDF32000_2008).
-func (_fb *ContentCreator )Add_W ()*ContentCreator {_gbc :=ContentStreamOperation {};_gbc .Operand ="\u0057";_fb ._gee =append (_fb ._gee ,&_gbc );return _fb ;};
+func (_dfe *ContentCreator )Add_W ()*ContentCreator {_gff :=ContentStreamOperation {};_gff .Operand ="\u0057";_dfe ._aag =append (_dfe ._aag ,&_gff );return _dfe ;};func (_ggag *ContentStreamInlineImage )String ()string {var _efa _gb .Buffer ;_efa .WriteString (_fg .Sprintf ("I\u006el\u0069\u006e\u0065\u0049\u006d\u0061\u0067\u0065(\u006c\u0065\u006e\u003d%d\u0029\u000a",len (_ggag ._fag )));
+if _ggag .BitsPerComponent !=nil {_efa .WriteString ("\u002f\u0042\u0050C\u0020");_efa .Write (_ggag .BitsPerComponent .Write ());_efa .WriteByte ('\n');};if _ggag .ColorSpace !=nil {_efa .WriteString ("\u002f\u0043\u0053\u0020");_efa .Write (_ggag .ColorSpace .Write ());
+_efa .WriteByte ('\n');};if _ggag .Decode !=nil {_efa .WriteString ("\u002f\u0044\u0020");_efa .Write (_ggag .Decode .Write ());_efa .WriteByte ('\n');};if _ggag .DecodeParms !=nil {_efa .WriteString ("\u002f\u0044\u0050\u0020");_efa .Write (_ggag .DecodeParms .Write ());
+_efa .WriteByte ('\n');};if _ggag .Filter !=nil {_efa .WriteString ("\u002f\u0046\u0020");_efa .Write (_ggag .Filter .Write ());_efa .WriteByte ('\n');};if _ggag .Height !=nil {_efa .WriteString ("\u002f\u0048\u0020");_efa .Write (_ggag .Height .Write ());
+_efa .WriteByte ('\n');};if _ggag .ImageMask !=nil {_efa .WriteString ("\u002f\u0049\u004d\u0020");_efa .Write (_ggag .ImageMask .Write ());_efa .WriteByte ('\n');};if _ggag .Intent !=nil {_efa .WriteString ("\u002f\u0049\u006e\u0074\u0065\u006e\u0074\u0020");
+_efa .Write (_ggag .Intent .Write ());_efa .WriteByte ('\n');};if _ggag .Interpolate !=nil {_efa .WriteString ("\u002f\u0049\u0020");_efa .Write (_ggag .Interpolate .Write ());_efa .WriteByte ('\n');};if _ggag .Width !=nil {_efa .WriteString ("\u002f\u0057\u0020");
+_efa .Write (_ggag .Width .Write ());_efa .WriteByte ('\n');};return _efa .String ();};func (_cba *ContentStreamParser )parseName ()(_fb .PdfObjectName ,error ){_cabg :="";_afac :=false ;for {_efab ,_abcb :=_cba ._aad .Peek (1);if _abcb ==_g .EOF {break ;
+};if _abcb !=nil {return _fb .PdfObjectName (_cabg ),_abcb ;};if !_afac {if _efab [0]=='/'{_afac =true ;_cba ._aad .ReadByte ();}else {_cgf .Log .Error ("N\u0061\u006d\u0065\u0020\u0073\u0074a\u0072\u0074\u0069\u006e\u0067\u0020\u0077\u0069\u0074h\u0020\u0025\u0073 \u0028%\u0020\u0078\u0029",_efab ,_efab );
+return _fb .PdfObjectName (_cabg ),_fg .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006ea\u006d\u0065:\u0020\u0028\u0025\u0063\u0029",_efab [0]);};}else {if _fb .IsWhiteSpace (_efab [0]){break ;}else if (_efab [0]=='/')||(_efab [0]=='[')||(_efab [0]=='(')||(_efab [0]==']')||(_efab [0]=='<')||(_efab [0]=='>'){break ;
+}else if _efab [0]=='#'{_gaae ,_gfb :=_cba ._aad .Peek (3);if _gfb !=nil {return _fb .PdfObjectName (_cabg ),_gfb ;};_cba ._aad .Discard (3);_cedc ,_gfb :=_e .DecodeString (string (_gaae [1:3]));if _gfb !=nil {return _fb .PdfObjectName (_cabg ),_gfb ;};
+_cabg +=string (_cedc );}else {_cfc ,_ :=_cba ._aad .ReadByte ();_cabg +=string (_cfc );};};};return _fb .PdfObjectName (_cabg ),nil ;};
 
-// Add_v appends 'v' operand to the content stream: Append a Bezier curve to the current path from the
-// current point to (x3,y3) with the current point and (x2,y2) as control points.
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_eag *ContentCreator )Add_v (x2 ,y2 ,x3 ,y3 float64 )*ContentCreator {_efd :=ContentStreamOperation {};_efd .Operand ="\u0076";_efd .Params =_bbgf ([]float64 {x2 ,y2 ,x3 ,y3 });_eag ._gee =append (_eag ._gee ,&_efd );return _eag ;};
+// String returns `ops.Bytes()` as a string.
+func (_ead *ContentStreamOperations )String ()string {return string (_ead .Bytes ())};
 
-// Add_b appends 'b' operand to the content stream:
-// Close, fill and then stroke the path (nonzero winding number rule).
-//
-// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_dee *ContentCreator )Add_b ()*ContentCreator {_feg :=ContentStreamOperation {};_feg .Operand ="\u0062";_dee ._gee =append (_dee ._gee ,&_feg );return _dee ;};
-
-// Add_M adds 'M' operand to the content stream: Set the miter limit (graphics state).
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_adbd *ContentCreator )Add_M (miterlimit float64 )*ContentCreator {_cd :=ContentStreamOperation {};_cd .Operand ="\u004d";_cd .Params =_bbgf ([]float64 {miterlimit });_adbd ._gee =append (_adbd ._gee ,&_cd );return _adbd ;};
-
-// Add_s appends 's' operand to the content stream: Close and stroke the path.
+// Add_f appends 'f' operand to the content stream:
+// Fill the path using the nonzero winding number rule to determine fill region.
 //
 // See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_cfb *ContentCreator )Add_s ()*ContentCreator {_cb :=ContentStreamOperation {};_cb .Operand ="\u0073";_cfb ._gee =append (_cfb ._gee ,&_cb );return _cfb ;};func (_acf *ContentStreamProcessor )handleCommand_sc (_cgb *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_eeg :=_acf ._abba .ColorspaceNonStroking ;
-_aada :=_cgb .Params ;if !_eagfc (_eeg ){if len (_aada )!=_eeg .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_aada ),_eeg );if !_acf ._fea {return _ddde ;};_ceeaad ,_ecdg :=_gag (_aada );
-if _ecdg !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_aada );
-return _ecdg ;};_aada =[]_f .PdfObject {_ceeaad };};};_afeee ,_edc :=_eeg .ColorFromPdfObjects (_aada );if _edc !=nil {return _edc ;};_acf ._abba .ColorNonStroking =_afeee ;return nil ;};
+func (_aeb *ContentCreator )Add_f ()*ContentCreator {_bg :=ContentStreamOperation {};_bg .Operand ="\u0066";_aeb ._aag =append (_aeb ._aag ,&_bg );return _aeb ;};
 
-// Add_d adds 'd' operand to the content stream: Set the line dash pattern.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_cgd *ContentCreator )Add_d (dashArray []int64 ,dashPhase int64 )*ContentCreator {_ged :=ContentStreamOperation {};_ged .Operand ="\u0064";_ged .Params =[]_f .PdfObject {};_ged .Params =append (_ged .Params ,_f .MakeArrayFromIntegers64 (dashArray ));
-_ged .Params =append (_ged .Params ,_f .MakeInteger (dashPhase ));_cgd ._gee =append (_cgd ._gee ,&_ged );return _cgd ;};
-
-// Push pushes `gs` on the `gsStack`.
-func (_dgfc *GraphicStateStack )Push (gs GraphicsState ){*_dgfc =append (*_dgfc ,gs )};
-
-// NewContentStreamProcessor returns a new ContentStreamProcessor for operations `ops`.
-func NewContentStreamProcessor (ops []*ContentStreamOperation )*ContentStreamProcessor {_ceeaa :=ContentStreamProcessor {};_ceeaa ._fedc =GraphicStateStack {};_aacgc :=GraphicsState {};_ceeaa ._abba =_aacgc ;_ceeaa ._ffd =[]handlerEntry {};_ceeaa ._dfcf =0;
-_ceeaa ._ccgd =ops ;return &_ceeaa ;};
-
-// ContentStreamInlineImage is a representation of an inline image in a Content stream. Everything between the BI and EI operands.
-// ContentStreamInlineImage implements the core.PdfObject interface although strictly it is not a PDF object.
-type ContentStreamInlineImage struct{_ccafg _gb .PdfColorspace ;BitsPerComponent _f .PdfObject ;ColorSpace _f .PdfObject ;Decode _f .PdfObject ;DecodeParms _f .PdfObject ;Filter _f .PdfObject ;Height _f .PdfObject ;ImageMask _f .PdfObject ;Intent _f .PdfObject ;
-Interpolate _f .PdfObject ;Width _f .PdfObject ;_ggcb []byte ;_cdbd *_ab .ImageBase ;};const (HandlerConditionEnumOperand HandlerConditionEnum =iota ;HandlerConditionEnumAllOperands ;);
-
-// Add_Tz appends 'Tz' operand to the content stream:
-// Set horizontal scaling.
-//
-// See section 9.3 "Text State Parameters and Operators" and
-// Table 105 (pp. 251-252 PDF32000_2008).
-func (_dcf *ContentCreator )Add_Tz (scale float64 )*ContentCreator {_gea :=ContentStreamOperation {};_gea .Operand ="\u0054\u007a";_gea .Params =_bbgf ([]float64 {scale });_dcf ._gee =append (_dcf ._gee ,&_gea );return _dcf ;};func _dbgd (_egfg _f .PdfObject )(_gb .PdfColorspace ,error ){_efdge ,_fcd :=_egfg .(*_f .PdfObjectArray );
-if !_fcd {_fc .Log .Debug ("\u0045r\u0072\u006fr\u003a\u0020\u0049\u006ev\u0061\u006c\u0069d\u0020\u0069\u006e\u0064\u0065\u0078\u0065\u0064\u0020cs\u0020\u006e\u006ft\u0020\u0069n\u0020\u0061\u0072\u0072\u0061\u0079 \u0028\u0025#\u0076\u0029",_egfg );
-return nil ,_c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if _efdge .Len ()!=4{_fc .Log .Debug ("\u0045\u0072\u0072\u006f\u0072:\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061r\u0072\u0061\u0079\u002c\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0021\u003d\u0020\u0034\u0020\u0028\u0025\u0064\u0029",_efdge .Len ());
-return nil ,_c .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_fcac ,_fcd :=_efdge .Get (0).(*_f .PdfObjectName );if !_fcd {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0066\u0069\u0072s\u0074 \u0065\u006c\u0065\u006de\u006e\u0074 \u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u0020\u0028\u0061\u0072\u0072\u0061\u0079\u003a\u0020\u0025\u0023\u0076\u0029",*_efdge );
-return nil ,_c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if *_fcac !="\u0049"&&*_fcac !="\u0049n\u0064\u0065\u0078\u0065\u0064"{_fc .Log .Debug ("\u0045\u0072r\u006f\u0072\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064 \u0063\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0021\u003d\u0020\u0049\u0020\u0028\u0067\u006f\u0074\u003a\u0020\u0025\u0076\u0029",*_fcac );
-return nil ,_c .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_fcac ,_fcd =_efdge .Get (1).(*_f .PdfObjectName );if !_fcd {_fc .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0032\u006e\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u0020\u0028\u0061\u0072\u0072a\u0079\u003a\u0020\u0025\u0023v\u0029",*_efdge );
-return nil ,_c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if *_fcac !="\u0047"&&*_fcac !="\u0052\u0047\u0042"&&*_fcac !="\u0043\u004d\u0059\u004b"&&*_fcac !="\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079"&&*_fcac !="\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B"&&*_fcac !="\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b"{_fc .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0032\u006e\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0021\u003d\u0020\u0047\u002f\u0052\u0047\u0042\u002f\u0043\u004d\u0059\u004b\u0020\u0028g\u006f\u0074\u003a\u0020\u0025v\u0029",*_fcac );
-return nil ,_c .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_agfb :="";switch *_fcac {case "\u0047","\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":_agfb ="\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079";
-case "\u0052\u0047\u0042","\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":_agfb ="\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B";case "\u0043\u004d\u0059\u004b","\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":_agfb ="\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b";
-};_cafa :=_f .MakeArray (_f .MakeName ("\u0049n\u0064\u0065\u0078\u0065\u0064"),_f .MakeName (_agfb ),_efdge .Get (2),_efdge .Get (3));return _gb .NewPdfColorspaceFromPdfObject (_cafa );};
-
-// All returns true if `hce` is equivalent to HandlerConditionEnumAllOperands.
-func (_daab HandlerConditionEnum )All ()bool {return _daab ==HandlerConditionEnumAllOperands };
-
-// Add_Td appends 'Td' operand to the content stream:
-// Move to start of next line with offset (`tx`, `ty`).
-//
-// See section 9.4.2 "Text Positioning Operators" and
-// Table 108 (pp. 257-258 PDF32000_2008).
-func (_af *ContentCreator )Add_Td (tx ,ty float64 )*ContentCreator {_gdg :=ContentStreamOperation {};_gdg .Operand ="\u0054\u0064";_gdg .Params =_bbgf ([]float64 {tx ,ty });_af ._gee =append (_af ._gee ,&_gdg );return _af ;};func init (){_ga .ToImage =func (_edgg any ,_aacff *_gb .PdfPageResources ,_bgb _f .PdfObject ,_daa *_be .Scope )(*_gb .Image ,error ){_ffe ,_afb :=_edgg .(*ContentStreamInlineImage );
-if !_afb {return nil ,_c .New ("\u006e\u006f\u0074\u0020an\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065");};return _ffe .toImage (_aacff ,_bgb ,_daa );};};
-
-// Add_scn_pattern appends 'scn' operand to the content stream for pattern `name`:
-// scn with name attribute (for pattern). Syntax: c1 ... cn name scn.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_da *ContentCreator )Add_scn_pattern (name _f .PdfObjectName ,c ...float64 )*ContentCreator {_eac :=ContentStreamOperation {};_eac .Operand ="\u0073\u0063\u006e";_eac .Params =_bbgf (c );_eac .Params =append (_eac .Params ,_f .MakeName (string (name )));
-_da ._gee =append (_da ._gee ,&_eac );return _da ;};func (_efdd *ContentStreamProcessor )handleCommand_cs (_feeb *ContentStreamOperation ,_eaeb *_gb .PdfPageResources )error {if len (_feeb .Params )< 1{_fc .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0043\u0053\u0020\u0063\u006f\u006d\u006d\u0061\u006e\u0064\u002c\u0020s\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u006f\u0076\u0065\u0072");
-return _c .New ("\u0074o\u006f \u0066\u0065\u0077\u0020\u0070a\u0072\u0061m\u0065\u0074\u0065\u0072\u0073");};if len (_feeb .Params )> 1{_fc .Log .Debug ("\u0043\u0053\u0020\u0063\u006f\u006d\u006d\u0061n\u0064\u0020\u0077it\u0068\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020-\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075i\u006e\u0067");
-return _c .New ("\u0074\u006f\u006f\u0020ma\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");};_eaccb ,_gaac :=_feeb .Params [0].(*_f .PdfObjectName );if !_gaac {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020C\u0053\u0020\u0063o\u006d\u006d\u0061n\u0064\u0020w\u0069\u0074\u0068\u0020\u0069\u006ev\u0061li\u0064\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u006f\u0076\u0065\u0072");
-return _c .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_gccb ,_bbbf :=_efdd .getColorspace (string (*_eaccb ),_eaeb );if _bbbf !=nil {return _bbbf ;};_efdd ._abba .ColorspaceNonStroking =_gccb ;_ecbg ,_bbbf :=_efdd .getInitialColor (_gccb );
-if _bbbf !=nil {return _bbbf ;};_efdd ._abba .ColorNonStroking =_ecbg ;return nil ;};
-
-// Add_j adds 'j' operand to the content stream: Set the line join style (graphics state).
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_bc *ContentCreator )Add_j (lineJoinStyle string )*ContentCreator {_fe :=ContentStreamOperation {};_fe .Operand ="\u006a";_fe .Params =_efdg ([]_f .PdfObjectName {_f .PdfObjectName (lineJoinStyle )});_bc ._gee =append (_bc ._gee ,&_fe );return _bc ;
-};
-
-// Add_SCN_pattern appends 'SCN' operand to the content stream for pattern `name`:
-// SCN with name attribute (for pattern). Syntax: c1 ... cn name SCN.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_ded *ContentCreator )Add_SCN_pattern (name _f .PdfObjectName ,c ...float64 )*ContentCreator {_fdc :=ContentStreamOperation {};_fdc .Operand ="\u0053\u0043\u004e";_fdc .Params =_bbgf (c );_fdc .Params =append (_fdc .Params ,_f .MakeName (string (name )));
-_ded ._gee =append (_ded ._gee ,&_fdc );return _ded ;};func _fbdd (_gcb *ContentStreamInlineImage )(*_f .DCTEncoder ,error ){_cae :=_f .NewDCTEncoder ();_egea :=_ec .NewReader (_gcb ._ggcb );_bbg ,_fcbd :=_gg .DecodeConfig (_egea );if _fcbd !=nil {_fc .Log .Debug ("\u0045\u0072\u0072or\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0073",_fcbd );
-return nil ,_fcbd ;};switch _bbg .ColorModel {case _g .RGBAModel :_cae .BitsPerComponent =8;_cae .ColorComponents =3;case _g .RGBA64Model :_cae .BitsPerComponent =16;_cae .ColorComponents =3;case _g .GrayModel :_cae .BitsPerComponent =8;_cae .ColorComponents =1;
-case _g .Gray16Model :_cae .BitsPerComponent =16;_cae .ColorComponents =1;case _g .CMYKModel :_cae .BitsPerComponent =8;_cae .ColorComponents =4;case _g .YCbCrModel :_cae .BitsPerComponent =8;_cae .ColorComponents =3;default:return nil ,_c .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u006d\u006f\u0064\u0065\u006c");
-};_cae .Width =_bbg .Width ;_cae .Height =_bbg .Height ;if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0044\u0043T\u0020\u0045\u006ec\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076",_cae );};return _cae ,nil ;};
-
-// Add_SCN appends 'SCN' operand to the content stream:
-// Same as SC but supports more colorspaces.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_bef *ContentCreator )Add_SCN (c ...float64 )*ContentCreator {_fdg :=ContentStreamOperation {};_fdg .Operand ="\u0053\u0043\u004e";_fdg .Params =_bbgf (c );_bef ._gee =append (_bef ._gee ,&_fdg );return _bef ;};func (_cacbb *ContentStreamParser )parseHexString ()(*_f .PdfObjectString ,error ){_cacbb ._fcbf .ReadByte ();
-_daf :=[]byte ("\u0030\u0031\u0032\u003345\u0036\u0037\u0038\u0039\u0061\u0062\u0063\u0064\u0065\u0066\u0041\u0042\u0043\u0044E\u0046");var _deg []byte ;for {_cacbb .skipSpaces ();_fbg ,_dccd :=_cacbb ._fcbf .Peek (1);if _dccd !=nil {return _f .MakeString (""),_dccd ;
-};if _fbg [0]=='>'{_cacbb ._fcbf .ReadByte ();break ;};_cgdb ,_ :=_cacbb ._fcbf .ReadByte ();if _ec .IndexByte (_daf ,_cgdb )>=0{_deg =append (_deg ,_cgdb );};};if len (_deg )%2==1{_deg =append (_deg ,'0');};_efdb ,_ :=_e .DecodeString (string (_deg ));
-return _f .MakeHexString (string (_efdb )),nil ;};func (_ecdc *ContentStreamProcessor )handleCommand_rg (_aaed *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_eefc :=_gb .NewPdfColorspaceDeviceRGB ();_fgfe :=_aaed .Params ;if len (_fgfe )!=_eefc .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_fgfe ),_eefc );if !_ecdc ._fea {return _ddde ;};_fffc ,_cgfg :=_gag (_fgfe );
-if _cgfg !=nil {_fc .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_fgfe );
-return _cgfg ;};_fgfe =[]_f .PdfObject {_fffc };};_gead ,_dgg :=_eefc .ColorFromPdfObjects (_fgfe );if _dgg !=nil {return _dgg ;};_ecdc ._abba .ColorspaceNonStroking =_eefc ;_ecdc ._abba .ColorNonStroking =_gead ;return nil ;};
-
-// SetNonStrokingColor sets the non-stroking `color` where color can be one of
-// PdfColorDeviceGray, PdfColorDeviceRGB, or PdfColorDeviceCMYK.
-func (_gbb *ContentCreator )SetNonStrokingColor (color _gb .PdfColor )*ContentCreator {switch _gbbf :=color .(type ){case *_gb .PdfColorDeviceGray :_gbb .Add_g (_gbbf .Val ());case *_gb .PdfColorDeviceRGB :_gbb .Add_rg (_gbbf .R (),_gbbf .G (),_gbbf .B ());
-case *_gb .PdfColorDeviceCMYK :_gbb .Add_k (_gbbf .C (),_gbbf .M (),_gbbf .Y (),_gbbf .K ());case *_gb .PdfColorPatternType1 :_gbb .Add_cs (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_gbb .Add_scn_pattern (_gbbf .PatternName );case *_gb .PdfColorPatternType2 :_gbb .Add_cs (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));
-_gbb .Add_scn_pattern (_gbbf .PatternName );case *_gb .PdfColorPatternType3 :_gbb .Add_cs (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_gbb .Add_scn_pattern (_gbbf .PatternName );default:_fc .Log .Debug ("\u0053\u0065\u0074N\u006f\u006e\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067\u0043\u006f\u006c\u006f\u0072\u003a\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020c\u006f\u006c\u006f\u0072\u003a\u0020\u0025\u0054",_gbbf );
-};return _gbb ;};func (_cfdb *ContentStreamParser )parseArray ()(*_f .PdfObjectArray ,error ){_fdgb :=_f .MakeArray ();_cfdb ._fcbf .ReadByte ();for {_cfdb .skipSpaces ();_eafe ,_adbb :=_cfdb ._fcbf .Peek (1);if _adbb !=nil {return _fdgb ,_adbb ;};if _eafe [0]==']'{_cfdb ._fcbf .ReadByte ();
-break ;};_dfed ,_ ,_adbb :=_cfdb .parseObject ();if _adbb !=nil {return _fdgb ,_adbb ;};_fdgb .Append (_dfed );};return _fdgb ,nil ;};
-
-// Write outputs the object as a byte array.
-func (_ddab *ContentStreamInlineImage )Write ()[]byte {var _fcag _ec .Buffer ;if _ddab .BitsPerComponent !=nil {_fcag .WriteString ("\u002f\u0042\u0050C\u0020");_fcag .Write (_ddab .BitsPerComponent .Write ());_fcag .WriteByte ('\n');};if _ddab .ColorSpace !=nil {_fcag .WriteString ("\u002f\u0043\u0053\u0020");
-_fcag .Write (_ddab .ColorSpace .Write ());_fcag .WriteByte ('\n');};if _ddab .Decode !=nil {_fcag .WriteString ("\u002f\u0044\u0020");_fcag .Write (_ddab .Decode .Write ());_fcag .WriteByte ('\n');};if _ddab .DecodeParms !=nil {_fcag .WriteString ("\u002f\u0044\u0050\u0020");
-_fcag .Write (_ddab .DecodeParms .Write ());_fcag .WriteByte ('\n');};if _ddab .Filter !=nil {_fcag .WriteString ("\u002f\u0046\u0020");_fcag .Write (_ddab .Filter .Write ());_fcag .WriteByte ('\n');};if _ddab .Height !=nil {_fcag .WriteString ("\u002f\u0048\u0020");
-_fcag .Write (_ddab .Height .Write ());_fcag .WriteByte ('\n');};if _ddab .ImageMask !=nil {_fcag .WriteString ("\u002f\u0049\u004d\u0020");_fcag .Write (_ddab .ImageMask .Write ());_fcag .WriteByte ('\n');};if _ddab .Intent !=nil {_fcag .WriteString ("\u002f\u0049\u006e\u0074\u0065\u006e\u0074\u0020");
-_fcag .Write (_ddab .Intent .Write ());_fcag .WriteByte ('\n');};if _ddab .Interpolate !=nil {_fcag .WriteString ("\u002f\u0049\u0020");_fcag .Write (_ddab .Interpolate .Write ());_fcag .WriteByte ('\n');};if _ddab .Width !=nil {_fcag .WriteString ("\u002f\u0057\u0020");
-_fcag .Write (_ddab .Width .Write ());_fcag .WriteByte ('\n');};_fcag .WriteString ("\u0049\u0044\u0020");_fcag .Write (_ddab ._ggcb );_fcag .WriteString ("\u000a\u0045\u0049\u000a");return _fcag .Bytes ();};
-
-// Add_i adds 'i' operand to the content stream: Set the flatness tolerance in the graphics state.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_gca *ContentCreator )Add_i (flatness float64 )*ContentCreator {_abb :=ContentStreamOperation {};_abb .Operand ="\u0069";_abb .Params =_bbgf ([]float64 {flatness });_gca ._gee =append (_gca ._gee ,&_abb );return _gca ;};
-
-// Add_TL appends 'TL' operand to the content stream:
-// Set leading.
-//
-// See section 9.3 "Text State Parameters and Operators" and
-// Table 105 (pp. 251-252 PDF32000_2008).
-func (_bfa *ContentCreator )Add_TL (leading float64 )*ContentCreator {_cgf :=ContentStreamOperation {};_cgf .Operand ="\u0054\u004c";_cgf .Params =_bbgf ([]float64 {leading });_bfa ._gee =append (_bfa ._gee ,&_cgf );return _bfa ;};
-
-// Add_m adds 'm' operand to the content stream: Move the current point to (x,y).
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_bb *ContentCreator )Add_m (x ,y float64 )*ContentCreator {_bbb :=ContentStreamOperation {};_bbb .Operand ="\u006d";_bbb .Params =_bbgf ([]float64 {x ,y });_bb ._gee =append (_bb ._gee ,&_bbb );return _bb ;};
-
-// String is same as Bytes() except returns as a string for convenience.
-func (_cacc *ContentCreator )String ()string {return string (_cacc ._gee .Bytes ())};var _ddde =_c .New ("\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0073");
-func _ebe (_gaa *ContentStreamInlineImage )(_f .StreamEncoder ,error ){if _gaa .Filter ==nil {return _f .NewRawEncoder (),nil ;};_baf ,_agc :=_gaa .Filter .(*_f .PdfObjectName );if !_agc {_egc ,_eacc :=_gaa .Filter .(*_f .PdfObjectArray );if !_eacc {return nil ,_gc .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006f\u0072 \u0041\u0072\u0072\u0061\u0079\u0020\u006fb\u006a\u0065\u0063\u0074");
-};if _egc .Len ()==0{return _f .NewRawEncoder (),nil ;};if _egc .Len ()!=1{_ffgf ,_ccg :=_bd (_gaa );if _ccg !=nil {_fc .Log .Error ("\u0046\u0061\u0069\u006c\u0065\u0064 \u0063\u0072\u0065\u0061\u0074\u0069\u006e\u0067\u0020\u006d\u0075\u006c\u0074i\u0020\u0065\u006e\u0063\u006f\u0064\u0065r\u003a\u0020\u0025\u0076",_ccg );
-return nil ,_ccg ;};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u004d\u0075\u006c\u0074\u0069\u0020\u0065\u006e\u0063:\u0020\u0025\u0073\u000a",_ffgf );};return _ffgf ,nil ;};_gggdd :=_egc .Get (0);_baf ,_eacc =_gggdd .(*_f .PdfObjectName );
-if !_eacc {return nil ,_gc .Errorf ("\u0066\u0069l\u0074\u0065\u0072\u0020a\u0072\u0072a\u0079\u0020\u006d\u0065\u006d\u0062\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006fb\u006a\u0065\u0063\u0074");};};switch *_baf {case "\u0041\u0048\u0078","\u0041\u0053\u0043\u0049\u0049\u0048\u0065\u0078\u0044e\u0063\u006f\u0064\u0065":return _f .NewASCIIHexEncoder (),nil ;
-case "\u0041\u0038\u0035","\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0044\u0065\u0063\u006f\u0064\u0065":return _f .NewASCII85Encoder (),nil ;case "\u0044\u0043\u0054","\u0044C\u0054\u0044\u0065\u0063\u006f\u0064e":return _fbdd (_gaa );case "\u0046\u006c","F\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065":return _cda (_gaa ,nil );
-case "\u004c\u005a\u0057","\u004cZ\u0057\u0044\u0065\u0063\u006f\u0064e":return _deda (_gaa ,nil );case "\u0043\u0043\u0046","\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0044e\u0063\u006f\u0064\u0065":return _f .NewCCITTFaxEncoder (),nil ;case "\u0052\u004c","\u0052u\u006eL\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u0063\u006f\u0064\u0065":return _f .NewRunLengthEncoder (),nil ;
-default:_fc .Log .Debug ("\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065 \u0069\u006d\u0061\u0067\u0065\u0020\u0065n\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006e\u0061\u006d\u0065\u0020\u003a\u0020\u0025\u0073",*_baf );
-return nil ,_c .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006el\u0069n\u0065 \u0065n\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006f\u0064");};};
-
-// Add_Tstar appends 'T*' operand to the content stream:
-// Move to the start of next line.
-//
-// See section 9.4.2 "Text Positioning Operators" and
-// Table 108 (pp. 257-258 PDF32000_2008).
-func (_bagd *ContentCreator )Add_Tstar ()*ContentCreator {_cab :=ContentStreamOperation {};_cab .Operand ="\u0054\u002a";_bagd ._gee =append (_bagd ._gee ,&_cab );return _bagd ;};func (_cebd *ContentStreamParser )parseOperand ()(*_f .PdfObjectString ,error ){var _gec []byte ;
-for {_cfaf ,_gdba :=_cebd ._fcbf .Peek (1);if _gdba !=nil {return _f .MakeString (string (_gec )),_gdba ;};if _f .IsDelimiter (_cfaf [0]){break ;};if _f .IsWhiteSpace (_cfaf [0]){break ;};_bffg ,_ :=_cebd ._fcbf .ReadByte ();_gec =append (_gec ,_bffg );
-};return _f .MakeString (string (_gec )),nil ;};
-
-// GraphicStateStack represents a stack of GraphicsState.
-type GraphicStateStack []GraphicsState ;
-
-// Add_SC appends 'SC' operand to the content stream:
-// Set color for stroking operations.  Input: c1, ..., cn.
-//
-// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_bec *ContentCreator )Add_SC (c ...float64 )*ContentCreator {_cdg :=ContentStreamOperation {};_cdg .Operand ="\u0053\u0043";_cdg .Params =_bbgf (c );_bec ._gee =append (_bec ._gee ,&_cdg );return _bec ;};func (_fge *ContentStreamParser )skipSpaces ()(int ,error ){_fff :=0;
-for {_gcgb ,_ebec :=_fge ._fcbf .Peek (1);if _ebec !=nil {return 0,_ebec ;};if _f .IsWhiteSpace (_gcgb [0]){_fge ._fcbf .ReadByte ();_fff ++;}else {break ;};};return _fff ,nil ;};
+// GraphicsState is a basic graphics state implementation for PDF processing.
+// Initially only implementing and tracking a portion of the information specified. Easy to add more.
+type GraphicsState struct{ColorspaceStroking _fc .PdfColorspace ;ColorspaceNonStroking _fc .PdfColorspace ;ColorStroking _fc .PdfColor ;ColorNonStroking _fc .PdfColor ;CTM _a .Matrix ;};var _cdc =_bd .MustCompile ("\u005e\u002f\u007b\u0032\u002c\u007d");
+func _aga (_agag string )bool {_ ,_gef :=_eedf [_agag ];return _gef };func (_dfcaa *ContentStreamParser )skipSpaces ()(int ,error ){_gabe :=0;for {_eadd ,_bfcf :=_dfcaa ._aad .Peek (1);if _bfcf !=nil {return 0,_bfcf ;};if _fb .IsWhiteSpace (_eadd [0]){_dfcaa ._aad .ReadByte ();
+_gabe ++;}else {break ;};};return _gabe ,nil ;};
 
 // SetInitialGraphicsState sets the graphics state that Process starts from
 // instead of the PDF defaults (DeviceGray colorspaces, black colors, identity
@@ -646,140 +136,174 @@ for {_gcgb ,_ebec :=_fge ._fcbf .Peek (1);if _ebec !=nil {return 0,_ebec ;};if _
 // fall back to the defaults; a colorspace seeded without its color gets that
 // colorspace's initial color, and a color seeded without its colorspace is
 // ignored.
-func (_fgcg *ContentStreamProcessor )SetInitialGraphicsState (gs GraphicsState ){_fgcg ._eeb =&gs };func (_aaef *ContentStreamProcessor )handleCommand_cm (_cegb *ContentStreamOperation ,_ *_gb .PdfPageResources )error {if len (_cegb .Params )!=6{_fc .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020\u0063\u006d\u003a\u0020\u0025\u0064",len (_cegb .Params ));
-return _c .New ("\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0073");};_ecec ,_fdde :=_f .GetNumbersAsFloat (_cegb .Params );if _fdde !=nil {return _fdde ;
-};_fgfb :=_cac .NewMatrix (_ecec [0],_ecec [1],_ecec [2],_ecec [3],_ecec [4],_ecec [5]);_aaef ._abba .CTM .Concat (_fgfb );return nil ;};
+func (_cagb *ContentStreamProcessor )SetInitialGraphicsState (gs GraphicsState ){_cagb ._dgdc =&gs };func (_gead *ContentStreamProcessor )handleCommand_cm (_dad *ContentStreamOperation ,_ *_fc .PdfPageResources )error {if len (_dad .Params )!=6{_cgf .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020\u0063\u006d\u003a\u0020\u0025\u0064",len (_dad .Params ));
+return _b .New ("\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0073");};_gbb ,_edef :=_fb .GetNumbersAsFloat (_dad .Params );if _edef !=nil {return _edef ;
+};_gabb :=_a .NewMatrix (_gbb [0],_gbb [1],_gbb [2],_gbb [3],_gbb [4],_gbb [5]);_gead ._bbfa .CTM .Concat (_gabb );return nil ;};
+
+// ContentStreamInlineImage is a representation of an inline image in a Content stream. Everything between the BI and EI operands.
+// ContentStreamInlineImage implements the core.PdfObject interface although strictly it is not a PDF object.
+type ContentStreamInlineImage struct{_bdbf _fc .PdfColorspace ;BitsPerComponent _fb .PdfObject ;ColorSpace _fb .PdfObject ;Decode _fb .PdfObject ;DecodeParms _fb .PdfObject ;Filter _fb .PdfObject ;Height _fb .PdfObject ;ImageMask _fb .PdfObject ;Intent _fb .PdfObject ;
+Interpolate _fb .PdfObject ;Width _fb .PdfObject ;_fag []byte ;_fdd *_cf .ImageBase ;};func (_aagd *ContentStreamProcessor )handleCommand_G (_ece *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_fabc :=_fc .NewPdfColorspaceDeviceGray ();_adc :=_ece .Params ;
+if len (_adc )!=_fabc .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_adc ),_fabc );
+if !_aagd ._aafa {return _edfg ;};_gade ,_acg :=_dfg (_adc );if _acg !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_adc );
+return _acg ;};_adc =[]_fb .PdfObject {_gade };};_gffe ,_abbc :=_bfad (_fabc ,_adc );if _abbc !=nil {return _abbc ;};_aagd ._bbfa .ColorspaceStroking =_fabc ;_aagd ._bbfa .ColorStroking =_gffe ;return nil ;};
+
+// SetNonStrokingColor sets the non-stroking `color` where color can be one of
+// PdfColorDeviceGray, PdfColorDeviceRGB, PdfColorDeviceCMYK or a pattern
+// color. A PdfColorPattern with an underlying Color selects the colorspace
+// named by its ColorspaceName and passes the color components to scn. Without
+// a PatternName or a ColorspaceName it sets only the underlying Color.
+func (_eef *ContentCreator )SetNonStrokingColor (color _fc .PdfColor )*ContentCreator {switch _abb :=color .(type ){case *_fc .PdfColorDeviceGray :_eef .Add_g (_abb .Val ());case *_fc .PdfColorDeviceRGB :_eef .Add_rg (_abb .R (),_abb .G (),_abb .B ());
+case *_fc .PdfColorDeviceCMYK :_eef .Add_k (_abb .C (),_abb .M (),_abb .Y (),_abb .K ());case *_fc .PdfColorPatternType1 :_eef .Add_cs (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_eef .Add_scn_pattern (_abb .PatternName );case *_fc .PdfColorPatternType2 :_eef .Add_cs (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));
+_eef .Add_scn_pattern (_abb .PatternName );case *_fc .PdfColorPatternType3 :_eef .Add_cs (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_eef .Add_scn_pattern (_abb .PatternName );case *_fc .PdfColorPattern :if _abb .PatternName ==""{if _abb .Color !=nil {_eef .SetNonStrokingColor (_abb .Color );
+}else {_cgf .Log .Debug ("\u0053\u0065\u0074\u004eo\u006e\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067C\u006f\u006c\u006f\u0072\u003a\u0020\u0070\u0061\u0074\u0074\u0065\u0072\u006e\u0020\u0063\u006f\u006c\u006fr\u0020\u0077\u0069\u0074\u0068o\u0075\u0074\u0020\u0061\u0020\u0070\u0061\u0074\u0074\u0065\u0072\u006e\u0020\u006e\u0061\u006d\u0065");
+};}else if _abb .Color ==nil {_eef .Add_cs (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_eef .Add_scn_pattern (_abb .PatternName );}else if _abb .ColorspaceName ==""{_eef .SetNonStrokingColor (_abb .Color );}else {_eef .Add_cs (_abb .ColorspaceName );
+_eef .Add_scn_pattern (_abb .PatternName ,_abb .Color .Components ()...);};default:_cgf .Log .Debug ("\u0053\u0065\u0074N\u006f\u006e\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067\u0043\u006f\u006c\u006f\u0072\u003a\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020c\u006f\u006c\u006f\u0072\u003a\u0020\u0025\u0054",_abb );
+};return _eef ;};
+
+// ContentStreamOperation represents an operation in PDF contentstream which consists of
+// an operand and parameters.
+type ContentStreamOperation struct{Params []_fb .PdfObject ;Operand string ;};
+
+// Add_TL appends 'TL' operand to the content stream:
+// Set leading.
+//
+// See section 9.3 "Text State Parameters and Operators" and
+// Table 105 (pp. 251-252 PDF32000_2008).
+func (_eddg *ContentCreator )Add_TL (leading float64 )*ContentCreator {_bbag :=ContentStreamOperation {};_bbag .Operand ="\u0054\u004c";_bbag .Params =_fcbg ([]float64 {leading });_eddg ._aag =append (_eddg ._aag ,&_bbag );return _eddg ;};
+
+// Bytes converts a set of content stream operations to a content stream byte presentation,
+// i.e. the kind that can be stored as a PDF stream or string format.
+func (_ccd *ContentStreamOperations )Bytes ()[]byte {var _feb _gb .Buffer ;for _ ,_af :=range *_ccd {if _af ==nil {continue ;};if _af .Operand =="\u0042\u0049"{_feb .WriteString (_af .Operand +"\u000a");_feb .Write (_af .Params [0].Write ());}else {for _ ,_edd :=range _af .Params {_feb .Write (_edd .Write ());
+_feb .WriteString ("\u0020");};_feb .WriteString (_af .Operand +"\u000a");};};return _feb .Bytes ();};
+
+// Add_s appends 's' operand to the content stream: Close and stroke the path.
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_cda *ContentCreator )Add_s ()*ContentCreator {_eda :=ContentStreamOperation {};_eda .Operand ="\u0073";_cda ._aag =append (_cda ._aag ,&_eda );return _cda ;};
+
+// Push pushes `gs` on the `gsStack`.
+func (_gagc *GraphicStateStack )Push (gs GraphicsState ){*_gagc =append (*_gagc ,gs )};
 
 // Add_gs adds 'gs' operand to the content stream: Set the graphics state.
 //
 // See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_ae *ContentCreator )Add_gs (dictName _f .PdfObjectName )*ContentCreator {_cea :=ContentStreamOperation {};_cea .Operand ="\u0067\u0073";_cea .Params =_efdg ([]_f .PdfObjectName {dictName });_ae ._gee =append (_ae ._gee ,&_cea );return _ae ;};
-
-// Add_re appends 're' operand to the content stream:
-// Append a rectangle to the current path as a complete subpath, with lower left corner (x,y).
-//
-// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
-func (_gggd *ContentCreator )Add_re (x ,y ,width ,height float64 )*ContentCreator {_dbce :=ContentStreamOperation {};_dbce .Operand ="\u0072\u0065";_dbce .Params =_bbgf ([]float64 {x ,y ,width ,height });_gggd ._gee =append (_gggd ._gee ,&_dbce );return _gggd ;
-};
-
-// Add_Tw appends 'Tw' operand to the content stream:
-// Set word spacing.
-//
-// See section 9.3 "Text State Parameters and Operators" and
-// Table 105 (pp. 251-252 PDF32000_2008).
-func (_fa *ContentCreator )Add_Tw (wordSpace float64 )*ContentCreator {_eae :=ContentStreamOperation {};_eae .Operand ="\u0054\u0077";_eae .Params =_bbgf ([]float64 {wordSpace });_fa ._gee =append (_fa ._gee ,&_eae );return _fa ;};
-
-// Add_q adds 'q' operand to the content stream: Pushes the current graphics state on the stack.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_ee *ContentCreator )Add_q ()*ContentCreator {_aca :=ContentStreamOperation {};_aca .Operand ="\u0071";_ee ._gee =append (_ee ._gee ,&_aca );return _ee ;};
-
-// Add_ET appends 'ET' operand to the content stream:
-// End text.
-//
-// See section 9.4 "Text Objects" and Table 107 (p. 256 PDF32000_2008).
-func (_fce *ContentCreator )Add_ET ()*ContentCreator {_dfe :=ContentStreamOperation {};_dfe .Operand ="\u0045\u0054";_fce ._gee =append (_fce ._gee ,&_dfe );return _fce ;};
-
-// Add_W_starred appends 'W*' operand to the content stream:
-// Modify the current clipping path by intersecting with the current path (even odd rule).
-//
-// See section 8.5.4 "Clipping Path Operators" and Table 61 (p. 146 PDF32000_2008).
-func (_fdf *ContentCreator )Add_W_starred ()*ContentCreator {_gdb :=ContentStreamOperation {};_gdb .Operand ="\u0057\u002a";_fdf ._gee =append (_fdf ._gee ,&_gdb );return _fdf ;};
-
-// Add_Tc appends 'Tc' operand to the content stream:
-// Set character spacing.
-//
-// See section 9.3 "Text State Parameters and Operators" and
-// Table 105 (pp. 251-252 PDF32000_2008).
-func (_feb *ContentCreator )Add_Tc (charSpace float64 )*ContentCreator {_dfa :=ContentStreamOperation {};_dfa .Operand ="\u0054\u0063";_dfa .Params =_bbgf ([]float64 {charSpace });_feb ._gee =append (_feb ._gee ,&_dfa );return _feb ;};func _bd (_dcb *ContentStreamInlineImage )(*_f .MultiEncoder ,error ){_cdb :=_f .NewMultiEncoder ();
-var _bcd *_f .PdfObjectDictionary ;var _bdg []_f .PdfObject ;if _dce :=_dcb .DecodeParms ;_dce !=nil {_gcd ,_abe :=_dce .(*_f .PdfObjectDictionary );if _abe {_bcd =_gcd ;};_fcff ,_faf :=_dce .(*_f .PdfObjectArray );if _faf {for _ ,_bfad :=range _fcff .Elements (){if _ecef ,_fabg :=_bfad .(*_f .PdfObjectDictionary );
-_fabg {_bdg =append (_bdg ,_ecef );}else {_bdg =append (_bdg ,nil );};};};};_ggfa :=_dcb .Filter ;if _ggfa ==nil {return nil ,_gc .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006d\u0069s\u0073\u0069\u006e\u0067");};_fcg ,_faaa :=_ggfa .(*_f .PdfObjectArray );
-if !_faaa {return nil ,_gc .Errorf ("m\u0075\u006c\u0074\u0069\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0063\u0061\u006e\u0020\u006f\u006el\u0079\u0020\u0062\u0065\u0020\u006d\u0061\u0064\u0065\u0020fr\u006f\u006d\u0020a\u0072r\u0061\u0079");};
-for _adfg ,_bfaa :=range _fcg .Elements (){_dad ,_dda :=_bfaa .(*_f .PdfObjectName );if !_dda {return nil ,_gc .Errorf ("\u006d\u0075l\u0074\u0069\u0020\u0066i\u006c\u0074e\u0072\u0020\u0061\u0072\u0072\u0061\u0079\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061 \u006e\u0061\u006d\u0065");
-};var _aad _f .PdfObject ;if _bcd !=nil {_aad =_bcd ;}else {if len (_bdg )> 0{if _adfg >=len (_bdg ){return nil ,_gc .Errorf ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020d\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u0020a\u0072\u0072\u0061\u0079");
-};_aad =_bdg [_adfg ];};};var _ccc *_f .PdfObjectDictionary ;if _fegd ,_aede :=_aad .(*_f .PdfObjectDictionary );_aede {_ccc =_fegd ;};switch *_dad {case _f .StreamEncodingFilterNameFlate ,"\u0046\u006c":_gef ,_gfe :=_cda (_dcb ,_ccc );if _gfe !=nil {return nil ,_gfe ;
-};_cdb .AddEncoder (_gef );case _f .StreamEncodingFilterNameLZW :_bae ,_eee :=_deda (_dcb ,_ccc );if _eee !=nil {return nil ,_eee ;};_cdb .AddEncoder (_bae );case _f .StreamEncodingFilterNameASCIIHex :_gabe :=_f .NewASCIIHexEncoder ();_cdb .AddEncoder (_gabe );
-case _f .StreamEncodingFilterNameASCII85 ,"\u0041\u0038\u0035":_adbca :=_f .NewASCII85Encoder ();_cdb .AddEncoder (_adbca );default:_fc .Log .Error ("U\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073",*_dad );
-return nil ,_gc .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0066\u0069\u006c\u0074er \u0069n \u006d\u0075\u006c\u0074\u0069\u0020\u0066il\u0074\u0065\u0072\u0020\u0061\u0072\u0072a\u0079");};};return _cdb ,nil ;};
-
-// Add_w adds 'w' operand to the content stream, which sets the line width.
-//
-// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
-func (_cc *ContentCreator )Add_w (lineWidth float64 )*ContentCreator {_dg :=ContentStreamOperation {};_dg .Operand ="\u0077";_dg .Params =_bbgf ([]float64 {lineWidth });_cc ._gee =append (_cc ._gee ,&_dg );return _cc ;};
-
-// Operations returns the list of operations.
-func (_ea *ContentCreator )Operations ()*ContentStreamOperations {return &_ea ._gee };
+func (_fgf *ContentCreator )Add_gs (dictName _fb .PdfObjectName )*ContentCreator {_db :=ContentStreamOperation {};_db .Operand ="\u0067\u0073";_db .Params =_gcad ([]_fb .PdfObjectName {dictName });_fgf ._aag =append (_fgf ._aag ,&_db );return _fgf ;};
 
 // Add_cs appends 'cs' operand to the content stream:
 // Same as CS but for non-stroking operations.
 //
 // See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_dec *ContentCreator )Add_cs (name _f .PdfObjectName )*ContentCreator {_bff :=ContentStreamOperation {};_bff .Operand ="\u0063\u0073";_bff .Params =_efdg ([]_f .PdfObjectName {name });_dec ._gee =append (_dec ._gee ,&_bff );return _dec ;};
+func (_fa *ContentCreator )Add_cs (name _fb .PdfObjectName )*ContentCreator {_fcfd :=ContentStreamOperation {};_fcfd .Operand ="\u0063\u0073";_fcfd .Params =_gcad ([]_fb .PdfObjectName {name });_fa ._aag =append (_fa ._aag ,&_fcfd );return _fa ;};func _ddb (_aegf *ContentStreamInlineImage ,_gab *_fb .PdfObjectDictionary )(*_fb .FlateEncoder ,error ){_dfeg :=_fb .NewFlateEncoder ();
+if _aegf ._fdd !=nil {_dfeg .SetImage (_aegf ._fdd );};if _gab ==nil {_ecc :=_aegf .DecodeParms ;if _ecc !=nil {_aed ,_ecbc :=_fb .GetDict (_ecc );if !_ecbc {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_ecc );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};_gab =_aed ;};};if _gab ==nil {return _dfeg ,nil ;};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_gab .String ());
+};_geg :=_gab .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _geg ==nil {_cgf .Log .Debug ("E\u0072\u0072o\u0072\u003a\u0020\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067 \u0066\u0072\u006f\u006d\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073 \u002d\u0020\u0043\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020\u0077\u0069t\u0068\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u0020\u00281\u0029");
+}else {_beg ,_fae :=_geg .(*_fb .PdfObjectInteger );if !_fae {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_geg );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_dfeg .Predictor =int (*_beg );};_geg =_gab .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+if _geg !=nil {_afg ,_dbg :=_geg .(*_fb .PdfObjectInteger );if !_dbg {_cgf .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+return nil ,_fg .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_dfeg .BitsPerComponent =int (*_afg );};if _dfeg .Predictor > 1{_dfeg .Columns =1;_geg =_gab .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
+if _geg !=nil {_affd ,_eag :=_geg .(*_fb .PdfObjectInteger );if !_eag {return nil ,_fg .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_dfeg .Columns =int (*_affd );
+};_dfeg .Colors =1;_bdb :=_gab .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _bdb !=nil {_geaa ,_ecbd :=_bdb .(*_fb .PdfObjectInteger );if !_ecbd {return nil ,_fg .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
+};_dfeg .Colors =int (*_geaa );};};return _dfeg ,nil ;};
 
-// Add_Tr appends 'Tr' operand to the content stream:
-// Set text rendering mode.
+// Direct returns the object itself; an inline image is always a direct object.
+func (_gfea *ContentStreamInlineImage )Direct ()_fb .PdfObject {return _gfea };
+
+// Translate applies a simple x-y translation to the transformation matrix.
+func (_fde *ContentCreator )Translate (tx ,ty float64 )*ContentCreator {return _fde .Add_cm (1,0,0,1,tx ,ty );};
+
+// Add_B_starred appends 'B*' operand to the content stream:
+// Fill and then stroke the path (even-odd rule).
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_ced *ContentCreator )Add_B_starred ()*ContentCreator {_cag :=ContentStreamOperation {};_cag .Operand ="\u0042\u002a";_ced ._aag =append (_ced ._aag ,&_cag );return _ced ;};func (_cfef *ContentStreamProcessor )handleCommand_CS (_bgae *ContentStreamOperation ,_acf *_fc .PdfPageResources )error {if len (_bgae .Params )< 1{_cgf .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0063\u0073\u0020\u0063\u006f\u006d\u006d\u0061\u006e\u0064\u002c\u0020s\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u006f\u0076\u0065\u0072");
+return _b .New ("\u0074o\u006f \u0066\u0065\u0077\u0020\u0070a\u0072\u0061m\u0065\u0074\u0065\u0072\u0073");};if len (_bgae .Params )> 1{_cgf .Log .Debug ("\u0063\u0073\u0020\u0063\u006f\u006d\u006d\u0061n\u0064\u0020\u0077it\u0068\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020-\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075i\u006e\u0067");
+return _b .New ("\u0074\u006f\u006f\u0020ma\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");};_eeac ,_dgce :=_bgae .Params [0].(*_fb .PdfObjectName );if !_dgce {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020c\u0073\u0020\u0063o\u006d\u006d\u0061n\u0064\u0020w\u0069\u0074\u0068\u0020\u0069\u006ev\u0061li\u0064\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u006f\u0076\u0065\u0072");
+return _b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_afab ,_gcdc :=_cfef .getColorspace (string (*_eeac ),_acf );if _gcdc !=nil {return _gcdc ;};_cfef ._bbfa .ColorspaceStroking =_afab ;_bgaa ,_gcdc :=_cfef .getInitialColor (_afab );
+if _gcdc !=nil {return _gcdc ;};_cfef ._bbfa .ColorStroking =_bgaa ;return nil ;};
+
+// Add_SCN_pattern appends 'SCN' operand to the content stream for pattern `name`:
+// SCN with name attribute (for pattern). Syntax: c1 ... cn name SCN.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_gbdg *ContentCreator )Add_SCN_pattern (name _fb .PdfObjectName ,c ...float64 )*ContentCreator {_deg :=ContentStreamOperation {};_deg .Operand ="\u0053\u0043\u004e";_deg .Params =_fcbg (c );_deg .Params =append (_deg .Params ,_fb .MakeName (string (name )));
+_gbdg ._aag =append (_gbdg ._aag ,&_deg );return _gbdg ;};
+
+// Add_BT appends 'BT' operand to the content stream:
+// Begin text.
+//
+// See section 9.4 "Text Objects" and Table 107 (p. 256 PDF32000_2008).
+func (_cgg *ContentCreator )Add_BT ()*ContentCreator {_gdce :=ContentStreamOperation {};_gdce .Operand ="\u0042\u0054";_cgg ._aag =append (_cgg ._aag ,&_gdce );return _cgg ;};func (_dafd *ContentStreamProcessor )handleCommand_rg (_ffgc *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_deff :=_fc .NewPdfColorspaceDeviceRGB ();
+_edgg :=_ffgc .Params ;if len (_edgg )!=_deff .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_edgg ),_deff );if !_dafd ._aafa {return _edfg ;};_edc ,_fce :=_dfg (_edgg );
+if _fce !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_edgg );
+return _fce ;};_edgg =[]_fb .PdfObject {_edc };};_aabb ,_eca :=_bfad (_deff ,_edgg );if _eca !=nil {return _eca ;};_dafd ._bbfa .ColorspaceNonStroking =_deff ;_dafd ._bbfa .ColorNonStroking =_aabb ;return nil ;};func _bfad (_eac _fc .PdfColorspace ,_egba []_fb .PdfObject )(_fc .PdfColor ,error ){_cdd ,_fgaa :=_eac .ColorFromPdfObjects (_egba );
+if !_b .Is (_fgaa ,_fc .ErrColorOutOfRange ){return _cdd ,_fgaa ;};switch _cfcb :=_eac .(type ){case *_fc .PdfColorspaceSpecialPattern :if len (_egba )< 2{return nil ,_fgaa ;};_dcf ,_adad :=_egba [len (_egba )-1].(*_fb .PdfObjectName );if !_adad {return nil ,_fgaa ;
+};_cea ,_bbaa :=_bfad (_cfcb .UnderlyingCS ,_egba [:len (_egba )-1]);if _bbaa !=nil {return nil ,_bbaa ;};return &_fc .PdfColorPattern {Color :_cea ,PatternName :*_dcf },nil ;case *_fc .PdfColorspaceICCBased :_ebc :=_cfcb .Alternate ;if _ebc ==nil {switch _cfcb .N {case 1:_ebc =_fc .NewPdfColorspaceDeviceGray ();
+case 3:_ebc =_fc .NewPdfColorspaceDeviceRGB ();case 4:_ebc =_fc .NewPdfColorspaceDeviceCMYK ();};};if _ebc !=nil {return _bfad (_ebc ,_egba );};};_cagbb ,_ebf :=_fb .GetNumbersAsFloat (_egba );_efee :=_eac .DecodeArray ();if _ebf !=nil ||len (_efee )!=2*len (_cagbb ){return nil ,_fgaa ;
+};for _dgbg :=range _cagbb {_cagbb [_dgbg ]=_gd .Max (_efee [2*_dgbg ],_gd .Min (_cagbb [_dgbg ],_efee [2*_dgbg +1]));};_cgf .Log .Debug ("\u0063\u006flo\u0072\u0020\u006fu\u0074\u0020\u006f\u0066 %s\u0020ra\u006e\u0067\u0065\u002c\u0020\u0063\u006cam\u0070\u0065\u0064\u0020\u0074\u006f\u0020%\u0076",_eac ,_cagbb );
+return _eac .ColorFromFloats (_cagbb );};
+
+// Add_TD appends 'TD' operand to the content stream:
+// Move to start of next line with offset (`tx`, `ty`).
+//
+// See section 9.4.2 "Text Positioning Operators" and
+// Table 108 (pp. 257-258 PDF32000_2008).
+func (_gaeb *ContentCreator )Add_TD (tx ,ty float64 )*ContentCreator {_ccbb :=ContentStreamOperation {};_ccbb .Operand ="\u0054\u0044";_ccbb .Params =_fcbg ([]float64 {tx ,ty });_gaeb ._aag =append (_gaeb ._aag ,&_ccbb );return _gaeb ;};
+
+// NewContentCreator returns a new initialized ContentCreator.
+func NewContentCreator ()*ContentCreator {_cge :=&ContentCreator {};_cge ._aag =ContentStreamOperations {};return _cge ;};
+
+// Add_Tf appends 'Tf' operand to the content stream:
+// Set font and font size specified by font resource `fontName` and `fontSize`.
 //
 // See section 9.3 "Text State Parameters and Operators" and
 // Table 105 (pp. 251-252 PDF32000_2008).
-func (_gce *ContentCreator )Add_Tr (render int64 )*ContentCreator {_dge :=ContentStreamOperation {};_dge .Operand ="\u0054\u0072";_dge .Params =_ddcf ([]int64 {render });_gce ._gee =append (_gce ._gee ,&_dge );return _gce ;};
+func (_fdfb *ContentCreator )Add_Tf (fontName _fb .PdfObjectName ,fontSize float64 )*ContentCreator {_acd :=ContentStreamOperation {};_acd .Operand ="\u0054\u0066";_acd .Params =_gcad ([]_fb .PdfObjectName {fontName });_acd .Params =append (_acd .Params ,_fcbg ([]float64 {fontSize })...);
+_fdfb ._aag =append (_fdfb ._aag ,&_acd );return _fdfb ;};func _dece (_gbdb _fc .PdfColorspace )bool {_ ,_ddeb :=_gbdb .(*_fc .PdfColorspaceSpecialPattern );return _ddeb ;};func (_aded *ContentStreamProcessor )handleCommand_scn (_fagf *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_debc :=_aded ._bbfa .ColorspaceNonStroking ;
+_bedf :=_fagf .Params ;if !_dece (_debc ){if len (_bedf )!=_debc .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_bedf ),_debc );if !_aded ._aafa {return _edfg ;};_dcdc ,_cagef :=_dfg (_bedf );
+if _cagef !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_bedf );
+return _cagef ;};_bedf =[]_fb .PdfObject {_dcdc };};};_egeg ,_adag :=_bfad (_debc ,_bedf );if _adag !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c \u0074\u006f\u0020\u0067\u0065\u0074\u0020\u0063o\u006co\u0072\u0020\u0066\u0072\u006f\u006d\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u003a\u0020\u0025\u002b\u0076 \u0028\u0043\u0053\u0020\u0069\u0073\u0020\u0025\u002b\u0076\u0029",_bedf ,_debc );
+return _adag ;};_aded ._bbfa .ColorNonStroking =_egeg ;return nil ;};
 
-// AddOperand adds a specified operand.
-func (_ece *ContentCreator )AddOperand (op ContentStreamOperation )*ContentCreator {_ece ._gee =append (_ece ._gee ,&op );return _ece ;};var (ErrInvalidOperand =_c .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
-ErrEarlyExit =_c .New ("\u0074\u0065\u0072\u006di\u006e\u0061\u0074\u0065\u0020\u0070\u0072\u006f\u0063\u0065s\u0073 \u0065\u0061\u0072\u006c\u0079\u0020\u0065x\u0069\u0074"););
+// Wrap ensures that the contentstream is wrapped within a balanced q ... Q expression.
+func (_gag *ContentCreator )Wrap (){_gag ._aag .WrapIfNeeded ()};
 
-// Add_EMC appends 'EMC' operand to the content stream:
-// Ends a marked-content sequence.
-//
-// See section 14.6 "Marked Content" and Table 320 (p. 561 PDF32000_2008).
-func (_bcf *ContentCreator )Add_EMC ()*ContentCreator {_egg :=ContentStreamOperation {};_egg .Operand ="\u0045\u004d\u0043";_bcf ._gee =append (_bcf ._gee ,&_egg );return _bcf ;};func (_aace *ContentStreamParser )skipComments ()error {if _ ,_ebb :=_aace .skipSpaces ();
-_ebb !=nil {return _ebb ;};_efe :=true ;for {_ddbd ,_daaf :=_aace ._fcbf .Peek (1);if _daaf !=nil {_fc .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_daaf .Error ());return _daaf ;};if _efe &&_ddbd [0]!='%'{return nil ;};_efe =false ;
-if (_ddbd [0]!='\r')&&(_ddbd [0]!='\n'){_aace ._fcbf .ReadByte ();}else {break ;};};return _aace .skipComments ();};
+// Scale applies x-y scaling to the transformation matrix.
+func (_bbb *ContentCreator )Scale (sx ,sy float64 )*ContentCreator {return _bbb .Add_cm (sx ,0,0,sy ,0,0);};
+
+// All returns true if `hce` is equivalent to HandlerConditionEnumAllOperands.
+func (_ggae HandlerConditionEnum )All ()bool {return _ggae ==HandlerConditionEnumAllOperands };
 
 // Add_f_starred appends 'f*' operand to the content stream.
 // f*: Fill the path using the even-odd rule to determine fill region.
 //
 // See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_bab *ContentCreator )Add_f_starred ()*ContentCreator {_acab :=ContentStreamOperation {};_acab .Operand ="\u0066\u002a";_bab ._gee =append (_bab ._gee ,&_acab );return _bab ;};
+func (_gdb *ContentCreator )Add_f_starred ()*ContentCreator {_gaf :=ContentStreamOperation {};_gaf .Operand ="\u0066\u002a";_gdb ._aag =append (_gdb ._aag ,&_gaf );return _gdb ;};
 
-// AddHandler adds a new ContentStreamProcessor `handler` of type `condition` for `operand`.
-func (_dbedc *ContentStreamProcessor )AddHandler (condition HandlerConditionEnum ,operand string ,handler HandlerFunc ){_eef :=handlerEntry {};_eef .Condition =condition ;_eef .Operand =operand ;_eef .Handler =handler ;_dbedc ._ffd =append (_dbedc ._ffd ,_eef );
-};func _bbgf (_gdab []float64 )[]_f .PdfObject {var _agag []_f .PdfObject ;for _ ,_faaaa :=range _gdab {_agag =append (_agag ,_f .MakeFloat (_faaaa ));};return _agag ;};func _deda (_fad *ContentStreamInlineImage ,_beg *_f .PdfObjectDictionary )(*_f .LZWEncoder ,error ){_cfa :=_f .NewLZWEncoder ();
-if _beg ==nil {if _fad .DecodeParms !=nil {_adbf ,_cgff :=_f .GetDict (_fad .DecodeParms );if !_cgff {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_fad .DecodeParms );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};_beg =_adbf ;};};if _beg ==nil {return _cfa ,nil ;};_gabd :=_beg .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");
-if _gabd !=nil {_dbec ,_ggc :=_gabd .(*_f .PdfObjectInteger );if !_ggc {_fc .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a \u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u006e\u0075\u006d\u0065\u0072i\u0063 \u0028\u0025\u0054\u0029",_gabd );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");};if *_dbec !=0&&*_dbec !=1{return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075e\u0020\u0028\u006e\u006f\u0074 \u0030\u0020o\u0072\u0020\u0031\u0029");
-};_cfa .EarlyChange =int (*_dbec );}else {_cfa .EarlyChange =1;};_gabd =_beg .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _gabd !=nil {_dbed ,_fga :=_gabd .(*_f .PdfObjectInteger );if !_fga {_fc .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_gabd );
-return nil ,_gc .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_cfa .Predictor =int (*_dbed );};_gabd =_beg .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-if _gabd !=nil {_dede ,_eba :=_gabd .(*_f .PdfObjectInteger );if !_eba {_fc .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-return nil ,_gc .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_cfa .BitsPerComponent =int (*_dede );};if _cfa .Predictor > 1{_cfa .Columns =1;_gabd =_beg .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
-if _gabd !=nil {_gaeb ,_ebc :=_gabd .(*_f .PdfObjectInteger );if !_ebc {return nil ,_gc .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_cfa .Columns =int (*_gaeb );
-};_cfa .Colors =1;_gabd =_beg .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _gabd !=nil {_edgb ,_aea :=_gabd .(*_f .PdfObjectInteger );if !_aea {return nil ,_gc .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
-};_cfa .Colors =int (*_edgb );};};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_beg .String ());};return _cfa ,nil ;};
+// Add_quote appends "'" operand to the content stream:
+// Move to next line and show a string.
+//
+// See section 9.4.3 "Text Showing Operators" and
+// Table 209 (pp. 258-259 PDF32000_2008).
+func (_aeba *ContentCreator )Add_quote (textstr _fb .PdfObjectString )*ContentCreator {_cdeg :=ContentStreamOperation {};_cdeg .Operand ="\u0027";_cdeg .Params =_bcea ([]_fb .PdfObjectString {textstr });_aeba ._aag =append (_aeba ._aag ,&_cdeg );return _aeba ;
+};
 
-// SetStrokingColor sets the stroking `color` where color can be one of
-// PdfColorDeviceGray, PdfColorDeviceRGB, or PdfColorDeviceCMYK.
-func (_bbf *ContentCreator )SetStrokingColor (color _gb .PdfColor )*ContentCreator {switch _gfg :=color .(type ){case *_gb .PdfColorDeviceGray :_bbf .Add_G (_gfg .Val ());case *_gb .PdfColorDeviceRGB :_bbf .Add_RG (_gfg .R (),_gfg .G (),_gfg .B ());case *_gb .PdfColorDeviceCMYK :_bbf .Add_K (_gfg .C (),_gfg .M (),_gfg .Y (),_gfg .K ());
-case *_gb .PdfColorPatternType1 :_bbf .Add_CS (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_bbf .Add_SCN_pattern (_gfg .PatternName );case *_gb .PdfColorPatternType2 :_bbf .Add_CS (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_bbf .Add_SCN_pattern (_gfg .PatternName );
-case *_gb .PdfColorPatternType3 :_bbf .Add_CS (*_f .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_bbf .Add_SCN_pattern (_gfg .PatternName );default:_fc .Log .Debug ("\u0053\u0065\u0074\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067\u0043\u006fl\u006f\u0072\u003a\u0020\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006fr\u003a\u0020\u0025\u0054",_gfg );
-};return _bbf ;};func _ddcf (_babe []int64 )[]_f .PdfObject {var _efg []_f .PdfObject ;for _ ,_gaab :=range _babe {_efg =append (_efg ,_f .MakeInteger (_gaab ));};return _efg ;};
-
-// ContentStreamOperation represents an operation in PDF contentstream which consists of
-// an operand and parameters.
-type ContentStreamOperation struct{Params []_f .PdfObject ;Operand string ;};
+// HasUnclosedQ checks if all the `q` operator is properly closed by `Q` operator.
+func (_ef *ContentStreamOperations )HasUnclosedQ ()bool {_ga :=0;for _ ,_ce :=range *_ef {switch _ce .Operand {case "\u0071":_ga ++;case "\u0051":_ga --;};};return _ga !=0;};
 
 // Add_Do adds 'Do' operation to the content stream:
 // Displays an XObject (image or form) specified by `name`.
 //
 // See section 8.8 "External Objects" and Table 87 (pp. 209-220 PDF32000_2008).
-func (_cgc *ContentCreator )Add_Do (name _f .PdfObjectName )*ContentCreator {_efb :=ContentStreamOperation {};_efb .Operand ="\u0044\u006f";_efb .Params =_efdg ([]_f .PdfObjectName {name });_cgc ._gee =append (_cgc ._gee ,&_efb );return _cgc ;};func (_bbea *ContentStreamParser )parseDict ()(*_f .PdfObjectDictionary ,error ){if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0052\u0065\u0061\u0064i\u006e\u0067\u0020\u0063\u006f\u006e\u0074\u0065\u006e\u0074 \u0073t\u0072\u0065\u0061\u006d\u0020\u0064\u0069c\u0074\u0021");
-};_fda :=_f .MakeDict ();_bdd ,_ :=_bbea ._fcbf .ReadByte ();if _bdd !='<'{return nil ,_c .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");};_bdd ,_ =_bbea ._fcbf .ReadByte ();if _bdd !='<'{return nil ,_c .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");
-};for {_bbea .skipSpaces ();_egf ,_gaf :=_bbea ._fcbf .Peek (2);if _gaf !=nil {return nil ,_gaf ;};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("D\u0069c\u0074\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_egf ),string (_egf ));
-};if (_egf [0]=='>')&&(_egf [1]=='>'){if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0045\u004f\u0046\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_bbea ._fcbf .ReadByte ();_bbea ._fcbf .ReadByte ();break ;};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0050a\u0072s\u0065\u0020\u0074\u0068\u0065\u0020\u006e\u0061\u006d\u0065\u0021");
-};_dcg ,_gaf :=_bbea .parseName ();if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u004be\u0079\u003a\u0020\u0025\u0073",_dcg );};if _gaf !=nil {_fc .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0052e\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006ea\u006d\u0065\u0020e\u0072r\u0020\u0025\u0073",_gaf );
-return nil ,_gaf ;};if len (_dcg )> 4&&_dcg [len (_dcg )-4:]=="\u006e\u0075\u006c\u006c"{_aacg :=_dcg [0:len (_dcg )-4];if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0054\u0061\u006b\u0069n\u0067\u0020\u0063\u0061\u0072\u0065\u0020\u006f\u0066\u0020n\u0075l\u006c\u0020\u0062\u0075\u0067\u0020\u0028%\u0073\u0029",_dcg );
-};if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u004e\u0065\u0077\u0020ke\u0079\u0020\u0022\u0025\u0073\u0022\u0020\u003d\u0020\u006e\u0075\u006c\u006c",_aacg );};_bbea .skipSpaces ();_caed ,_ :=_bbea ._fcbf .Peek (1);if _caed [0]=='/'{_fda .Set (_aacg ,_f .MakeNull ());
-continue ;};};_bbea .skipSpaces ();_egfe ,_ ,_gaf :=_bbea .parseObject ();if _gaf !=nil {return nil ,_gaf ;};_fda .Set (_dcg ,_egfe );if _fc .Log .IsLogLevel (_fc .LogLevelTrace ){_fc .Log .Trace ("\u0064\u0069\u0063\u0074\u005b\u0025\u0073\u005d\u0020\u003d\u0020\u0025\u0073",_dcg ,_egfe .String ());
-};};return _fda ,nil ;};
+func (_caa *ContentCreator )Add_Do (name _fb .PdfObjectName )*ContentCreator {_dec :=ContentStreamOperation {};_dec .Operand ="\u0044\u006f";_dec .Params =_gcad ([]_fb .PdfObjectName {name });_caa ._aag =append (_caa ._aag ,&_dec );return _caa ;};
+
+// Add_d adds 'd' operand to the content stream: Set the line dash pattern.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_dd *ContentCreator )Add_d (dashArray []int64 ,dashPhase int64 )*ContentCreator {_bf :=ContentStreamOperation {};_bf .Operand ="\u0064";_bf .Params =[]_fb .PdfObject {};_bf .Params =append (_bf .Params ,_fb .MakeArrayFromIntegers64 (dashArray ));
+_bf .Params =append (_bf .Params ,_fb .MakeInteger (dashPhase ));_dd ._aag =append (_dd ._aag ,&_bf );return _dd ;};
 
 // Add_BDC appends 'BDC' operand to the content stream:
 // Begins a marked-content sequence with an associated property list terminated by a balancing EMC operator.
@@ -788,46 +312,548 @@ continue ;};};_bbea .skipSpaces ();_egfe ,_ ,_gaf :=_bbea .parseObject ();if _ga
 // `propertyList` shall be a dictionary containing the properties of the
 //
 // See section 14.6 "Marked Content" and Table 320 (p. 561 PDF32000_2008).
-func (_ege *ContentCreator )Add_BDC (tag _f .PdfObjectName ,propertyList map[string ]_f .PdfObject )*ContentCreator {_cabc :=ContentStreamOperation {};_cabc .Operand ="\u0042\u0044\u0043";_cabc .Params =_efdg ([]_f .PdfObjectName {tag });if len (propertyList )> 0{_cabc .Params =append (_cabc .Params ,_f .MakeDictMap (propertyList ));
-};_ege ._gee =append (_ege ._gee ,&_cabc );return _ege ;};
+func (_fdc *ContentCreator )Add_BDC (tag _fb .PdfObjectName ,propertyList map[string ]_fb .PdfObject )*ContentCreator {_bag :=ContentStreamOperation {};_bag .Operand ="\u0042\u0044\u0043";_bag .Params =_gcad ([]_fb .PdfObjectName {tag });if len (propertyList )> 0{_bag .Params =append (_bag .Params ,_fb .MakeDictMap (propertyList ));
+};_fdc ._aag =append (_fdc ._aag ,&_bag );return _fdc ;};
 
-// ContentStreamParser represents a content stream parser for parsing content streams in PDFs.
-type ContentStreamParser struct{_fcbf *_ca .Reader };
+// Add_CS appends 'CS' operand to the content stream:
+// Set the current colorspace for stroking operations.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_bec *ContentCreator )Add_CS (name _fb .PdfObjectName )*ContentCreator {_gac :=ContentStreamOperation {};_gac .Operand ="\u0043\u0053";_gac .Params =_gcad ([]_fb .PdfObjectName {name });_bec ._aag =append (_bec ._aag ,&_gac );return _bec ;};
 
-// Translate applies a simple x-y translation to the transformation matrix.
-func (_dc *ContentCreator )Translate (tx ,ty float64 )*ContentCreator {return _dc .Add_cm (1,0,0,1,tx ,ty );};
+// ContentCreator is a builder for PDF content streams.
+type ContentCreator struct{_aag ContentStreamOperations };
 
-// Add_B_starred appends 'B*' operand to the content stream:
-// Fill and then stroke the path (even-odd rule).
+// Add_BMC appends 'BMC' operand to the content stream:
+// Begins a marked-content sequence terminated by a balancing EMC operator.
+// `tag` shall be a name object indicating the role or significance of
+// the sequence.
+//
+// See section 14.6 "Marked Content" and Table 320 (p. 561 PDF32000_2008).
+func (_dag *ContentCreator )Add_BMC (tag _fb .PdfObjectName )*ContentCreator {_ecg :=ContentStreamOperation {};_ecg .Operand ="\u0042\u004d\u0043";_ecg .Params =_gcad ([]_fb .PdfObjectName {tag });_dag ._aag =append (_dag ._aag ,&_ecg );return _dag ;};
+
+
+// Add_G appends 'G' operand to the content stream:
+// Set the stroking colorspace to DeviceGray and sets the gray level (0-1).
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_efd *ContentCreator )Add_G (gray float64 )*ContentCreator {_edad :=ContentStreamOperation {};_edad .Operand ="\u0047";_edad .Params =_fcbg ([]float64 {gray });_efd ._aag =append (_efd ._aag ,&_edad );return _efd ;};func (_ggf *ContentStreamInlineImage )toImageBase (_ecd *_fc .PdfPageResources )(*_cf .ImageBase ,error ){if _ggf ._fdd !=nil {return _ggf ._fdd ,nil ;
+};_geae :=_cf .ImageBase {};if _ggf .Height ==nil {return nil ,_b .New ("\u0068e\u0069\u0067\u0068\u0074\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067");};_gca ,_eded :=_ggf .Height .(*_fb .PdfObjectInteger );
+if !_eded {return nil ,_b .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0068e\u0069\u0067\u0068\u0074");};_geae .Height =int (*_gca );if _ggf .Width ==nil {return nil ,_b .New ("\u0077\u0069\u0064th\u0020\u0061\u0074\u0074\u0072\u0069\u0062\u0075\u0074\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067");
+};_bcd ,_eded :=_ggf .Width .(*_fb .PdfObjectInteger );if !_eded {return nil ,_b .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0077\u0069\u0064\u0074\u0068");};_geae .Width =int (*_bcd );_gaee ,_cga :=_ggf .IsMask ();if _cga !=nil {return nil ,_cga ;
+};if _gaee {_geae .BitsPerComponent =1;_geae .ColorComponents =1;}else {if _ggf .BitsPerComponent ==nil {_cgf .Log .Debug ("\u0049\u006el\u0069\u006e\u0065\u0020\u0042\u0069\u0074\u0073\u0020\u0070\u0065\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u002d\u0020\u0061\u0073\u0073\u0075\u006d\u0069\u006e\u0067\u0020\u0038");
+_geae .BitsPerComponent =8;}else {_ffd ,_cab :=_ggf .BitsPerComponent .(*_fb .PdfObjectInteger );if !_cab {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u0020\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u0062\u0069\u0074\u0073 p\u0065\u0072\u0020\u0063o\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0020\u0076al\u0075\u0065,\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0054",_ggf .BitsPerComponent );
+return nil ,_b .New ("\u0042\u0050\u0043\u0020\u0054\u0079\u0070\u0065\u0020e\u0072\u0072\u006f\u0072");};_geae .BitsPerComponent =int (*_ffd );};if _ggf .ColorSpace !=nil {_cdf ,_aafb :=_ggf .GetColorSpace (_ecd );if _aafb !=nil {return nil ,_aafb ;};
+_ggf ._bdbf =_cdf ;_geae .ColorComponents =_cdf .GetNumComponents ();}else {_cgf .Log .Debug ("\u0049\u006el\u0069\u006e\u0065\u0020\u0049\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063e\u0020\u006e\u006f\u0074\u0020\u0073p\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u0020\u002d\u0020\u0061\u0073\u0073\u0075m\u0069\u006eg\u0020\u0031\u0020\u0063o\u006c\u006f\u0072\u0020\u0063o\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+_geae .ColorComponents =1;};};if _becc ,_eee :=_fb .GetArray (_ggf .Decode );_eee {_geae .Decode ,_cga =_becc .ToFloat64Array ();if _cga !=nil {return nil ,_cga ;};};_ggf ._fdd =&_geae ;return _ggf ._fdd ,nil ;};
+
+// Add_cm adds 'cm' operation to the content stream: Modifies the current transformation matrix (ctm)
+// of the graphics state.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_cd *ContentCreator )Add_cm (a ,b ,c ,d ,e ,f float64 )*ContentCreator {_eg :=ContentStreamOperation {};_eg .Operand ="\u0063\u006d";_eg .Params =_fcbg ([]float64 {a ,b ,c ,d ,e ,f });_cd ._aag =append (_cd ._aag ,&_eg );return _cd ;};
+
+// ToImage exports the inline image to Image which can be transformed or exported easily.
+// Page resources are needed to look up colorspace information. The image decodes under the
+// package default limits.
+func (_bgd *ContentStreamInlineImage )ToImage (resources *_fc .PdfPageResources )(*_fc .Image ,error ){return _bgd .toImage (resources ,nil ,nil );};
+
+// Add_b appends 'b' operand to the content stream:
+// Close, fill and then stroke the path (nonzero winding number rule).
 //
 // See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
-func (_dff *ContentCreator )Add_B_starred ()*ContentCreator {_dbb :=ContentStreamOperation {};_dbb .Operand ="\u0042\u002a";_dff ._gee =append (_dff ._gee ,&_dbb );return _dff ;};
+func (_fge *ContentCreator )Add_b ()*ContentCreator {_fdg :=ContentStreamOperation {};_fdg .Operand ="\u0062";_fge ._aag =append (_fge ._aag ,&_fdg );return _fge ;};
+
+// Add_Tc appends 'Tc' operand to the content stream:
+// Set character spacing.
+//
+// See section 9.3 "Text State Parameters and Operators" and
+// Table 105 (pp. 251-252 PDF32000_2008).
+func (_dff *ContentCreator )Add_Tc (charSpace float64 )*ContentCreator {_age :=ContentStreamOperation {};_age .Operand ="\u0054\u0063";_age .Params =_fcbg ([]float64 {charSpace });_dff ._aag =append (_dff ._aag ,&_age );return _dff ;};
+
+// Operand returns true if `hce` is equivalent to HandlerConditionEnumOperand.
+func (_ffg HandlerConditionEnum )Operand ()bool {return _ffg ==HandlerConditionEnumOperand };
+
+// Add_ET appends 'ET' operand to the content stream:
+// End text.
+//
+// See section 9.4 "Text Objects" and Table 107 (p. 256 PDF32000_2008).
+func (_ggd *ContentCreator )Add_ET ()*ContentCreator {_cgff :=ContentStreamOperation {};_cgff .Operand ="\u0045\u0054";_ggd ._aag =append (_ggd ._aag ,&_cgff );return _ggd ;};
+
+// Add_i adds 'i' operand to the content stream: Set the flatness tolerance in the graphics state.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_gbc *ContentCreator )Add_i (flatness float64 )*ContentCreator {_dg :=ContentStreamOperation {};_dg .Operand ="\u0069";_dg .Params =_fcbg ([]float64 {flatness });_gbc ._aag =append (_gbc ._aag ,&_dg );return _gbc ;};func (_dgbb *ContentStreamProcessor )handleCommand_SCN (_faeg *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_dbcf :=_dgbb ._bbfa .ColorspaceStroking ;
+_fgef :=_faeg .Params ;if !_dece (_dbcf ){if len (_fgef )!=_dbcf .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_fgef ),_dbcf );if !_dgbb ._aafa {return _edfg ;};_gfbe ,_gbca :=_dfg (_fgef );
+if _gbca !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_fgef );
+return _gbca ;};_fgef =[]_fb .PdfObject {_gfbe };};};_fcbb ,_ceccc :=_bfad (_dbcf ,_fgef );if _ceccc !=nil {return _ceccc ;};_dgbb ._bbfa .ColorStroking =_fcbb ;return nil ;};func (_dgcfa *ContentStreamProcessor )handleCommand_g (_gadg *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_eadge :=_fc .NewPdfColorspaceDeviceGray ();
+_bbagg :=_gadg .Params ;if len (_bbagg )!=_eadge .GetNumComponents (){_cgf .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020p\u0061r\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020\u0067");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_bbagg ),_eadge );if !_dgcfa ._aafa {return _edfg ;};_gacf ,_bffa :=_dfg (_bbagg );
+if _bffa !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_bbagg );
+return _bffa ;};_bbagg =[]_fb .PdfObject {_gacf };};_bcff ,_gde :=_bfad (_eadge ,_bbagg );if _gde !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004fR\u003a\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0043o\u006d\u006d\u0061\u006e\u0064\u005f\u0067\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0061r\u0061\u006d\u0073\u002e\u0020c\u0073\u003d\u0025\u0054\u0020\u006f\u0070\u003d\u0025\u0073\u0020\u0065\u0072\u0072\u003d\u0025\u0076",_eadge ,_gadg ,_gde );
+return _gde ;};_dgcfa ._bbfa .ColorspaceNonStroking =_eadge ;_dgcfa ._bbfa .ColorNonStroking =_bcff ;return nil ;};
+
+// SetStrokingColor sets the stroking `color` where color can be one of
+// PdfColorDeviceGray, PdfColorDeviceRGB, PdfColorDeviceCMYK or a pattern
+// color. A PdfColorPattern with an underlying Color selects the colorspace
+// named by its ColorspaceName and passes the color components to SCN. Without
+// a PatternName or a ColorspaceName it sets only the underlying Color.
+func (_ecb *ContentCreator )SetStrokingColor (color _fc .PdfColor )*ContentCreator {switch _fggf :=color .(type ){case *_fc .PdfColorDeviceGray :_ecb .Add_G (_fggf .Val ());case *_fc .PdfColorDeviceRGB :_ecb .Add_RG (_fggf .R (),_fggf .G (),_fggf .B ());
+case *_fc .PdfColorDeviceCMYK :_ecb .Add_K (_fggf .C (),_fggf .M (),_fggf .Y (),_fggf .K ());case *_fc .PdfColorPatternType1 :_ecb .Add_CS (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_ecb .Add_SCN_pattern (_fggf .PatternName );case *_fc .PdfColorPatternType2 :_ecb .Add_CS (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));
+_ecb .Add_SCN_pattern (_fggf .PatternName );case *_fc .PdfColorPatternType3 :_ecb .Add_CS (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_ecb .Add_SCN_pattern (_fggf .PatternName );case *_fc .PdfColorPattern :if _fggf .PatternName ==""{if _fggf .Color !=nil {_ecb .SetStrokingColor (_fggf .Color );
+}else {_cgf .Log .Debug ("\u0053\u0065\u0074\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067\u0043\u006f\u006c\u006fr\u003a\u0020\u0070\u0061\u0074\u0074\u0065\u0072\u006e\u0020\u0063\u006f\u006co\u0072\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0061\u0020pa\u0074\u0074\u0065\u0072\u006e\u0020\u006e\u0061\u006d\u0065");
+};}else if _fggf .Color ==nil {_ecb .Add_CS (*_fb .MakeName ("\u0050a\u0074\u0074\u0065\u0072\u006e"));_ecb .Add_SCN_pattern (_fggf .PatternName );}else if _fggf .ColorspaceName ==""{_ecb .SetStrokingColor (_fggf .Color );}else {_ecb .Add_CS (_fggf .ColorspaceName );
+_ecb .Add_SCN_pattern (_fggf .PatternName ,_fggf .Color .Components ()...);};default:_cgf .Log .Debug ("\u0053\u0065\u0074\u0053\u0074\u0072\u006f\u006b\u0069\u006e\u0067\u0043\u006fl\u006f\u0072\u003a\u0020\u0075\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006fr\u003a\u0020\u0025\u0054",_fggf );
+};return _ecb ;};
+
+// HandlerConditionEnum represents the type of operand content stream processor (handler).
+// The handler may process a single specific named operand or all operands.
+type HandlerConditionEnum int ;var (ErrInvalidOperand =_b .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");ErrEarlyExit =_b .New ("\u0074\u0065\u0072\u006di\u006e\u0061\u0074\u0065\u0020\u0070\u0072\u006f\u0063\u0065s\u0073 \u0065\u0061\u0072\u006c\u0079\u0020\u0065x\u0069\u0074");
+);func (_gdfa *ContentStreamProcessor )handleCommand_sc (_gfc *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_bffg :=_gdfa ._bbfa .ColorspaceNonStroking ;_fefg :=_gfc .Params ;if !_dece (_bffg ){if len (_fefg )!=_bffg .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_fefg ),_bffg );if !_gdfa ._aafa {return _edfg ;};_agebc ,_ggg :=_dfg (_fefg );
+if _ggg !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_fefg );
+return _ggg ;};_fefg =[]_fb .PdfObject {_agebc };};};_gce ,_eccdb :=_bfad (_bffg ,_fefg );if _eccdb !=nil {return _eccdb ;};_gdfa ._bbfa .ColorNonStroking =_gce ;return nil ;};
+
+// ParseInlineImage parses an inline image from a content stream, both reading its properties and binary data.
+// When called, "BI" has already been read from the stream.  This function
+// finishes reading through "EI" and then returns the ContentStreamInlineImage.
+func (_adg *ContentStreamParser )ParseInlineImage ()(*ContentStreamInlineImage ,error ){_cfd :=ContentStreamInlineImage {};for {_adg .skipSpaces ();_dedd ,_cded ,_dfff :=_adg .parseObject ();if _dfff !=nil {return nil ,_dfff ;};if !_cded {_dgd ,_gcfc :=_fb .GetName (_dedd );
+if !_gcfc {_cgf .Log .Debug ("\u0049\u006e\u0076\u0061\u006ci\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067e\u0020\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0079\u0020\u0028\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020\u006e\u0061\u006d\u0065\u0029\u0020\u002d\u0020\u0025T",_dedd );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067e\u0020\u0070\u0072\u006f\u0070\u0065\u0072\u0074\u0079\u0020\u0028\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067\u0020\u006e\u0061\u006d\u0065\u0029\u0020\u002d\u0020\u0025T",_dedd );
+};_efgf ,_ggcb ,_geag :=_adg .parseObject ();if _geag !=nil {return nil ,_geag ;};if _ggcb {return nil ,_fg .Errorf ("\u006eo\u0074\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0069\u006e\u0067 \u0061\u006e\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
+};switch *_dgd {case "\u0042\u0050\u0043","\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074":_cfd .BitsPerComponent =_efgf ;case "\u0043\u0053","\u0043\u006f\u006c\u006f\u0072\u0053\u0070\u0061\u0063\u0065":_cfd .ColorSpace =_efgf ;
+case "\u0044","\u0044\u0065\u0063\u006f\u0064\u0065":_cfd .Decode =_efgf ;case "\u0044\u0050","D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073":_cfd .DecodeParms =_efgf ;case "\u0046","\u0046\u0069\u006c\u0074\u0065\u0072":_cfd .Filter =_efgf ;
+case "\u0048","\u0048\u0065\u0069\u0067\u0068\u0074":_cfd .Height =_efgf ;case "\u0049\u004d","\u0049m\u0061\u0067\u0065\u004d\u0061\u0073k":_cfd .ImageMask =_efgf ;case "\u0049\u006e\u0074\u0065\u006e\u0074":_cfd .Intent =_efgf ;case "\u0049","I\u006e\u0074\u0065\u0072\u0070\u006f\u006c\u0061\u0074\u0065":_cfd .Interpolate =_efgf ;
+case "\u0057","\u0057\u0069\u0064t\u0068":_cfd .Width =_efgf ;case "\u004c\u0065\u006e\u0067\u0074\u0068","\u004c","\u0053u\u0062\u0074\u0079\u0070\u0065","\u0054\u0079\u0070\u0065":_cgf .Log .Debug ("\u0049\u0067\u006e\u006fr\u0069\u006e\u0067\u0020\u0069\u006e\u006c\u0069\u006e\u0065 \u0070a\u0072\u0061\u006d\u0065\u0074\u0065\u0072 \u0025\u0073",*_dgd );
+default:return nil ,_fg .Errorf ("\u0075\u006e\u006b\u006e\u006f\u0077n\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0020\u0025\u0073",*_dgd );};};if _cded {_fcba ,_efae :=_dedd .(*_fb .PdfObjectString );
+if !_efae {return nil ,_fg .Errorf ("\u0066a\u0069\u006ce\u0064\u0020\u0074o\u0020\u0072\u0065\u0061\u0064\u0020\u0069n\u006c\u0069\u006e\u0065\u0020\u0069m\u0061\u0067\u0065\u0020\u002d\u0020\u0069\u006e\u0076\u0061\u006ci\u0064\u0020\u006f\u0070\u0065\u0072\u0061\u006e\u0064");
+};if _fcba .Str ()=="\u0045\u0049"{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0049n\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020f\u0069\u006e\u0069\u0073\u0068\u0065\u0064\u002e\u002e\u002e");};return &_cfd ,nil ;
+}else if _fcba .Str ()=="\u0049\u0044"{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0049\u0044\u0020\u0073\u0074\u0061\u0072\u0074");};_acc ,_bcdg :=_adg ._aad .Peek (1);if _bcdg !=nil {return nil ,_bcdg ;};if _fb .IsWhiteSpace (_acc [0]){_adg ._aad .Discard (1);
+};_cfd ._fag =[]byte {};_bbbe :=0;var _ebee []byte ;for {_dfdg ,_dfca :=_adg ._aad .ReadByte ();if _dfca !=nil {_cgf .Log .Debug ("\u0055\u006e\u0061\u0062\u006ce\u0020\u0074\u006f\u0020\u0066\u0069\u006e\u0064\u0020\u0065\u006e\u0064\u0020o\u0066\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0045\u0049\u0020\u0069\u006e\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0064\u0061\u0074a");
+return nil ,_dfca ;};if _bbbe ==0{if _fb .IsWhiteSpace (_dfdg ){_ebee =[]byte {};_ebee =append (_ebee ,_dfdg );_bbbe =1;}else if _dfdg =='E'{_ebee =append (_ebee ,_dfdg );_bbbe =2;}else {_cfd ._fag =append (_cfd ._fag ,_dfdg );};}else if _bbbe ==1{_ebee =append (_ebee ,_dfdg );
+if _dfdg =='E'{_bbbe =2;}else {_cfd ._fag =append (_cfd ._fag ,_ebee ...);_ebee =[]byte {};if _fb .IsWhiteSpace (_dfdg ){_bbbe =1;}else {_bbbe =0;};};}else if _bbbe ==2{_ebee =append (_ebee ,_dfdg );if _dfdg =='I'{_bbbe =3;}else {_cfd ._fag =append (_cfd ._fag ,_ebee ...);
+_ebee =[]byte {};_bbbe =0;};}else if _bbbe ==3{_ebee =append (_ebee ,_dfdg );if _fb .IsWhiteSpace (_dfdg ){_bgda ,_befe :=_adg ._aad .Peek (20);if _befe !=nil &&_befe !=_g .EOF {return nil ,_befe ;};_aabg :=NewContentStreamParser (string (_bgda ));_gdfc :=true ;
+for _fdba :=0;_fdba < 3;_fdba ++{_efdf ,_dfb ,_bce :=_aabg .parseObject ();if _bce !=nil {if _bce ==_g .EOF {break ;};_gdfc =false ;continue ;};if _dfb &&!_aga (_efdf .String ()){_gdfc =false ;break ;};};if _gdfc {if len (_cfd ._fag )> 100{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0049\u006d\u0061\u0067\u0065\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078 \u002e\u002e\u002e",len (_cfd ._fag ),_cfd ._fag [:100]);
+};}else {if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0049\u006d\u0061\u0067e \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025 \u0078",len (_cfd ._fag ),_cfd ._fag );};};return &_cfd ,nil ;};};
+_cfd ._fag =append (_cfd ._fag ,_ebee ...);_ebee =[]byte {};_bbbe =0;};};};};};};
+
+// Add_Tw appends 'Tw' operand to the content stream:
+// Set word spacing.
+//
+// See section 9.3 "Text State Parameters and Operators" and
+// Table 105 (pp. 251-252 PDF32000_2008).
+func (_fcb *ContentCreator )Add_Tw (wordSpace float64 )*ContentCreator {_bece :=ContentStreamOperation {};_bece .Operand ="\u0054\u0077";_bece .Params =_fcbg ([]float64 {wordSpace });_fcb ._aag =append (_fcb ._aag ,&_bece );return _fcb ;};
+
+// Add_S appends 'S' operand to the content stream: Stroke the path.
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_fee *ContentCreator )Add_S ()*ContentCreator {_feg :=ContentStreamOperation {};_feg .Operand ="\u0053";_fee ._aag =append (_fee ._aag ,&_feg );return _fee ;};
+
+// Add_SCN appends 'SCN' operand to the content stream:
+// Same as SC but supports more colorspaces.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_gcb *ContentCreator )Add_SCN (c ...float64 )*ContentCreator {_da :=ContentStreamOperation {};_da .Operand ="\u0053\u0043\u004e";_da .Params =_fcbg (c );_gcb ._aag =append (_gcb ._aag ,&_da );return _gcb ;};
+
+// Transform returns coordinates x, y transformed by the CTM.
+func (_bfea *GraphicsState )Transform (x ,y float64 )(float64 ,float64 ){return _bfea .CTM .Transform (x ,y );};
+
+// AddHandler adds a new ContentStreamProcessor `handler` of type `condition` for `operand`.
+func (_baf *ContentStreamProcessor )AddHandler (condition HandlerConditionEnum ,operand string ,handler HandlerFunc ){_ccba :=handlerEntry {};_ccba .Condition =condition ;_ccba .Operand =operand ;_ccba .Handler =handler ;_baf ._cfcg =append (_baf ._cfcg ,_ccba );
+};
+
+// Add_J adds 'J' operand to the content stream: Set the line cap style (graphics state).
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_efe *ContentCreator )Add_J (lineCapStyle string )*ContentCreator {_dc :=ContentStreamOperation {};_dc .Operand ="\u004a";_dc .Params =_gcad ([]_fb .PdfObjectName {_fb .PdfObjectName (lineCapStyle )});_efe ._aag =append (_efe ._aag ,&_dc );return _efe ;
+};func (_ebed *ContentStreamParser )parseArray ()(*_fb .PdfObjectArray ,error ){_bad :=_fb .MakeArray ();_ebed ._aad .ReadByte ();for {_ebed .skipSpaces ();_fba ,_egc :=_ebed ._aad .Peek (1);if _egc !=nil {return _bad ,_egc ;};if _fba [0]==']'{_ebed ._aad .ReadByte ();
+break ;};_caacg ,_ ,_egc :=_ebed .parseObject ();if _egc !=nil {return _bad ,_egc ;};_bad .Append (_caacg );};return _bad ,nil ;};func _afe (_daf *ContentStreamInlineImage )(_fb .StreamEncoder ,error ){if _daf .Filter ==nil {return _fb .NewRawEncoder (),nil ;
+};_aeg ,_dbb :=_daf .Filter .(*_fb .PdfObjectName );if !_dbb {_bff ,_bfa :=_daf .Filter .(*_fb .PdfObjectArray );if !_bfa {return nil ,_fg .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006f\u0072 \u0041\u0072\u0072\u0061\u0079\u0020\u006fb\u006a\u0065\u0063\u0074");
+};if _bff .Len ()==0{return _fb .NewRawEncoder (),nil ;};if _bff .Len ()!=1{_eefc ,_edga :=_ccfb (_daf );if _edga !=nil {_cgf .Log .Error ("\u0046\u0061\u0069\u006c\u0065\u0064 \u0063\u0072\u0065\u0061\u0074\u0069\u006e\u0067\u0020\u006d\u0075\u006c\u0074i\u0020\u0065\u006e\u0063\u006f\u0064\u0065r\u003a\u0020\u0025\u0076",_edga );
+return nil ,_edga ;};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u004d\u0075\u006c\u0074\u0069\u0020\u0065\u006e\u0063:\u0020\u0025\u0073\u000a",_eefc );};return _eefc ,nil ;};_gga :=_bff .Get (0);_aeg ,_bfa =_gga .(*_fb .PdfObjectName );
+if !_bfa {return nil ,_fg .Errorf ("\u0066\u0069l\u0074\u0065\u0072\u0020a\u0072\u0072a\u0079\u0020\u006d\u0065\u006d\u0062\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006fb\u006a\u0065\u0063\u0074");};};switch *_aeg {case "\u0041\u0048\u0078","\u0041\u0053\u0043\u0049\u0049\u0048\u0065\u0078\u0044e\u0063\u006f\u0064\u0065":return _fb .NewASCIIHexEncoder (),nil ;
+case "\u0041\u0038\u0035","\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0044\u0065\u0063\u006f\u0064\u0065":return _fb .NewASCII85Encoder (),nil ;case "\u0044\u0043\u0054","\u0044C\u0054\u0044\u0065\u0063\u006f\u0064e":return _bed (_daf );case "\u0046\u006c","F\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065":return _ddb (_daf ,nil );
+case "\u004c\u005a\u0057","\u004cZ\u0057\u0044\u0065\u0063\u006f\u0064e":return _bc (_daf ,nil );case "\u0043\u0043\u0046","\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0044e\u0063\u006f\u0064\u0065":return _fb .NewCCITTFaxEncoder (),nil ;case "\u0052\u004c","\u0052u\u006eL\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u0063\u006f\u0064\u0065":return _fb .NewRunLengthEncoder (),nil ;
+default:_cgf .Log .Debug ("\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065 \u0069\u006d\u0061\u0067\u0065\u0020\u0065n\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006e\u0061\u006d\u0065\u0020\u003a\u0020\u0025\u0073",*_aeg );
+return nil ,_b .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006el\u0069n\u0065 \u0065n\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006f\u0064");};};func (_cabc *ContentStreamProcessor )handleCommand_K (_gbfa *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_bcda :=_fc .NewPdfColorspaceDeviceCMYK ();
+if len (_gbfa .Params )!=_bcda .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_gbfa .Params ),_bcda );return _edfg ;};_gdbd ,_aafad :=_bfad (_bcda ,_gbfa .Params );
+if _aafad !=nil {return _aafad ;};_cabc ._bbfa .ColorspaceStroking =_bcda ;_cabc ._bbfa .ColorStroking =_gdbd ;return nil ;};func (_daad *ContentStreamProcessor )getInitialColor (_efgb _fc .PdfColorspace )(_fc .PdfColor ,error ){switch _cbaa :=_efgb .(type ){case *_fc .PdfColorspaceDeviceGray :return _fc .NewPdfColorDeviceGray (0.0),nil ;
+case *_fc .PdfColorspaceDeviceRGB :return _fc .NewPdfColorDeviceRGB (0.0,0.0,0.0),nil ;case *_fc .PdfColorspaceDeviceCMYK :return _fc .NewPdfColorDeviceCMYK (0.0,0.0,0.0,1.0),nil ;case *_fc .PdfColorspaceCalGray :return _fc .NewPdfColorCalGray (0.0),nil ;
+case *_fc .PdfColorspaceCalRGB :return _fc .NewPdfColorCalRGB (0.0,0.0,0.0),nil ;case *_fc .PdfColorspaceLab :_cfdb :=0.0;_fgdc :=0.0;_adgb :=0.0;if _cbaa .Range [0]> 0{_cfdb =_cbaa .Range [0];};if _cbaa .Range [2]> 0{_fgdc =_cbaa .Range [2];};return _fc .NewPdfColorLab (_cfdb ,_fgdc ,_adgb ),nil ;
+case *_fc .PdfColorspaceICCBased :if _cbaa .Alternate ==nil {if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0049\u0043\u0043\u0020\u0042\u0061\u0073\u0065\u0064\u0020\u006eo\u0074\u0020\u0064\u0065\u0066\u0069\u006e\u0065d\u0020-\u0020\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0066\u0061\u006c\u006c\u0020\u0062a\u0063\u006b\u0020\u0028\u004e\u0020\u003d\u0020\u0025\u0064\u0029",_cbaa .N );
+};switch _cbaa .N {case 1:if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0046\u0061\u006c\u006c\u0069\u006e\u0067\u0020\u0062\u0061\u0063k\u0020\u0074\u006f\u0020\u0044\u0065\u0076\u0069\u0063\u0065G\u0072\u0061\u0079");};return _daad .getInitialColor (_fc .NewPdfColorspaceDeviceGray ());
+case 3:if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0046a\u006c\u006c\u0069\u006eg\u0020\u0062\u0061\u0063\u006b \u0074o\u0020D\u0065\u0076\u0069\u0063\u0065\u0052\u0047B");};return _daad .getInitialColor (_fc .NewPdfColorspaceDeviceRGB ());
+case 4:if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0046\u0061\u006c\u006c\u0069\u006e\u0067\u0020\u0062\u0061\u0063k\u0020\u0074\u006f\u0020\u0044\u0065\u0076\u0069\u0063\u0065C\u004d\u0059\u004b");};return _daad .getInitialColor (_fc .NewPdfColorspaceDeviceCMYK ());
+default:return nil ,_b .New ("a\u006c\u0074\u0065\u0072\u006e\u0061t\u0065\u0020\u0073\u0070\u0061\u0063e\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064\u0020\u0066\u006f\u0072\u0020\u0049C\u0043");};};return _daad .getInitialColor (_cbaa .Alternate );
+case *_fc .PdfColorspaceSpecialIndexed :if _cbaa .Base ==nil {return nil ,_b .New ("\u0069\u006e\u0064\u0065\u0078\u0065\u0064\u0020\u0062\u0061\u0073e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069f\u0069\u0065\u0064");};return _daad .getInitialColor (_cbaa .Base );
+case *_fc .PdfColorspaceSpecialSeparation :if _cbaa .AlternateSpace ==nil {return nil ,_b .New ("\u0061\u006ct\u0065\u0072\u006e\u0061\u0074\u0065\u0020\u0073\u0070\u0061\u0063\u0065\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069fi\u0065\u0064");
+};return _daad .getInitialColor (_cbaa .AlternateSpace );case *_fc .PdfColorspaceDeviceN :if _cbaa .AlternateSpace ==nil {return nil ,_b .New ("\u0061\u006ct\u0065\u0072\u006e\u0061\u0074\u0065\u0020\u0073\u0070\u0061\u0063\u0065\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069fi\u0065\u0064");
+};return _daad .getInitialColor (_cbaa .AlternateSpace );case *_fc .PdfColorspaceSpecialPattern :return _fc .NewPdfColorPattern (),nil ;};_cgf .Log .Debug ("Un\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065r\u006d\u0069\u006e\u0065\u0020\u0069\u006e\u0069\u0074\u0069\u0061\u006c\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0066\u006f\u0072\u0020\u0075\u006e\u006b\u006e\u006fw\u006e \u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061c\u0065:\u0020\u0025T",_efgb );
+return nil ,_b .New ("\u0075\u006e\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061c\u0065");};
+
+// Operations returns the list of operations.
+func (_edg *ContentCreator )Operations ()*ContentStreamOperations {return &_edg ._aag };
+
+// ContentStreamParser represents a content stream parser for parsing content streams in PDFs.
+type ContentStreamParser struct{_aad *_c .Reader };
+
+// HandlerFunc is the function syntax that the ContentStreamProcessor handler must implement.
+type HandlerFunc func (_fec *ContentStreamOperation ,_ffdd GraphicsState ,_ada *_fc .PdfPageResources )error ;var _edfg =_b .New ("\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020o\u0066 \u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0073");
+
+
+// Add_B appends 'B' operand to the content stream:
+// Fill and then stroke the path (nonzero winding number rule).
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_dcc *ContentCreator )Add_B ()*ContentCreator {_bfb :=ContentStreamOperation {};_bfb .Operand ="\u0042";_dcc ._aag =append (_dcc ._aag ,&_bfb );return _dcc ;};
+
+// Add_sh appends 'sh' operand to the content stream:
+// Paints the shape and colour shading described by a shading dictionary specified by `name`,
+// subject to the current clipping path
+//
+// See section 8.7.4 "Shading Patterns" and Table 77 (p. 190 PDF32000_2008).
+func (_fega *ContentCreator )Add_sh (name _fb .PdfObjectName )*ContentCreator {_fab :=ContentStreamOperation {};_fab .Operand ="\u0073\u0068";_fab .Params =_gcad ([]_fb .PdfObjectName {name });_fega ._aag =append (_fega ._aag ,&_fab );return _fega ;};
+
+// IsMask checks if an image is a mask.
+// The image mask entry in the image dictionary specifies that the image data shall be used as a stencil
+// mask for painting in the current color. The mask data is 1bpc, grayscale.
+func (_bbad *ContentStreamInlineImage )IsMask ()(bool ,error ){if _bbad .ImageMask !=nil {_abe ,_gcg :=_bbad .ImageMask .(*_fb .PdfObjectBool );if !_gcg {_cgf .Log .Debug ("\u0049m\u0061\u0067\u0065\u0020\u006d\u0061\u0073\u006b\u0020\u006e\u006ft\u0020\u0061\u0020\u0062\u006f\u006f\u006c\u0065\u0061\u006e");
+return false ,_b .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0074\u0079\u0070\u0065");};return bool (*_abe ),nil ;};return false ,nil ;};
+
+// Pop pops and returns the topmost GraphicsState off the `gsStack`.
+func (_bagd *GraphicStateStack )Pop ()GraphicsState {_gefc :=(*_bagd )[len (*_bagd )-1];*_bagd =(*_bagd )[:len (*_bagd )-1];return _gefc ;};func (_fea *ContentStreamOperations )isWrapped ()bool {if len (*_fea )< 2{return false ;};_ed :=0;for _ ,_cc :=range *_fea {switch _cc .Operand {case "\u0071":_ed ++;
+case "\u0051":_ed --;default:if _ed < 1{return false ;};};};return _ed ==0;};var _eedf =map[string ]struct{}{"\u0062":{},"\u0042":{},"\u0062\u002a":{},"\u0042\u002a":{},"\u0042\u0044\u0043":{},"\u0042\u0049":{},"\u0042\u004d\u0043":{},"\u0042\u0054":{},"\u0042\u0058":{},"\u0063":{},"\u0063\u006d":{},"\u0043\u0053":{},"\u0063\u0073":{},"\u0064":{},"\u0064\u0030":{},"\u0064\u0031":{},"\u0044\u006f":{},"\u0044\u0050":{},"\u0045\u0049":{},"\u0045\u004d\u0043":{},"\u0045\u0054":{},"\u0045\u0058":{},"\u0066":{},"\u0046":{},"\u0066\u002a":{},"\u0047":{},"\u0067":{},"\u0067\u0073":{},"\u0068":{},"\u0069":{},"\u0049\u0044":{},"\u006a":{},"\u004a":{},"\u004b":{},"\u006b":{},"\u006c":{},"\u006d":{},"\u004d":{},"\u004d\u0050":{},"\u006e":{},"\u0071":{},"\u0051":{},"\u0072\u0065":{},"\u0052\u0047":{},"\u0072\u0067":{},"\u0072\u0069":{},"\u0073":{},"\u0053":{},"\u0053\u0043":{},"\u0073\u0063":{},"\u0053\u0043\u004e":{},"\u0073\u0063\u006e":{},"\u0073\u0068":{},"\u0054\u002a":{},"\u0054\u0063":{},"\u0054\u0064":{},"\u0054\u0044":{},"\u0054\u0066":{},"\u0054\u006a":{},"\u0054\u004a":{},"\u0054\u004c":{},"\u0054\u006d":{},"\u0054\u0072":{},"\u0054\u0073":{},"\u0054\u0077":{},"\u0054\u007a":{},"\u0076":{},"\u0077":{},"\u0057":{},"\u0057\u002a":{},"\u0079":{},"\u0027":{},"\u0022":{}};
+func (_ccbe *ContentStreamParser )parseNumber ()(_fb .PdfObject ,error ){return _fb .ParseNumber (_ccbe ._aad );};func init (){_fe .ToImage =func (_gcfd any ,_def *_fc .PdfPageResources ,_gcgf _fb .PdfObject ,_ggfe *_fgg .Scope )(*_fc .Image ,error ){_agc ,_bcb :=_gcfd .(*ContentStreamInlineImage );
+if !_bcb {return nil ,_b .New ("\u006e\u006f\u0074\u0020an\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065");};return _agc .toImage (_def ,_gcgf ,_ggfe );};};
+
+// Parse parses all commands in content stream, returning a list of operation data.
+func (_bdg *ContentStreamParser )Parse ()(*ContentStreamOperations ,error ){_cedf :=ContentStreamOperations {};for {_dacc :=ContentStreamOperation {};for {_egd ,_gcbg ,_bdaf :=_bdg .parseObject ();if _bdaf !=nil {if _bdaf ==_g .EOF {return &_cedf ,nil ;
+};return &_cedf ,_bdaf ;};if _gcbg {_dacc .Operand ,_ =_fb .GetStringVal (_egd );_cedf =append (_cedf ,&_dacc );break ;}else {_dacc .Params =append (_dacc .Params ,_egd );};};if _dacc .Operand =="\u0042\u0049"{_dda ,_aec :=_bdg .ParseInlineImage ();if _aec !=nil {return &_cedf ,_aec ;
+};_dacc .Params =append (_dacc .Params ,_dda );};};};
+
+// Add_scn_pattern appends 'scn' operand to the content stream for pattern `name`:
+// scn with name attribute (for pattern). Syntax: c1 ... cn name scn.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_gaab *ContentCreator )Add_scn_pattern (name _fb .PdfObjectName ,c ...float64 )*ContentCreator {_daa :=ContentStreamOperation {};_daa .Operand ="\u0073\u0063\u006e";_daa .Params =_fcbg (c );_daa .Params =append (_daa .Params ,_fb .MakeName (string (name )));
+_gaab ._aag =append (_gaab ._aag ,&_daa );return _gaab ;};func (_ggda *ContentStreamParser )parseOperand ()(*_fb .PdfObjectString ,error ){var _acdg []byte ;for {_dgcf ,_cgeg :=_ggda ._aad .Peek (1);if _cgeg !=nil {return _fb .MakeString (string (_acdg )),_cgeg ;
+};if _fb .IsDelimiter (_dgcf [0]){break ;};if _fb .IsWhiteSpace (_dgcf [0]){break ;};_bedg ,_ :=_ggda ._aad .ReadByte ();_acdg =append (_acdg ,_bedg );};return _fb .MakeString (string (_acdg )),nil ;};
+
+// Add_v appends 'v' operand to the content stream: Append a Bezier curve to the current path from the
+// current point to (x3,y3) with the current point and (x2,y2) as control points.
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_cac *ContentCreator )Add_v (x2 ,y2 ,x3 ,y3 float64 )*ContentCreator {_ge :=ContentStreamOperation {};_ge .Operand ="\u0076";_ge .Params =_fcbg ([]float64 {x2 ,y2 ,x3 ,y3 });_cac ._aag =append (_cac ._aag ,&_ge );return _cac ;};
+
+// Add_SC appends 'SC' operand to the content stream:
+// Set color for stroking operations.  Input: c1, ..., cn.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_ddg *ContentCreator )Add_SC (c ...float64 )*ContentCreator {_deb :=ContentStreamOperation {};_deb .Operand ="\u0053\u0043";_deb .Params =_fcbg (c );_ddg ._aag =append (_ddg ._aag ,&_deb );return _ddg ;};
+
+// GetColorSpace returns the colorspace of the inline image.
+func (_dfd *ContentStreamInlineImage )GetColorSpace (resources *_fc .PdfPageResources )(_fc .PdfColorspace ,error ){if _dfd .ColorSpace ==nil {_cgf .Log .Debug ("\u0049\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076i\u006e\u0067\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u002c\u0020\u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u0047\u0072a\u0079");
+return _fc .NewPdfColorspaceDeviceGray (),nil ;};if _bebf ,_dgc :=_dfd .ColorSpace .(*_fb .PdfObjectArray );_dgc {return _cecb (_bebf );};_cfg ,_gad :=_dfd .ColorSpace .(*_fb .PdfObjectName );if !_gad {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020I\u006e\u0076\u0061\u006c\u0069\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020t\u0079\u0070\u0065\u0020\u0028\u0025\u0054\u003b\u0025\u002bv\u0029",_dfd .ColorSpace ,_dfd .ColorSpace );
+return nil ,_b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};switch *_cfg {case "\u0047","\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":return _fc .NewPdfColorspaceDeviceGray (),nil ;case "\u0052\u0047\u0042","\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":return _fc .NewPdfColorspaceDeviceRGB (),nil ;
+case "\u0043\u004d\u0059\u004b","\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":return _fc .NewPdfColorspaceDeviceCMYK (),nil ;case "\u0049","\u0049n\u0064\u0065\u0078\u0065\u0064":return nil ,_b .New ("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0049\u006e\u0064e\u0078 \u0063\u006f\u006c\u006f\u0072\u0073\u0070a\u0063\u0065");
+default:if resources .ColorSpace ==nil {_cgf .Log .Debug ("\u0045\u0072r\u006f\u0072\u002c\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u003a\u0020\u0025\u0073",*_cfg );
+return nil ,_b .New ("\u0075n\u006bn\u006f\u0077\u006e\u0020\u0063o\u006c\u006fr\u0073\u0070\u0061\u0063\u0065");};_fdfg ,_aafe :=resources .GetColorspaceByName (*_cfg );if !_aafe {_cgf .Log .Debug ("\u0045\u0072r\u006f\u0072\u002c\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065\u003a\u0020\u0025\u0073",*_cfg );
+return nil ,_b .New ("\u0075n\u006bn\u006f\u0077\u006e\u0020\u0063o\u006c\u006fr\u0073\u0070\u0061\u0063\u0065");};return _fdfg ,nil ;};};
+
+// NewContentStreamParser creates a new instance of the content stream parser from an input content
+// stream string.
+func NewContentStreamParser (contentStr string )*ContentStreamParser {_gfdg :=ContentStreamParser {};contentStr =string (_cdc .ReplaceAll ([]byte (contentStr ),[]byte ("\u002f")));_gcab :=_gb .NewBufferString (contentStr +"\u000a");_gfdg ._aad =_c .NewReader (_gcab );
+return &_gfdg ;};
+
+// Bytes converts the content stream operations to a content stream byte presentation, i.e. the kind that can be
+// stored as a PDF stream or string format.
+func (_eff *ContentCreator )Bytes ()[]byte {return _eff ._aag .Bytes ()};func _dfg (_bcgb []_fb .PdfObject )(_fb .PdfObject ,error ){_cgf .Log .Debug ("\u0041\u0075t\u006f\u0020\u0063o\u006e\u0076\u0065\u0072\u0074 \u0063\u006f\u006c\u006f\u0072 t\u006f\u0020\u0067\u0072\u0061\u0079\u0073\u0063\u0061\u006c\u0065\u002c\u0020\u0079\u006f\u0075\u0020\u0063a\u006e \u0074\u0075\u0072\u006e\u0020\u006fff \u0074\u0068\u0069\u0073\u0020\u0062\u0079\u0020\u0073\u0065\u0074\u0074in\u0067 \u0052\u0065\u006c\u0061x\u0065d\u004do\u0064\u0065 \u0074\u006f f\u0061\u006c\u0073\u0065");
+if len (_bcgb )!=3{return nil ,_edfg ;};_cafdf ,_adfd :=_fb .GetNumbersAsFloat (_bcgb );if _adfd !=nil {return nil ,_adfd ;};_aae :=int (_gd .Round (_cafdf [0]*255));_efeed :=int (_gd .Round (_cafdf [1]*255));_efc :=int (_gd .Round (_cafdf [2]*255));_gee :=_fb .RGBToGrayscale (_aae ,_efeed ,_efc );
+return _fb .MakeFloat (float64 (_gee )/255.0),nil ;};
+
+// Add_ri adds 'ri' operand to the content stream, which sets the color rendering intent.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_bdd *ContentCreator )Add_ri (intent _fb .PdfObjectName )*ContentCreator {_aagc :=ContentStreamOperation {};_aagc .Operand ="\u0072\u0069";_aagc .Params =_gcad ([]_fb .PdfObjectName {intent });_bdd ._aag =append (_bdd ._aag ,&_aagc );return _bdd ;
+};func (_gcbd *ContentStreamProcessor )handleCommand_SC (_cff *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_fbgf :=_gcbd ._bbfa .ColorspaceStroking ;_ccbeg :=_cff .Params ;if len (_ccbeg )!=_fbgf .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_ccbeg ),_fbgf );if !_gcbd ._aafa {return _edfg ;};_dcb ,_dffa :=_dfg (_ccbeg );
+if _dffa !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_ccbeg );
+return _dffa ;};_ccbeg =[]_fb .PdfObject {_dcb };};_fgc ,_bffd :=_bfad (_fbgf ,_ccbeg );if _bffd !=nil {return _bffd ;};_gcbd ._bbfa .ColorStroking =_fgc ;return nil ;};
+
+// Add_re appends 're' operand to the content stream:
+// Append a rectangle to the current path as a complete subpath, with lower left corner (x,y).
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_fgfd *ContentCreator )Add_re (x ,y ,width ,height float64 )*ContentCreator {_ccf :=ContentStreamOperation {};_ccf .Operand ="\u0072\u0065";_ccf .Params =_fcbg ([]float64 {x ,y ,width ,height });_fgfd ._aag =append (_fgfd ._aag ,&_ccf );return _fgfd ;
+};
+
+// Add_EMC appends 'EMC' operand to the content stream:
+// Ends a marked-content sequence.
+//
+// See section 14.6 "Marked Content" and Table 320 (p. 561 PDF32000_2008).
+func (_dcg *ContentCreator )Add_EMC ()*ContentCreator {_daac :=ContentStreamOperation {};_daac .Operand ="\u0045\u004d\u0043";_dcg ._aag =append (_dcg ._aag ,&_daac );return _dcg ;};
+
+// NewContentStreamProcessor returns a new ContentStreamProcessor for operations `ops`.
+func NewContentStreamProcessor (ops []*ContentStreamOperation )*ContentStreamProcessor {_ggb :=ContentStreamProcessor {};_ggb ._ebgf =GraphicStateStack {};_efeg :=GraphicsState {};_ggb ._bbfa =_efeg ;_ggb ._cfcg =[]handlerEntry {};_ggb ._gdbc =0;_ggb ._cafg =ops ;
+return &_ggb ;};
+
+// Add_l adds 'l' operand to the content stream:
+// Append a straight line segment from the current point to (x,y).
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_bab *ContentCreator )Add_l (x ,y float64 )*ContentCreator {_ca :=ContentStreamOperation {};_ca .Operand ="\u006c";_ca .Params =_fcbg ([]float64 {x ,y });_bab ._aag =append (_bab ._aag ,&_ca );return _bab ;};
+
+// Add_Tz appends 'Tz' operand to the content stream:
+// Set horizontal scaling.
+//
+// See section 9.3 "Text State Parameters and Operators" and
+// Table 105 (pp. 251-252 PDF32000_2008).
+func (_fcfdb *ContentCreator )Add_Tz (scale float64 )*ContentCreator {_ggc :=ContentStreamOperation {};_ggc .Operand ="\u0054\u007a";_ggc .Params =_fcbg ([]float64 {scale });_fcfdb ._aag =append (_fcfdb ._aag ,&_ggc );return _fcfdb ;};
+
+// Equals reports whether other is an inline image with the same serialized contents.
+func (_cagd *ContentStreamInlineImage )Equals (other _fb .PdfObject )bool {_dfa ,_fegb :=other .(*ContentStreamInlineImage );if !_fegb {return false ;};if _cagd ==nil ||_dfa ==nil {return _cagd ==nil &&_dfa ==nil ;};return _gb .Equal (_cagd .Write (),_dfa .Write ());
+};func (_cecc *ContentStreamParser )parseBool ()(_fb .PdfObjectBool ,error ){_fgbf ,_fcbac :=_cecc ._aad .Peek (4);if _fcbac !=nil {return _fb .PdfObjectBool (false ),_fcbac ;};if (len (_fgbf )>=4)&&(string (_fgbf [:4])=="\u0074\u0072\u0075\u0065"){_cecc ._aad .Discard (4);
+return _fb .PdfObjectBool (true ),nil ;};_fgbf ,_fcbac =_cecc ._aad .Peek (5);if _fcbac !=nil {return _fb .PdfObjectBool (false ),_fcbac ;};if (len (_fgbf )>=5)&&(string (_fgbf [:5])=="\u0066\u0061\u006cs\u0065"){_cecc ._aad .Discard (5);return _fb .PdfObjectBool (false ),nil ;
+};return _fb .PdfObjectBool (false ),_b .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");};
+
+// String is same as Bytes() except returns as a string for convenience.
+func (_fef *ContentCreator )String ()string {return string (_fef ._aag .Bytes ())};
+
+// Add_Td appends 'Td' operand to the content stream:
+// Move to start of next line with offset (`tx`, `ty`).
+//
+// See section 9.4.2 "Text Positioning Operators" and
+// Table 108 (pp. 257-258 PDF32000_2008).
+func (_ede *ContentCreator )Add_Td (tx ,ty float64 )*ContentCreator {_bfc :=ContentStreamOperation {};_bfc .Operand ="\u0054\u0064";_bfc .Params =_fcbg ([]float64 {tx ,ty });_ede ._aag =append (_ede ._aag ,&_bfc );return _ede ;};
+
+// Add_quotes appends `"` operand to the content stream:
+// Move to next line and show a string, using `aw` and `ac` as word
+// and character spacing respectively.
+//
+// See section 9.4.3 "Text Showing Operators" and
+// Table 209 (pp. 258-259 PDF32000_2008).
+func (_dfeb *ContentCreator )Add_quotes (textstr _fb .PdfObjectString ,aw ,ac float64 )*ContentCreator {_cae :=ContentStreamOperation {};_cae .Operand ="\u0022";_cae .Params =_fcbg ([]float64 {aw ,ac });_cae .Params =append (_cae .Params ,_bcea ([]_fb .PdfObjectString {textstr })...);
+_dfeb ._aag =append (_dfeb ._aag ,&_cae );return _dfeb ;};func _bc (_gfd *ContentStreamInlineImage ,_dbbc *_fb .PdfObjectDictionary )(*_fb .LZWEncoder ,error ){_ddc :=_fb .NewLZWEncoder ();if _dbbc ==nil {if _gfd .DecodeParms !=nil {_bef ,_eba :=_fb .GetDict (_gfd .DecodeParms );
+if !_eba {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_gfd .DecodeParms );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};_dbbc =_bef ;};};if _dbbc ==nil {return _ddc ,nil ;};_ege :=_dbbc .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");
+if _ege !=nil {_ggde ,_ega :=_ege .(*_fb .PdfObjectInteger );if !_ega {_cgf .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a \u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u006e\u0075\u006d\u0065\u0072i\u0063 \u0028\u0025\u0054\u0029",_ege );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");};if *_ggde !=0&&*_ggde !=1{return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075e\u0020\u0028\u006e\u006f\u0074 \u0030\u0020o\u0072\u0020\u0031\u0029");
+};_ddc .EarlyChange =int (*_ggde );}else {_ddc .EarlyChange =1;};_ege =_dbbc .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _ege !=nil {_dbf ,_afa :=_ege .(*_fb .PdfObjectInteger );if !_afa {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_ege );
+return nil ,_fg .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_ddc .Predictor =int (*_dbf );};_ege =_dbbc .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+if _ege !=nil {_ccc ,_fda :=_ege .(*_fb .PdfObjectInteger );if !_fda {_cgf .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+return nil ,_fg .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_ddc .BitsPerComponent =int (*_ccc );};if _ddc .Predictor > 1{_ddc .Columns =1;_ege =_dbbc .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
+if _ege !=nil {_egbe ,_bgg :=_ege .(*_fb .PdfObjectInteger );if !_bgg {return nil ,_fg .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_ddc .Columns =int (*_egbe );
+};_ddc .Colors =1;_ege =_dbbc .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _ege !=nil {_ecce ,_dcgg :=_ege .(*_fb .PdfObjectInteger );if !_dcgg {return nil ,_fg .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
+};_ddc .Colors =int (*_ecce );};};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_dbbc .String ());};return _ddc ,nil ;};type handlerEntry struct{Condition HandlerConditionEnum ;
+Operand string ;Handler HandlerFunc ;};func _fcbg (_cgef []float64 )[]_fb .PdfObject {var _fffd []_fb .PdfObject ;for _ ,_aggg :=range _cgef {_fffd =append (_fffd ,_fb .MakeFloat (_aggg ));};return _fffd ;};func (_dgg *ContentStreamParser )parseString ()(*_fb .PdfObjectString ,error ){_dgg ._aad .ReadByte ();
+var _ggac []byte ;_caae :=1;for {_aba ,_edgb :=_dgg ._aad .Peek (1);if _edgb !=nil {return _fb .MakeString (string (_ggac )),_edgb ;};if _aba [0]=='\\'{_dgg ._aad .ReadByte ();_gfag ,_ddgc :=_dgg ._aad .ReadByte ();if _ddgc !=nil {return _fb .MakeString (string (_ggac )),_ddgc ;
+};if _fb .IsOctalDigit (_gfag ){_caec ,_bgde :=_dgg ._aad .Peek (2);if _bgde !=nil {return _fb .MakeString (string (_ggac )),_bgde ;};var _afb []byte ;_afb =append (_afb ,_gfag );for _ ,_befc :=range _caec {if _fb .IsOctalDigit (_befc ){_afb =append (_afb ,_befc );
+}else {break ;};};_dgg ._aad .Discard (len (_afb )-1);if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u004e\u0075\u006d\u0065ri\u0063\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0022\u0025\u0073\u0022",_afb );};_acac ,_bgde :=_f .ParseUint (string (_afb ),8,32);
+if _bgde !=nil {return _fb .MakeString (string (_ggac )),_bgde ;};_ggac =append (_ggac ,byte (_acac ));continue ;};switch _gfag {case 'n':_ggac =append (_ggac ,'\n');case 'r':_ggac =append (_ggac ,'\r');case 't':_ggac =append (_ggac ,'\t');case 'b':_ggac =append (_ggac ,'\b');
+case 'f':_ggac =append (_ggac ,'\f');case '(':_ggac =append (_ggac ,'(');case ')':_ggac =append (_ggac ,')');case '\\':_ggac =append (_ggac ,'\\');};continue ;}else if _aba [0]=='('{_caae ++;}else if _aba [0]==')'{_caae --;if _caae ==0{_dgg ._aad .ReadByte ();
+break ;};};_abcg ,_ :=_dgg ._aad .ReadByte ();_ggac =append (_ggac ,_abcg );};return _fb .MakeString (string (_ggac )),nil ;};
+
+// SetRelaxedMode sets the relaxed mode for the content stream processor. In
+// relaxed mode, three operands given for a one-component colorspace are
+// converted to gray instead of failing. Color operands outside the colorspace
+// range are clamped to it in both modes.
+func (_cee *ContentStreamProcessor )SetRelaxedMode (val bool ){_cee ._aafa =val };
+
+// Add_k appends 'k' operand to the content stream:
+// Same as K but used for nonstroking operations.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_ec *ContentCreator )Add_k (c ,m ,y ,k float64 )*ContentCreator {_eb :=ContentStreamOperation {};_eb .Operand ="\u006b";_eb .Params =_fcbg ([]float64 {c ,m ,y ,k });_ec ._aag =append (_ec ._aag ,&_eb );return _ec ;};func _ccfb (_caea *ContentStreamInlineImage )(*_fb .MultiEncoder ,error ){_ggdd :=_fb .NewMultiEncoder ();
+var _baa *_fb .PdfObjectDictionary ;var _bbd []_fb .PdfObject ;if _gcd :=_caea .DecodeParms ;_gcd !=nil {_fbb ,_acb :=_gcd .(*_fb .PdfObjectDictionary );if _acb {_baa =_fbb ;};_febf ,_ebe :=_gcd .(*_fb .PdfObjectArray );if _ebe {for _ ,_fcga :=range _febf .Elements (){if _eec ,_abc :=_fcga .(*_fb .PdfObjectDictionary );
+_abc {_bbd =append (_bbd ,_eec );}else {_bbd =append (_bbd ,nil );};};};};_dgb :=_caea .Filter ;if _dgb ==nil {return nil ,_fg .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006d\u0069s\u0073\u0069\u006e\u0067");};_cage ,_ff :=_dgb .(*_fb .PdfObjectArray );
+if !_ff {return nil ,_fg .Errorf ("m\u0075\u006c\u0074\u0069\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0063\u0061\u006e\u0020\u006f\u006el\u0079\u0020\u0062\u0065\u0020\u006d\u0061\u0064\u0065\u0020fr\u006f\u006d\u0020a\u0072r\u0061\u0079");};for _gfa ,_ccfc :=range _cage .Elements (){_eadg ,_cdea :=_ccfc .(*_fb .PdfObjectName );
+if !_cdea {return nil ,_fg .Errorf ("\u006d\u0075l\u0074\u0069\u0020\u0066i\u006c\u0074e\u0072\u0020\u0061\u0072\u0072\u0061\u0079\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061 \u006e\u0061\u006d\u0065");};var _cbf _fb .PdfObject ;
+if _baa !=nil {_cbf =_baa ;}else {if len (_bbd )> 0{if _gfa >=len (_bbd ){return nil ,_fg .Errorf ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020d\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u0020a\u0072\u0072\u0061\u0079");
+};_cbf =_bbd [_gfa ];};};var _ceb *_fb .PdfObjectDictionary ;if _cef ,_bbab :=_cbf .(*_fb .PdfObjectDictionary );_bbab {_ceb =_cef ;};switch *_eadg {case _fb .StreamEncodingFilterNameFlate ,"\u0046\u006c":_gge ,_bfba :=_ddb (_caea ,_ceb );if _bfba !=nil {return nil ,_bfba ;
+};_ggdd .AddEncoder (_gge );case _fb .StreamEncodingFilterNameLZW :_agd ,_dgba :=_bc (_caea ,_ceb );if _dgba !=nil {return nil ,_dgba ;};_ggdd .AddEncoder (_agd );case _fb .StreamEncodingFilterNameASCIIHex :_fgd :=_fb .NewASCIIHexEncoder ();_ggdd .AddEncoder (_fgd );
+case _fb .StreamEncodingFilterNameASCII85 ,"\u0041\u0038\u0035":_beb :=_fb .NewASCII85Encoder ();_ggdd .AddEncoder (_beb );default:_cgf .Log .Error ("U\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073",*_eadg );
+return nil ,_fg .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0066\u0069\u006c\u0074er \u0069n \u006d\u0075\u006c\u0074\u0069\u0020\u0066il\u0074\u0065\u0072\u0020\u0061\u0072\u0072a\u0079");};};return _ggdd ,nil ;};func (_bca *ContentStreamParser )parseNull ()(_fb .PdfObjectNull ,error ){_ ,_cabe :=_bca ._aad .Discard (4);
+return _fb .PdfObjectNull {},_cabe ;};
+
+// Add_Q adds 'Q' operand to the content stream: Pops the most recently stored state from the stack.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_gaa *ContentCreator )Add_Q ()*ContentCreator {_fd :=ContentStreamOperation {};_fd .Operand ="\u0051";_gaa ._aag =append (_gaa ._aag ,&_fd );return _gaa ;};
+
+// ContentStreamOperations is a slice of ContentStreamOperations.
+type ContentStreamOperations []*ContentStreamOperation ;
+
+// Add_h appends 'h' operand to the content stream:
+// Close the current subpath by adding a line between the current position and the starting position.
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_dcd *ContentCreator )Add_h ()*ContentCreator {_abg :=ContentStreamOperation {};_abg .Operand ="\u0068";_dcd ._aag =append (_dcd ._aag ,&_abg );return _dcd ;};
+
+// Add_TJ appends 'TJ' operand to the content stream:
+// Show one or more text string. Array of numbers (displacement) and strings.
+//
+// See section 9.4.3 "Text Showing Operators" and
+// Table 209 (pp. 258-259 PDF32000_2008).
+func (_dbe *ContentCreator )Add_TJ (vals ..._fb .PdfObject )*ContentCreator {_cacg :=ContentStreamOperation {};_cacg .Operand ="\u0054\u004a";_cacg .Params =[]_fb .PdfObject {_fb .MakeArray (vals ...)};_dbe ._aag =append (_dbe ._aag ,&_cacg );return _dbe ;
+};
+
+// Add_Tstar appends 'T*' operand to the content stream:
+// Move to the start of next line.
+//
+// See section 9.4.2 "Text Positioning Operators" and
+// Table 108 (pp. 257-258 PDF32000_2008).
+func (_egb *ContentCreator )Add_Tstar ()*ContentCreator {_cde :=ContentStreamOperation {};_cde .Operand ="\u0054\u002a";_egb ._aag =append (_egb ._aag ,&_cde );return _egb ;};func (_aea *ContentStreamInlineImage )toImage (_egab *_fc .PdfPageResources ,_fcff _fb .PdfObject ,_bfe *_fgg .Scope )(*_fc .Image ,error ){_dac ,_fddd :=_aea .toImageBase (_egab );
+if _fddd !=nil {return nil ,_fddd ;};_ded ,_fddd :=_afe (_aea );if _fddd !=nil {return nil ,_fddd ;};_fdb ,_bfg :=_fb .GetDict (_aea .DecodeParms );if _bfg {_ded .UpdateParams (_fdb );};_fgg .Apply (_ded ,_fcff ,_bfe );if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0065n\u0063o\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076\u0020\u0025\u0054",_ded ,_ded );
+};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065:\u0020\u0025\u002b\u0076",_aea );};_eed ,_fddd :=_ded .DecodeBytes (_aea ._fag );if _fddd !=nil {return nil ,_fddd ;
+};if _ ,_bgdd :=_ded .(*_fb .RawEncoder );_bgdd &&_bfe !=nil {if _ged :=_bfe .Charge (int64 (len (_eed )));_ged !=nil {return nil ,_ged ;};};_gafa :=&_fc .Image {Width :int64 (_dac .Width ),Height :int64 (_dac .Height ),BitsPerComponent :int64 (_dac .BitsPerComponent ),ColorComponents :_dac .ColorComponents ,Data :_eed };
+if len (_dac .Decode )> 0{_faea :=append ([]float64 (nil ),_dac .Decode ...);_fff :=false ;switch _defd :=_aea ._bdbf .(type ){case *_fc .PdfColorspaceSpecialIndexed :_faea ,_ =_cf .NormalizeIndexedDecode (_faea ,_dac .BitsPerComponent );case *_fc .PdfColorspaceDeviceRGB ,*_fc .PdfColorspaceDeviceCMYK :_fff =true ;
+case *_fc .PdfColorspaceICCBased :_fff =!_defd .IsColorManaged ()&&(_defd .N ==3||_defd .N ==4);};if _fff {_bda :=float64 ((int (1)<<uint (_dac .BitsPerComponent ))-1);for _cccc :=range _faea {_faea [_cccc ]*=_bda ;};};if _faea !=nil {_gafa .SetDecode (_faea );
+};};return _gafa ,nil ;};func (_bdbc *ContentStreamProcessor )handleCommand_k (_dce *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_beef :=_fc .NewPdfColorspaceDeviceCMYK ();if len (_dce .Params )!=_beef .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_dce .Params ),_beef );return _edfg ;};_fggb ,_eedb :=_bfad (_beef ,_dce .Params );
+if _eedb !=nil {return _eedb ;};_bdbc ._bbfa .ColorspaceNonStroking =_beef ;_bdbc ._bbfa .ColorNonStroking =_fggb ;return nil ;};func (_bbff *ContentStreamProcessor )handleCommand_RG (_ffb *ContentStreamOperation ,_ *_fc .PdfPageResources )error {_befd :=_fc .NewPdfColorspaceDeviceRGB ();
+_bddd :=_ffb .Params ;if len (_bddd )!=_befd .GetNumComponents (){_cgf .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020R\u0047");
+_cgf .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_bddd ),_befd );if !_bbff ._aafa {return _edfg ;};_geac ,_egcfb :=_dfg (_bddd );
+if _egcfb !=nil {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u0063\u006f\u006e\u0076e\u0072\u0074\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0074\u006f\u0020\u0067\u0072\u0061\u0079\u003a\u0020\u0025\u002b\u0076",_bddd );
+return _egcfb ;};_bddd =[]_fb .PdfObject {_geac };};_beea ,_bdddd :=_bfad (_befd ,_bddd );if _bdddd !=nil {return _bdddd ;};_bbff ._bbfa .ColorspaceStroking =_befd ;_bbff ._bbfa .ColorStroking =_beea ;return nil ;};
+
+// GraphicStateStack represents a stack of GraphicsState.
+type GraphicStateStack []GraphicsState ;func _gcad (_gdff []_fb .PdfObjectName )[]_fb .PdfObject {var _bfcfd []_fb .PdfObject ;for _ ,_beefg :=range _gdff {_bfcfd =append (_bfcfd ,_fb .MakeName (string (_beefg )));};return _bfcfd ;};
+
+// WrapIfNeeded wraps the entire contents within q ... Q.  If unbalanced, then adds extra Qs at the end.
+// Only does if needed. Ensures that when adding new content, one start with all states
+// in the default condition.
+func (_gg *ContentStreamOperations )WrapIfNeeded ()*ContentStreamOperations {if len (*_gg )==0{return _gg ;};if _gg .isWrapped (){return _gg ;};*_gg =append ([]*ContentStreamOperation {{Operand :"\u0071"}},*_gg ...);_ac :=0;for _ ,_fbga :=range *_gg {switch _fbga .Operand {case "\u0071":_ac ++;
+case "\u0051":_ac --;};};for _ac > 0{*_gg =append (*_gg ,&ContentStreamOperation {Operand :"\u0051"});_ac --;};return _gg ;};
+
+// NewInlineImageFromImage makes a new content stream inline image object from an image.
+func NewInlineImageFromImage (img _fc .Image ,encoder _fb .StreamEncoder )(*ContentStreamInlineImage ,error ){if encoder ==nil {encoder =_fb .NewRawEncoder ();};encoder .UpdateParams (img .GetParamsDict ());_dbc :=ContentStreamInlineImage {};switch img .ColorComponents {case 1:_dbc .ColorSpace =_fb .MakeName ("\u0047");
+case 3:_dbc .ColorSpace =_fb .MakeName ("\u0052\u0047\u0042");case 4:_dbc .ColorSpace =_fb .MakeName ("\u0043\u004d\u0059\u004b");default:_cgf .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006db\u0065\u0072\u0020o\u0066\u0020c\u006f\u006c\u006f\u0072\u0020\u0063o\u006dpo\u006e\u0065\u006e\u0074\u0073\u0020\u0066\u006f\u0072\u0020\u0069\u006e\u006c\u0069\u006e\u0065\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0064",img .ColorComponents );
+return nil ,_b .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006e\u0075\u006d\u0062\u0065\u0072 \u006ff\u0020c\u006fl\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073");};_dbc .BitsPerComponent =_fb .MakeInteger (img .BitsPerComponent );
+_dbc .Width =_fb .MakeInteger (img .Width );_dbc .Height =_fb .MakeInteger (img .Height );_aaf ,_dfc :=encoder .EncodeBytes (img .Data );if _dfc !=nil {return nil ,_dfc ;};_dbc ._fag =_aaf ;_bbbc :=encoder .GetFilterName ();if _bbbc !=_fb .StreamEncodingFilterNameRaw {_dbc .Filter =_fb .MakeName (_bbbc );
+};return &_dbc ,nil ;};
+
+// Write outputs the object as a byte array.
+func (_ade *ContentStreamInlineImage )Write ()[]byte {var _cca _gb .Buffer ;if _ade .BitsPerComponent !=nil {_cca .WriteString ("\u002f\u0042\u0050C\u0020");_cca .Write (_ade .BitsPerComponent .Write ());_cca .WriteByte ('\n');};if _ade .ColorSpace !=nil {_cca .WriteString ("\u002f\u0043\u0053\u0020");
+_cca .Write (_ade .ColorSpace .Write ());_cca .WriteByte ('\n');};if _ade .Decode !=nil {_cca .WriteString ("\u002f\u0044\u0020");_cca .Write (_ade .Decode .Write ());_cca .WriteByte ('\n');};if _ade .DecodeParms !=nil {_cca .WriteString ("\u002f\u0044\u0050\u0020");
+_cca .Write (_ade .DecodeParms .Write ());_cca .WriteByte ('\n');};if _ade .Filter !=nil {_cca .WriteString ("\u002f\u0046\u0020");_cca .Write (_ade .Filter .Write ());_cca .WriteByte ('\n');};if _ade .Height !=nil {_cca .WriteString ("\u002f\u0048\u0020");
+_cca .Write (_ade .Height .Write ());_cca .WriteByte ('\n');};if _ade .ImageMask !=nil {_cca .WriteString ("\u002f\u0049\u004d\u0020");_cca .Write (_ade .ImageMask .Write ());_cca .WriteByte ('\n');};if _ade .Intent !=nil {_cca .WriteString ("\u002f\u0049\u006e\u0074\u0065\u006e\u0074\u0020");
+_cca .Write (_ade .Intent .Write ());_cca .WriteByte ('\n');};if _ade .Interpolate !=nil {_cca .WriteString ("\u002f\u0049\u0020");_cca .Write (_ade .Interpolate .Write ());_cca .WriteByte ('\n');};if _ade .Width !=nil {_cca .WriteString ("\u002f\u0057\u0020");
+_cca .Write (_ade .Width .Write ());_cca .WriteByte ('\n');};_cca .WriteString ("\u0049\u0044\u0020");_cca .Write (_ade ._fag );_cca .WriteString ("\u000a\u0045\u0049\u000a");return _cca .Bytes ();};func _cecb (_ebad _fb .PdfObject )(_fc .PdfColorspace ,error ){_egeb ,_fgea :=_ebad .(*_fb .PdfObjectArray );
+if !_fgea {_cgf .Log .Debug ("\u0045r\u0072\u006fr\u003a\u0020\u0049\u006ev\u0061\u006c\u0069d\u0020\u0069\u006e\u0064\u0065\u0078\u0065\u0064\u0020cs\u0020\u006e\u006ft\u0020\u0069n\u0020\u0061\u0072\u0072\u0061\u0079 \u0028\u0025#\u0076\u0029",_ebad );
+return nil ,_b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if _egeb .Len ()!=4{_cgf .Log .Debug ("\u0045\u0072\u0072\u006f\u0072:\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061r\u0072\u0061\u0079\u002c\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0021\u003d\u0020\u0034\u0020\u0028\u0025\u0064\u0029",_egeb .Len ());
+return nil ,_b .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_ebfd ,_fgea :=_egeb .Get (0).(*_fb .PdfObjectName );if !_fgea {_cgf .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0066\u0069\u0072s\u0074 \u0065\u006c\u0065\u006de\u006e\u0074 \u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u0020\u0028\u0061\u0072\u0072\u0061\u0079\u003a\u0020\u0025\u0023\u0076\u0029",*_egeb );
+return nil ,_b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if *_ebfd !="\u0049"&&*_ebfd !="\u0049n\u0064\u0065\u0078\u0065\u0064"{_cgf .Log .Debug ("\u0045\u0072r\u006f\u0072\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064 \u0063\u0073\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0021\u003d\u0020\u0049\u0020\u0028\u0067\u006f\u0074\u003a\u0020\u0025\u0076\u0029",*_ebfd );
+return nil ,_b .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_ebfd ,_fgea =_egeb .Get (1).(*_fb .PdfObjectName );if !_fgea {_cgf .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0032\u006e\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u0020\u0028\u0061\u0072\u0072a\u0079\u003a\u0020\u0025\u0023v\u0029",*_egeb );
+return nil ,_b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};if *_ebfd !="\u0047"&&*_ebfd !="\u0052\u0047\u0042"&&*_ebfd !="\u0043\u004d\u0059\u004b"&&*_ebfd !="\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079"&&*_ebfd !="\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B"&&*_ebfd !="\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b"{_cgf .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u0073\u0020\u0061\u0072r\u0061\u0079\u0020\u0032\u006e\u0064\u0020\u0065\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u0021\u003d\u0020\u0047\u002f\u0052\u0047\u0042\u002f\u0043\u004d\u0059\u004b\u0020\u0028g\u006f\u0074\u003a\u0020\u0025v\u0029",*_ebfd );
+return nil ,_b .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_dfea :="";switch *_ebfd {case "\u0047","\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":_dfea ="\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079";
+case "\u0052\u0047\u0042","\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":_dfea ="\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B";case "\u0043\u004d\u0059\u004b","\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":_dfea ="\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b";
+};_badf :=_fb .MakeArray (_fb .MakeName ("\u0049n\u0064\u0065\u0078\u0065\u0064"),_fb .MakeName (_dfea ),_egeb .Get (2),_egeb .Get (3));return _fc .NewPdfColorspaceFromPdfObject (_badf );};func (_effb *ContentStreamProcessor )getColorspace (_baac string ,_adda *_fc .PdfPageResources )(_fc .PdfColorspace ,error ){switch _baac {case "\u0044\u0065\u0076\u0069\u0063\u0065\u0047\u0072\u0061\u0079":return _fc .NewPdfColorspaceDeviceGray (),nil ;
+case "\u0044e\u0076\u0069\u0063\u0065\u0052\u0047B":return _fc .NewPdfColorspaceDeviceRGB (),nil ;case "\u0044\u0065\u0076\u0069\u0063\u0065\u0043\u004d\u0059\u004b":return _fc .NewPdfColorspaceDeviceCMYK (),nil ;case "\u0050a\u0074\u0074\u0065\u0072\u006e":return _fc .NewPdfColorspaceSpecialPattern (),nil ;
+};if _adda !=nil {_fabf ,_cdcf :=_adda .GetColorspaceByName (_fb .PdfObjectName (_baac ));if _cdcf {return _fabf ,nil ;};};switch _baac {case "\u0043a\u006c\u0047\u0072\u0061\u0079":return _fc .NewPdfColorspaceCalGray (),nil ;case "\u0043\u0061\u006c\u0052\u0047\u0042":return _fc .NewPdfColorspaceCalRGB (),nil ;
+case "\u004c\u0061\u0062":return _fc .NewPdfColorspaceLab (),nil ;};_cgf .Log .Debug ("\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0063\u006f\u006c\u006f\u0072\u0073\u0070a\u0063e\u0020\u0072\u0065\u0071\u0075\u0065\u0073\u0074\u0065\u0064\u003a\u0020\u0025\u0073",_baac );
+return nil ,_fg .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0063\u006f\u006c\u006f\u0072\u0073\u0070\u0061\u0063\u0065:\u0020\u0025\u0073",_baac );};const (HandlerConditionEnumOperand HandlerConditionEnum =iota ;HandlerConditionEnumAllOperands ;
+);
 
 // Add_RG appends 'RG' operand to the content stream:
 // Set the stroking colorspace to DeviceRGB and sets the r,g,b colors (0-1 each).
 //
 // See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
-func (_eca *ContentCreator )Add_RG (r ,g ,b float64 )*ContentCreator {_bgc :=ContentStreamOperation {};_bgc .Operand ="\u0052\u0047";_bgc .Params =_bbgf ([]float64 {r ,g ,b });_eca ._gee =append (_eca ._gee ,&_bgc );return _eca ;};func _gag (_cccf []_f .PdfObject )(_f .PdfObject ,error ){_fc .Log .Debug ("\u0041\u0075t\u006f\u0020\u0063o\u006e\u0076\u0065\u0072\u0074 \u0063\u006f\u006c\u006f\u0072 t\u006f\u0020\u0067\u0072\u0061\u0079\u0073\u0063\u0061\u006c\u0065\u002c\u0020\u0079\u006f\u0075\u0020\u0063a\u006e \u0074\u0075\u0072\u006e\u0020\u006fff \u0074\u0068\u0069\u0073\u0020\u0062\u0079\u0020\u0073\u0065\u0074\u0074in\u0067 \u0052\u0065\u006c\u0061x\u0065d\u004do\u0064\u0065 \u0074\u006f f\u0061\u006c\u0073\u0065");
-if len (_cccf )!=3{return nil ,_ddde ;};_gac ,_ffcf :=_f .GetNumbersAsFloat (_cccf );if _ffcf !=nil {return nil ,_ffcf ;};_agdc :=int (_eb .Round (_gac [0]*255));_dbgb :=int (_eb .Round (_gac [1]*255));_aade :=int (_eb .Round (_gac [2]*255));_baga :=_f .RGBToGrayscale (_agdc ,_dbgb ,_aade );
-return _f .MakeFloat (float64 (_baga )/255.0),nil ;};func (_cebe *ContentStreamProcessor )handleCommand_K (_ceef *ContentStreamOperation ,_ *_gb .PdfPageResources )error {_dba :=_gb .NewPdfColorspaceDeviceCMYK ();if len (_ceef .Params )!=_dba .GetNumComponents (){_fc .Log .Debug ("I\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072 \u006f\u0066\u0020\u0070\u0061\u0072\u0061m\u0065\u0074\u0065\u0072\u0073\u0020\u0066\u006f\u0072\u0020S\u0043");
-_fc .Log .Debug ("\u004e\u0075mb\u0065\u0072\u0020%\u0064\u0020\u006e\u006ft m\u0061tc\u0068\u0069\u006e\u0067\u0020\u0063\u006flo\u0072\u0073\u0070\u0061\u0063\u0065\u0020%\u0054",len (_ceef .Params ),_dba );return _ddde ;};_ceeea ,_dcag :=_dba .ColorFromPdfObjects (_ceef .Params );
-if _dcag !=nil {return _dcag ;};_cebe ._abba .ColorspaceStroking =_dba ;_cebe ._abba .ColorStroking =_ceeea ;return nil ;};
+func (_bfbc *ContentCreator )Add_RG (r ,g ,b float64 )*ContentCreator {_aab :=ContentStreamOperation {};_aab .Operand ="\u0052\u0047";_aab .Params =_fcbg ([]float64 {r ,g ,b });_bfbc ._aag =append (_bfbc ._aag ,&_aab );return _bfbc ;};
+
+// ContentStreamProcessor defines a data structure and methods for processing a content stream, keeping track of the
+// current graphics state, and allowing external handlers to define their own functions as a part of the processing,
+// for example rendering or extracting certain information.
+type ContentStreamProcessor struct{_ebgf GraphicStateStack ;_cafg []*ContentStreamOperation ;_bbfa GraphicsState ;_dgdc *GraphicsState ;_cfcg []handlerEntry ;_gdbc int ;_aafa bool ;};
+
+// Add_q adds 'q' operand to the content stream: Pushes the current graphics state on the stack.
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_aca *ContentCreator )Add_q ()*ContentCreator {_gbd :=ContentStreamOperation {};_gbd .Operand ="\u0071";_aca ._aag =append (_aca ._aag ,&_gbd );return _aca ;};
+
+// Add_b_starred appends 'b*' operand to the content stream:
+// Close, fill and then stroke the path (even-odd winding number rule).
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_dgf *ContentCreator )Add_b_starred ()*ContentCreator {_cb :=ContentStreamOperation {};_cb .Operand ="\u0062\u002a";_dgf ._aag =append (_dgf ._aag ,&_cb );return _dgf ;};func (_bbbca *ContentStreamProcessor )handleCommand_cs (_gdfe *ContentStreamOperation ,_fcdc *_fc .PdfPageResources )error {if len (_gdfe .Params )< 1{_cgf .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0043\u0053\u0020\u0063\u006f\u006d\u006d\u0061\u006e\u0064\u002c\u0020s\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u006f\u0076\u0065\u0072");
+return _b .New ("\u0074o\u006f \u0066\u0065\u0077\u0020\u0070a\u0072\u0061m\u0065\u0074\u0065\u0072\u0073");};if len (_gdfe .Params )> 1{_cgf .Log .Debug ("\u0043\u0053\u0020\u0063\u006f\u006d\u006d\u0061n\u0064\u0020\u0077it\u0068\u0020\u0074\u006f\u006f\u0020m\u0061\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073\u0020-\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075i\u006e\u0067");
+return _b .New ("\u0074\u006f\u006f\u0020ma\u006e\u0079\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");};_acbe ,_gcgg :=_gdfe .Params [0].(*_fb .PdfObjectName );if !_gcgg {_cgf .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020C\u0053\u0020\u0063o\u006d\u006d\u0061n\u0064\u0020w\u0069\u0074\u0068\u0020\u0069\u006ev\u0061li\u0064\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u002c\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u006f\u0076\u0065\u0072");
+return _b .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_egcf ,_fga :=_bbbca .getColorspace (string (*_acbe ),_fcdc );if _fga !=nil {return _fga ;};_bbbca ._bbfa .ColorspaceNonStroking =_egcf ;_ggeb ,_fga :=_bbbca .getInitialColor (_egcf );
+if _fga !=nil {return _fga ;};_bbbca ._bbfa .ColorNonStroking =_ggeb ;return nil ;};
+
+// Add_c adds 'c' operand to the content stream: Append a Bezier curve to the current path from
+// the current point to (x3,y3) with (x1,x1) and (x2,y2) as control points.
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_fdf *ContentCreator )Add_c (x1 ,y1 ,x2 ,y2 ,x3 ,y3 float64 )*ContentCreator {_gfe :=ContentStreamOperation {};_gfe .Operand ="\u0063";_gfe .Params =_fcbg ([]float64 {x1 ,y1 ,x2 ,y2 ,x3 ,y3 });_fdf ._aag =append (_fdf ._aag ,&_gfe );return _fdf ;
+};
+
+// Process processes the entire list of operations. Maintains the graphics state that is passed to any
+// handlers that are triggered during processing (either on specific operators or all).
+func (_bcf *ContentStreamProcessor )Process (resources *_fc .PdfPageResources )error {_bcf ._bbfa .ColorspaceStroking =_fc .NewPdfColorspaceDeviceGray ();_bcf ._bbfa .ColorspaceNonStroking =_fc .NewPdfColorspaceDeviceGray ();_bcf ._bbfa .ColorStroking =_fc .NewPdfColorDeviceGray (0);
+_bcf ._bbfa .ColorNonStroking =_fc .NewPdfColorDeviceGray (0);_bcf ._bbfa .CTM =_a .IdentityMatrix ();if init :=_bcf ._dgdc ;init !=nil {if init .ColorspaceStroking !=nil {_bcf ._bbfa .ColorspaceStroking =init .ColorspaceStroking ;if init .ColorStroking !=nil {_bcf ._bbfa .ColorStroking =init .ColorStroking ;
+}else {_daef ,_beed :=_bcf .getInitialColor (init .ColorspaceStroking );if _beed !=nil {return _beed ;};_bcf ._bbfa .ColorStroking =_daef ;};};if init .ColorspaceNonStroking !=nil {_bcf ._bbfa .ColorspaceNonStroking =init .ColorspaceNonStroking ;if init .ColorNonStroking !=nil {_bcf ._bbfa .ColorNonStroking =init .ColorNonStroking ;
+}else {_cfe ,_aege :=_bcf .getInitialColor (init .ColorspaceNonStroking );if _aege !=nil {return _aege ;};_bcf ._bbfa .ColorNonStroking =_cfe ;};};if init .CTM !=(_a .Matrix {}){_bcf ._bbfa .CTM =init .CTM ;};};for _ ,_cacd :=range _bcf ._cafg {var _eea error ;
+switch _cacd .Operand {case "\u0071":_bcf ._ebgf .Push (_bcf ._bbfa );case "\u0051":if len (_bcf ._ebgf )==0{_cgf .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0060\u0051\u0060\u0020\u006f\u0070e\u0072\u0061\u0074\u006f\u0072\u002e\u0020\u0047\u0072\u0061\u0070\u0068\u0069\u0063\u0073\u0020\u0073\u0074\u0061\u0074\u0065 \u0073\u0074\u0061\u0063\u006b\u0020\u0069\u0073\u0020\u0065\u006d\u0070\u0074\u0079.\u0020\u0053\u006bi\u0070\u0070\u0069\u006e\u0067\u002e");
+continue ;};_bcf ._bbfa =_bcf ._ebgf .Pop ();case "\u0043\u0053":_eea =_bcf .handleCommand_CS (_cacd ,resources );case "\u0063\u0073":_eea =_bcf .handleCommand_cs (_cacd ,resources );case "\u0053\u0043":_eea =_bcf .handleCommand_SC (_cacd ,resources );
+case "\u0053\u0043\u004e":_eea =_bcf .handleCommand_SCN (_cacd ,resources );case "\u0073\u0063":_eea =_bcf .handleCommand_sc (_cacd ,resources );case "\u0073\u0063\u006e":_eea =_bcf .handleCommand_scn (_cacd ,resources );case "\u0047":_eea =_bcf .handleCommand_G (_cacd ,resources );
+case "\u0067":_eea =_bcf .handleCommand_g (_cacd ,resources );case "\u0052\u0047":_eea =_bcf .handleCommand_RG (_cacd ,resources );case "\u0072\u0067":_eea =_bcf .handleCommand_rg (_cacd ,resources );case "\u004b":_eea =_bcf .handleCommand_K (_cacd ,resources );
+case "\u006b":_eea =_bcf .handleCommand_k (_cacd ,resources );case "\u0063\u006d":_eea =_bcf .handleCommand_cm (_cacd ,resources );};if _eea !=nil {_cgf .Log .Debug ("\u0050\u0072\u006f\u0063\u0065\u0073s\u006f\u0072\u0020\u0068\u0061\u006e\u0064\u006c\u0069\u006e\u0067\u0020\u0065r\u0072\u006f\u0072\u0020\u0028\u0025\u0073)\u003a\u0020\u0025\u0076",_cacd .Operand ,_eea );
+_cgf .Log .Debug ("\u004f\u0070\u0065r\u0061\u006e\u0064\u003a\u0020\u0025\u0023\u0076",_cacd .Operand );return _eea ;};for _ ,_dafg :=range _bcf ._cfcg {var _eccd error ;if _dafg .Condition .All (){_eccd =_dafg .Handler (_cacd ,_bcf ._bbfa ,resources );
+}else if _dafg .Condition .Operand ()&&_cacd .Operand ==_dafg .Operand {_eccd =_dafg .Handler (_cacd ,_bcf ._bbfa ,resources );};if _eccd !=nil {_cgf .Log .Debug ("P\u0072\u006f\u0063\u0065\u0073\u0073o\u0072\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072 \u0065\u0072\u0072o\u0072:\u0020\u0025\u0076",_eccd );
+return _eccd ;};};};return nil ;};
+
+// Add_j adds 'j' operand to the content stream: Set the line join style (graphics state).
+//
+// See section 8.4.4 "Graphic State Operators" and Table 57 (pp. 135-136 PDF32000_2008).
+func (_cec *ContentCreator )Add_j (lineJoinStyle string )*ContentCreator {_fgb :=ContentStreamOperation {};_fgb .Operand ="\u006a";_fgb .Params =_gcad ([]_fb .PdfObjectName {_fb .PdfObjectName (lineJoinStyle )});_cec ._aag =append (_cec ._aag ,&_fgb );
+return _cec ;};
+
+// Add_Ts appends 'Ts' operand to the content stream:
+// Set text rise.
+//
+// See section 9.3 "Text State Parameters and Operators" and
+// Table 105 (pp. 251-252 PDF32000_2008).
+func (_gcf *ContentCreator )Add_Ts (rise float64 )*ContentCreator {_fcg :=ContentStreamOperation {};_fcg .Operand ="\u0054\u0073";_fcg .Params =_fcbg ([]float64 {rise });_gcf ._aag =append (_gcf ._aag ,&_fcg );return _gcf ;};
+
+// Add_n appends 'n' operand to the content stream:
+// End the path without filling or stroking.
+//
+// See section 8.5.3 "Path Painting Operators" and Table 60 (p. 143 PDF32000_2008).
+func (_fcc *ContentCreator )Add_n ()*ContentCreator {_aagb :=ContentStreamOperation {};_aagb .Operand ="\u006e";_fcc ._aag =append (_fcc ._aag ,&_aagb );return _fcc ;};
+
+// Add_scn appends 'scn' operand to the content stream:
+// Same as SC but for nonstroking operations.
+//
+// See section 8.6.8 "Colour Operators" and Table 74 (p. 179-180 PDF32000_2008).
+func (_ad *ContentCreator )Add_scn (c ...float64 )*ContentCreator {_ag :=ContentStreamOperation {};_ag .Operand ="\u0073\u0063\u006e";_ag .Params =_fcbg (c );_ad ._aag =append (_ad ._aag ,&_ag );return _ad ;};func _bcea (_bdge []_fb .PdfObjectString )[]_fb .PdfObject {var _geaca []_fb .PdfObject ;
+for _ ,_fbe :=range _bdge {_geaca =append (_geaca ,_fb .MakeString (_fbe .Str ()));};return _geaca ;};func (_eefa *ContentStreamParser )parseObject ()(_bbc _fb .PdfObject ,_cbag bool ,_eegc error ){_eefa .skipSpaces ();for {_fagd ,_ageb :=_eefa ._aad .Peek (2);
+if _ageb !=nil {return nil ,false ,_ageb ;};if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_fagd ));};if _fagd [0]=='%'{_eefa .skipComments ();
+continue ;}else if _fagd [0]=='/'{_agdf ,_add :=_eefa .parseName ();if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d\u003e\u004ea\u006d\u0065\u003a\u0020\u0027\u0025\u0073\u0027",_agdf );};return &_agdf ,false ,_add ;}else if _fagd [0]=='('{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d>\u0053\u0074\u0072\u0069\u006e\u0067!");
+};_dcgb ,_gaba :=_eefa .parseString ();return _dcgb ,false ,_gaba ;}else if _fagd [0]=='<'&&_fagd [1]!='<'{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d\u003e\u0048\u0065\u0078\u0020\u0053\u0074\u0072\u0069\u006e\u0067\u0021");
+};_ddab ,_effa :=_eefa .parseHexString ();return _ddab ,false ,_effa ;}else if _fagd [0]=='['{if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d\u003e\u0041\u0072\u0072\u0061\u0079\u0021");};_bcg ,_cbc :=_eefa .parseArray ();return _bcg ,false ,_cbc ;
+}else if _fb .IsFloatDigit (_fagd [0])||(_fagd [0]=='-'&&_fb .IsFloatDigit (_fagd [1]))||(_fagd [0]=='+'&&_fb .IsFloatDigit (_fagd [1])){if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d>\u004e\u0075\u006d\u0062\u0065\u0072!");};
+_cafd ,_gbfd :=_eefa .parseNumber ();return _cafd ,false ,_gbfd ;}else if _fagd [0]=='<'&&_fagd [1]=='<'{_adf ,_geba :=_eefa .parseDict ();return _adf ,false ,_geba ;}else {if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u002d>\u004fp\u0065\u0072\u0061\u006e\u0064 \u006f\u0072 \u0062\u006f\u006f\u006c\u003f");
+};_fagd ,_ =_eefa ._aad .Peek (5);_edfa :=string (_fagd );if _cgf .Log .IsLogLevel (_cgf .LogLevelTrace ){_cgf .Log .Trace ("\u0063\u006f\u006e\u0074\u0020\u0050\u0065\u0065\u006b\u0020\u0073\u0074r\u003a\u0020\u0025\u0073",_edfa );};if (len (_edfa )> 3)&&(_edfa [:4]=="\u006e\u0075\u006c\u006c"){_faff ,_efea :=_eefa .parseNull ();
+return &_faff ,false ,_efea ;}else if (len (_edfa )> 4)&&(_edfa [:5]=="\u0066\u0061\u006cs\u0065"){_ebd ,_agb :=_eefa .parseBool ();return &_ebd ,false ,_agb ;}else if (len (_edfa )> 3)&&(_edfa [:4]=="\u0074\u0072\u0075\u0065"){_dde ,_befce :=_eefa .parseBool ();
+return &_dde ,false ,_befce ;};_gacc ,_bedd :=_eefa .parseOperand ();if _bedd !=nil {return _gacc ,false ,_bedd ;};if len (_gacc .String ())< 1{return _gacc ,false ,ErrInvalidOperand ;};return _gacc ,true ,nil ;};};};
 
 // Add_Tj appends 'Tj' operand to the content stream:
 // Show a text string.
 //
 // See section 9.4.3 "Text Showing Operators" and
 // Table 209 (pp. 258-259 PDF32000_2008).
-func (_aed *ContentCreator )Add_Tj (textstr _f .PdfObjectString )*ContentCreator {_dgf :=ContentStreamOperation {};_dgf .Operand ="\u0054\u006a";_dgf .Params =_ccd ([]_f .PdfObjectString {textstr });_aed ._gee =append (_aed ._gee ,&_dgf );return _aed ;
-};func (_edb *ContentStreamParser )parseName ()(_f .PdfObjectName ,error ){_agfc :="";_cdaa :=false ;for {_bfe ,_eaef :=_edb ._fcbf .Peek (1);if _eaef ==_b .EOF {break ;};if _eaef !=nil {return _f .PdfObjectName (_agfc ),_eaef ;};if !_cdaa {if _bfe [0]=='/'{_cdaa =true ;
-_edb ._fcbf .ReadByte ();}else {_fc .Log .Error ("N\u0061\u006d\u0065\u0020\u0073\u0074a\u0072\u0074\u0069\u006e\u0067\u0020\u0077\u0069\u0074h\u0020\u0025\u0073 \u0028%\u0020\u0078\u0029",_bfe ,_bfe );return _f .PdfObjectName (_agfc ),_gc .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006ea\u006d\u0065:\u0020\u0028\u0025\u0063\u0029",_bfe [0]);
-};}else {if _f .IsWhiteSpace (_bfe [0]){break ;}else if (_bfe [0]=='/')||(_bfe [0]=='[')||(_bfe [0]=='(')||(_bfe [0]==']')||(_bfe [0]=='<')||(_bfe [0]=='>'){break ;}else if _bfe [0]=='#'{_ecd ,_cbf :=_edb ._fcbf .Peek (3);if _cbf !=nil {return _f .PdfObjectName (_agfc ),_cbf ;
-};_edb ._fcbf .Discard (3);_ccgc ,_cbf :=_e .DecodeString (string (_ecd [1:3]));if _cbf !=nil {return _f .PdfObjectName (_agfc ),_cbf ;};_agfc +=string (_ccgc );}else {_fece ,_ :=_edb ._fcbf .ReadByte ();_agfc +=string (_fece );};};};return _f .PdfObjectName (_agfc ),nil ;
-};type handlerEntry struct{Condition HandlerConditionEnum ;Operand string ;Handler HandlerFunc ;};
+func (_gea *ContentCreator )Add_Tj (textstr _fb .PdfObjectString )*ContentCreator {_bdf :=ContentStreamOperation {};_bdf .Operand ="\u0054\u006a";_bdf .Params =_bcea ([]_fb .PdfObjectString {textstr });_gea ._aag =append (_gea ._aag ,&_bdf );return _gea ;
+};
 
-// Add_Tm appends 'Tm' operand to the content stream:
-// Set the text line matrix.
+// Add_m adds 'm' operand to the content stream: Move the current point to (x,y).
 //
-// See section 9.4.2 "Text Positioning Operators" and
-// Table 108 (pp. 257-258 PDF32000_2008).
-func (_ddd *ContentCreator )Add_Tm (a ,b ,c ,d ,e ,f float64 )*ContentCreator {_bbe :=ContentStreamOperation {};_bbe .Operand ="\u0054\u006d";_bbe .Params =_bbgf ([]float64 {a ,b ,c ,d ,e ,f });_ddd ._gee =append (_ddd ._gee ,&_bbe );return _ddd ;};
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_gc *ContentCreator )Add_m (x ,y float64 )*ContentCreator {_ccb :=ContentStreamOperation {};_ccb .Operand ="\u006d";_ccb .Params =_fcbg ([]float64 {x ,y });_gc ._aag =append (_gc ._aag ,&_ccb );return _gc ;};
+
+// Add_y appends 'y' operand to the content stream: Append a Bezier curve to the current path from the
+// current point to (x3,y3) with (x1, y1) and (x3,y3) as control points.
+//
+// See section 8.5.2 "Path Construction Operators" and Table 59 (pp. 140-141 PDF32000_2008).
+func (_ccg *ContentCreator )Add_y (x1 ,y1 ,x3 ,y3 float64 )*ContentCreator {_dee :=ContentStreamOperation {};_dee .Operand ="\u0079";_dee .Params =_fcbg ([]float64 {x1 ,y1 ,x3 ,y3 });_ccg ._aag =append (_ccg ._aag ,&_dee );return _ccg ;};

@@ -10,47 +10,59 @@
 // terms that can be accessed at https://unidoc.io/eula/
 
 // Package fjson provides support for loading PDF form field data from JSON data/files.
-package fjson ;import (_b "encoding/json";_d "github.com/unidoc/unipdf/v5/common";_fb "github.com/unidoc/unipdf/v5/core";_f "github.com/unidoc/unipdf/v5/model";_e "io";_a "os";_cb "unicode/utf8";);
-
-// FieldImageValues implements model.FieldImageProvider interface.
-func (_dgf *FieldData )FieldImageValues ()(map[string ]*_f .Image ,error ){_ab :=make (map[string ]*_f .Image );for _ ,_ccg :=range _dgf ._da {if _ccg .ImageValue !=nil {_ab [_ccg .Name ]=_ccg .ImageValue ;};};return _ab ,nil ;};
-
-// LoadFromPDF loads form field data from a PDF. The source must implement
-// io.ReaderAt (*os.File, *bytes.Reader, and *io.SectionReader all qualify).
-func LoadFromPDF (r _e .ReaderAt )(*FieldData ,error ){_fa ,_de :=_f .NewPdfReader (r );if _de !=nil {return nil ,_de ;};if _fa .AcroForm ==nil {return nil ,nil ;};var _bac []fieldValue ;_ee :=_fa .AcroForm .AllFields ();for _ ,_ed :=range _ee {var _dg []string ;
-_cd :=make (map[string ]struct{});_ce ,_be :=_ed .FullName ();if _be !=nil {return nil ,_be ;};if _fad ,_ac :=_ed .V .(*_fb .PdfObjectString );_ac {_bac =append (_bac ,fieldValue {Name :_ce ,Value :_fad .Decoded ()});continue ;};var _daa string ;for _ ,_db :=range _ed .Annotations {_caf ,_fg :=_fb .GetName (_db .AS );
-if _fg {_daa =_caf .String ();};_ff ,_bg :=_fb .GetDict (_db .AP );if !_bg {continue ;};_fae ,_ :=_fb .GetDict (_ff .Get ("\u004e"));for _ ,_ad :=range _fae .Keys (){_fd :=_ad .String ();if _ ,_baa :=_cd [_fd ];!_baa {_dg =append (_dg ,_fd );_cd [_fd ]=struct{}{};
-};};_bd ,_ :=_fb .GetDict (_ff .Get ("\u0044"));for _ ,_fab :=range _bd .Keys (){_ef :=_fab .String ();if _ ,_ffg :=_cd [_ef ];!_ffg {_dg =append (_dg ,_ef );_cd [_ef ]=struct{}{};};};};_fabb :=fieldValue {Name :_ce ,Value :_daa ,Options :_dg };_bac =append (_bac ,_fabb );
-};_g :=FieldData {_da :_bac };return &_g ,nil ;};
-
-// LoadFromJSONFile loads form field data from a JSON file.
-func LoadFromJSONFile (filePath string )(*FieldData ,error ){_ag ,_fbd :=_a .Open (filePath );if _fbd !=nil {return nil ,_fbd ;};defer _ag .Close ();return LoadFromJSON (_ag );};
-
-// FieldData represents form field data loaded from JSON file.
-type FieldData struct{_da []fieldValue };
-
-// JSON returns the field data as a string in JSON format.
-func (_ec FieldData )JSON ()(string ,error ){_fcb ,_bb :=_b .MarshalIndent (_ec ._da ,"","\u0020\u0020\u0020\u0020");return string (_fcb ),_bb ;};
-
-// LoadFromPDFFile loads form field data from a PDF file.
-func LoadFromPDFFile (filePath string )(*FieldData ,error ){_ea ,_ge :=_a .Open (filePath );if _ge !=nil {return nil ,_ge ;};defer _ea .Close ();return LoadFromPDF (_ea );};
-
-// SetImageFromFile assign image file to a specific field identified by fieldName.
-func (_agc *FieldData )SetImageFromFile (fieldName string ,imagePath string ,opt []string )error {_gc ,_cbg :=_a .Open (imagePath );if _cbg !=nil {return _cbg ;};defer _gc .Close ();_gb ,_cbg :=_f .ImageHandling .Read (_gc );if _cbg !=nil {_d .Log .Error ("\u0045\u0072\u0072or\u0020\u006c\u006f\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_cbg );
-return _cbg ;};return _agc .SetImage (fieldName ,_gb ,opt );};
+package fjson ;import (_d "encoding/json";_e "github.com/unidoc/unipdf/v5/common";_a "github.com/unidoc/unipdf/v5/core";_g "github.com/unidoc/unipdf/v5/model";_de "io";_cb "os";_b "unicode/utf8";);
 
 // LoadFromJSON loads JSON form data from `r`.
-func LoadFromJSON (r _e .Reader )(*FieldData ,error ){var _cg FieldData ;_ba :=_b .NewDecoder (r ).Decode (&_cg ._da );if _ba !=nil {return nil ,_ba ;};return &_cg ,nil ;};
+func LoadFromJSON (r _de .Reader )(*FieldData ,error ){var _gb FieldData ;_eb :=_d .NewDecoder (r ).Decode (&_gb ._dg );if _eb !=nil {return nil ,_eb ;};return &_gb ,nil ;};
 
 // SetImage assign model.Image to a specific field identified by fieldName.
-func (_bbf *FieldData )SetImage (fieldName string ,img *_f .Image ,opt []string )error {_bbg :=fieldValue {Name :fieldName ,ImageValue :img ,Options :opt };_bbf ._da =append (_bbf ._da ,_bbg );return nil ;};type fieldValue struct{Name string `json:"name"`;
-Value string `json:"value"`;ImageValue *_f .Image `json:"-"`;
+func (_fgc *FieldData )SetImage (fieldName string ,img *_g .Image ,opt []string )error {_cca :=fieldValue {Name :fieldName ,ImageValue :img ,Options :opt };_fgc ._dg =append (_fgc ._dg ,_cca );return nil ;};type fieldValue struct{Name string `json:"name"`;
+Value string `json:"value"`;ImageValue *_g .Image `json:"-"`;
 
 // Options lists allowed values if present.
 Options []string `json:"options,omitempty"`;};
 
+// FieldData represents form field data loaded from JSON file.
+type FieldData struct{_dg []fieldValue };
+
+// LoadFromPDFFile loads form field data from a PDF file.
+func LoadFromPDFFile (filePath string )(*FieldData ,error ){_afa ,_ed :=_cb .Open (filePath );if _ed !=nil {return nil ,_ed ;};defer _afa .Close ();return LoadFromPDF (_afa );};
+
+// FieldImageValues implements model.FieldImageProvider interface.
+func (_ce *FieldData )FieldImageValues ()(map[string ]*_g .Image ,error ){_bdb :=make (map[string ]*_g .Image );for _ ,_aae :=range _ce ._dg {if _aae .ImageValue !=nil {_bdb [_aae .Name ]=_aae .ImageValue ;};};return _bdb ,nil ;};
+
+// JSON returns the field data as a string in JSON format.
+func (_bfd FieldData )JSON ()(string ,error ){_aa ,_faf :=_d .MarshalIndent (_bfd ._dg ,"","\u0020\u0020\u0020\u0020");return string (_aa ),_faf ;};
+
+// SetImageFromFile assign image file to a specific field identified by fieldName.
+func (_fc *FieldData )SetImageFromFile (fieldName string ,imagePath string ,opt []string )error {_afe ,_bdc :=_cb .Open (imagePath );if _bdc !=nil {return _bdc ;};defer _afe .Close ();_baf ,_bdc :=_g .ImageHandling .Read (_afe );if _bdc !=nil {_e .Log .Error ("\u0045\u0072\u0072or\u0020\u006c\u006f\u0061\u0064\u0069\u006e\u0067\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_bdc );
+return _bdc ;};return _fc .SetImage (fieldName ,_baf ,opt );};
+
+// LoadFromPDF loads form field data from a PDF. The source must implement
+// io.ReaderAt (*os.File, *bytes.Reader, and *io.SectionReader all qualify).
+//
+// It returns one entry per terminal field name, in the order of
+// model.PdfAcroForm.AllFieldValues: non-terminal fields and fields whose
+// fully qualified name cannot be resolved are left out, and a field without
+// /V takes its parent's. Text string values are decoded. Button states come
+// from /V, or from the widget appearance states (/AS) when the field has no
+// /V or its /V is Off while a widget is on; their options are the appearance
+// state names of the field's widgets.
+// When separate fields share a name, the entry describes the one
+// AllFieldValues returns. A multi-select choice value (an array) is left
+// empty.
+func LoadFromPDF (r _de .ReaderAt )(*FieldData ,error ){_ba ,_da :=_g .NewPdfReader (r );if _da !=nil {return nil ,_da ;};if _ba .AcroForm ==nil {return nil ,nil ;};var _ab []fieldValue ;for _ ,_bd :=range _ba .AcroForm .AllFieldValues (){if _cbc ,_eg :=_bd .Value .(*_a .PdfObjectString );
+_eg {_ab =append (_ab ,fieldValue {Name :_bd .Name ,Value :_cbc .Decoded ()});continue ;};_f ,_fa :=_ea (_bd .Field );switch _dgc :=_bd .Value .(type ){case nil ,*_a .PdfObjectNull :case *_a .PdfObjectName :if _dgc .String ()!="\u004f\u0066\u0066"||_f ==""{_f =_dgc .String ();
+};default:_f ="";};_ab =append (_ab ,fieldValue {Name :_bd .Name ,Value :_f ,Options :_fa });};_abg :=FieldData {_dg :_ab };return &_abg ,nil ;};
+
+// LoadFromJSONFile loads form field data from a JSON file.
+func LoadFromJSONFile (filePath string )(*FieldData ,error ){_db ,_cg :=_cb .Open (filePath );if _cg !=nil {return nil ,_cg ;};defer _db .Close ();return LoadFromJSON (_db );};
+
 // FieldValues implements model.FieldValueProvider interface. Values are
 // UTF-16BE text strings, except that a value that is not valid UTF-8, such as
 // a PDFDocEncoded check box state, is passed as a name holding its bytes.
-func (_eea *FieldData )FieldValues ()(map[string ]_fb .PdfObject ,error ){_bba :=make (map[string ]_fb .PdfObject );for _ ,_ace :=range _eea ._da {if len (_ace .Value )==0{continue ;};if _cb .ValidString (_ace .Value ){_bba [_ace .Name ]=_fb .MakeEncodedString (_ace .Value ,true );
-}else {_bba [_ace .Name ]=_fb .MakeName (_ace .Value );};};return _bba ,nil ;};
+func (_cbe *FieldData )FieldValues ()(map[string ]_a .PdfObject ,error ){_cbcc :=make (map[string ]_a .PdfObject );for _ ,_beb :=range _cbe ._dg {if len (_beb .Value )==0{continue ;};if _b .ValidString (_beb .Value ){_cbcc [_beb .Name ]=_a .MakeEncodedString (_beb .Value ,true );
+}else {_cbcc [_beb .Name ]=_a .MakeName (_beb .Value );};};return _cbcc ,nil ;};func _ea (_dae *_g .PdfField )(string ,[]string ){_gbe :=[]*_g .PdfField {_dae };if _dae .Parent !=nil {_gbe =nil ;for _ ,_bf :=range _dae .Parent .Kids {if _bf .T ==nil &&_dae .T ==nil ||_bf .T !=nil &&_dae .T !=nil &&_bf .T .Decoded ()==_dae .T .Decoded (){_gbe =append (_gbe ,_bf );
+};};};var _ebe []*_g .PdfAnnotationWidget ;for _ ,_cc :=range _gbe {_ebe =append (_ebe ,_cc .Annotations ...);};var _fg string ;var _eaa []string ;_ec :=make (map[string ]struct{});for _ ,_dc :=range _ebe {if _abe ,_ca :=_a .GetName (_dc .AS );_ca &&(_fg ==""||_fg =="\u004f\u0066\u0066"){_fg =_abe .String ();
+};_cde ,_bg :=_a .GetDict (_dc .AP );if !_bg {continue ;};for _ ,_gd :=range []_a .PdfObjectName {"\u004e","\u0044"}{_fac ,_ :=_a .GetDict (_cde .Get (_gd ));for _ ,_ebg :=range _fac .Keys (){_bda :=_ebg .String ();if _ ,_dd :=_ec [_bda ];!_dd {_eaa =append (_eaa ,_bda );
+_ec [_bda ]=struct{}{};};};};};return _fg ,_eaa ;};

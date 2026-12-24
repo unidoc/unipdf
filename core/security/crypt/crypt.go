@@ -9,101 +9,78 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package crypt ;import (_c "crypto/aes";_f "crypto/cipher";_e "crypto/md5";_ab "crypto/rand";_be "crypto/rc4";_b "fmt";_g "github.com/unidoc/unipdf/v5/common";_cg "github.com/unidoc/unipdf/v5/core/security";_d "io";);func init (){_cgcc ("\u0041\u0045\u0053V\u0032",_gg )};
-func (filterIdentity )PDFVersion ()[2]int {return [2]int {}};type filterAESV3 struct{filterAES };
+package crypt ;import (_bg "crypto/aes";_d "crypto/cipher";_f "crypto/md5";_bf "crypto/rand";_g "crypto/rc4";_c "fmt";_cc "github.com/unidoc/unipdf/v5/common";_ac "github.com/unidoc/unipdf/v5/core/security";_gd "github.com/unidoc/unipdf/v5/internal/lazystream";
+_b "io";);func init (){_abe ("\u0041\u0045\u0053V\u0032",_af )};
 
-// Name implements Filter interface.
-func (filterV2 )Name ()string {return "\u0056\u0032"};
-
-// MakeKey implements Filter interface.
-func (filterAESV2 )MakeKey (objNum ,genNum uint32 ,ekey []byte )([]byte ,error ){return _gfe (objNum ,genNum ,ekey ,true );};func (filterAES )DecryptBytes (buf []byte ,okey []byte )([]byte ,error ){_adgf ,_beb :=_c .NewCipher (okey );if _beb !=nil {return nil ,_beb ;
-};if len (buf )< 16{_g .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0041\u0045\u0053\u0020\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0062\u0075\u0066\u0020\u0025\u0073",buf );return buf ,_b .Errorf ("\u0041\u0045\u0053\u003a B\u0075\u0066\u0020\u006c\u0065\u006e\u0020\u003c\u0020\u0031\u0036\u0020\u0028\u0025d\u0029",len (buf ));
-};_gf :=buf [:16];buf =buf [16:];if len (buf )%16!=0{_g .Log .Debug ("\u0020\u0069\u0076\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (_gf ),_gf );_g .Log .Debug ("\u0062\u0075\u0066\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );
-return buf ,_b .Errorf ("\u0041\u0045\u0053\u0020\u0062\u0075\u0066\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006e\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069p\u006c\u0065\u0020\u006f\u0066 \u0031\u0036 \u0028\u0025\u0064\u0029",len (buf ));
-};_fg :=_f .NewCBCDecrypter (_adgf ,_gf );if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("A\u0045\u0053\u0020\u0044ec\u0072y\u0070\u0074\u0020\u0028\u0025d\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );};if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0063\u0068\u006f\u0070\u0020\u0041\u0045\u0053\u0020\u0044\u0065c\u0072\u0079\u0070\u0074\u0020\u0028\u0025\u0064\u0029\u003a \u0025\u0020\u0078",len (buf ),buf );
-};_fg .CryptBlocks (buf ,buf );if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0074\u006f\u0020(\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );};if len (buf )==0{if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0045\u006d\u0070\u0074\u0079\u0020b\u0075\u0066\u002c\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u0065\u006d\u0070\u0074\u0079\u0020\u0073t\u0072\u0069\u006e\u0067");
-};return buf ,nil ;};_feg :=int (buf [len (buf )-1]);if _feg > len (buf ){_g .Log .Debug ("\u0049\u006c\u006c\u0065g\u0061\u006c\u0020\u0070\u0061\u0064\u0020\u006c\u0065\u006eg\u0074h\u0020\u0028\u0025\u0064\u0020\u003e\u0020%\u0064\u0029",_feg ,len (buf ));
-return buf ,_b .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0070a\u0064\u0020l\u0065\u006e\u0067\u0074\u0068");};buf =buf [:len (buf )-_feg ];return buf ,nil ;};
-
-// NewFilterAESV3 creates an AES-based filter with a 256 bit key (AESV3).
-func NewFilterAESV3 ()Filter {_adg ,_dc :=_ea (FilterDict {});if _dc !=nil {_g .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0056\u0033\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_dc );
-return filterAESV3 {};};return _adg ;};
+// EncryptedLen implements lazystream.Filter interface.
+func (filterAES )EncryptedLen (n int64 )int64 {return _bg .BlockSize +n +_bg .BlockSize -n %_bg .BlockSize ;};
 
 // NewIdentity creates an identity filter that bypasses all data without changes.
-func NewIdentity ()Filter {return filterIdentity {}};var _ Filter =filterAESV2 {};
+func NewIdentity ()Filter {return filterIdentity {}};func (filterIdentity )HandlerVersion ()(V ,R int ){return ;};func _df (_dda FilterDict )(Filter ,error ){if _dda .Length ==256{_cc .Log .Debug ("\u0041\u0045S\u0056\u0033\u0020c\u0072\u0079\u0070\u0074\u0020f\u0069\u006c\u0074\u0065\u0072 l\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0073\u0020\u0074\u006f\u0020\u0062e\u0020i\u006e\u0020\u0062\u0069\u0074\u0073 ra\u0074\u0068\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0062\u0079te\u0073 \u002d\u0020\u0061\u0073s\u0075m\u0069n\u0067\u0020b\u0069\u0074s \u0028\u0025\u0064\u0029",_dda .Length );
+_dda .Length /=8;};if _dda .Length !=0&&_dda .Length !=32{return nil ,_c .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006c\u0065\u006eg\u0074\u0068 \u0028\u0025\u0064\u0029",_dda .Length );
+};return filterAESV3 {},nil ;};type filterFunc func (_cdg FilterDict )(Filter ,error );
 
 // NewFilterV2 creates a RC4-based filter with a specified key length (in bytes).
-func NewFilterV2 (length int )Filter {_bf ,_fb :=_dg (FilterDict {Length :length });if _fb !=nil {_g .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020R\u0043\u0034\u0020\u0056\u0032\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_fb );
-return filterV2 {_abd :length };};return _bf ;};func init (){_cgcc ("\u0041\u0045\u0053V\u0033",_ea )};
+func NewFilterV2 (length int )Filter {_dbg ,_ffe :=_gdc (FilterDict {Length :length });if _ffe !=nil {_cc .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020R\u0043\u0034\u0020\u0056\u0032\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_ffe );
+return filterV2 {_ggd :length };};return _dbg ;};
 
-// KeyLength implements Filter interface.
-func (_bb filterV2 )KeyLength ()int {return _bb ._abd };
+// MakeKey implements Filter interface.
+func (filterAESV3 )MakeKey (_ ,_ uint32 ,ekey []byte )([]byte ,error ){return ekey ,nil };
 
-// NewFilterAESV2 creates an AES-based filter with a 128 bit key (AESV2).
-func NewFilterAESV2 ()Filter {_ca ,_ba :=_gg (FilterDict {});if _ba !=nil {_g .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0056\u0032\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_ba );
-return filterAESV2 {};};return _ca ;};type filterIdentity struct{};
+// NewFilterAESV3 creates an AES-based filter with a 256 bit key (AESV3).
+func NewFilterAESV3 ()Filter {_dd ,_ga :=_df (FilterDict {});if _ga !=nil {_cc .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0056\u0033\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_ga );
+return filterAESV3 {};};return _dd ;};
 
-// FilterDict represents information from a CryptFilter dictionary.
-type FilterDict struct{CFM string ;AuthEvent _cg .AuthEvent ;Length int ;};func _cgcc (_bdf string ,_dcd filterFunc ){if _ ,_bag :=_fa [_bdf ];_bag {panic ("\u0061l\u0072e\u0061\u0064\u0079\u0020\u0072e\u0067\u0069s\u0074\u0065\u0072\u0065\u0064");};_fa [_bdf ]=_dcd ;
-};
-
-// PDFVersion implements Filter interface.
-func (_abc filterV2 )PDFVersion ()[2]int {return [2]int {}};func (filterAES )EncryptBytes (buf []byte ,okey []byte )([]byte ,error ){_aff ,_fe :=_c .NewCipher (okey );if _fe !=nil {return nil ,_fe ;};if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("A\u0045\u0053\u0020\u0045nc\u0072y\u0070\u0074\u0020\u0028\u0025d\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );
-};const _dd =_c .BlockSize ;_gb :=_dd -len (buf )%_dd ;for _bed :=0;_bed < _gb ;_bed ++{buf =append (buf ,byte (_gb ));};if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0050a\u0064d\u0065\u0064\u0020\u0074\u006f \u0025\u0064 \u0062\u0079\u0074\u0065\u0073",len (buf ));
-};_ada :=make ([]byte ,_dd +len (buf ));_dcb :=_ada [:_dd ];if _ ,_gd :=_d .ReadFull (_ab .Reader ,_dcb );_gd !=nil {return nil ,_gd ;};_db :=_f .NewCBCEncrypter (_aff ,_dcb );_db .CryptBlocks (_ada [_dd :],buf );buf =_ada ;if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0074\u006f\u0020(\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );
-};return buf ,nil ;};
-
-// KeyLength implements Filter interface.
-func (filterAESV2 )KeyLength ()int {return 128/8};func (filterIdentity )HandlerVersion ()(V ,R int ){return ;};type filterAES struct{};
-
-// DecryptBytes implements Filter interface.
-func (filterV2 )DecryptBytes (buf []byte ,okey []byte )([]byte ,error ){_abca ,_eae :=_be .NewCipher (okey );if _eae !=nil {return nil ,_eae ;};if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0052\u00434\u0020\u0044\u0065c\u0072\u0079\u0070\u0074\u003a\u0020\u0025\u0020\u0078",buf );
-};_abca .XORKeyStream (buf ,buf );if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0074o\u003a\u0020\u0025\u0020\u0078",buf );};return buf ,nil ;};var (_fa =make (map[string ]filterFunc ););func init (){_cgcc ("\u0056\u0032",_dg )};func _dg (_ge FilterDict )(Filter ,error ){if _ge .Length %8!=0{return nil ,_b .Errorf ("\u0063\u0072\u0079p\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006e\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069\u0070\u006c\u0065\u0020o\u0066\u0020\u0038\u0020\u0028\u0025\u0064\u0029",_ge .Length );
-};if _ge .Length < 5||_ge .Length > 16{if _ge .Length ==40||_ge .Length ==64||_ge .Length ==128{_g .Log .Debug ("\u0053\u0054\u0041\u004e\u0044AR\u0044\u0020V\u0049\u004f\u004c\u0041\u0054\u0049\u004f\u004e\u003a\u0020\u0043\u0072\u0079\u0070\u0074\u0020\u004c\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072s\u0020\u0074\u006f \u0062\u0065\u0020\u0069\u006e\u0020\u0062\u0069\u0074\u0073\u0020\u0072\u0061t\u0068\u0065\u0072\u0020\u0074h\u0061\u006e\u0020\u0062\u0079\u0074\u0065\u0073\u0020-\u0020\u0061s\u0073u\u006d\u0069\u006e\u0067\u0020\u0062\u0069t\u0073\u0020\u0028\u0025\u0064\u0029",_ge .Length );
-_ge .Length /=8;}else {return nil ,_b .Errorf ("\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006c\u0065\u006e\u0067\u0074h\u0020\u006e\u006f\u0074\u0020\u0069\u006e \u0072\u0061\u006e\u0067\u0065\u0020\u0034\u0030\u0020\u002d\u00201\u0032\u0038\u0020\u0062\u0069\u0074\u0020\u0028\u0025\u0064\u0029",_ge .Length );
-};};return filterV2 {_abd :_ge .Length },nil ;};var _ Filter =filterV2 {};
-
-// NewFilter creates CryptFilter from a corresponding dictionary.
-func NewFilter (d FilterDict )(Filter ,error ){_da ,_fac :=_dad (d .CFM );if _fac !=nil {return nil ,_fac ;};_ac ,_fac :=_da (d );if _fac !=nil {return nil ,_fac ;};return _ac ,nil ;};type filterFunc func (_agf FilterDict )(Filter ,error );type filterV2 struct{_abd int };
-
-
-// PDFVersion implements Filter interface.
-func (filterAESV3 )PDFVersion ()[2]int {return [2]int {2,0}};func (filterIdentity )KeyLength ()int {return 0};func (filterIdentity )DecryptBytes (p []byte ,okey []byte )([]byte ,error ){return p ,nil };
+// EncryptStream implements lazystream.Filter interface. The output has the
+// same layout as that of EncryptBytes.
+func (filterAES )EncryptStream (dst _b .Writer ,src _b .Reader ,okey []byte )(int64 ,error ){const _ae =_bg .BlockSize ;_gg ,_dcd :=_bg .NewCipher (okey );if _dcd !=nil {return 0,_dcd ;};_ad :=make ([]byte ,_gd .ChunkSize );_gfd :=_ad [:_ae ];if _ ,_ee :=_b .ReadFull (_bf .Reader ,_gfd );
+_ee !=nil {return 0,_ee ;};_dgc :=_d .NewCBCEncrypter (_gg ,_gfd );_ab ,_dcd :=dst .Write (_gfd );_abg :=int64 (_ab );if _dcd !=nil {return _abg ,_dcd ;};for _eg :=false ;!_eg ;{_cg ,_bgc :=_b .ReadFull (src ,_ad );if _bgc ==_b .EOF ||_bgc ==_b .ErrUnexpectedEOF {_eg =true ;
+_aff :=_ae -_cg %_ae ;for _aa :=range _aff {_ad [_cg +_aa ]=byte (_aff );};_cg +=_aff ;}else if _bgc !=nil {return _abg ,_bgc ;};_dgc .CryptBlocks (_ad [:_cg ],_ad [:_cg ]);_cg ,_bgc =dst .Write (_ad [:_cg ]);_abg +=int64 (_cg );if _bgc !=nil {return _abg ,_bgc ;
+};};return _abg ,nil ;};func init (){_abe ("\u0041\u0045\u0053V\u0033",_df )};type filterV2 struct{_ggd int };
 
 // Name implements Filter interface.
 func (filterAESV3 )Name ()string {return "\u0041\u0045\u0053V\u0033"};
 
-// HandlerVersion implements Filter interface.
-func (_fd filterV2 )HandlerVersion ()(V ,R int ){V ,R =2,3;return ;};func _gg (_af FilterDict )(Filter ,error ){if _af .Length ==128{_g .Log .Debug ("\u0041\u0045S\u0056\u0032\u0020c\u0072\u0079\u0070\u0074\u0020f\u0069\u006c\u0074\u0065\u0072 l\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0073\u0020\u0074\u006f\u0020\u0062e\u0020i\u006e\u0020\u0062\u0069\u0074\u0073 ra\u0074\u0068\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0062\u0079te\u0073 \u002d\u0020\u0061\u0073s\u0075m\u0069n\u0067\u0020b\u0069\u0074s \u0028\u0025\u0064\u0029",_af .Length );
-_af .Length /=8;};if _af .Length !=0&&_af .Length !=16{return nil ,_b .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0041\u0045\u0053\u0056\u0032\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006c\u0065\u006eg\u0074\u0068 \u0028\u0025\u0064\u0029",_af .Length );
-};return filterAESV2 {},nil ;};
+// NewFilterAESV2 creates an AES-based filter with a 128 bit key (AESV2).
+func NewFilterAESV2 ()Filter {_e ,_fd :=_af (FilterDict {});if _fd !=nil {_cc .Log .Error ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0063\u006f\u0075l\u0064\u0020\u006e\u006f\u0074\u0020\u0063re\u0061\u0074\u0065\u0020A\u0045\u0053\u0020\u0056\u0032\u0020\u0063\u0072\u0079pt\u0020\u0066i\u006c\u0074\u0065\u0072\u003a\u0020\u0025\u0076",_fd );
+return filterAESV2 {};};return _e ;};var (_ea =make (map[string ]filterFunc ););func _efb (_bfb string )(filterFunc ,error ){_bccd :=_ea [_bfb ];if _bccd ==nil {return nil ,_c .Errorf ("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u0072\u0079p\u0074 \u0066\u0069\u006c\u0074\u0065\u0072\u003a \u0025\u0071",_bfb );
+};return _bccd ,nil ;};
 
-// Name implements Filter interface.
-func (filterAESV2 )Name ()string {return "\u0041\u0045\u0053V\u0032"};func (filterIdentity )Name ()string {return "\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"};
+// NewFilter creates CryptFilter from a corresponding dictionary.
+func NewFilter (d FilterDict )(Filter ,error ){_cgf ,_bcd :=_efb (d .CFM );if _bcd !=nil {return nil ,_bcd ;};_ece ,_bcd :=_cgf (d );if _bcd !=nil {return nil ,_bcd ;};return _ece ,nil ;};func (filterAES )EncryptBytes (buf []byte ,okey []byte )([]byte ,error ){_fa ,_gfc :=_bg .NewCipher (okey );
+if _gfc !=nil {return nil ,_gfc ;};if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("A\u0045\u0053\u0020\u0045nc\u0072y\u0070\u0074\u0020\u0028\u0025d\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );};const _ec =_bg .BlockSize ;_dg :=_ec -len (buf )%_ec ;
+for _ed :=0;_ed < _dg ;_ed ++{buf =append (buf ,byte (_dg ));};if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0050a\u0064d\u0065\u0064\u0020\u0074\u006f \u0025\u0064 \u0062\u0079\u0074\u0065\u0073",len (buf ));};_ce :=make ([]byte ,_ec +len (buf ));
+_cef :=_ce [:_ec ];if _ ,_db :=_b .ReadFull (_bf .Reader ,_cef );_db !=nil {return nil ,_db ;};_cd :=_d .NewCBCEncrypter (_fa ,_cef );_cd .CryptBlocks (_ce [_ec :],buf );buf =_ce ;if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0074\u006f\u0020(\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );
+};return buf ,nil ;};var _ Filter =filterV2 {};
 
-// PDFVersion implements Filter interface.
-func (filterAESV2 )PDFVersion ()[2]int {return [2]int {1,6}};var _ Filter =filterAESV3 {};type filterAESV2 struct{filterAES };
+// EncryptBytes implements Filter interface.
+func (filterV2 )EncryptBytes (buf []byte ,okey []byte )([]byte ,error ){_afd ,_bcc :=_g .NewCipher (okey );if _bcc !=nil {return nil ,_bcc ;};if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0052\u00434\u0020\u0045\u006ec\u0072\u0079\u0070\u0074\u003a\u0020\u0025\u0020\u0078",buf );
+};_bgd :=make ([]byte ,len (buf ));_afd .XORKeyStream (_bgd ,buf );if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0074o\u003a\u0020\u0025\u0020\u0078",_bgd );};return _bgd ,nil ;};func (filterIdentity )Name ()string {return "\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"};
 
-// MakeKey implements Filter interface.
-func (_dce filterV2 )MakeKey (objNum ,genNum uint32 ,ekey []byte )([]byte ,error ){return _gfe (objNum ,genNum ,ekey ,false );};func _gfe (_bd ,_gba uint32 ,_bc []byte ,_ag bool )([]byte ,error ){_eab :=make ([]byte ,len (_bc )+5);copy (_eab ,_bc );for _dgf :=0;
-_dgf < 3;_dgf ++{_cab :=byte ((_bd >>uint32 (8*_dgf ))&0xff);_eab [_dgf +len (_bc )]=_cab ;};for _gfd :=0;_gfd < 2;_gfd ++{_ee :=byte ((_gba >>uint32 (8*_gfd ))&0xff);_eab [_gfd +len (_bc )+3]=_ee ;};if _ag {_eab =append (_eab ,0x73);_eab =append (_eab ,0x41);
-_eab =append (_eab ,0x6C);_eab =append (_eab ,0x54);};_gcg :=_e .New ();_gcg .Write (_eab );_aba :=_gcg .Sum (nil );if len (_bc )+5< 16{return _aba [0:len (_bc )+5],nil ;};return _aba ,nil ;};func _ea (_ec FilterDict )(Filter ,error ){if _ec .Length ==256{_g .Log .Debug ("\u0041\u0045S\u0056\u0033\u0020c\u0072\u0079\u0070\u0074\u0020f\u0069\u006c\u0074\u0065\u0072 l\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0073\u0020\u0074\u006f\u0020\u0062e\u0020i\u006e\u0020\u0062\u0069\u0074\u0073 ra\u0074\u0068\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0062\u0079te\u0073 \u002d\u0020\u0061\u0073s\u0075m\u0069n\u0067\u0020b\u0069\u0074s \u0028\u0025\u0064\u0029",_ec .Length );
-_ec .Length /=8;};if _ec .Length !=0&&_ec .Length !=32{return nil ,_b .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0041\u0045\u0053\u0056\u0033\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006c\u0065\u006eg\u0074\u0068 \u0028\u0025\u0064\u0029",_ec .Length );
-};return filterAESV3 {},nil ;};func (filterIdentity )MakeKey (objNum ,genNum uint32 ,fkey []byte )([]byte ,error ){return fkey ,nil };func (filterIdentity )EncryptBytes (p []byte ,okey []byte )([]byte ,error ){return p ,nil };
-
-// MakeKey implements Filter interface.
-func (filterAESV3 )MakeKey (_ ,_ uint32 ,ekey []byte )([]byte ,error ){return ekey ,nil };func _dad (_dde string )(filterFunc ,error ){_dcg :=_fa [_dde ];if _dcg ==nil {return nil ,_b .Errorf ("\u0075\u006e\u0073\u0075p\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u0072\u0079p\u0074 \u0066\u0069\u006c\u0074\u0065\u0072\u003a \u0025\u0071",_dde );
-};return _dcg ,nil ;};
-
-// HandlerVersion implements Filter interface.
-func (filterAESV2 )HandlerVersion ()(V ,R int ){V ,R =4,4;return ;};
 
 // HandlerVersion implements Filter interface.
 func (filterAESV3 )HandlerVersion ()(V ,R int ){V ,R =5,6;return ;};
 
-// EncryptBytes implements Filter interface.
-func (filterV2 )EncryptBytes (buf []byte ,okey []byte )([]byte ,error ){_cga ,_aa :=_be .NewCipher (okey );if _aa !=nil {return nil ,_aa ;};if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0052\u00434\u0020\u0045\u006ec\u0072\u0079\u0070\u0074\u003a\u0020\u0025\u0020\u0078",buf );
-};_cga .XORKeyStream (buf ,buf );if _g .Log .IsLogLevel (_g .LogLevelTrace ){_g .Log .Trace ("\u0074o\u003a\u0020\u0025\u0020\u0078",buf );};return buf ,nil ;};
+// FilterDict represents information from a CryptFilter dictionary.
+type FilterDict struct{CFM string ;AuthEvent _ac .AuthEvent ;Length int ;};type filterAES struct{};func _gdc (_bgcg FilterDict )(Filter ,error ){if _bgcg .Length %8!=0{return nil ,_c .Errorf ("\u0063\u0072\u0079p\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006e\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069\u0070\u006c\u0065\u0020o\u0066\u0020\u0038\u0020\u0028\u0025\u0064\u0029",_bgcg .Length );
+};if _bgcg .Length < 5||_bgcg .Length > 16{if _bgcg .Length ==40||_bgcg .Length ==64||_bgcg .Length ==128{_cc .Log .Debug ("\u0053\u0054\u0041\u004e\u0044AR\u0044\u0020V\u0049\u004f\u004c\u0041\u0054\u0049\u004f\u004e\u003a\u0020\u0043\u0072\u0079\u0070\u0074\u0020\u004c\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072s\u0020\u0074\u006f \u0062\u0065\u0020\u0069\u006e\u0020\u0062\u0069\u0074\u0073\u0020\u0072\u0061t\u0068\u0065\u0072\u0020\u0074h\u0061\u006e\u0020\u0062\u0079\u0074\u0065\u0073\u0020-\u0020\u0061s\u0073u\u006d\u0069\u006e\u0067\u0020\u0062\u0069t\u0073\u0020\u0028\u0025\u0064\u0029",_bgcg .Length );
+_bgcg .Length /=8;}else {return nil ,_c .Errorf ("\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006c\u0065\u006e\u0067\u0074h\u0020\u006e\u006f\u0074\u0020\u0069\u006e \u0072\u0061\u006e\u0067\u0065\u0020\u0034\u0030\u0020\u002d\u00201\u0032\u0038\u0020\u0062\u0069\u0074\u0020\u0028\u0025\u0064\u0029",_bgcg .Length );
+};};return filterV2 {_ggd :_bgcg .Length },nil ;};func _af (_gf FilterDict )(Filter ,error ){if _gf .Length ==128{_cc .Log .Debug ("\u0041\u0045S\u0056\u0032\u0020c\u0072\u0079\u0070\u0074\u0020f\u0069\u006c\u0074\u0065\u0072 l\u0065\u006e\u0067\u0074\u0068\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0073\u0020\u0074\u006f\u0020\u0062e\u0020i\u006e\u0020\u0062\u0069\u0074\u0073 ra\u0074\u0068\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0062\u0079te\u0073 \u002d\u0020\u0061\u0073s\u0075m\u0069n\u0067\u0020b\u0069\u0074s \u0028\u0025\u0064\u0029",_gf .Length );
+_gf .Length /=8;};if _gf .Length !=0&&_gf .Length !=16{return nil ,_c .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0041\u0045\u0053\u0056\u0032\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074e\u0072\u0020\u006c\u0065\u006eg\u0074\u0068 \u0028\u0025\u0064\u0029",_gf .Length );
+};return filterAESV2 {},nil ;};func init (){_abe ("\u0056\u0032",_gdc )};
+
+// Name implements Filter interface.
+func (filterV2 )Name ()string {return "\u0056\u0032"};func (filterIdentity )EncryptBytes (p []byte ,okey []byte )([]byte ,error ){return p ,nil };var _ _gd .Filter =filterV2 {};func (filterIdentity )DecryptBytes (p []byte ,okey []byte )([]byte ,error ){return p ,nil };
+
+
+// HandlerVersion implements Filter interface.
+func (filterAESV2 )HandlerVersion ()(V ,R int ){V ,R =4,4;return ;};
+
+// EncryptedLen implements lazystream.Filter interface.
+func (filterV2 )EncryptedLen (n int64 )int64 {return n };
+
+// PDFVersion implements Filter interface.
+func (_ffa filterV2 )PDFVersion ()[2]int {return [2]int {}};type filterAESV2 struct{filterAES };
 
 // Filter is a common interface for crypt filter methods.
 type Filter interface{
@@ -122,15 +99,64 @@ HandlerVersion ()(V ,R int );
 
 // MakeKey generates a object encryption key based on file encryption key and object numbers.
 // Used only for legacy filters - AESV3 doesn't change the key for each object.
-MakeKey (_adaf ,_gcge uint32 ,_bae []byte )([]byte ,error );
+MakeKey (_afdc ,_da uint32 ,_cbd []byte )([]byte ,error );
 
 // EncryptBytes encrypts a buffer using object encryption key, as returned by MakeKey.
-// Implementation may reuse a buffer and encrypt data in-place.
-EncryptBytes (_df []byte ,_bbc []byte )([]byte ,error );
+// Implementation must leave p unchanged, but may return it as is if there is nothing to encrypt.
+EncryptBytes (_daa []byte ,_caa []byte )([]byte ,error );
 
 // DecryptBytes decrypts a buffer using object encryption key, as returned by MakeKey.
 // Implementation may reuse a buffer and decrypt data in-place.
-DecryptBytes (_ed []byte ,_bac []byte )([]byte ,error );};
+DecryptBytes (_afa []byte ,_ccg []byte )([]byte ,error );};
+
+// EncryptStream implements lazystream.Filter interface.
+func (filterV2 )EncryptStream (dst _b .Writer ,src _b .Reader ,okey []byte )(int64 ,error ){_egd ,_gfa :=_g .NewCipher (okey );if _gfa !=nil {return 0,_gfa ;};return _b .CopyBuffer (dst ,_d .StreamReader {S :_egd ,R :src },make ([]byte ,_gd .ChunkSize ));
+};type filterAESV3 struct{filterAES };
+
+// PDFVersion implements Filter interface.
+func (filterAESV2 )PDFVersion ()[2]int {return [2]int {1,6}};func _abe (_cfb string ,_fgb filterFunc ){if _ ,_ecf :=_ea [_cfb ];_ecf {panic ("\u0061l\u0072e\u0061\u0064\u0079\u0020\u0072e\u0067\u0069s\u0074\u0065\u0072\u0065\u0064");};_ea [_cfb ]=_fgb ;
+};func (filterIdentity )KeyLength ()int {return 0};
+
+// EncryptedLen implements lazystream.Filter interface.
+func (filterIdentity )EncryptedLen (n int64 )int64 {return n };
 
 // KeyLength implements Filter interface.
-func (filterAESV3 )KeyLength ()int {return 256/8};
+func (filterAESV2 )KeyLength ()int {return 128/8};var _ Filter =filterAESV2 {};
+
+// HandlerVersion implements Filter interface.
+func (_afg filterV2 )HandlerVersion ()(V ,R int ){V ,R =2,3;return ;};
+
+// KeyLength implements Filter interface.
+func (_be filterV2 )KeyLength ()int {return _be ._ggd };var _ _gd .Filter =filterAES {};
+
+// EncryptStream implements lazystream.Filter interface.
+func (filterIdentity )EncryptStream (dst _b .Writer ,src _b .Reader ,okey []byte )(int64 ,error ){return _b .CopyBuffer (dst ,src ,make ([]byte ,_gd .ChunkSize ));};var _ Filter =filterAESV3 {};func (filterAES )DecryptBytes (buf []byte ,okey []byte )([]byte ,error ){_bfa ,_ca :=_bg .NewCipher (okey );
+if _ca !=nil {return nil ,_ca ;};if len (buf )< 16{_cc .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0041\u0045\u0053\u0020\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0062\u0075\u0066\u0020\u0025\u0073",buf );return buf ,_c .Errorf ("\u0041\u0045\u0053\u003a B\u0075\u0066\u0020\u006c\u0065\u006e\u0020\u003c\u0020\u0031\u0036\u0020\u0028\u0025d\u0029",len (buf ));
+};_gfg :=buf [:16];buf =buf [16:];if len (buf )%16!=0{_cc .Log .Debug ("\u0020\u0069\u0076\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (_gfg ),_gfg );_cc .Log .Debug ("\u0062\u0075\u0066\u0020\u0028\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );
+return buf ,_c .Errorf ("\u0041\u0045\u0053\u0020\u0062\u0075\u0066\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u006e\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069p\u006c\u0065\u0020\u006f\u0066 \u0031\u0036 \u0028\u0025\u0064\u0029",len (buf ));
+};_ge :=_d .NewCBCDecrypter (_bfa ,_gfg );if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("A\u0045\u0053\u0020\u0044ec\u0072y\u0070\u0074\u0020\u0028\u0025d\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );};if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0063\u0068\u006f\u0070\u0020\u0041\u0045\u0053\u0020\u0044\u0065c\u0072\u0079\u0070\u0074\u0020\u0028\u0025\u0064\u0029\u003a \u0025\u0020\u0078",len (buf ),buf );
+};_ge .CryptBlocks (buf ,buf );if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0074\u006f\u0020(\u0025\u0064\u0029\u003a\u0020\u0025\u0020\u0078",len (buf ),buf );};if len (buf )==0{if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0045\u006d\u0070\u0074\u0079\u0020b\u0075\u0066\u002c\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u0065\u006d\u0070\u0074\u0079\u0020\u0073t\u0072\u0069\u006e\u0067");
+};return buf ,nil ;};_bfad :=int (buf [len (buf )-1]);if _bfad > len (buf ){_cc .Log .Debug ("\u0049\u006c\u006c\u0065g\u0061\u006c\u0020\u0070\u0061\u0064\u0020\u006c\u0065\u006eg\u0074h\u0020\u0028\u0025\u0064\u0020\u003e\u0020%\u0064\u0029",_bfad ,len (buf ));
+return buf ,_c .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0070a\u0064\u0020l\u0065\u006e\u0067\u0074\u0068");};buf =buf [:len (buf )-_bfad ];return buf ,nil ;};
+
+// DecryptBytes implements Filter interface.
+func (filterV2 )DecryptBytes (buf []byte ,okey []byte )([]byte ,error ){_bd ,_gdce :=_g .NewCipher (okey );if _gdce !=nil {return nil ,_gdce ;};if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0052\u00434\u0020\u0044\u0065c\u0072\u0079\u0070\u0074\u003a\u0020\u0025\u0020\u0078",buf );
+};_bd .XORKeyStream (buf ,buf );if _cc .Log .IsLogLevel (_cc .LogLevelTrace ){_cc .Log .Trace ("\u0074o\u003a\u0020\u0025\u0020\u0078",buf );};return buf ,nil ;};
+
+// Name implements Filter interface.
+func (filterAESV2 )Name ()string {return "\u0041\u0045\u0053V\u0032"};
+
+// MakeKey implements Filter interface.
+func (filterAESV2 )MakeKey (objNum ,genNum uint32 ,ekey []byte )([]byte ,error ){return _bfc (objNum ,genNum ,ekey ,true );};func _bfc (_cgc ,_bc uint32 ,_cae []byte ,_bfe bool )([]byte ,error ){_gef :=make ([]byte ,len (_cae )+5);copy (_gef ,_cae );for _ecdf :=0;
+_ecdf < 3;_ecdf ++{_fad :=byte ((_cgc >>uint32 (8*_ecdf ))&0xff);_gef [_ecdf +len (_cae )]=_fad ;};for _ef :=0;_ef < 2;_ef ++{_cb :=byte ((_bc >>uint32 (8*_ef ))&0xff);_gef [_ef +len (_cae )+3]=_cb ;};if _bfe {_gef =append (_gef ,0x73);_gef =append (_gef ,0x41);
+_gef =append (_gef ,0x6C);_gef =append (_gef ,0x54);};_acb :=_f .New ();_acb .Write (_gef );_dbgg :=_acb .Sum (nil );if len (_cae )+5< 16{return _dbgg [0:len (_cae )+5],nil ;};return _dbgg ,nil ;};func (filterIdentity )PDFVersion ()[2]int {return [2]int {}};
+
+
+// PDFVersion implements Filter interface.
+func (filterAESV3 )PDFVersion ()[2]int {return [2]int {2,0}};
+
+// MakeKey implements Filter interface.
+func (_fdc filterV2 )MakeKey (objNum ,genNum uint32 ,ekey []byte )([]byte ,error ){return _bfc (objNum ,genNum ,ekey ,false );};type filterIdentity struct{};var _ _gd .Filter =filterIdentity {};
+
+// KeyLength implements Filter interface.
+func (filterAESV3 )KeyLength ()int {return 256/8};func (filterIdentity )MakeKey (objNum ,genNum uint32 ,fkey []byte )([]byte ,error ){return fkey ,nil };

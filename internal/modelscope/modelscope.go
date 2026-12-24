@@ -9,5 +9,5 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package modelscope ;import _a "github.com/unidoc/unipdf/v5/internal/decodescope";var Font func (_ag any ,_d *_a .Scope )(any ,error );var Shading func (_ff any ,_gb *_a .Scope )(any ,error );var Colorspaces func (_f any ,_ad *_a .Scope )(any ,error );var Pattern func (_db any ,_ac *_a .Scope )(any ,error );
-var Colorspace func (_g any ,_c *_a .Scope )(any ,error );var Function func (_fg any ,_ee *_a .Scope )(any ,error );
+package modelscope ;import _a "github.com/unidoc/unipdf/v5/internal/decodescope";var Colorspaces func (_fc any ,_bb *_a .Scope )(any ,error );var Function func (_g any ,_de *_a .Scope )(any ,error );var Shading func (_ac any ,_be *_a .Scope )(any ,error );
+var Pattern func (_e any ,_ga *_a .Scope )(any ,error );var Colorspace func (_b any ,_f *_a .Scope )(any ,error );var Font func (_ge any ,_fe *_a .Scope )(any ,error );

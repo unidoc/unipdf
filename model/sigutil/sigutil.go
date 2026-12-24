@@ -9,96 +9,8 @@
 // Use of this source code is governed by the UniDoc End User License Agreement
 // terms that can be accessed at https://unidoc.io/eula/
 
-package sigutil ;import (_eb "bytes";_c "crypto";_f "crypto/x509";_cc "encoding/asn1";_gf "encoding/pem";_d "errors";_dff "fmt";_gb "github.com/unidoc/timestamp";_ca "github.com/unidoc/unipdf/v5/common";_fa "golang.org/x/crypto/ocsp";_ea "io";_df "net/http";
-_g "time";);
-
-// NewTimestampRequest returns a new timestamp request based
-// on the specified options.
-func NewTimestampRequest (body _ea .Reader ,opts *_gb .RequestOptions )(*_gb .Request ,error ){if opts ==nil {opts =&_gb .RequestOptions {};};if opts .Hash ==0{opts .Hash =_c .SHA256 ;};if !opts .Hash .Available (){return nil ,_f .ErrUnsupportedAlgorithm ;
-};_ba :=opts .Hash .New ();if _ ,_gga :=_ea .Copy (_ba ,body );_gga !=nil {return nil ,_gga ;};return &_gb .Request {HashAlgorithm :opts .Hash ,HashedMessage :_ba .Sum (nil ),Certificates :opts .Certificates ,TSAPolicyOID :opts .TSAPolicyOID ,Nonce :opts .Nonce },nil ;
-};func _ae ()*_df .Client {return &_df .Client {Timeout :5*_g .Second }};
-
-// NewCRLClient returns a new CRL client.
-func NewCRLClient ()*CRLClient {return &CRLClient {HTTPClient :_ae ()}};
-
-// GetIssuer retrieves the issuer of the provided certificate.
-func (_dea *CertClient )GetIssuer (cert *_f .Certificate )(*_f .Certificate ,error ){for _ ,_fd :=range cert .IssuingCertificateURL {_bf ,_ad :=_dea .Get (_fd );if _ad !=nil {_ca .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074 \u0064\u006f\u0077\u006e\u006c\u006f\u0061\u0064\u0020\u0069\u0073\u0073\u0075e\u0072\u0020\u0066\u006f\u0072\u0020\u0063\u0065\u0072\u0074\u0069\u0066ic\u0061\u0074\u0065\u0020\u0025\u0076\u003a\u0020\u0025\u0076",cert .Subject .CommonName ,_ad );
-continue ;};return _bf ,nil ;};return nil ,_dff .Errorf ("\u0069\u0073\u0073\u0075e\u0072\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063a\u0074e\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064");};
-
-// IsCA returns true if the provided certificate appears to be a CA certificate.
-func (_gba *CertClient )IsCA (cert *_f .Certificate )bool {return cert .IsCA &&_eb .Equal (cert .RawIssuer ,cert .RawSubject );};const (_cgf =64<<20;_ab =1<<20;_da =1<<20;_edb =1<<20;);
-
-// Get retrieves the certificate at the specified URL. A status other
-// than 200 or a response larger than MaxResponseSize is an error.
-func (_de *CertClient )Get (url string )(*_f .Certificate ,error ){if _de .HTTPClient ==nil {_de .HTTPClient =_ae ();};_a ,_gc :=_de .HTTPClient .Get (url );if _gc !=nil {return nil ,_gc ;};defer _a .Body .Close ();_b ,_gc :=_fag (_a ,_de .MaxResponseSize ,_edb );
-if _gc !=nil {return nil ,_gc ;};if _dee ,_ :=_gf .Decode (_b );_dee !=nil {_b =_dee .Bytes ;};_ce ,_gc :=_f .ParseCertificate (_b );if _gc !=nil {return nil ,_gc ;};return _ce ,nil ;};
-
-// OCSPClient represents a OCSP (Online Certificate Status Protocol) client.
-// It is used to request revocation data from OCSP servers.
-type OCSPClient struct{
-
-// HTTPClient is the HTTP client used to make OCSP requests.
-// By default, an HTTP client with a 5 second timeout per request is used.
-HTTPClient *_df .Client ;
-
-// Hash is the hash function  used when constructing the OCSP
-// requests. If zero, SHA-1 will be used.
-Hash _c .Hash ;
-
-// MaxResponseSize is the largest OCSP response accepted, in bytes.
-// Zero or negative selects 1 MiB.
-MaxResponseSize int64 ;};
-
-// NewTimestampClient returns a new timestamp client.
-func NewTimestampClient ()*TimestampClient {return &TimestampClient {HTTPClient :_ae ()}};
-
-// TimestampClient represents a RFC 3161 timestamp client.
-// It is used to obtain signed tokens from timestamp authority servers.
-type TimestampClient struct{
-
-// HTTPClient is the HTTP client used to make timestamp requests.
-// By default, an HTTP client with a 5 second timeout per request is used.
-HTTPClient *_df .Client ;
-
-// Callbacks.
-BeforeHTTPRequest func (_cf *_df .Request )error ;
-
-// MaxResponseSize is the largest timestamp response accepted, in
-// bytes. Zero or negative selects 1 MiB.
-MaxResponseSize int64 ;};func _fag (_eae *_df .Response ,_dd ,_cfb int64 )([]byte ,error ){if _eae .StatusCode !=_df .StatusOK {return nil ,_dff .Errorf ("\u0075\u006e\u0065x\u0070\u0065\u0063\u0074e\u0064\u0020\u0048\u0054\u0054\u0050\u0020s\u0074\u0061\u0074\u0075\u0073\u0020\u0063\u006f\u0064\u0065\u003a\u0020\u0025\u0064",_eae .StatusCode );
-};if _dd <=0{_dd =_cfb ;};_ef ,_ac :=_ea .ReadAll (_ea .LimitReader (_eae .Body ,_dd ));if _ac !=nil {return nil ,_ac ;};if _bc ,_ :=_ea .ReadFull (_eae .Body ,make ([]byte ,1));_bc > 0{return nil ,_dff .Errorf ("\u0072\u0065s\u0070\u006f\u006e\u0073\u0065\u0020\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0025\u0064\u0020\u0062yt\u0065\u0073",_dd );
-};return _ef ,nil ;};
-
-// MakeRequest makes a OCSP request to the specified server and returns
-// the parsed and raw responses. If a server URL is not provided, it is
-// extracted from the certificate. A status other than 200 or a response
-// larger than MaxResponseSize is an error.
-func (_ebe *OCSPClient )MakeRequest (serverURL string ,cert ,issuer *_f .Certificate )(*_fa .Response ,[]byte ,error ){if _ebe .HTTPClient ==nil {_ebe .HTTPClient =_ae ();};if serverURL ==""{if len (cert .OCSPServer )==0{return nil ,nil ,_d .New ("\u0063e\u0072\u0074i\u0066\u0069\u0063a\u0074\u0065\u0020\u0064\u006f\u0065\u0073 \u006e\u006f\u0074\u0020\u0073\u0070e\u0063\u0069\u0066\u0079\u0020\u0061\u006e\u0079\u0020\u004f\u0043S\u0050\u0020\u0073\u0065\u0072\u0076\u0065\u0072\u0073");
-};serverURL =cert .OCSPServer [0];};_cd ,_fed :=_fa .CreateRequest (cert ,issuer ,&_fa .RequestOptions {Hash :_ebe .Hash });if _fed !=nil {return nil ,nil ,_fed ;};_gbg ,_fed :=_ebe .HTTPClient .Post (serverURL ,"\u0061p\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u006fc\u0073\u0070\u002d\u0072\u0065\u0071\u0075\u0065\u0073\u0074",_eb .NewReader (_cd ));
-if _fed !=nil {return nil ,nil ,_fed ;};defer _gbg .Body .Close ();_fg ,_fed :=_fag (_gbg ,_ebe .MaxResponseSize ,_ab );if _fed !=nil {return nil ,nil ,_fed ;};if _bfc ,_ :=_gf .Decode (_fg );_bfc !=nil {_fg =_bfc .Bytes ;};_gg ,_fed :=_fa .ParseResponseForCert (_fg ,cert ,issuer );
-if _fed !=nil {return nil ,nil ,_fed ;};return _gg ,_fg ,nil ;};
-
-// CRLClient represents a CRL (Certificate revocation list) client.
-// It is used to request revocation data from CRL servers.
-type CRLClient struct{
-
-// HTTPClient is the HTTP client used to make CRL requests.
-// By default, an HTTP client with a 5 second timeout per request is used.
-HTTPClient *_df .Client ;
-
-// MaxResponseSize is the largest CRL accepted, in bytes. Zero or
-// negative selects 64 MiB.
-MaxResponseSize int64 ;};
-
-// GetEncodedToken executes the timestamp request and returns the DER
-// encoded timestamp token bytes. A status other than 200 or a response
-// larger than MaxResponseSize is an error.
-func (_gbfg *TimestampClient )GetEncodedToken (serverURL string ,req *_gb .Request )([]byte ,error ){if serverURL ==""{return nil ,_dff .Errorf ("\u006d\u0075\u0073\u0074\u0020\u0070r\u006f\u0076\u0069\u0064\u0065\u0020\u0074\u0069\u006d\u0065\u0073\u0074\u0061m\u0070\u0020\u0073\u0065\u0072\u0076\u0065r\u0020\u0055\u0052\u004c");
-};if req ==nil {return nil ,_dff .Errorf ("\u0074\u0069\u006de\u0073\u0074\u0061\u006dp\u0020\u0072\u0065\u0071\u0075\u0065\u0073t\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");};_cfa ,_fc :=req .Marshal ();if _fc !=nil {return nil ,_fc ;
-};_cg ,_fc :=_df .NewRequest ("\u0050\u004f\u0053\u0054",serverURL ,_eb .NewBuffer (_cfa ));if _fc !=nil {return nil ,_fc ;};_cg .Header .Set ("\u0043\u006f\u006et\u0065\u006e\u0074\u002d\u0054\u0079\u0070\u0065","a\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0074\u0069\u006d\u0065\u0073t\u0061\u006d\u0070-\u0071u\u0065\u0072\u0079");
-if _gbfg .BeforeHTTPRequest !=nil {if _cce :=_gbfg .BeforeHTTPRequest (_cg );_cce !=nil {return nil ,_cce ;};};_fgd :=_gbfg .HTTPClient ;if _fgd ==nil {_fgd =_ae ();};_aga ,_fc :=_fgd .Do (_cg );if _fc !=nil {return nil ,_fc ;};defer _aga .Body .Close ();
-_baf ,_fc :=_fag (_aga ,_gbfg .MaxResponseSize ,_da );if _fc !=nil {return nil ,_fc ;};var _ed struct{Version _cc .RawValue ;Content _cc .RawValue ;};if _ ,_fc =_cc .Unmarshal (_baf ,&_ed );_fc !=nil {return nil ,_fc ;};return _ed .Content .FullBytes ,nil ;
-};
+package sigutil ;import (_c "bytes";_b "crypto";_e "crypto/x509";_ab "encoding/asn1";_ce "encoding/pem";_g "errors";_db "fmt";_ad "github.com/unidoc/timestamp";_bf "github.com/unidoc/unipdf/v5/common";_gf "golang.org/x/crypto/ocsp";_ff "io";_d "net/http";
+_a "time";);
 
 // CertClient represents a X.509 certificate client. Its primary purpose
 // is to download certificates.
@@ -106,22 +18,109 @@ type CertClient struct{
 
 // HTTPClient is the HTTP client used to make certificate requests.
 // By default, an HTTP client with a 5 second timeout per request is used.
-HTTPClient *_df .Client ;
+HTTPClient *_d .Client ;
 
 // MaxResponseSize is the largest certificate accepted, in bytes. Zero
 // or negative selects 1 MiB.
 MaxResponseSize int64 ;};
 
+// GetEncodedToken executes the timestamp request and returns the DER
+// encoded timestamp token bytes. A status other than 200 or a response
+// larger than MaxResponseSize is an error.
+func (_beb *TimestampClient )GetEncodedToken (serverURL string ,req *_ad .Request )([]byte ,error ){if serverURL ==""{return nil ,_db .Errorf ("\u006d\u0075\u0073\u0074\u0020\u0070r\u006f\u0076\u0069\u0064\u0065\u0020\u0074\u0069\u006d\u0065\u0073\u0074\u0061m\u0070\u0020\u0073\u0065\u0072\u0076\u0065r\u0020\u0055\u0052\u004c");
+};if req ==nil {return nil ,_db .Errorf ("\u0074\u0069\u006de\u0073\u0074\u0061\u006dp\u0020\u0072\u0065\u0071\u0075\u0065\u0073t\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");};_dbf ,_de :=req .Marshal ();if _de !=nil {return nil ,_de ;
+};_adb ,_de :=_d .NewRequest ("\u0050\u004f\u0053\u0054",serverURL ,_c .NewBuffer (_dbf ));if _de !=nil {return nil ,_de ;};_adb .Header .Set ("\u0043\u006f\u006et\u0065\u006e\u0074\u002d\u0054\u0079\u0070\u0065","a\u0070\u0070\u006c\u0069\u0063\u0061t\u0069\u006f\u006e\u002f\u0074\u0069\u006d\u0065\u0073t\u0061\u006d\u0070-\u0071u\u0065\u0072\u0079");
+if _beb .BeforeHTTPRequest !=nil {if _cad :=_beb .BeforeHTTPRequest (_adb );_cad !=nil {return nil ,_cad ;};};_bd :=_beb .HTTPClient ;if _bd ==nil {_bd =_fbe ();};_beg ,_de :=_bd .Do (_adb );if _de !=nil {return nil ,_de ;};defer _beg .Body .Close ();_ae ,_de :=_dbe (_beg ,_beb .MaxResponseSize ,_cc );
+if _de !=nil {return nil ,_de ;};var _aa struct{Version _ab .RawValue ;Content _ab .RawValue ;};if _ ,_de =_ab .Unmarshal (_ae ,&_aa );_de !=nil {return nil ,_de ;};return _aa .Content .FullBytes ,nil ;};
+
+// MakeRequest makes a OCSP request to the specified server and returns
+// the parsed and raw responses. If a server URL is not provided, it is
+// extracted from the certificate. A status other than 200 or a response
+// larger than MaxResponseSize is an error.
+func (_cfd *OCSPClient )MakeRequest (serverURL string ,cert ,issuer *_e .Certificate )(*_gf .Response ,[]byte ,error ){if _cfd .HTTPClient ==nil {_cfd .HTTPClient =_fbe ();};if serverURL ==""{if len (cert .OCSPServer )==0{return nil ,nil ,_g .New ("\u0063e\u0072\u0074i\u0066\u0069\u0063a\u0074\u0065\u0020\u0064\u006f\u0065\u0073 \u006e\u006f\u0074\u0020\u0073\u0070e\u0063\u0069\u0066\u0079\u0020\u0061\u006e\u0079\u0020\u004f\u0043S\u0050\u0020\u0073\u0065\u0072\u0076\u0065\u0072\u0073");
+};serverURL =cert .OCSPServer [0];};_gdf ,_ffc :=_gf .CreateRequest (cert ,issuer ,&_gf .RequestOptions {Hash :_cfd .Hash });if _ffc !=nil {return nil ,nil ,_ffc ;};_ddd ,_ffc :=_cfd .HTTPClient .Post (serverURL ,"\u0061p\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002f\u006fc\u0073\u0070\u002d\u0072\u0065\u0071\u0075\u0065\u0073\u0074",_c .NewReader (_gdf ));
+if _ffc !=nil {return nil ,nil ,_ffc ;};defer _ddd .Body .Close ();_ffb ,_ffc :=_dbe (_ddd ,_cfd .MaxResponseSize ,_adf );if _ffc !=nil {return nil ,nil ,_ffc ;};if _ac ,_ :=_ce .Decode (_ffb );_ac !=nil {_ffb =_ac .Bytes ;};_aca ,_ffc :=_gf .ParseResponseForCert (_ffb ,cert ,issuer );
+if _ffc !=nil {return nil ,nil ,_ffc ;};return _aca ,_ffb ,nil ;};const (_gg =64<<20;_adf =1<<20;_cc =1<<20;_aef =1<<20;);func _fbe ()*_d .Client {return &_d .Client {Timeout :5*_a .Second }};
+
+// GetIssuer retrieves the issuer of the provided certificate.
+func (_fe *CertClient )GetIssuer (cert *_e .Certificate )(*_e .Certificate ,error ){for _ ,_cd :=range cert .IssuingCertificateURL {_ade ,_fb :=_fe .Get (_cd );if _fb !=nil {_bf .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074 \u0064\u006f\u0077\u006e\u006c\u006f\u0061\u0064\u0020\u0069\u0073\u0073\u0075e\u0072\u0020\u0066\u006f\u0072\u0020\u0063\u0065\u0072\u0074\u0069\u0066ic\u0061\u0074\u0065\u0020\u0025\u0076\u003a\u0020\u0025\u0076",cert .Subject .CommonName ,_fb );
+continue ;};return _ade ,nil ;};return nil ,_db .Errorf ("\u0069\u0073\u0073\u0075e\u0072\u0020\u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063a\u0074e\u0020\u006e\u006f\u0074\u0020\u0066\u006fu\u006e\u0064");};
+
+// NewCRLClient returns a new CRL client.
+func NewCRLClient ()*CRLClient {return &CRLClient {HTTPClient :_fbe ()}};
+
+// NewTimestampClient returns a new timestamp client.
+func NewTimestampClient ()*TimestampClient {return &TimestampClient {HTTPClient :_fbe ()}};
+
+// TimestampClient represents a RFC 3161 timestamp client.
+// It is used to obtain signed tokens from timestamp authority servers.
+type TimestampClient struct{
+
+// HTTPClient is the HTTP client used to make timestamp requests.
+// By default, an HTTP client with a 5 second timeout per request is used.
+HTTPClient *_d .Client ;
+
+// Callbacks.
+BeforeHTTPRequest func (_ca *_d .Request )error ;
+
+// MaxResponseSize is the largest timestamp response accepted, in
+// bytes. Zero or negative selects 1 MiB.
+MaxResponseSize int64 ;};
+
+// Get retrieves the certificate at the specified URL. A status other
+// than 200 or a response larger than MaxResponseSize is an error.
+func (_dd *CertClient )Get (url string )(*_e .Certificate ,error ){if _dd .HTTPClient ==nil {_dd .HTTPClient =_fbe ();};_gc ,_cf :=_dd .HTTPClient .Get (url );if _cf !=nil {return nil ,_cf ;};defer _gc .Body .Close ();_da ,_cf :=_dbe (_gc ,_dd .MaxResponseSize ,_aef );
+if _cf !=nil {return nil ,_cf ;};if _dbc ,_ :=_ce .Decode (_da );_dbc !=nil {_da =_dbc .Bytes ;};_ge ,_cf :=_e .ParseCertificate (_da );if _cf !=nil {return nil ,_cf ;};return _ge ,nil ;};
+
+// IsCA returns true if the provided certificate appears to be a CA certificate.
+func (_dag *CertClient )IsCA (cert *_e .Certificate )bool {return cert .IsCA &&_c .Equal (cert .RawIssuer ,cert .RawSubject );};
+
 // NewCertClient returns a new certificate client.
-func NewCertClient ()*CertClient {return &CertClient {HTTPClient :_ae ()}};
+func NewCertClient ()*CertClient {return &CertClient {HTTPClient :_fbe ()}};
+
+// CRLClient represents a CRL (Certificate revocation list) client.
+// It is used to request revocation data from CRL servers.
+type CRLClient struct{
+
+// HTTPClient is the HTTP client used to make CRL requests.
+// By default, an HTTP client with a 5 second timeout per request is used.
+HTTPClient *_d .Client ;
+
+// MaxResponseSize is the largest CRL accepted, in bytes. Zero or
+// negative selects 64 MiB.
+MaxResponseSize int64 ;};
 
 // MakeRequest makes a CRL request to the specified server and returns the
 // response. If a server URL is not provided, it is extracted from the
 // certificate. A status other than 200 or a response larger than
 // MaxResponseSize is an error.
-func (_bfg *CRLClient )MakeRequest (serverURL string ,cert *_f .Certificate )([]byte ,error ){if _bfg .HTTPClient ==nil {_bfg .HTTPClient =_ae ();};if serverURL ==""{if len (cert .CRLDistributionPoints )==0{return nil ,_d .New ("\u0063e\u0072\u0074i\u0066\u0069\u0063\u0061t\u0065\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0073\u0070ec\u0069\u0066\u0079 \u0061\u006ey\u0020\u0043\u0052\u004c\u0020\u0073e\u0072\u0076e\u0072\u0073");
-};serverURL =cert .CRLDistributionPoints [0];};_dffc ,_fe :=_bfg .HTTPClient .Get (serverURL );if _fe !=nil {return nil ,_fe ;};defer _dffc .Body .Close ();_ag ,_fe :=_fag (_dffc ,_bfg .MaxResponseSize ,_cgf );if _fe !=nil {return nil ,_fe ;};if _ga ,_ :=_gf .Decode (_ag );
-_ga !=nil {_ag =_ga .Bytes ;};return _ag ,nil ;};
+func (_gd *CRLClient )MakeRequest (serverURL string ,cert *_e .Certificate )([]byte ,error ){if _gd .HTTPClient ==nil {_gd .HTTPClient =_fbe ();};if serverURL ==""{if len (cert .CRLDistributionPoints )==0{return nil ,_g .New ("\u0063e\u0072\u0074i\u0066\u0069\u0063\u0061t\u0065\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0073\u0070ec\u0069\u0066\u0079 \u0061\u006ey\u0020\u0043\u0052\u004c\u0020\u0073e\u0072\u0076e\u0072\u0073");
+};serverURL =cert .CRLDistributionPoints [0];};_dc ,_cec :=_gd .HTTPClient .Get (serverURL );if _cec !=nil {return nil ,_cec ;};defer _dc .Body .Close ();_gb ,_cec :=_dbe (_dc ,_gd .MaxResponseSize ,_gg );if _cec !=nil {return nil ,_cec ;};if _cdg ,_ :=_ce .Decode (_gb );
+_cdg !=nil {_gb =_cdg .Bytes ;};return _gb ,nil ;};
+
+// NewTimestampRequest returns a new timestamp request based
+// on the specified options.
+func NewTimestampRequest (body _ff .Reader ,opts *_ad .RequestOptions )(*_ad .Request ,error ){if opts ==nil {opts =&_ad .RequestOptions {};};if opts .Hash ==0{opts .Hash =_b .SHA256 ;};if !opts .Hash .Available (){return nil ,_e .ErrUnsupportedAlgorithm ;
+};_cb :=opts .Hash .New ();if _ ,_ffcg :=_ff .Copy (_cb ,body );_ffcg !=nil {return nil ,_ffcg ;};return &_ad .Request {HashAlgorithm :opts .Hash ,HashedMessage :_cb .Sum (nil ),Certificates :opts .Certificates ,TSAPolicyOID :opts .TSAPolicyOID ,Nonce :opts .Nonce },nil ;
+};func _dbe (_eg *_d .Response ,_gec ,_bff int64 )([]byte ,error ){if _eg .StatusCode !=_d .StatusOK {return nil ,_db .Errorf ("\u0075\u006e\u0065x\u0070\u0065\u0063\u0074e\u0064\u0020\u0048\u0054\u0054\u0050\u0020s\u0074\u0061\u0074\u0075\u0073\u0020\u0063\u006f\u0064\u0065\u003a\u0020\u0025\u0064",_eg .StatusCode );
+};if _gec <=0{_gec =_bff ;};_cg ,_gdb :=_ff .ReadAll (_ff .LimitReader (_eg .Body ,_gec ));if _gdb !=nil {return nil ,_gdb ;};if _dcd ,_ :=_ff .ReadFull (_eg .Body ,make ([]byte ,1));_dcd > 0{return nil ,_db .Errorf ("\u0072\u0065s\u0070\u006f\u006e\u0073\u0065\u0020\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0025\u0064\u0020\u0062yt\u0065\u0073",_gec );
+};return _cg ,nil ;};
 
 // NewOCSPClient returns a new OCSP client.
-func NewOCSPClient ()*OCSPClient {return &OCSPClient {HTTPClient :_ae (),Hash :_c .SHA1 }};
+func NewOCSPClient ()*OCSPClient {return &OCSPClient {HTTPClient :_fbe (),Hash :_b .SHA1 }};
+
+// OCSPClient represents a OCSP (Online Certificate Status Protocol) client.
+// It is used to request revocation data from OCSP servers.
+type OCSPClient struct{
+
+// HTTPClient is the HTTP client used to make OCSP requests.
+// By default, an HTTP client with a 5 second timeout per request is used.
+HTTPClient *_d .Client ;
+
+// Hash is the hash function  used when constructing the OCSP
+// requests. If zero, SHA-1 will be used.
+Hash _b .Hash ;
+
+// MaxResponseSize is the largest OCSP response accepted, in bytes.
+// Zero or negative selects 1 MiB.
+MaxResponseSize int64 ;};

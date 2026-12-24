@@ -14,105 +14,44 @@
 // can create the appearance streams which specify the exact appearance as needed by many pdf viewers for consistent
 // appearance of the annotations.
 // It also contains methods for generating appearance streams for fields via widget annotations.
-package annotator ;import (_a "bytes";_fd "errors";_ed "fmt";_c "github.com/unidoc/unipdf/v5/common";_ea "github.com/unidoc/unipdf/v5/contentstream";_gb "github.com/unidoc/unipdf/v5/contentstream/draw";_fg "github.com/unidoc/unipdf/v5/core";_f "github.com/unidoc/unipdf/v5/creator";
-_fa "github.com/unidoc/unipdf/v5/internal/precision";_ae "github.com/unidoc/unipdf/v5/internal/textencoding";_fb "github.com/unidoc/unipdf/v5/internal/timeutils";_edf "github.com/unidoc/unipdf/v5/model";_e "github.com/unidoc/unipdf/v5/textshaping";_g "image";
-_cf "math";_ec "strings";_dg "time";_cb "unicode";_db "unicode/utf8";);func _adaac (_bcec LineAnnotationDef )(*_fg .PdfObjectDictionary ,*_edf .PdfRectangle ,error ){_efde :=_edf .NewXObjectForm ();_efde .Resources =_edf .NewPdfPageResources ();_bfddad :="";
-if _bcec .Opacity < 1.0{_dcfd :=_fg .MakeDict ();_dcfd .Set ("\u0063\u0061",_fg .MakeFloat (_bcec .Opacity ));_fcd :=_efde .Resources .AddExtGState ("\u0067\u0073\u0031",_dcfd );if _fcd !=nil {_c .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");
-return nil ,nil ,_fcd ;};_bfddad ="\u0067\u0073\u0031";};_gbcea ,_gcac ,_eddf ,_bbcea :=_fdbf (_bcec ,_bfddad );if _bbcea !=nil {return nil ,nil ,_bbcea ;};_bbcea =_efde .SetContentStream (_gbcea ,nil );if _bbcea !=nil {return nil ,nil ,_bbcea ;};_efde .BBox =_gcac .ToPdfObject ();
-_dgfb :=_fg .MakeDict ();_dgfb .Set ("\u004e",_efde .ToPdfObject ());return _dgfb ,_eddf ,nil ;};
+package annotator ;import (_f "bytes";_fae "errors";_cc "fmt";_a "github.com/unidoc/unipdf/v5/common";_fa "github.com/unidoc/unipdf/v5/contentstream";_gb "github.com/unidoc/unipdf/v5/contentstream/draw";_df "github.com/unidoc/unipdf/v5/core";_ab "github.com/unidoc/unipdf/v5/creator";
+_d "github.com/unidoc/unipdf/v5/internal/precision";_b "github.com/unidoc/unipdf/v5/internal/textencoding";_edg "github.com/unidoc/unipdf/v5/internal/timeutils";_ef "github.com/unidoc/unipdf/v5/model";_c "github.com/unidoc/unipdf/v5/textshaping";_g "image";
+_ee "math";_be "strings";_fc "time";_cg "unicode";_ed "unicode/utf8";);func _fg (_fdd CircleAnnotationDef ,_cca string )([]byte ,*_ef .PdfRectangle ,*_ef .PdfRectangle ,error ){_fag :=_gb .Circle {X :_fdd .X ,Y :_fdd .Y ,Width :_fdd .Width ,Height :_fdd .Height ,FillEnabled :_fdd .FillEnabled ,FillColor :_fdd .FillColor ,BorderEnabled :_fdd .BorderEnabled ,BorderWidth :_fdd .BorderWidth ,BorderColor :_fdd .BorderColor ,Opacity :_fdd .Opacity };
+_eb ,_dg ,_aada :=_fag .Draw (_cca );if _aada !=nil {return nil ,nil ,nil ,_aada ;};_bd :=&_ef .PdfRectangle {};_bd .Llx =_fdd .X +_dg .Llx ;_bd .Lly =_fdd .Y +_dg .Lly ;_bd .Urx =_fdd .X +_dg .Urx ;_bd .Ury =_fdd .Y +_dg .Ury ;return _eb ,_dg ,_bd ,nil ;
+};func _aadb (_bffd _df .PdfObject )(string ,bool ){if _gfa ,_fedg :=_df .GetString (_bffd );_fedg {return _gfa .Decoded (),true ;};if _afde ,_egcc :=_df .GetName (_bffd );_egcc {return _afde .String (),true ;};return "",false ;};
 
-// NewFormSubmitButtonField would create a submit button in specified page according to the parameter in `FormSubmitActionOptions`.
-func NewFormSubmitButtonField (page *_edf .PdfPage ,opt FormSubmitActionOptions )(*_edf .PdfFieldButton ,error ){_bagd :=int64 (_cadg );if opt .IsExclusionList {_bagd |=_fdag ;};if opt .IncludeEmptyFields {_bagd |=_beba ;};if opt .SubmitAsPDF {_bagd |=_cgca ;
-};_ecdf :=_edf .NewPdfActionSubmitForm ();_ecdf .Flags =_fg .MakeInteger (_bagd );_ecdf .F =_edf .NewPdfFilespec ();if opt .Fields !=nil {_ecdf .Fields =opt .Fields ;};_ecdf .F .F =_fg .MakeString (opt .Url );_ecdf .F .FS =_fg .MakeName ("\u0055\u0052\u004c");
-_deab ,_bcgb :=_ccfga (page ,opt .Rectangle ,"\u0062t\u006e\u0053\u0075\u0062\u006d\u0069t",opt .Label ,opt .LabelColor ,opt .Font ,opt .FontSize ,_ecdf .ToPdfObject ());if _bcgb !=nil {return nil ,_bcgb ;};return _deab ,nil ;};func _fbb (_ac *_edf .PdfAnnotationWidget ,_gef *_edf .PdfFieldText ,_bd *_edf .PdfPageResources ,_bda AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_dab :=_edf .NewPdfPageResources ();
-_bdf ,_ffg :=_fg .GetArray (_ac .Rect );if !_ffg {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_cfb ,_dgfe :=_edf .NewPdfRectangle (*_bdf );if _dgfe !=nil {return nil ,_dgfe ;};_eee ,_dgaa :=_cfb .Width (),_cfb .Height ();
-_caef ,_edb :=_eee ,_dgaa ;_fbcd :=true ;_caab :=_edf .NewXObjectForm ();_caab .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_caef ,_edb });if _ac .AP !=nil {if _gec ,_bae :=_fg .GetDict (_ac .AP );_bae &&_gec !=nil {_adf :=_fg .TraceToDirectObject (_gec .Get ("\u004e"));
-switch _bcd :=_adf .(type ){case *_fg .PdfObjectStream :_eedb ,_gfdb :=_fg .DecodeStream (_bcd );if _gfdb !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0063\u006f\u006e\u0074e\u006e\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0025\u0076",_gfdb .Error ());
-break ;};_dfe ,_gfdb :=_ea .NewContentStreamParser (string (_eedb )).Parse ();if _gfdb !=nil {_c .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0075n\u0061\u0062l\u0065\u0020\u0070\u0061\u0072\u0073\u0065\u0020c\u006f\u006e\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u0025\u0076",_gfdb .Error ());
-break ;};_ccg :=_ea .NewContentStreamProcessor (*_dfe );_ccg .AddHandler (_ea .HandlerConditionEnumAllOperands ,"",func (_bfa *_ea .ContentStreamOperation ,_cg _ea .GraphicsState ,_faf *_edf .PdfPageResources )error {if _bfa .Operand =="\u0054\u006a"||_bfa .Operand =="\u0054\u004a"{if len (_bfa .Params )==1{if _dge ,_ddc :=_fg .GetString (_bfa .Params [0]);
-_ddc {_fbcd =_ec .TrimSpace (_dge .Str ())=="";};return _ea .ErrEarlyExit ;};return nil ;};return nil ;});_ccg .Process (_dab );if !_fbcd {if _efg ,_fdea :=_fg .GetDict (_bcd .Get ("\u0052e\u0073\u006f\u0075\u0072\u0063\u0065s"));_fdea {_dab ,_gfdb =_edf .NewPdfPageResourcesFromDict (_efg );
-if _gfdb !=nil {return nil ,_gfdb ;};};if _gdc ,_fge :=_fg .GetArray (_bcd .Get ("\u004d\u0061\u0074\u0072\u0069\u0078"));_fge {_caab .Matrix =_gdc ;};if _gbe :=_fcgf (_caab ,_eedb );_gbe !=nil {return nil ,_gbe ;};};};};};if _fbcd {_fee ,_gaf :=_fg .GetDict (_ac .MK );
-if _gaf {_def ,_ :=_fg .GetDict (_ac .BS );_fag :=_bda .applyAppearanceCharacteristics (_fee ,_def ,nil );if _fag !=nil {return nil ,_fag ;};};_aag ,_ffe :=_ea .NewContentStreamParser (_dagb (_gef .PdfField )).Parse ();if _ffe !=nil {return nil ,_ffe ;
-};_afa :=_ea .NewContentCreator ();if _bda .BorderSize > 0{_ebad (_afa ,_bda ,_eee ,_dgaa );};if _bda .DrawAlignmentReticle {_fbd :=_bda ;_fbd .BorderSize =0.2;_begb (_afa ,_fbd ,_eee ,_dgaa );};_afa .Add_BMC ("\u0054\u0078");_afa .Add_q ();_eee ,_dgaa =_bda .applyRotation (_fee ,_eee ,_dgaa ,_afa );
-_afa .Add_BT ();_agf ,_cce ,_ffe :=_bda .processDA (_gef .PdfField ,_aag ,_bd ,_dab ,_afa );if _ffe !=nil {return nil ,_ffe ;};_beg :=_agf .Font ;_bgeg :=_agf .Size ;_eggd :=_fg .MakeName (_agf .Name );if _gef .Flags ().Has (_edf .FieldFlagMultiline )&&_gef .MaxLen !=nil {_c .Log .Debug ("\u004c\u006f\u006f\u006b\u0020\u0066\u006f\u0072\u0020\u0041\u0050\u0020\u0064\u0069\u0063\u0074\u0069\u006fn\u0061\u0072\u0079\u0020\u0066\u006f\u0072 \u004e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0063\u006fn\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
-if _gbc ,_cbba ,_bafb :=_aafe (_ac .AP ,_bd );_bafb {_eggd =_gbc ;_bgeg =_cbba ;_cce =true ;};};_ggd :=_bgeg ==0;if _ggd &&_cce {_bgeg =_dgaa *_bda .AutoFontSizeFraction ;};_aebe :=_beg .Encoder ();if _aebe ==nil {_c .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
-_aebe =_ae .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};_fed ,_ffe :=_beg .GetFontDescriptor ();if _ffe !=nil {_c .Log .Debug ("\u0045\u0072ro\u0072\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f g\u0065\u0074\u0020\u0066\u006f\u006e\u0074 d\u0065\u0073\u0063\u0072\u0069\u0070\u0074o\u0072");
-};var _aac string ;if _agg ,_ddb :=_fg .GetString (_gef .V );_ddb {_aac =_agg .Decoded ();};if len (_aac )==0{return nil ,nil ;};_aac =_gbce (_aac );_eab :=[]string {_aac };_cdg :=false ;if _gef .Flags ().Has (_edf .FieldFlagMultiline ){_cdg =true ;_aac =_ec .ReplaceAll (_aac ,"\u000d\u000a","\u000a");
-_aac =_ec .ReplaceAll (_aac ,"\u000d","\u000a");_eab =_ec .Split (_aac ,"\u000a");};_edc :=make ([]string ,len (_eab ));copy (_edc ,_eab );_ebab :=_bda .MultilineLineHeight ;_bbbb :=0.0;_cba :=0;if _aebe !=nil {for _bgeg >=0{_dad :=make ([]string ,len (_eab ));
-copy (_dad ,_eab );_gfae :=make ([]string ,len (_edc ));copy (_gfae ,_edc );_bbbb =0.0;_cba =0;_dae :=len (_dad );_dadb :=0;for _dadb < _dae {var _gfc float64 ;_bbd :=-1;_aec :=_dcd ;if _bda .MarginLeft !=nil {_aec =*_bda .MarginLeft ;};for _daa ,_cebd :=range _dad [_dadb ]{if _cebd ==' '{_bbd =_daa ;
-};_ada ,_fdb :=_beg .GetRuneMetrics (_cebd );if !_fdb {_c .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_cebd );
-continue ;};_gfc =_aec ;_aec +=_ada .Wx ;if _cdg &&!_ggd &&_bgeg *_aec /1000.0> _eee {_cagg :=_daa ;_eda :=_daa ;if _bbd > 0{_cagg =_bbd +1;_eda =_bbd ;};_dda :=_dad [_dadb ][_cagg :];_dee :=_gfae [_dadb ][_cagg :];if _dadb < len (_dad )-1{_dad =append (_dad [:_dadb +1],_dad [_dadb :]...);
-_dad [_dadb +1]=_dda ;_gfae =append (_gfae [:_dadb +1],_gfae [_dadb :]...);_gfae [_dadb +1]=_dee ;}else {_dad =append (_dad ,_dda );_gfae =append (_gfae ,_dee );};_dad [_dadb ]=_dad [_dadb ][0:_eda ];_gfae [_dadb ]=_gfae [_dadb ][0:_eda ];_dae ++;_aec =_gfc ;
-break ;};};if _aec > _bbbb {_bbbb =_aec ;};_dad [_dadb ]=string (_aebe .Encode (_dad [_dadb ]));if len (_dad [_dadb ])> 0{_cba ++;};_dadb ++;};_feg :=_bgeg ;if _cba > 1{_feg *=_ebab ;};_eeee :=float64 (_cba )*_feg ;if _ggd ||_eeee <=_dgaa {_eab =_dad ;
-_edc =_gfae ;break ;};_bgeg --;};};_fgg :=_dcd ;if _bda .MarginLeft !=nil {_fgg =*_bda .MarginLeft ;};if _bgeg ==0||_ggd &&_bbbb > 0&&_fgg +_bbbb *_bgeg /1000.0> _eee {_bgeg =0.95*1000.0*(_eee -_fgg )/_bbbb ;};_aed :=_ce ;{if _gcc ,_fegf :=_fg .GetIntVal (_gef .Q );
-_fegf {switch _gcc {case 0:_aed =_ce ;case 1:_aed =_cbb ;case 2:_aed =_fda ;default:_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0071\u0075\u0061\u0064\u0064\u0069\u006e\u0067\u003a\u0020%\u0064\u0020\u002d\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u006c\u0065ft\u0020\u0061\u006c\u0069\u0067\u006e\u006d\u0065\u006e\u0074",_gcc );
-};};};_gfb :=_bgeg ;if _cdg &&_cba > 1{_gfb =_ebab *_bgeg ;};var _dfdc float64 ;if _fed !=nil {_dfdc ,_ffe =_fed .GetCapHeight ();if _ffe !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_ffe );
-};};if int (_dfdc )<=0{_c .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
-_dfdc =1000;};_eec :=_dfdc /1000.0*_bgeg ;_gge :=0.0;{_efgc :=float64 (_cba )*_gfb ;if _ggd &&_gge +_efgc > _dgaa {_bgeg =0.95*(_dgaa -_gge )/float64 (_cba );_gfb =_bgeg ;if _cdg &&_cba > 1{_gfb =_ebab *_bgeg ;};_eec =_dfdc /1000.0*_bgeg ;_efgc =float64 (_cba )*_gfb ;
-};if _dgaa > _efgc {if _cdg {if _bda .MultilineVAlignMiddle {_gfg :=(_dgaa -(_efgc +_eec ))/2.0;_acd :=_gfg +_efgc +_eec -_gfb ;_gge =_acd ;if _cba > 1{_gge =_gge +(_efgc /_bgeg *float64 (_cba ))-_gfb -_eec ;};if _gge < _efgc {_gge =(_dgaa -_eec )/2.0;
-};}else {_gge =_dgaa -_gfb ;if _gge > _bgeg {_afc :=0.0;if _cdg &&_bda .MultilineLineHeight > 1&&_cba > 1{_afc =_bda .MultilineLineHeight -1;};_gge -=_bgeg *(0.5-_afc );};};}else {_gge =(_dgaa -_eec )/2.0;};};};if _bda .TextColor !=nil {_baee :=_bda .TextColor ;
-_cdc ,_bga :=_baee .(*_edf .PdfColorDeviceRGB );if !_bga {_cdc =_edf .NewPdfColorDeviceRGB (0,0,0);};_afa .Add_rg (_cdc .R (),_cdc .G (),_cdc .B ());}else {for _ ,_eae :=range *_aag {if _eae .Operand =="\u0072\u0067"||_eae .Operand =="\u0067"{_afa .AddOperand (*_eae );
-};};};_afa .Add_Tf (*_eggd ,_bgeg );_afa .Add_Td (_fgg ,_gge );_gcb :=_fgg ;_bafbc :=_fgg ;for _bfbb ,_gafc :=range _eab {_ecfe :=0.0;for _ ,_aabb :=range _edc [_bfbb ]{_bfac ,_bec :=_beg .GetRuneMetrics (_aabb );if !_bec {continue ;};_ecfe +=_bfac .Wx ;
-};_eggf :=_ecfe /1000.0*_bgeg ;_ccf :=_eee -_eggf ;var _fgee float64 ;switch _aed {case _ce :_fgee =_gcb ;case _cbb :_fgee =_ccf /2;case _fda :_fgee =_ccf ;};_fgg =_fgee -_bafbc ;if _fgg > 0.0{_afa .Add_Td (_fgg ,0);};_bafbc =_fgee ;_afa .Add_Tj (*_fg .MakeString (_gafc ));
-if _bfbb < len (_eab )-1{_afa .Add_Td (0,-_bgeg *_ebab );};};_afa .Add_ET ();_afa .Add_Q ();_afa .Add_EMC ();if _adaa :=_fcgf (_caab ,_afa .Bytes ());_adaa !=nil {return nil ,_adaa ;};};_caab .Resources =_dab ;_feb :=_fg .MakeDict ();_feb .Set ("\u004e",_caab .ToPdfObject ());
-return _feb ,nil ;};func _ecfed (_ade *_edf .PdfFieldChoice ,_gafca []listboxOption )map[int ]bool {_bac :=map[int ]bool {};if _ade .I !=nil {for _ ,_dfbd :=range _ade .I .Elements (){if _gbaf ,_fbg :=_fg .GetIntVal (_dfbd );_fbg &&_gbaf >=0&&_gbaf < len (_gafca ){_bac [_gbaf ]=true ;
-};};return _bac ;};var _fgad []string ;switch _afeb :=_fg .TraceToDirectObject (_ade .V ).(type ){case *_fg .PdfObjectString :_fgad =append (_fgad ,_afeb .Decoded ());case *_fg .PdfObjectArray :for _ ,_acgb :=range _afeb .Elements (){if _gdcc ,_cadb :=_fg .GetString (_acgb );
-_cadb {_fgad =append (_fgad ,_gdcc .Decoded ());};};};for _ ,_gdac :=range _fgad {_ebdc :=false ;for _bafe ,_gcg :=range _gafca {if _gcg ._bbc ==_gdac {_bac [_bafe ]=true ;_ebdc =true ;};};if _ebdc {continue ;};for _ffag ,_eadd :=range _gafca {if _eadd ._bged ==_gdac {_bac [_ffag ]=true ;
-};};};return _bac ;};
+// NewComboboxField generates a new combobox form field with partial name `name` at location `rect`
+// on specified `page` and with field specific options `opt`.
+func NewComboboxField (page *_ef .PdfPage ,name string ,rect []float64 ,opt ComboboxFieldOptions )(*_ef .PdfFieldChoice ,error ){if page ==nil {return nil ,_fae .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
+};if len (name )<=0{return nil ,_fae .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fae .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
+};_gcgb :=_ef .NewPdfField ();_decb :=&_ef .PdfFieldChoice {};_gcgb .SetContext (_decb );_decb .PdfField =_gcgb ;_decb .T =_df .MakeString (name );_decb .Opt =_df .MakeArray ();for _ ,_abg :=range opt .Choices {_decb .Opt .Append (_cgdb (_abg ));};_decb .SetFlag (_ef .FieldFlagCombo );
+_fecga :=_ef .NewPdfAnnotationWidget ();_fecga .Rect =_df .MakeArrayFromFloats (rect );_fecga .P =page .ToPdfObject ();_fecga .F =_df .MakeInteger (4);_fecga .Parent =_decb .ToPdfObject ();_decb .Annotations =append (_decb .Annotations ,_fecga );return _decb ,nil ;
+};func _ga (_bef CircleAnnotationDef )(*_df .PdfObjectDictionary ,*_ef .PdfRectangle ,error ){_ff :=_ef .NewXObjectForm ();_ff .Resources =_ef .NewPdfPageResources ();_dc :="";if _bef .Opacity < 1.0{_ae :=_df .MakeDict ();_ae .Set ("\u0063\u0061",_df .MakeFloat (_bef .Opacity ));
+_ae .Set ("\u0043\u0041",_df .MakeFloat (_bef .Opacity ));_ffc :=_ff .Resources .AddExtGState ("\u0067\u0073\u0031",_ae );if _ffc !=nil {_a .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");
+return nil ,nil ,_ffc ;};_dc ="\u0067\u0073\u0031";};_af ,_de ,_cce ,_ba :=_fg (_bef ,_dc );if _ba !=nil {return nil ,nil ,_ba ;};_ba =_ff .SetContentStream (_af ,nil );if _ba !=nil {return nil ,nil ,_ba ;};_ff .BBox =_de .ToPdfObject ();_gg :=_df .MakeDict ();
+_gg .Set ("\u004e",_ff .ToPdfObject ());return _gg ,_cce ,nil ;};func _bfa (_ggec *_ef .PdfField )string {return _cee (_ggec ,func (_fdbg *_ef .PdfField )(string ,bool ){if _eaeg ,_egdb :=_fdbg .GetContext ().(*_ef .PdfFieldText );_egdb &&_eaeg .DA !=nil {return _eaeg .DA .Str (),true ;
+};return "",false ;});};
 
-// CreateRectangleAnnotation creates a rectangle annotation object that can be added to page PDF annotations.
-func CreateRectangleAnnotation (rectDef RectangleAnnotationDef )(*_edf .PdfAnnotation ,error ){_edbaf :=_edf .NewPdfAnnotationSquare ();if rectDef .BorderEnabled {_eaff ,_ecfeb ,_eaec :=rectDef .BorderColor .R (),rectDef .BorderColor .G (),rectDef .BorderColor .B ();
-_edbaf .C =_fg .MakeArrayFromFloats ([]float64 {_eaff ,_ecfeb ,_eaec });_aacbd :=_edf .NewBorderStyle ();_aacbd .SetBorderWidth (rectDef .BorderWidth );_edbaf .BS =_aacbd .ToPdfObject ();};if rectDef .FillEnabled {_edae ,_adbe ,_gde :=rectDef .FillColor .R (),rectDef .FillColor .G (),rectDef .FillColor .B ();
-_edbaf .IC =_fg .MakeArrayFromFloats ([]float64 {_edae ,_adbe ,_gde });}else {_edbaf .IC =_fg .MakeArrayFromIntegers ([]int {});};if rectDef .Opacity < 1.0{_edbaf .CA =_fg .MakeFloat (rectDef .Opacity );};_bdgag ,_ebef ,_fabd :=_ecgb (rectDef );if _fabd !=nil {return nil ,_fabd ;
-};_edbaf .AP =_bdgag ;_edbaf .Rect =_fg .MakeArrayFromFloats ([]float64 {_ebef .Llx ,_ebef .Lly ,_ebef .Urx ,_ebef .Ury });return _edbaf .PdfAnnotation ,nil ;};func _aafe (_afgg _fg .PdfObject ,_egaf *_edf .PdfPageResources )(*_fg .PdfObjectName ,float64 ,bool ){var (_gcebb *_fg .PdfObjectName ;
-_bdgcg float64 ;_gfgbg bool ;);if _daf ,_dfcab :=_fg .GetDict (_afgg );_dfcab &&_daf !=nil {_aceg :=_fg .TraceToDirectObject (_daf .Get ("\u004e"));switch _fdaa :=_aceg .(type ){case *_fg .PdfObjectStream :_abcc ,_accg :=_fg .DecodeStream (_fdaa );if _accg !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0063\u006f\u006e\u0074e\u006e\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0025\u0076",_accg .Error ());
-return nil ,0,false ;};_bggf ,_accg :=_ea .NewContentStreamParser (string (_abcc )).Parse ();if _accg !=nil {_c .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0075n\u0061\u0062l\u0065\u0020\u0070\u0061\u0072\u0073\u0065\u0020c\u006f\u006e\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u0025\u0076",_accg .Error ());
-return nil ,0,false ;};_bbfd :=_ea .NewContentStreamProcessor (*_bggf );_bbfd .AddHandler (_ea .HandlerConditionEnumOperand ,"\u0054\u0066",func (_dgcee *_ea .ContentStreamOperation ,_ecef _ea .GraphicsState ,_ggfc *_edf .PdfPageResources )error {if len (_dgcee .Params )==2{if _eaaf ,_fdced :=_fg .GetName (_dgcee .Params [0]);
-_fdced {_gcebb =_eaaf ;};if _aafeb ,_eacdf :=_fg .GetNumberAsFloat (_dgcee .Params [1]);_eacdf ==nil {_bdgcg =_aafeb ;};_gfgbg =true ;return _ea .ErrEarlyExit ;};return nil ;});_bbfd .Process (_egaf );return _gcebb ,_bdgcg ,_gfgbg ;};};return nil ,0,false ;
-};
+// NewCheckboxField generates a new checkbox field with partial name `name` at location `rect`
+// on specified `page` and with field specific options `opt`.
+func NewCheckboxField (page *_ef .PdfPage ,name string ,rect []float64 ,opt CheckboxFieldOptions )(*_ef .PdfFieldButton ,error ){if page ==nil {return nil ,_fae .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
+};if len (name )<=0{return nil ,_fae .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fae .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
+};_ccgc ,_ddcb :=_ef .NewStandard14Font (_ef .ZapfDingbatsName );if _ddcb !=nil {return nil ,_ddcb ;};_dbbde :=_ef .NewPdfField ();_afef :=&_ef .PdfFieldButton {};_dbbde .SetContext (_afef );_afef .PdfField =_dbbde ;_afef .T =_df .MakeString (name );_afef .SetType (_ef .ButtonTypeCheckbox );
+_dacf :="\u004f\u0066\u0066";if opt .Checked {_dacf ="\u0059\u0065\u0073";};_afef .V =_df .MakeName (_dacf );_bfee :=_ef .NewPdfAnnotationWidget ();_bfee .Rect =_df .MakeArrayFromFloats (rect );_bfee .P =page .ToPdfObject ();_bfee .F =_df .MakeInteger (4);
+_bfee .Parent =_afef .ToPdfObject ();_egef :=rect [2]-rect [0];_fefe :=rect [3]-rect [1];var _gacb _f .Buffer ;_gacb .WriteString ("\u0071\u000a");_gacb .WriteString ("\u0030 \u0030\u0020\u0031\u0020\u0072\u0067\n");_gacb .WriteString ("\u0042\u0054\u000a");
+_gacb .WriteString ("\u002f\u005a\u0061D\u0062\u0020\u0031\u0032\u0020\u0054\u0066\u000a");_gacb .WriteString ("\u0045\u0054\u000a");_gacb .WriteString ("\u0051\u000a");_ecdb :=_fa .NewContentCreator ();_ecdb .Add_q ();_ecdb .Add_rg (0,0,1);_ecdb .Add_BT ();
+_ecdb .Add_Tf (*_df .MakeName ("\u005a\u0061\u0044\u0062"),12);_ecdb .Add_Td (0,0);_ecdb .Add_ET ();_ecdb .Add_Q ();_geb :=_ef .NewXObjectForm ();_geb .SetContentStream (_ecdb .Bytes (),_df .NewRawEncoder ());_geb .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_egef ,_fefe });
+_geb .Resources =_ef .NewPdfPageResources ();_geb .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_ccgc .ToPdfObject ());_ecdb =_fa .NewContentCreator ();_ecdb .Add_q ();_ecdb .Add_re (0,0,_egef ,_fefe );_ecdb .Add_W ().Add_n ();_ecdb .Add_rg (0,0,1);
+_ecdb .Translate (0,3.0);_ecdb .Add_BT ();_ecdb .Add_Tf (*_df .MakeName ("\u005a\u0061\u0044\u0062"),12);_ecdb .Add_Td (0,0);_ecdb .Add_Tj (*_df .MakeString ("\u0034"));_ecdb .Add_ET ();_ecdb .Add_Q ();_ddcae :=_ef .NewXObjectForm ();_ddcae .SetContentStream (_ecdb .Bytes (),_df .NewRawEncoder ());
+_ddcae .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_egef ,_fefe });_ddcae .Resources =_ef .NewPdfPageResources ();_ddcae .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_ccgc .ToPdfObject ());_cdda :=_df .MakeDict ();_cdda .Set ("\u004f\u0066\u0066",_geb .ToPdfObject ());
+_cdda .Set ("\u0059\u0065\u0073",_ddcae .ToPdfObject ());_eace :=_df .MakeDict ();_eace .Set ("\u004e",_cdda );_bfee .AP =_eace ;_bfee .AS =_df .MakeName (_dacf );_afef .Annotations =append (_afef .Annotations ,_bfee );return _afef ,nil ;};
 
-// RectangleAnnotationDef is a rectangle defined with a specified Width and Height and a lower left corner at (X,Y).
-// The rectangle can optionally have a border and a filling color.
-// The Width/Height includes the border (if any specified).
-type RectangleAnnotationDef struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor *_edf .PdfColorDeviceRGB ;BorderEnabled bool ;BorderWidth float64 ;BorderColor *_edf .PdfColorDeviceRGB ;Opacity float64 ;};func _dagc (_dbdb *_edf .PdfAcroForm ,_ffgc *_edf .PdfAnnotationWidget ,_cee *_edf .PdfFieldChoice ,_fffg AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_gceg ,_edcf :=_fg .GetArray (_ffgc .Rect );
-if !_edcf {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_becb ,_bce :=_edf .NewPdfRectangle (*_gceg );if _bce !=nil {return nil ,_bce ;};_bef ,_abcd :=_becb .Width (),_becb .Height ();_caggg ,_eaa :=_bef ,_abcd ;
-_c .Log .Debug ("\u0043\u0068\u006f\u0069c\u0065\u0020\u0028\u006c\u0069\u0073\u0074\u0020\u0062\u006fx\u0029,\u0020\u0077\u0061\u0020\u0042\u0053\u003a \u0025\u0076",_ffgc .BS );_bdb ,_bce :=_ea .NewContentStreamParser (_dagb (_cee .PdfField )).Parse ();
-if _bce !=nil {return nil ,_bce ;};_bfga ,_fegc :=_fg .GetDict (_ffgc .MK );if _fegc {_ccgc ,_ :=_fg .GetDict (_ffgc .BS );if _gdb :=_fffg .applyAppearanceCharacteristics (_bfga ,_ccgc ,nil );_gdb !=nil {return nil ,_gdb ;};};var _fdbg []listboxOption ;
-if _cee .Opt !=nil {for _ ,_dea :=range _cee .Opt .Elements (){var _bggc listboxOption ;if _dgea ,_gceb :=_fg .GetArray (_dea );_gceb &&_dgea .Len ()==2{_acg ,_ddd :=_aga (_dgea .Get (0));_aega ,_adcg :=_aga (_dgea .Get (1));if !_ddd ||!_adcg {_c .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u004fp\u0074\u0020\u0070\u0061\u0069\u0072\u0020e\u006c\u0065\u006d\u0065\u006e\u0074s\u0020\u006e\u006f\u0074\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067\u0020\u002d\u0020\u0025\u0076",_dgea );
-return nil ,_fd .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u006f\u0070\u0074\u0069\u006f\u006e\u0020\u0070\u0061\u0069\u0072");};_bggc ._bbc ,_bggc ._bged =_acg ,_aega ;}else if _afg ,_fedec :=_aga (_dea );_fedec {_bggc ._bged =_afg ;_bggc ._bbc =_afg ;
-}else {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004f\u0070\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006de\u002f\u0073\u0074\u0072\u0069\u006e\u0067 \u002d\u0020\u0025\u0054",_dea );return nil ,_fd .New ("\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067");
-};_fdbg =append (_fdbg ,_bggc );};};_bdag :=_ecfed (_cee ,_fdbg );_fea :=_edf .NewPdfPageResources ();_caag :=_ea .NewContentCreator ();_caag .Add_q ();_bef ,_abcd =_fffg .applyRotation (_bfga ,_bef ,_abcd ,_caag );if _fffg .BorderSize > 0{_ebad (_caag ,_fffg ,_bef ,_abcd );
-};if _fffg .DrawAlignmentReticle {_dgdb :=_fffg ;_dgdb .BorderSize =0.2;_begb (_caag ,_dgdb ,_bef ,_abcd );};_cge ,_ ,_bce :=_fffg .processDA (_cee .PdfField ,_bdb ,_dbdb .DR ,_fea ,_caag );if _bce !=nil {return nil ,_bce ;};_fefd :=_cge .Font ;_feca :=_cge .Size ;
-if _feca <=0{_feca =12.0;};_cdbf :=_fefd .Encoder ();if _cdbf ==nil {_c .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
-_cdbf =_ae .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};_ddbd :=_dcd ;if _fffg .MarginLeft !=nil {_ddbd =*_fffg .MarginLeft ;};_eff :=_feca *1.15;if _eff > _abcd &&_abcd > 0{_feca =_abcd /1.15;_eff =_abcd ;
-};_agb :=int (_abcd /_eff );if _agb < 1{_agb =1;};_edaa :=0;if _efce ,_cbfd :=_fg .GetIntVal (_cee .TI );_cbfd &&_efce >=0&&_efce < len (_fdbg ){_edaa =_efce ;}else if len (_bdag )> 0{_bafa :=len (_fdbg );for _agde :=range _bdag {if _agde < _bafa {_bafa =_agde ;
-};};if _bafa >=_agb {_edaa =_bafa ;if _aeca :=len (_fdbg )-_agb ;_edaa > _aeca {_edaa =_aeca ;};};};_gafb :=_fffg .ListBoxHighlightColor ;if _gafb ==nil {_gafb =_ggea ();};_gaea :=_fffg .BorderSize ;if _gaea < 0{_gaea =0;};type visibleRow struct{_bfdb int ;
-_bdbe float64 ;_gbdd float64 ;};var _afb []visibleRow ;_gbbc :=_abcd ;for _ggaa :=_edaa ;_ggaa < len (_fdbg )&&len (_afb )< _agb ;_ggaa ++{_cccb :=_gbbc -_eff ;_gad :=_cccb +(_eff -_feca )/2.0+_feca *0.2;_afb =append (_afb ,visibleRow {_bfdb :_ggaa ,_bdbe :_gad ,_gbdd :_cccb });
-_gbbc =_cccb ;};_dbgd :=_bef -2*_gaea ;if _dbgd < 0{_dbgd =0;};for _ ,_dcea :=range _afb {if !_bdag [_dcea ._bfdb ]{continue ;};_caag .Add_q ().SetNonStrokingColor (_gafb ).Add_re (_gaea ,_dcea ._gbdd ,_dbgd ,_eff ).Add_f ().Add_Q ();};_caag .Add_BMC ("\u0054\u0078");
-_caag .Add_q ();_caag .Add_BT ();_caag .Add_Tf (*_fg .MakeName (_cge .Name ),_feca );_bba :=0.0;for _effd ,_fdf :=range _afb {if _effd ==0{_caag .Add_Td (_ddbd ,_fdf ._bdbe );}else {_caag .Add_Td (0,_fdf ._bdbe -_bba );};_bba =_fdf ._bdbe ;_eadf :=_fdbg [_fdf ._bfdb ]._bged ;
-if len (_eadf )==0{continue ;};_caag .Add_Tj (*_fg .MakeString (string (_cdbf .Encode (_eadf ))));};_caag .Add_ET ();_caag .Add_Q ();_caag .Add_EMC ();_caag .Add_Q ();_eaf :=_edf .NewXObjectForm ();_eaf .Resources =_fea ;_eaf .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_caggg ,_eaa });
-if _ceab :=_fcgf (_eaf ,_caag .Bytes ());_ceab !=nil {return nil ,_ceab ;};_ggdd :=_fg .MakeDict ();_ggdd .Set ("\u004e",_eaf .ToPdfObject ());return _ggdd ,nil ;};func _cef ()_fg .StreamEncoder {return _fg .NewFlateEncoder ()};func _ag (_fgfg *_edf .PdfFieldText ,_fbc _edf .PdfColor )(*_fg .PdfObjectString ,error ){_ggg :=_ea .ContentStreamOperations {};
-_ecf :=_dagb (_fgfg .PdfField );_cca ,_fdc :=_ea .NewContentStreamParser (_ecf ).Parse ();if _fdc !=nil {return nil ,_fdc ;};for _ ,_dac :=range *_cca {if _dac .Operand =="\u0067"||_dac .Operand =="\u0072\u0067"{continue ;};_ggg =append (_ggg ,_dac );};
-_gfd ,_dba :=_fbc .(*_edf .PdfColorDeviceRGB );if !_dba {return nil ,_fdc ;};_cae ,_fcg ,_abd :=_fg .MakeFloat (_gfd [0]),_fg .MakeFloat (_gfd [1]),_fg .MakeFloat (_gfd [2]);_caa :=&_ea .ContentStreamOperation {Params :[]_fg .PdfObject {_cae ,_fcg ,_abd },Operand :"\u0072\u0067"};
-_ggg =append (_ggg ,_caa );_bbb :=_ggg .String ();_bbb =_ec .ReplaceAll (_bbb ,"\u000a","\u0020");_bbb =_ec .Trim (_bbb ,"\u0020");return _fg .MakeHexString (_bbb ),nil ;};func _gga (_dce *_edf .PdfAnnotationWidget ,_deb *_edf .PdfFieldText ,_fede *_edf .PdfPageResources ,_fce AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_cff :=_edf .NewPdfPageResources ();
-_aeg ,_fagf :=_fg .GetArray (_dce .Rect );if !_fagf {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_fbbf ,_eag :=_edf .NewPdfRectangle (*_aeg );if _eag !=nil {return nil ,_eag ;};_bgef ,_cdb :=_fbbf .Width (),_fbbf .Height ();
-_agd ,_faee :=_bgef ,_cdb ;_bgc ,_cdce :=_fg .GetDict (_dce .MK );if _cdce {_facc ,_ :=_fg .GetDict (_dce .BS );_gae :=_fce .applyAppearanceCharacteristics (_bgc ,_facc ,nil );if _gae !=nil {return nil ,_gae ;};};_cbg ,_cdce :=_fg .GetIntVal (_deb .MaxLen );
-if !_cdce {return nil ,_fd .New ("\u006d\u0061\u0078\u006c\u0065\u006e\u0020\u006e\u006ft\u0020\u0073\u0065\u0074");};if _cbg <=0{return nil ,_fd .New ("\u006d\u0061\u0078\u004c\u0065\u006e\u0020\u0069\u006ev\u0061\u006c\u0069\u0064");};_acda :=_bgef /float64 (_cbg );
-_fagg ,_eag :=_ea .NewContentStreamParser (_dagb (_deb .PdfField )).Parse ();if _eag !=nil {return nil ,_eag ;};_ffef :=_ea .NewContentCreator ();if _fce .BorderSize > 0{_ebad (_ffef ,_fce ,_bgef ,_cdb );};if _fce .DrawAlignmentReticle {_dec :=_fce ;_dec .BorderSize =0.2;
-_begb (_ffef ,_dec ,_bgef ,_cdb );};_ffef .Add_BMC ("\u0054\u0078");_ffef .Add_q ();_ ,_cdb =_fce .applyRotation (_bgc ,_bgef ,_cdb ,_ffef );_ffef .Add_BT ();_fbe ,_decf ,_eag :=_fce .processDA (_deb .PdfField ,_fagg ,_fede ,_cff ,_ffef );if _eag !=nil {return nil ,_eag ;
-};_eagd :=_fbe .Font ;_bdg :=_fg .MakeName (_fbe .Name );_ggdb :=_fbe .Size ;_febf :=_ggdb ==0;if _febf &&_decf {_ggdb =_cdb *_fce .AutoFontSizeFraction ;};_cgg :=_eagd .Encoder ();if _cgg ==nil {_c .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
-_cgg =_ae .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};var _cbe string ;if _dade ,_dgfc :=_fg .GetString (_deb .V );_dgfc {_cbe =_dade .Decoded ();};_cbe =_gbce (_cbe );_ffef .Add_Tf (*_bdg ,_ggdb );var _adb float64 ;
-for _ ,_dgd :=range _cbe {_ebf ,_cgb :=_eagd .GetRuneMetrics (_dgd );if !_cgb {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_dgd );
-continue ;};_bcc :=_ebf .Wy ;if int (_bcc )<=0{_bcc =_ebf .Wx ;};if _bcc > _adb {_adb =_bcc ;};};if int (_adb )==0{_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020\u0074o\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u006d\u0061x\u0020\u0067\u006c\u0079\u0070\u0068\u0020\u0073\u0069\u007a\u0065\u0020- \u0075\u0073\u0069\u006e\u0067\u0020\u0031\u0030\u0030\u0030");
-_adb =1000;};_gecf ,_eag :=_eagd .GetFontDescriptor ();if _eag !=nil {_c .Log .Debug ("\u0045\u0072ro\u0072\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f g\u0065\u0074\u0020\u0066\u006f\u006e\u0074 d\u0065\u0073\u0063\u0072\u0069\u0070\u0074o\u0072");};
-var _fgge float64 ;if _gecf !=nil {_fgge ,_eag =_gecf .GetCapHeight ();if _eag !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_eag );
-};};if int (_fgge )<=0{_c .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
-_fgge =1000.0;};_ege :=_fgge /1000.0*_ggdb ;_egd :=0.0;_ccec :=1.0*_ggdb *(_adb /1000.0);{_efb :=_ccec ;if _febf &&_egd +_efb > _cdb {_ggdb =0.95*(_cdb -_egd );_ege =_fgge /1000.0*_ggdb ;};if _cdb > _ege {_egd =(_cdb -_ege )/2.0;};};_ffef .Add_Td (0,_egd );
-if _ebc ,_beb :=_fg .GetIntVal (_deb .Q );_beb {switch _ebc {case 2:if len (_cbe )< _cbg {_ggdc :=float64 (_cbg -len (_cbe ))*_acda ;_ffef .Add_Td (_ggdc ,0);};};};for _cagd ,_bgg :=range _cbe {_affg :=_dcd ;if _fce .MarginLeft !=nil {_affg =*_fce .MarginLeft ;
-};_ffc :=string (_bgg );if _cgg !=nil {_agfb ,_bafbe :=_eagd .GetRuneMetrics (_bgg );if !_bafbe {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_bgg );
-continue ;};_ffc =string (_cgg .Encode (_ffc ));_bfd :=_ggdb *_agfb .Wx /1000.0;_egb :=(_acda -_bfd )/2;_affg =_egb ;};_ffef .Add_Td (_affg ,0);_ffef .Add_Tj (*_fg .MakeString (_ffc ));if _cagd !=len (_cbe )-1{_ffef .Add_Td (_acda -_affg ,0);};};_ffef .Add_ET ();
-_ffef .Add_Q ();_ffef .Add_EMC ();_caabf :=_edf .NewXObjectForm ();_caabf .Resources =_cff ;_caabf .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_agd ,_faee });if _fba :=_fcgf (_caabf ,_ffef .Bytes ());_fba !=nil {return nil ,_fba ;};_agdb :=_fg .MakeDict ();
-_agdb .Set ("\u004e",_caabf .ToPdfObject ());return _agdb ,nil ;};
+// GenerateAppearanceDict generates an appearance dictionary for widget annotation `wa` for the `field` in `form`.
+// Implements interface model.FieldAppearanceGenerator.
+func (_ffed ImageFieldAppearance )GenerateAppearanceDict (form *_ef .PdfAcroForm ,field *_ef .PdfField ,wa *_ef .PdfAnnotationWidget )(*_df .PdfObjectDictionary ,error ){_ ,_acgf :=field .GetContext ().(*_ef .PdfFieldButton );if !_acgf {if _a .Log .IsLogLevel (_a .LogLevelTrace ){_a .Log .Trace ("C\u006f\u0075\u006c\u0064\u0020\u006fn\u006c\u0079\u0020\u0068\u0061\u006ed\u006c\u0065\u0020\u0062\u0075\u0074\u0074o\u006e\u0020\u002d\u0020\u0069\u0067\u006e\u006f\u0072\u0069n\u0067");
+};return nil ,nil ;};_fgdfd ,_fefg :=_df .GetDict (wa .AP );if _fefg &&_ffed .OnlyIfMissing {if _a .Log .IsLogLevel (_a .LogLevelTrace ){_a .Log .Trace ("\u0041\u006c\u0072\u0065a\u0064\u0079\u0020\u0070\u006f\u0070\u0075\u006c\u0061\u0074e\u0064 \u002d\u0020\u0069\u0067\u006e\u006f\u0072i\u006e\u0067");
+};return _fgdfd ,nil ;};if form .DR ==nil {form .DR =_ef .NewPdfPageResources ();};switch _cddda :=field .GetContext ().(type ){case *_ef .PdfFieldButton :if _cddda .IsPush (){_fccd ,_fffb :=_adbf (_cddda ,wa ,_ffed .Style ());if _fffb !=nil {return nil ,_fffb ;
+};return _fccd ,nil ;};};return nil ,nil ;};
 
 // AppearanceStyle defines style parameters for appearance stream generation.
 type AppearanceStyle struct{
@@ -121,12 +60,12 @@ type AppearanceStyle struct{
 AutoFontSizeFraction float64 ;
 
 // CheckmarkRune is a rune used for check mark in checkboxes (for ZapfDingbats font).
-CheckmarkRune rune ;BorderSize float64 ;BorderColor _edf .PdfColor ;FillColor _edf .PdfColor ;
+CheckmarkRune rune ;BorderSize float64 ;BorderColor _ef .PdfColor ;FillColor _ef .PdfColor ;
 
 // ListBoxHighlightColor is the background color used to highlight the
 // selected option(s) of a list box choice field. If nil, a default
 // light blue is used.
-ListBoxHighlightColor _edf .PdfColor ;
+ListBoxHighlightColor _ef .PdfColor ;
 
 // Multiplier for lineheight for multi line text.
 MultilineLineHeight float64 ;MultilineVAlignMiddle bool ;
@@ -142,381 +81,17 @@ Fonts *AppearanceFontStyle ;
 
 // MarginLeft represents the amount of space to leave on the left side of
 // the form field bounding box when generating appearances (default: 2.0).
-MarginLeft *float64 ;TextColor _edf .PdfColor ;
+MarginLeft *float64 ;TextColor _ef .PdfColor ;
 
 // FieldColors holds separate set of appearance styles for fields.
-FieldColors map[string ]_edf .PdfColor ;};type quadding int ;
-
-// WrapContentStream ensures that the entire content stream for a `page` is wrapped within q ... Q operands.
-// Ensures that following operands that are added are not affected by additional operands that are added.
-// Implements interface model.ContentStreamWrapper.
-func (_gadd ImageFieldAppearance )WrapContentStream (page *_edf .PdfPage )error {_ggdde ,_fddc :=page .GetAllContentStreams ();if _fddc !=nil {return _fddc ;};_cdcb :=_ea .NewContentStreamParser (_ggdde );_ecb ,_fddc :=_cdcb .Parse ();if _fddc !=nil {return _fddc ;
-};_ecb .WrapIfNeeded ();_agdg :=[]string {_ecb .String ()};return page .SetContentStreams (_agdg ,_cef ());};func _fbcg (_bggg _g .Image ,_dfcc string ,_gdba *SignatureFieldOpts ,_cgeb []float64 ,_ddcf *_ea .ContentCreator )(*_fg .PdfObjectName ,*_edf .XObjectImage ,error ){_ggaaf ,_cfag :=_edf .DefaultImageHandler {}.NewImageFromGoImage (_bggg );
-if _cfag !=nil {return nil ,nil ,_cfag ;};_ddde ,_cfag :=_edf .NewXObjectImageFromImage (_ggaaf ,nil ,_gdba .Encoder );if _cfag !=nil {return nil ,nil ,_cfag ;};_gaff ,_fcaca :=float64 (*_ddde .Width ),float64 (*_ddde .Height );_cbee :=_cgeb [2]-_cgeb [0];
-_gbf :=_cgeb [3]-_cgeb [1];_bdcg ,_dgb :=_cgeb [0],_cgeb [1];if _gdba .AutoSize {_ebgge :=_cf .Min (_cbee /_gaff ,_gbf /_fcaca );_gaff *=_ebgge ;_fcaca *=_ebgge ;_bdcg +=(_cbee /2)-(_gaff /2);_dgb +=(_gbf /2)-(_fcaca /2);};var _fffa *_fg .PdfObjectName ;
-if _ccfg ,_fgbg :=_fg .GetName (_ddde .Name );_fgbg {_fffa =_ccfg ;}else {_fffa =_fg .MakeName (_dfcc );};if _ddcf !=nil {_ddcf .Add_q ().Translate (_bdcg ,_dgb ).Scale (_gaff ,_fcaca ).Add_Do (*_fffa ).Add_Q ();}else {return nil ,nil ,_fd .New ("\u0043\u006f\u006e\u0074en\u0074\u0043\u0072\u0065\u0061\u0074\u006f\u0072\u0020\u0069\u0073\u0020\u006e\u0075l\u006c");
-};return _fffa ,_ddde ,nil ;};func _becbf (_feed *InkAnnotationDef )(*_fg .PdfObjectDictionary ,*_edf .PdfRectangle ,error ){_efae :=_edf .NewXObjectForm ();_edag ,_cdbc ,_ecab :=_fbfc (_feed );if _ecab !=nil {return nil ,nil ,_ecab ;};_ecab =_efae .SetContentStream (_edag ,nil );
-if _ecab !=nil {return nil ,nil ,_ecab ;};_efae .BBox =_cdbc .ToPdfObject ();_efae .Resources =_edf .NewPdfPageResources ();_efae .Resources .ProcSet =_fg .MakeArray (_fg .MakeName ("\u0050\u0044\u0046"));_bgea :=_fg .MakeDict ();_bgea .Set ("\u004e",_efae .ToPdfObject ());
-return _bgea ,_cdbc ,nil ;};func _fcgf (_bfedf *_edf .XObjectForm ,_bdgcf []byte )error {var _gdbb []float64 ;if _dadad ,_gcbcd :=_fg .GetArray (_bfedf .BBox );_gcbcd {if _dffg ,_eged :=_fg .GetNumbersAsFloat (_dadad .Elements ());_eged ==nil &&len (_dffg )==4{_gdbb =_dffg ;
-};};if _gdbb ==nil {_c .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0066\u006frm\u0020\u0058\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u006d\u0069\u0073\u0073\u0069n\u0067\u0020v\u0061\u006c\u0069d\u0020\u0042\u0042\u006f\u0078\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0065\u0078pl\u0069\u0063\u0069t\u0020\u0063\u006c\u0069\u0070");
-return _bfedf .SetContentStream (_bdgcf ,_cef ());};_acc ,_ceg :=_cf .Min (_gdbb [0],_gdbb [2]),_cf .Max (_gdbb [0],_gdbb [2]);_gbcd ,_cgea :=_cf .Min (_gdbb [1],_gdbb [3]),_cf .Max (_gdbb [1],_gdbb [3]);_fcgg ,_gcgc :=_ceg -_acc ,_cgea -_gbcd ;_aggg ,_bedf :=_ea .NewContentStreamParser (string (_bdgcf )).Parse ();
-if _bedf !=nil {_c .Log .Debug ("\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020p\u0061\u0072\u0073e\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063e\u0020\u0073\u0074\u0072\u0065am\u0020\u0066\u006f\u0072\u0020\u0063\u006c\u0069\u0070\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0076",_bedf );
-_aggg =nil ;};if _fdff (_aggg ,_acc ,_gbcd ,_fcgg ,_gcgc ){return _bfedf .SetContentStream (_bdgcf ,_cef ());};_bdgcf =_bgf (_aggg ,_bdgcf );_cgcg :=_ea .NewContentCreator ();_cgcg .Add_q ().Add_re (_acc ,_gbcd ,_fcgg ,_gcgc ).Add_W ().Add_n ();_fead :=append (_cgcg .Bytes (),_bdgcf ...);
-if _eggcg :=len (_fead );_eggcg > 0&&_fead [_eggcg -1]!='\n'{_fead =append (_fead ,'\n');};_fead =append (_fead ,'Q');return _bfedf .SetContentStream (_fead ,_cef ());};
-
-// CreateCircleAnnotation creates a circle/ellipse annotation object with appearance stream that can be added to
-// page PDF annotations.
-func CreateCircleAnnotation (circDef CircleAnnotationDef )(*_edf .PdfAnnotation ,error ){_af :=_edf .NewPdfAnnotationCircle ();if circDef .BorderEnabled {_df ,_ge ,_b :=circDef .BorderColor .R (),circDef .BorderColor .G (),circDef .BorderColor .B ();_af .C =_fg .MakeArrayFromFloats ([]float64 {_df ,_ge ,_b });
-_eb :=_edf .NewBorderStyle ();_eb .SetBorderWidth (circDef .BorderWidth );_af .BS =_eb .ToPdfObject ();};if circDef .FillEnabled {_gf ,_cd ,_fde :=circDef .FillColor .R (),circDef .FillColor .G (),circDef .FillColor .B ();_af .IC =_fg .MakeArrayFromFloats ([]float64 {_gf ,_cd ,_fde });
-}else {_af .IC =_fg .MakeArrayFromIntegers ([]int {});};if circDef .Opacity < 1.0{_af .CA =_fg .MakeFloat (circDef .Opacity );};_bf ,_gee ,_cc :=_dc (circDef );if _cc !=nil {return nil ,_cc ;};_af .AP =_bf ;_af .Rect =_fg .MakeArrayFromFloats ([]float64 {_gee .Llx ,_gee .Lly ,_gee .Urx ,_gee .Ury });
-return _af .PdfAnnotation ,nil ;};
-
-// WrapContentStream ensures that the entire content stream for a `page` is wrapped within q ... Q operands.
-// Ensures that following operands that are added are not affected by additional operands that are added.
-// Implements interface model.ContentStreamWrapper.
-func (_fgab FieldAppearance )WrapContentStream (page *_edf .PdfPage )error {_efec ,_fdeaf :=page .GetAllContentStreams ();if _fdeaf !=nil {return _fdeaf ;};_eeef :=_ea .NewContentStreamParser (_efec );_fafe ,_fdeaf :=_eeef .Parse ();if _fdeaf !=nil {return _fdeaf ;
-};_fafe .WrapIfNeeded ();_bbcb :=[]string {_fafe .String ()};return page .SetContentStreams (_bbcb ,_cef ());};func _ggea ()_edf .PdfColor {return _edf .NewPdfColorDeviceRGB (0.6,0.757,0.855)};
-
-// CircleAnnotationDef defines a circle annotation or ellipse at position (X, Y) and Width and Height.
-// The annotation has various style parameters including Fill and Border options and Opacity.
-type CircleAnnotationDef struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor *_edf .PdfColorDeviceRGB ;BorderEnabled bool ;BorderWidth float64 ;BorderColor *_edf .PdfColorDeviceRGB ;Opacity float64 ;};func _fdff (_bgegc *_ea .ContentStreamOperations ,_dgdbd ,_cffg ,_acea ,_cbde float64 )bool {if _bgegc ==nil ||len (*_bgegc )< 5{return false ;
-};_cbec :=(*_bgegc )[:4];if _cbec [0].Operand !="\u0071"||_cbec [1].Operand !="\u0072\u0065"||(_cbec [2].Operand !="\u0057"&&_cbec [2].Operand !="\u0057\u002a")||_cbec [3].Operand !="\u006e"{return false ;};_bfgc ,_cedf :=_fg .GetNumbersAsFloat (_cbec [1].Params );
-if _cedf !=nil ||len (_bfgc )!=4{return false ;};const _gbcf =1e-3;if _cf .Abs (_bfgc [0]-_dgdbd )>=_gbcf ||_cf .Abs (_bfgc [1]-_cffg )>=_gbcf ||_cf .Abs (_bfgc [2]-_acea )>=_gbcf ||_cf .Abs (_bfgc [3]-_cbde )>=_gbcf {return false ;};_adde :=0;for _fdeaa ,_gcec :=range *_bgegc {switch _gcec .Operand {case "\u0071":_adde ++;
-case "\u0051":_adde --;};if _adde <=0&&_fdeaa < len (*_bgegc )-1{return false ;};};return _adde ==0;};func _dc (_be CircleAnnotationDef )(*_fg .PdfObjectDictionary ,*_edf .PdfRectangle ,error ){_ca :=_edf .NewXObjectForm ();_ca .Resources =_edf .NewPdfPageResources ();
-_eg :="";if _be .Opacity < 1.0{_dga :=_fg .MakeDict ();_dga .Set ("\u0063\u0061",_fg .MakeFloat (_be .Opacity ));_dga .Set ("\u0043\u0041",_fg .MakeFloat (_be .Opacity ));_eba :=_ca .Resources .AddExtGState ("\u0067\u0073\u0031",_dga );if _eba !=nil {_c .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");
-return nil ,nil ,_eba ;};_eg ="\u0067\u0073\u0031";};_dfb ,_gd ,_ga ,_gfa :=_dfc (_be ,_eg );if _gfa !=nil {return nil ,nil ,_gfa ;};_gfa =_ca .SetContentStream (_dfb ,nil );if _gfa !=nil {return nil ,nil ,_gfa ;};_ca .BBox =_gd .ToPdfObject ();_bff :=_fg .MakeDict ();
-_bff .Set ("\u004e",_ca .ToPdfObject ());return _bff ,_ga ,nil ;};func _fcb (_gfde *_edf .PdfAnnotationWidget ,_ *_edf .PdfFieldButton ,_ *_edf .PdfPageResources ,_bfbd AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_ecg ,_fef :=_fg .GetArray (_gfde .Rect );
-if !_fef {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_aad ,_gfgb :=_edf .NewPdfRectangle (*_ecg );if _gfgb !=nil {return nil ,_gfgb ;};_gbb ,_bbde :=_aad .Width (),_aad .Height ();_bgb ,_gag :=_gbb ,_bbde ;
-_c .Log .Debug ("\u0043\u0068\u0065\u0063kb\u006f\u0078\u002c\u0020\u0077\u0061\u0020\u0042\u0053\u003a\u0020\u0025\u0076",_gfde .BS );_ebfg ,_gfgb :=_edf .NewStandard14Font ("\u005a\u0061\u0070f\u0044\u0069\u006e\u0067\u0062\u0061\u0074\u0073");if _gfgb !=nil {return nil ,_gfgb ;
-};_adbg ,_gab :=_fg .GetDict (_gfde .MK );if _gab {_afe ,_ :=_fg .GetDict (_gfde .BS );_dbf :=_bfbd .applyAppearanceCharacteristics (_adbg ,_afe ,_ebfg );if _dbf !=nil {return nil ,_dbf ;};};_cbf :=_edf .NewXObjectForm ();{_ccfb :=_ea .NewContentCreator ();
-if _bfbd .BorderSize > 0{_ebad (_ccfb ,_bfbd ,_gbb ,_bbde );};if _bfbd .DrawAlignmentReticle {_bed :=_bfbd ;_bed .BorderSize =0.2;_begb (_ccfb ,_bed ,_gbb ,_bbde );};_gbb ,_bbde =_bfbd .applyRotation (_adbg ,_gbb ,_bbde ,_ccfb );_fcgc :=_bfbd .AutoFontSizeFraction *_bbde ;
-_eggc ,_ebgf :=_ebfg .GetRuneMetrics (_bfbd .CheckmarkRune );if !_ebgf {return nil ,_fd .New ("\u0067l\u0079p\u0068\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");};_dgeg :=_ebfg .Encoder ();_gfbb :=_dgeg .Encode (string (_bfbd .CheckmarkRune ));
-_dbff :=_eggc .Wx *_fcgc /1000.0;_aebd :=705.0;_egf :=_aebd /1000.0*_fcgc ;_dcef :=_dcd ;if _bfbd .MarginLeft !=nil {_dcef =*_bfbd .MarginLeft ;};_geca :=1.0;if _dbff < _gbb {_dcef =(_gbb -_dbff )/2.0;};if _egf < _bbde {_geca =(_bbde -_egf )/2.0;};_ccfb .Add_q ().Add_g (0).Add_BT ().Add_Tf ("\u005a\u0061\u0044\u0062",_fcgc ).Add_Td (_dcef ,_geca ).Add_Tj (*_fg .MakeStringFromBytes (_gfbb )).Add_ET ().Add_Q ();
-_cbf .Resources =_edf .NewPdfPageResources ();_cbf .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_ebfg .ToPdfObject ());_cbf .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_bgb ,_gag });if _baa :=_fcgf (_cbf ,_ccfb .Bytes ());_baa !=nil {return nil ,_baa ;
-};};_gaef :=_edf .NewXObjectForm ();{_bfdf :=_ea .NewContentCreator ();if _bfbd .BorderSize > 0{_ebad (_bfdf ,_bfbd ,_gbb ,_bbde );};_gaef .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_bgb ,_gag });if _bde :=_fcgf (_gaef ,_bfdf .Bytes ());_bde !=nil {return nil ,_bde ;
-};};_ggf :=_fg .PdfObjectName ("\u0059\u0065\u0073");_decc ,_gab :=_fg .GetDict (_gfde .AP );if _gab &&_decc !=nil {_fgd :=_fg .TraceToDirectObject (_decc .Get ("\u004e"));switch _baad :=_fgd .(type ){case *_fg .PdfObjectDictionary :_eacd :=_baad .Keys ();
-for _ ,_cea :=range _eacd {if _cea !="\u004f\u0066\u0066"{_ggf =_cea ;};};};};_dfec :=_fg .MakeDict ();_dfec .Set ("\u004f\u0066\u0066",_gaef .ToPdfObject ());_dfec .Set (_ggf ,_cbf .ToPdfObject ());_bece :=_fg .MakeDict ();_bece .Set ("\u004e",_dfec );
-return _bece ,nil ;};func _dfbdf (_ ,_ float64 ,_ecca *_edf .Image ,_ AppearanceStyle )(*_edf .XObjectForm ,error ){_ebgc ,_fbeab :=_edf .NewXObjectImageFromImage (_ecca ,nil ,_fg .NewFlateEncoder ());if _fbeab !=nil {return nil ,_fbeab ;};_ebgc .Decode =_fg .MakeArrayFromFloats ([]float64 {0.0,1.0,0.0,1.0,0.0,1.0});
-_cfba :=_edf .NewPdfPageResources ();_cfba .ProcSet =_fg .MakeArray (_fg .MakeName ("\u0050\u0044\u0046"),_fg .MakeName ("\u0049\u006d\u0061\u0067\u0065\u0043"));_cfba .SetXObjectImageByName (_fg .PdfObjectName ("\u0049\u006d\u0030"),_ebgc );_cbad :=_ea .NewContentCreator ();
-_cbad .Add_q ();_cbad .Add_cm (float64 (_ecca .Width ),0,0,float64 (_ecca .Height ),0,0);_cbad .Add_Do ("\u0049\u006d\u0030");_cbad .Add_Q ();_gbadc :=_edf .NewXObjectForm ();_gbadc .FormType =_fg .MakeInteger (1);_gbadc .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,float64 (_ecca .Width ),float64 (_ecca .Height )});
-_gbadc .Resources =_cfba ;_gbadc .SetContentStream (_cbad .Bytes (),_cef ());return _gbadc ,nil ;};
-
-// FieldAppearance implements interface model.FieldAppearanceGenerator and generates appearance streams
-// for fields taking into account what value is in the field. A common use case is for generating the
-// appearance stream prior to flattening fields.
-//
-// If `OnlyIfMissing` is true, the field appearance is generated only for fields that do not have an
-// appearance stream specified.
-// If `RegenerateTextFields` is true, all text fields are regenerated (even if OnlyIfMissing is true).
-type FieldAppearance struct{OnlyIfMissing bool ;RegenerateTextFields bool ;_gaa *AppearanceStyle ;};
-
-// NewComboboxField generates a new combobox form field with partial name `name` at location `rect`
-// on specified `page` and with field specific options `opt`.
-func NewComboboxField (page *_edf .PdfPage ,name string ,rect []float64 ,opt ComboboxFieldOptions )(*_edf .PdfFieldChoice ,error ){if page ==nil {return nil ,_fd .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
-};if len (name )<=0{return nil ,_fd .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fd .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
-};_dadce :=_edf .NewPdfField ();_bbdd :=&_edf .PdfFieldChoice {};_dadce .SetContext (_bbdd );_bbdd .PdfField =_dadce ;_bbdd .T =_fg .MakeString (name );_bbdd .Opt =_fg .MakeArray ();for _ ,_fafcf :=range opt .Choices {_bbdd .Opt .Append (_eega (_fafcf ));
-};_bbdd .SetFlag (_edf .FieldFlagCombo );_ebabc :=_edf .NewPdfAnnotationWidget ();_ebabc .Rect =_fg .MakeArrayFromFloats (rect );_ebabc .P =page .ToPdfObject ();_ebabc .F =_fg .MakeInteger (4);_ebabc .Parent =_bbdd .ToPdfObject ();_bbdd .Annotations =append (_bbdd .Annotations ,_ebabc );
-return _bbdd ,nil ;};func _ecgb (_ddad RectangleAnnotationDef )(*_fg .PdfObjectDictionary ,*_edf .PdfRectangle ,error ){_fecd :=_edf .NewXObjectForm ();_fecd .Resources =_edf .NewPdfPageResources ();_fega :="";if _ddad .Opacity < 1.0{_aabg :=_fg .MakeDict ();
-_aabg .Set ("\u0063\u0061",_fg .MakeFloat (_ddad .Opacity ));_aabg .Set ("\u0043\u0041",_fg .MakeFloat (_ddad .Opacity ));_fcda :=_fecd .Resources .AddExtGState ("\u0067\u0073\u0031",_aabg );if _fcda !=nil {_c .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");
-return nil ,nil ,_fcda ;};_fega ="\u0067\u0073\u0031";};_fdbb ,_becc ,_dedd ,_bbfa :=_becga (_ddad ,_fega );if _bbfa !=nil {return nil ,nil ,_bbfa ;};_bbfa =_fecd .SetContentStream (_fdbb ,nil );if _bbfa !=nil {return nil ,nil ,_bbfa ;};_fecd .BBox =_becc .ToPdfObject ();
-_daff :=_fg .MakeDict ();_daff .Set ("\u004e",_fecd .ToPdfObject ());return _daff ,_dedd ,nil ;};
-
-// SetStyle applies appearance `style` to `fa`.
-func (_ab *FieldAppearance )SetStyle (style AppearanceStyle ){_ab ._gaa =&style };
-
-// LineAnnotationDef defines a line between point 1 (X1,Y1) and point 2 (X2,Y2).  The line ending styles can be none
-// (regular line), or arrows at either end.  The line also has a specified width, color and opacity.
-type LineAnnotationDef struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor *_edf .PdfColorDeviceRGB ;Opacity float64 ;LineWidth float64 ;LineEndingStyle1 _gb .LineEndingStyle ;LineEndingStyle2 _gb .LineEndingStyle ;};func _fdbf (_bbef LineAnnotationDef ,_cbac string )([]byte ,*_edf .PdfRectangle ,*_edf .PdfRectangle ,error ){_bbgf :=_gb .Line {X1 :0,Y1 :0,X2 :_bbef .X2 -_bbef .X1 ,Y2 :_bbef .Y2 -_bbef .Y1 ,LineColor :_bbef .LineColor ,Opacity :_bbef .Opacity ,LineWidth :_bbef .LineWidth ,LineEndingStyle1 :_bbef .LineEndingStyle1 ,LineEndingStyle2 :_bbef .LineEndingStyle2 };
-_dacg ,_gffba ,_cfee :=_bbgf .Draw (_cbac );if _cfee !=nil {return nil ,nil ,nil ,_cfee ;};_ccce :=&_edf .PdfRectangle {};_ccce .Llx =_bbef .X1 +_gffba .Llx ;_ccce .Lly =_bbef .Y1 +_gffba .Lly ;_ccce .Urx =_bbef .X1 +_gffba .Urx ;_ccce .Ury =_bbef .Y1 +_gffba .Ury ;
-return _dacg ,_gffba ,_ccce ,nil ;};
-
-// NewCheckboxField generates a new checkbox field with partial name `name` at location `rect`
-// on specified `page` and with field specific options `opt`.
-func NewCheckboxField (page *_edf .PdfPage ,name string ,rect []float64 ,opt CheckboxFieldOptions )(*_edf .PdfFieldButton ,error ){if page ==nil {return nil ,_fd .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
-};if len (name )<=0{return nil ,_fd .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fd .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
-};_debb ,_bdga :=_edf .NewStandard14Font (_edf .ZapfDingbatsName );if _bdga !=nil {return nil ,_bdga ;};_dcafc :=_edf .NewPdfField ();_fdbe :=&_edf .PdfFieldButton {};_dcafc .SetContext (_fdbe );_fdbe .PdfField =_dcafc ;_fdbe .T =_fg .MakeString (name );
-_fdbe .SetType (_edf .ButtonTypeCheckbox );_dadd :="\u004f\u0066\u0066";if opt .Checked {_dadd ="\u0059\u0065\u0073";};_fdbe .V =_fg .MakeName (_dadd );_baage :=_edf .NewPdfAnnotationWidget ();_baage .Rect =_fg .MakeArrayFromFloats (rect );_baage .P =page .ToPdfObject ();
-_baage .F =_fg .MakeInteger (4);_baage .Parent =_fdbe .ToPdfObject ();_dbfg :=rect [2]-rect [0];_cadd :=rect [3]-rect [1];var _bee _a .Buffer ;_bee .WriteString ("\u0071\u000a");_bee .WriteString ("\u0030 \u0030\u0020\u0031\u0020\u0072\u0067\n");_bee .WriteString ("\u0042\u0054\u000a");
-_bee .WriteString ("\u002f\u005a\u0061D\u0062\u0020\u0031\u0032\u0020\u0054\u0066\u000a");_bee .WriteString ("\u0045\u0054\u000a");_bee .WriteString ("\u0051\u000a");_gfdfb :=_ea .NewContentCreator ();_gfdfb .Add_q ();_gfdfb .Add_rg (0,0,1);_gfdfb .Add_BT ();
-_gfdfb .Add_Tf (*_fg .MakeName ("\u005a\u0061\u0044\u0062"),12);_gfdfb .Add_Td (0,0);_gfdfb .Add_ET ();_gfdfb .Add_Q ();_bdaa :=_edf .NewXObjectForm ();_bdaa .SetContentStream (_gfdfb .Bytes (),_fg .NewRawEncoder ());_bdaa .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_dbfg ,_cadd });
-_bdaa .Resources =_edf .NewPdfPageResources ();_bdaa .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_debb .ToPdfObject ());_gfdfb =_ea .NewContentCreator ();_gfdfb .Add_q ();_gfdfb .Add_re (0,0,_dbfg ,_cadd );_gfdfb .Add_W ().Add_n ();_gfdfb .Add_rg (0,0,1);
-_gfdfb .Translate (0,3.0);_gfdfb .Add_BT ();_gfdfb .Add_Tf (*_fg .MakeName ("\u005a\u0061\u0044\u0062"),12);_gfdfb .Add_Td (0,0);_gfdfb .Add_Tj (*_fg .MakeString ("\u0034"));_gfdfb .Add_ET ();_gfdfb .Add_Q ();_gbgd :=_edf .NewXObjectForm ();_gbgd .SetContentStream (_gfdfb .Bytes (),_fg .NewRawEncoder ());
-_gbgd .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_dbfg ,_cadd });_gbgd .Resources =_edf .NewPdfPageResources ();_gbgd .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_debb .ToPdfObject ());_bdgg :=_fg .MakeDict ();_bdgg .Set ("\u004f\u0066\u0066",_bdaa .ToPdfObject ());
-_bdgg .Set ("\u0059\u0065\u0073",_gbgd .ToPdfObject ());_gacf :=_fg .MakeDict ();_gacf .Set ("\u004e",_bdgg );_baage .AP =_gacf ;_baage .AS =_fg .MakeName (_dadd );_fdbe .Annotations =append (_fdbe .Annotations ,_baage );return _fdbe ,nil ;};func _becga (_egae RectangleAnnotationDef ,_dcbg string )([]byte ,*_edf .PdfRectangle ,*_edf .PdfRectangle ,error ){_cbab :=_gb .Rectangle {X :0,Y :0,Width :_egae .Width ,Height :_egae .Height ,FillEnabled :_egae .FillEnabled ,FillColor :_egae .FillColor ,BorderEnabled :_egae .BorderEnabled ,BorderWidth :2*_egae .BorderWidth ,BorderColor :_egae .BorderColor ,Opacity :_egae .Opacity };
-_effe ,_dbde ,_egafd :=_cbab .Draw (_dcbg );if _egafd !=nil {return nil ,nil ,nil ,_egafd ;};_dgab :=&_edf .PdfRectangle {};_dgab .Llx =_egae .X +_dbde .Llx ;_dgab .Lly =_egae .Y +_dbde .Lly ;_dgab .Urx =_egae .X +_dbde .Urx ;_dgab .Ury =_egae .Y +_dbde .Ury ;
-return _effe ,_dbde ,_dgab ,nil ;};func _dagb (_bfaa *_edf .PdfField )string {return _eada (_bfaa ,func (_bddb *_edf .PdfField )(string ,bool ){if _agdc ,_dfg :=_bddb .GetContext ().(*_edf .PdfFieldText );_dfg &&_agdc .DA !=nil {return _agdc .DA .Str (),true ;
-};return "",false ;});};func _gbce (_gbg string )string {if len (_gbg )==0{return _gbg ;};_gbcg :=_fg .IsTextWriteDirectionLTR (_gbg );if !_gbcg {_cdgc ,_adag :=_e .ArabicShape (_gbg );if _adag !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0061\u0070\u0070\u006c\u0079\u0069\u006e\u0067\u0020\u0041\u0072\u0061\u0062\u0069\u0063\u0020\u0074\u0065x\u0074\u0020\u0073\u0068\u0061p\u0069\u006eg\u003a\u0020\u0025\u0076",_adag .Error ());
-return _gbg ;};return _fg .FormatWriteDirectionLTR (_cdgc ,false );};return _gbg ;};func _dfca (_faeee *_edf .PdfField )string {return _eada (_faeee ,func (_ffde *_edf .PdfField )(string ,bool ){if _ffde .VariableText !=nil &&_ffde .VariableText .DA !=nil {return _ffde .VariableText .DA .Str (),true ;
-};return "",false ;});};const (_ce quadding =0;_cbb quadding =1;_fda quadding =2;_dcd float64 =2.0;);func _eada (_ebag *_edf .PdfField ,_cggd func (*_edf .PdfField )(string ,bool ))string {for _bfed :=_ebag ;_bfed !=nil ;_bfed =_bfed .Parent {if _dfeee ,_bcga :=_cggd (_bfed );
-_bcga {return _dfeee ;};};return "";};func _edg (_abb *_edf .PdfField ,_bada ,_ffd float64 ,_bebe string ,_dfdg AppearanceStyle ,_ccad *_ea .ContentStreamOperations ,_bfce *_edf .PdfPageResources ,_bafac *_fg .PdfObjectDictionary )(*_edf .XObjectForm ,error ){_bbf :=_edf .NewPdfPageResources ();
-_ggad ,_fgeg :=_bada ,_ffd ;_bdgc :=_ea .NewContentCreator ();if _dfdg .BorderSize > 0{_ebad (_bdgc ,_dfdg ,_bada ,_ffd );};if _dfdg .DrawAlignmentReticle {_eeeec :=_dfdg ;_eeeec .BorderSize =0.2;_begb (_bdgc ,_eeeec ,_bada ,_ffd );};_bdgc .Add_BMC ("\u0054\u0078");
-_bdgc .Add_q ();_bdgc .Add_BT ();_bada ,_ffd =_dfdg .applyRotation (_bafac ,_bada ,_ffd ,_bdgc );_eece ,_dceaa ,_feac :=_dfdg .processDA (_abb ,_ccad ,_bfce ,_bbf ,_bdgc );if _feac !=nil {return nil ,_feac ;};_bbce :=_eece .Font ;_bfef :=_eece .Size ;_bfea :=_fg .MakeName (_eece .Name );
-_fgde :=_bfef ==0;if _fgde &&_dceaa {_bfef =_ffd *_dfdg .AutoFontSizeFraction ;};_fecb :=_bbce .Encoder ();if _fecb ==nil {_c .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
-_fecb =_ae .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};if len (_bebe )==0{return nil ,nil ;};_geg :=_dcd ;if _dfdg .MarginLeft !=nil {_geg =*_dfdg .MarginLeft ;};_fefa :=0.0;if _fecb !=nil {for _ ,_eabe :=range _bebe {_dadg ,_afce :=_bbce .GetRuneMetrics (_eabe );
-if !_afce {_c .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_eabe );
-continue ;};_fefa +=_dadg .Wx ;};_bebe =string (_fecb .Encode (_bebe ));};if _bfef ==0||_fgde &&_fefa > 0&&_geg +_fefa *_bfef /1000.0> _bada {_bfef =0.95*1000.0*(_bada -_geg )/_fefa ;};_fagfd :=1.0*_bfef ;_badc :=2.0;{_adge :=_fagfd ;if _fgde &&_badc +_adge > _ffd {_bfef =0.95*(_ffd -_badc );
-_fagfd =1.0*_bfef ;_adge =_fagfd ;};if _ffd > _adge {_badc =(_ffd -_adge )/2.0;_badc +=1.50;};};_bdgc .Add_Tf (*_bfea ,_bfef );_bdgc .Add_Td (_geg ,_badc );_bdgc .Add_Tj (*_fg .MakeString (_bebe ));_bdgc .Add_ET ();_bdgc .Add_Q ();_bdgc .Add_EMC ();_efe :=_edf .NewXObjectForm ();
-_efe .Resources =_bbf ;_efe .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_ggad ,_fgeg });if _addc :=_fcgf (_efe ,_bdgc .Bytes ());_addc !=nil {return nil ,_addc ;};return _efe ,nil ;};
-
-// SignatureLine represents a line of information in the signature field appearance.
-type SignatureLine struct{Desc string ;Text string ;};func _fbfc (_ebac *InkAnnotationDef )([]byte ,*_edf .PdfRectangle ,error ){_abea :=[][]_gb .CubicBezierCurve {};for _ ,_cded :=range _ebac .Paths {if _cded .Length ()==0{continue ;};_eegd :=_cded .Points ;
-_gdgc ,_agdef ,_ddfdc :=_gfgbc (_eegd );if _ddfdc !=nil {return nil ,nil ,_ddfdc ;};if len (_gdgc )!=len (_agdef ){return nil ,nil ,_fd .New ("\u0069\u006e\u0065\u0071\u0075\u0061\u006c\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u0061l\u0063\u0075\u006c\u0061\u0074\u0065\u0064\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u006e\u0064\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0063\u006f\u006e\u0074\u0072o\u006c\u0020\u0070\u006f\u0069n\u0074");
-};_gfag :=[]_gb .CubicBezierCurve {};for _efd :=0;_efd < len (_gdgc );_efd ++{_gfag =append (_gfag ,_gb .CubicBezierCurve {P0 :_eegd [_efd ],P1 :_gdgc [_efd ],P2 :_agdef [_efd ],P3 :_eegd [_efd +1]});};if len (_gfag )> 0{_abea =append (_abea ,_gfag );};
-};_fafed ,_ffagd ,_dbdd :=_dfaf (_abea ,_ebac .Color ,_ebac .LineWidth );if _dbdd !=nil {return nil ,nil ,_dbdd ;};return _fafed ,_ffagd ,nil ;};
-
-// NewSignatureField returns a new signature field with a visible appearance
-// containing the specified signature lines and styled according to the
-// specified options.
-func NewSignatureField (signature *_edf .PdfSignature ,lines []*SignatureLine ,opts *SignatureFieldOpts )(*_edf .PdfFieldSignature ,error ){if signature ==nil {return nil ,_fd .New ("\u0073\u0069\u0067na\u0074\u0075\u0072\u0065\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");
-};_gefb ,_ggfe :=_affe (lines ,opts );if _ggfe !=nil {return nil ,_ggfe ;};_dgcd :=_edf .NewPdfFieldSignature (signature );_dgcd .Rect =_fg .MakeArrayFromFloats (opts .Rect );_dgcd .AP =_gefb ;return _dgcd ,nil ;};
-
-// CreateFileAttachmentAnnotation creates a file attachment annotation object that can be added to the annotation list of a PDF page.
-func CreateFileAttachmentAnnotation (fileDef FileAnnotationDef )(*_edf .PdfAnnotation ,error ){_bdcd :=_edf .NewPdfFileSpecFromEmbeddedFile (fileDef .EmbeddedFile );if fileDef .Color ==nil {fileDef .Color =_edf .NewPdfColorDeviceRGB (0.0,0.0,0.0);};if fileDef .Description ==""{fileDef .Description =fileDef .EmbeddedFile .Name ;
-};if fileDef .CreationDate ==nil {_ffce :=_dg .Now ();fileDef .CreationDate =&_ffce ;};if fileDef .IconName ==""{fileDef .IconName ="\u0050u\u0073\u0068\u0050\u0069\u006e";};_cace ,_acggd :=_edf .NewPdfDateFromTime (*fileDef .CreationDate );if _acggd !=nil {return nil ,_acggd ;
-};_ggeg :=_edf .NewPdfAnnotationFileAttachment ();_ggeg .FS =_bdcd .ToPdfObject ();_ggeg .C =_fg .MakeArrayFromFloats ([]float64 {fileDef .Color .R (),fileDef .Color .G (),fileDef .Color .B ()});_ggeg .Contents =_fg .MakeString (fileDef .Description );
-_ggeg .CreationDate =_cace .ToPdfObject ();_ggeg .M =_cace .ToPdfObject ();_ggeg .Name =_fg .MakeName (fileDef .IconName );_ggeg .Rect =_fg .MakeArrayFromFloats ([]float64 {fileDef .X ,fileDef .Y ,fileDef .X +fileDef .Width ,fileDef .Y +fileDef .Height });
-_ggeg .T =_fg .MakeString (fileDef .Author );_ggeg .Subj =_fg .MakeString (fileDef .Subject );return _ggeg .PdfAnnotation ,nil ;};func (_eabeb *AppearanceStyle )applyRotation (_cbd *_fg .PdfObjectDictionary ,_aaf ,_ddgb float64 ,_ffac *_ea .ContentCreator )(float64 ,float64 ){if !_eabeb .AllowMK {return _aaf ,_ddgb ;
-};if _cbd ==nil {return _aaf ,_ddgb ;};_dcac ,_ :=_fg .GetNumberAsFloat (_cbd .Get ("\u0052"));if _dcac ==0{return _aaf ,_ddgb ;};_geb :=-_dcac ;_aaca :=_gb .Path {Points :[]_gb .Point {_gb .NewPoint (0,0).Rotate (_geb ),_gb .NewPoint (_aaf ,0).Rotate (_geb ),_gb .NewPoint (0,_ddgb ).Rotate (_geb ),_gb .NewPoint (_aaf ,_ddgb ).Rotate (_geb )}}.GetBoundingBox ();
-_ffac .RotateDeg (_dcac );_ffac .Translate (_aaca .X ,_aaca .Y );return _aaca .Width ,_aaca .Height ;};
-
-// CreateLineAnnotation creates a line annotation object that can be added to page PDF annotations.
-func CreateLineAnnotation (lineDef LineAnnotationDef )(*_edf .PdfAnnotation ,error ){_eeca :=_edf .NewPdfAnnotationLine ();_eeca .L =_fg .MakeArrayFromFloats ([]float64 {lineDef .X1 ,lineDef .Y1 ,lineDef .X2 ,lineDef .Y2 });_dedgd :=_fg .MakeName ("\u004e\u006f\u006e\u0065");
-if lineDef .LineEndingStyle1 ==_gb .LineEndingStyleArrow {_dedgd =_fg .MakeName ("C\u006c\u006f\u0073\u0065\u0064\u0041\u0072\u0072\u006f\u0077");};_adeg :=_fg .MakeName ("\u004e\u006f\u006e\u0065");if lineDef .LineEndingStyle2 ==_gb .LineEndingStyleArrow {_adeg =_fg .MakeName ("C\u006c\u006f\u0073\u0065\u0064\u0041\u0072\u0072\u006f\u0077");
-};_eeca .LE =_fg .MakeArray (_dedgd ,_adeg );if lineDef .Opacity < 1.0{_eeca .CA =_fg .MakeFloat (lineDef .Opacity );};_cgd ,_bbaa ,_cegb :=lineDef .LineColor .R (),lineDef .LineColor .G (),lineDef .LineColor .B ();_eeca .IC =_fg .MakeArrayFromFloats ([]float64 {_cgd ,_bbaa ,_cegb });
-_eeca .C =_fg .MakeArrayFromFloats ([]float64 {_cgd ,_bbaa ,_cegb });_ecffc :=_edf .NewBorderStyle ();_ecffc .SetBorderWidth (lineDef .LineWidth );_eeca .BS =_ecffc .ToPdfObject ();_acfa ,_bgff ,_gfgf :=_adaac (lineDef );if _gfgf !=nil {return nil ,_gfgf ;
-};_eeca .AP =_acfa ;_eeca .Rect =_fg .MakeArrayFromFloats ([]float64 {_bgff .Llx ,_bgff .Lly ,_bgff .Urx ,_bgff .Ury });return _eeca .PdfAnnotation ,nil ;};
-
-// InkAnnotationDef holds base information for constructing an ink annotation.
-type InkAnnotationDef struct{
-
-// Paths is the array of stroked paths which compose the annotation.
-Paths []_gb .Path ;
-
-// Color is the color of the line. Default to black.
-Color *_edf .PdfColorDeviceRGB ;
-
-// LineWidth is the width of the line.
-LineWidth float64 ;};
-
-// FormSubmitActionOptions holds options for creating a form submit button.
-type FormSubmitActionOptions struct{
-
-// Rectangle holds the button position, size, and color.
-Rectangle _gb .Rectangle ;
-
-// Url specifies the URL where the fieds will be submitted.
-Url string ;
-
-// Label specifies the text that would be displayed on the button.
-Label string ;
-
-// LabelColor specifies the button label color.
-LabelColor _edf .PdfColor ;
-
-// Font specifies a font used for rendering the button label.
-// When omitted it will fallback to use a Helvetica font.
-Font *_edf .PdfFont ;
-
-// FontSize specifies the font size used in rendering the button label.
-// The default font size is 12pt.
-FontSize *float64 ;
-
-// Fields specifies list of fields that could be submitted.
-// This list may contain indirect object to fields or field names.
-Fields *_fg .PdfObjectArray ;
-
-// IsExclusionList specifies that the fields contain in `Fields` array would not be submitted.
-IsExclusionList bool ;
-
-// IncludeEmptyFields specifies if all fields would be submitted even though it's value is empty.
-IncludeEmptyFields bool ;
-
-// SubmitAsPDF specifies that the document shall be submitted as PDF.
-// If set then all the other flags shall be ignored.
-SubmitAsPDF bool ;};func _ccfga (_aegf *_edf .PdfPage ,_gfdde _gb .Rectangle ,_edgf string ,_eaeg string ,_bdfb _edf .PdfColor ,_gefe *_edf .PdfFont ,_ddbe *float64 ,_dcbf _fg .PdfObject )(*_edf .PdfFieldButton ,error ){_dcbe ,_fedg :=_gfdde .X ,_gfdde .Y ;
-_bacc :=_gfdde .Width ;_dfcg :=_gfdde .Height ;if _gfdde .FillColor ==nil {_gfdde .FillColor =_edf .NewPdfColorDeviceGray (0.7);};if _bdfb ==nil {_bdfb =_edf .NewPdfColorDeviceGray (0);};if _gefe ==nil {_fdaab ,_cfdb :=_edf .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");
-if _cfdb !=nil {return nil ,_cfdb ;};_gefe =_fdaab ;};_bebg :=_edf .NewPdfField ();_cdcd :=&_edf .PdfFieldButton {};_bebg .SetContext (_cdcd );_cdcd .PdfField =_bebg ;_cdcd .T =_fg .MakeString (_edgf );_cdcd .SetType (_edf .ButtonTypePush );_cdcd .V =_fg .MakeName ("\u004f\u0066\u0066");
-_cdcd .Ff =_fg .MakeInteger (4);_dgge :=_fg .MakeDict ();_dgge .Set (*_fg .MakeName ("\u0043\u0041"),_fg .MakeString (_eaeg ));_cfge ,_bbfe :=_gefe .GetFontDescriptor ();if _bbfe !=nil {return nil ,_bbfe ;};_eacc :=_fg .MakeName ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");
-_gacd :=12.0;if _cfge !=nil &&_cfge .FontName !=nil {_eacc ,_ =_fg .GetName (_cfge .FontName );};if _ddbe !=nil {_gacd =*_ddbe ;};_bgaf :=_ea .NewContentCreator ();_bgaf .Add_q ();_bgaf .SetNonStrokingColor (_gfdde .FillColor );_bgaf .Add_re (0,0,_bacc ,_dfcg );
-_bgaf .Add_f ();_bgaf .Add_Q ();_bgaf .Add_q ();_bgaf .Add_BT ();_dbag :=0.0;for _ ,_cdf :=range _eaeg {_bea ,_bfecd :=_gefe .GetRuneMetrics (_cdf );if !_bfecd {_c .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_cdf );
-continue ;};_dbag +=_bea .Wx ;};_dbag =_dbag /1000.0*_gacd ;var _dfcf float64 ;if _cfge !=nil {_dfcf ,_bbfe =_cfge .GetCapHeight ();if _bbfe !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_bbfe );
-};};if int (_dfcf )<=0{_c .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
-_dfcf =1000;};_begbg :=_dfcf /1000.0*_gacd ;_abbb :=(_dfcg -_begbg )/2.0;_fabg :=(_bacc -_dbag )/2.0;_bgaf .Add_Tf (*_eacc ,_gacd );_bgaf .SetNonStrokingColor (_bdfb );_bgaf .Add_Td (_fabg ,_abbb );_bgaf .Add_Tj (*_fg .MakeString (_eaeg ));_bgaf .Add_ET ();
-_bgaf .Add_Q ();_fcbd :=_edf .NewXObjectForm ();_fcbd .SetContentStream (_bgaf .Bytes (),_fg .NewRawEncoder ());_fcbd .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_bacc ,_dfcg });_fcbd .Resources =_edf .NewPdfPageResources ();_fcbd .Resources .SetFontByName (*_eacc ,_gefe .ToPdfObject ());
-_bbe :=_fg .MakeDict ();_bbe .Set ("\u004e",_fcbd .ToPdfObject ());_abag :=_edf .NewPdfAnnotationWidget ();_abag .Rect =_fg .MakeArrayFromFloats ([]float64 {_dcbe ,_fedg ,_dcbe +_bacc ,_fedg +_dfcg });_abag .P =_aegf .ToPdfObject ();_abag .F =_fg .MakeInteger (4);
-_abag .Parent =_cdcd .ToPdfObject ();_abag .A =_dcbf ;_abag .MK =_dgge ;_abag .AP =_bbe ;_cdcd .Annotations =append (_cdcd .Annotations ,_abag );return _cdcd ,nil ;};const (_fdag =1;_beba =2;_cadg =4;_ebed =8;_dgdd =16;_baaa =32;_fddg =64;_babfb =128;_cgca =256;
-_dcdg =512;_dabe =1024;_afcg =2048;_eefa =4096;);func _begb (_cec *_ea .ContentCreator ,_edac AppearanceStyle ,_dadc ,_cda float64 ){_cec .Add_q ().Add_re (0,0,_dadc ,_cda ).Add_re (0,_cda /2,_dadc ,_cda /2).Add_re (0,0,_dadc ,_cda ).Add_re (_dadc /2,0,_dadc /2,_cda ).Add_w (_edac .BorderSize ).SetStrokingColor (_edac .BorderColor ).SetNonStrokingColor (_edac .FillColor ).Add_B ().Add_Q ();
-};func _bgd (_cfad *_edf .PdfFieldButton ,_fabf *_edf .PdfAnnotationWidget ,_ggdda AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_bfddc ,_gcgb :=_fg .GetArray (_fabf .Rect );if !_gcgb {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
-};_bgde ,_dfge :=_edf .NewPdfRectangle (*_bfddc );if _dfge !=nil {return nil ,_dfge ;};_dgbb ,_fbdd :=_bgde .Width (),_bgde .Height ();_fgfe :=_ea .NewContentCreator ();if _ggdda .BorderSize > 0{_ebad (_fgfe ,_ggdda ,_dgbb ,_fbdd );};if _ggdda .DrawAlignmentReticle {_baaga :=_ggdda ;
-_baaga .BorderSize =0.2;_begb (_fgfe ,_baaga ,_dgbb ,_fbdd );};_abca :=_cfad .GetFillImage ();_ceeb ,_dfge :=_dfbdf (_dgbb ,_fbdd ,_abca ,_ggdda );if _dfge !=nil {return nil ,_dfge ;};_gaaac ,_dcfb :=_fg .GetDict (_fabf .MK );if _dcfb {_gaaac .Set ("\u0049",_ceeb .ToPdfObject ());
-};_fgbb :=_fg .MakeDict ();_fgbb .Set ("\u0046\u0052\u004d",_ceeb .ToPdfObject ());_gcd :=_edf .NewPdfPageResources ();_gcd .ProcSet =_fg .MakeArray (_fg .MakeName ("\u0050\u0044\u0046"));_gcd .XObject =_fgbb ;_abe :=_dgbb -2;_fbca :=_fbdd -2;_fgfe .Add_q ();
-_fgfe .Add_re (1,1,_abe ,_fbca );_fgfe .Add_W ();_fgfe .Add_n ();_abe -=2;_fbca -=2;_fgfe .Add_q ();_fgfe .Add_re (2,2,_abe ,_fbca );_fgfe .Add_W ();_fgfe .Add_n ();_fbae :=_cf .Min (_abe /float64 (_abca .Width ),_fbca /float64 (_abca .Height ));_fgfe .Add_cm (_fbae ,0,0,_fbae ,(_dgbb /2)-(float64 (_abca .Width )*_fbae /2)+2,2);
-_fgfe .Add_Do ("\u0046\u0052\u004d");_fgfe .Add_Q ();_fgfe .Add_Q ();_gdfd :=_edf .NewXObjectForm ();_gdfd .FormType =_fg .MakeInteger (1);_gdfd .Resources =_gcd ;_gdfd .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_dgbb ,_fbdd });_gdfd .Matrix =_fg .MakeArrayFromFloats ([]float64 {1.0,0.0,0.0,1.0,0.0,0.0});
-_gdfd .SetContentStream (_fgfe .Bytes (),_cef ());_dfbf :=_fg .MakeDict ();_dfbf .Set ("\u004e",_gdfd .ToPdfObject ());return _dfbf ,nil ;};func _affe (_adfg []*SignatureLine ,_cbed *SignatureFieldOpts )(*_fg .PdfObjectDictionary ,error ){if _cbed ==nil {_cbed =NewSignatureFieldOpts ();
-};var _eccg error ;var _edbad *_fg .PdfObjectName ;_cdga :=_cbed .Font ;if _cdga !=nil {_adca ,_ :=_cdga .GetFontDescriptor ();if _adca !=nil {if _efbb ,_gcea :=_adca .FontName .(*_fg .PdfObjectName );_gcea {_edbad =_efbb ;};};if _edbad ==nil {_edbad =_fg .MakeName ("\u0046\u006f\u006et\u0031");
-};}else {if _cdga ,_eccg =_edf .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");_eccg !=nil {return nil ,_eccg ;};_edbad =_fg .MakeName ("\u0048\u0065\u006c\u0076");};_afab :=_cbed .FontSize ;if _afab <=0{_afab =10;};if _cbed .LineHeight <=0{_cbed .LineHeight =1;
-};_acead :=_cbed .LineHeight *_afab ;_acce ,_adba :=_cdga .GetRuneMetrics (' ');if !_adba {return nil ,_fd .New ("\u0074\u0068e \u0066\u006f\u006et\u0020\u0064\u006f\u0065s n\u006ft \u0068\u0061\u0076\u0065\u0020\u0061\u0020sp\u0061\u0063\u0065\u0020\u0067\u006c\u0079p\u0068");
-};_cab :=_acce .Wx ;var _bffb float64 ;var _eacf []string ;for _ ,_fcfe :=range _adfg {if _fcfe .Text ==""{continue ;};_fedc :=_fcfe .Text ;if _fcfe .Desc !=""{_fedc =_fcfe .Desc +"\u003a\u0020"+_fedc ;};_eacf =append (_eacf ,_fedc );var _abde float64 ;
-for _ ,_gcbe :=range _fedc {_fad ,_gaaa :=_cdga .GetRuneMetrics (_gcbe );if !_gaaa {continue ;};_abde +=_fad .Wx ;};if _abde > _bffb {_bffb =_abde ;};};_bffb =_bffb *_afab /1000.0;_bcfe :=float64 (len (_eacf ))*_acead ;_ddge :=_cbed .Image !=nil ;_ddfc :=_cbed .Rect ;
-if _ddfc ==nil {_ddfc =[]float64 {0,0,_bffb ,_bcfe };if _ddge {_ddfc [2]=_bffb *2;_ddfc [3]=_bcfe *2;};_cbed .Rect =_ddfc ;};_ddfc =[]float64 {_cf .Min (_ddfc [0],_ddfc [2]),_cf .Min (_ddfc [1],_ddfc [3]),_cf .Max (_ddfc [0],_ddfc [2]),_cf .Max (_ddfc [1],_ddfc [3])};
-_deaea :=_ddfc [2]-_ddfc [0];_cfe :=_ddfc [3]-_ddfc [1];_cgfe ,_ccd :=_ddfc ,_ddfc ;var _eeebe ,_aba float64 ;if _ddge &&len (_eacf )> 0{if _cbed .ImagePosition <=SignatureImageRight {_bab :=[]float64 {_ddfc [0],_ddfc [1],_ddfc [0]+(_deaea /2),_ddfc [3]};
-_adaaf :=[]float64 {_ddfc [0]+(_deaea /2),_ddfc [1],_ddfc [2],_ddfc [3]};if _cbed .ImagePosition ==SignatureImageLeft {_cgfe ,_ccd =_bab ,_adaaf ;}else {_cgfe ,_ccd =_adaaf ,_bab ;};}else {_aeba :=[]float64 {_ddfc [0],_ddfc [1],_ddfc [2],_ddfc [1]+(_cfe /2)};
-_abdd :=[]float64 {_ddfc [0],_ddfc [1]+(_cfe /2),_ddfc [2],_ddfc [3]};if _cbed .ImagePosition ==SignatureImageTop {_cgfe ,_ccd =_abdd ,_aeba ;}else {_cgfe ,_ccd =_aeba ,_abdd ;};};};_eeebe =_ccd [2]-_ccd [0];_aba =_ccd [3]-_ccd [1];var _cccd float64 ;if _cbed .AutoSize {if _bffb > _eeebe ||_bcfe > _aba {_dege :=_cf .Min (_eeebe /_bffb ,_aba /_bcfe );
-_afab *=_dege ;};_acead =_cbed .LineHeight *_afab ;_cccd +=(_aba -float64 (len (_eacf ))*_acead )/2;};_aeda :=_ea .NewContentCreator ();_aacbb :=_edf .NewPdfPageResources ();_aacbb .SetFontByName (*_edbad ,_cdga .ToPdfObject ());if _cbed .BorderSize <=0{_cbed .BorderSize =0;
-_cbed .BorderColor =_edf .NewPdfColorDeviceGray (1);};_aeda .Add_q ();if _cbed .FillColor !=nil {_aeda .SetNonStrokingColor (_cbed .FillColor );};if _cbed .BorderColor !=nil {_aeda .SetStrokingColor (_cbed .BorderColor );};_egcf :="";if _cbed .FillOpacity < 1.0{_gddd :=0;
-_egcf =_ed .Sprintf ("\u0047\u0053\u0025\u0064",_gddd );for {_ ,_egbf :=_aacbb .GetExtGState (_fg .PdfObjectName (_egcf ));if !_egbf {break ;};_gddd ++;_egcf =_ed .Sprintf ("\u0047\u0053\u0025\u0064",_gddd );};_bege :=_fg .MakeDict ();_bege .Set ("\u0063\u0061",_fg .MakeFloat (_cbed .FillOpacity ));
-_fafc :=_aacbb .AddExtGState (_fg .PdfObjectName (_egcf ),_fg .MakeIndirectObject (_bege ));if _fafc !=nil {_c .Log .Debug (_fafc .Error ());}else {_aeda .Add_gs (_fg .PdfObjectName (_egcf ));};};_aeda .Add_w (_cbed .BorderSize ).Add_re (_ddfc [0],_ddfc [1],_deaea ,_cfe );
-if _cbed .FillColor !=nil &&_cbed .BorderColor !=nil {_aeda .Add_B ();}else if _cbed .FillColor !=nil {_aeda .Add_f ();}else if _cbed .BorderColor !=nil {_aeda .Add_S ();};_aeda .Add_Q ();if _cbed .WatermarkImage !=nil {_gfea :=[]float64 {_ddfc [0],_ddfc [1],_ddfc [2],_ddfc [3]};
-_dcde ,_ccbg ,_acf :=_fbcg (_cbed .WatermarkImage ,"\u0049\u006d\u0061\u0067\u0065\u0057\u0061\u0074\u0065r\u006d\u0061\u0072\u006b",_cbed ,_gfea ,_aeda );if _acf !=nil {return nil ,_acf ;};_aacbb .SetXObjectImageByName (*_dcde ,_ccbg );};_aeda .Add_q ();
-_aeda .Translate (_ccd [0],_ccd [3]-_acead -_cccd );_aeda .Add_BT ();_ddfd :=_cdga .Encoder ();for _ ,_ddac :=range _eacf {var _abgd []byte ;for _ ,_cfd :=range _ddac {if _cb .IsSpace (_cfd ){if len (_abgd )> 0{_aeda .SetNonStrokingColor (_cbed .TextColor ).Add_Tf (*_edbad ,_afab ).Add_TL (_acead ).Add_TJ ([]_fg .PdfObject {_fg .MakeStringFromBytes (_abgd )}...);
-_abgd =nil ;};_aeda .Add_Tf (*_edbad ,_afab ).Add_TL (_acead ).Add_TJ ([]_fg .PdfObject {_fg .MakeFloat (-_cab )}...);}else {_abgd =append (_abgd ,_ddfd .Encode (string (_cfd ))...);};};if len (_abgd )> 0{_aeda .SetNonStrokingColor (_cbed .TextColor ).Add_Tf (*_edbad ,_afab ).Add_TL (_acead ).Add_TJ ([]_fg .PdfObject {_fg .MakeStringFromBytes (_abgd )}...);
-};_aeda .Add_Td (0,-_acead );};_aeda .Add_ET ();_aeda .Add_Q ();if _ddge {_ggbff ,_eggeb ,_dgdg :=_fbcg (_cbed .Image ,"\u0049\u006d\u0061\u0067\u0065\u0053\u0069\u0067\u006ea\u0074\u0075\u0072\u0065",_cbed ,_cgfe ,_aeda );if _dgdg !=nil {return nil ,_dgdg ;
-};_aacbb .SetXObjectImageByName (*_ggbff ,_eggeb );};_dfeea :=_edf .NewXObjectForm ();_dfeea .Resources =_aacbb ;_dfeea .BBox =_fg .MakeArrayFromFloats (_ddfc );if _fdgd :=_fcgf (_dfeea ,_aeda .Bytes ());_fdgd !=nil {return nil ,_fdgd ;};_ceff :=_fg .MakeDict ();
-_ceff .Set ("\u004e",_dfeea .ToPdfObject ());return _ceff ,nil ;};
-
-// CheckboxFieldOptions defines optional parameters for a checkbox field a form.
-type CheckboxFieldOptions struct{Checked bool ;};func (_cfg *AppearanceStyle )processDA (_befa *_edf .PdfField ,_agfe *_ea .ContentStreamOperations ,_ecff ,_gffb *_edf .PdfPageResources ,_gfdd *_ea .ContentCreator )(*AppearanceFont ,bool ,error ){var _afag *AppearanceFont ;
-var _dfbb bool ;if _cfg .Fonts !=nil {if _cfg .Fonts .Fallback !=nil {_afag =_cfg .Fonts .Fallback ;};if _ebgg :=_cfg .Fonts .FieldFallbacks ;_ebgg !=nil {if _baae ,_ecfff :=_ebgg [_befa .PartialName ()];_ecfff {_afag =_baae ;}else if _gdf ,_acgg :=_befa .FullName ();
-_acgg ==nil {if _deae ,_gcbc :=_ebgg [_gdf ];_gcbc {_afag =_deae ;};};};if _afag !=nil {_afag .fillName ();};_dfbb =_cfg .Fonts .ForceReplace ;};var _ddcg string ;var _bfgd float64 ;var _fcac bool ;if _agfe !=nil {for _ ,_fgb :=range *_agfe {if _fgb .Operand =="\u0054\u0066"&&len (_fgb .Params )==2{if _ggb ,_cac :=_fg .GetNameVal (_fgb .Params [0]);
-_cac {_ddcg =_ggb ;};if _egge ,_afef :=_fg .GetNumberAsFloat (_fgb .Params [1]);_afef ==nil {_bfgd =_egge ;};_fcac =true ;continue ;};_gfdd .AddOperand (*_fgb );};};var _fggg *AppearanceFont ;var _debf _fg .PdfObject ;if _dfbb &&_afag !=nil {_fggg =_afag ;
-}else {if _ecff !=nil &&_ddcg !=""{if _ffab ,_aabf :=_ecff .GetFontByName (*_fg .MakeName (_ddcg ));_aabf {if _gbde ,_ggeb :=_edf .NewPdfFontFromPdfObject (_ffab );_ggeb ==nil {_debf =_ffab ;_fggg =&AppearanceFont {Name :_ddcg ,Font :_gbde ,Size :_bfgd };
-}else {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u006c\u006fa\u0064\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0020\u0066\u006f\u006e\u0074\u003a\u0020\u0025\u0076",_ggeb );
-};};};if _fggg ==nil &&_afag !=nil {_fggg =_afag ;};if _fggg ==nil {_edd ,_aecaa :=_edf .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");if _aecaa !=nil {return nil ,false ,_aecaa ;};_fggg =&AppearanceFont {Name :"\u0048\u0065\u006c\u0076",Font :_edd ,Size :_bfgd };
-};};if _fggg .Size <=0&&_cfg .Fonts !=nil &&_cfg .Fonts .FallbackSize > 0{_fggg .Size =_cfg .Fonts .FallbackSize ;};_bbca :=*_fg .MakeName (_fggg .Name );if _debf ==nil {_debf =_fggg .Font .ToPdfObject ();};if _ecff !=nil &&!_ecff .HasFontByName (_bbca ){_ecff .SetFontByName (_bbca ,_debf );
-};if _gffb !=nil &&!_gffb .HasFontByName (_bbca ){_gffb .SetFontByName (_bbca ,_debf );};return _fggg ,_fcac ,nil ;};func _gfgbc (_aaae []_gb .Point )(_aegc []_gb .Point ,_fgac []_gb .Point ,_cgfed error ){_dgfeb :=len (_aaae )-1;if len (_aaae )< 1{return nil ,nil ,_fd .New ("\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u0070\u006f\u0069\u006e\u0074s \u0072e\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0074\u006f\u0020\u0063\u0061l\u0063\u0075\u006c\u0061\u0074\u0065\u0020\u0063\u0075\u0072\u0076\u0065\u0020\u0063\u006f\u006e\u0074r\u006f\u006c\u0020\u0070\u006f\u0069\u006e\u0074\u0073");
-};if _dgfeb ==1{_fcbag :=_gb .Point {X :(2*_aaae [0].X +_aaae [1].X )/3,Y :(2*_aaae [0].Y +_aaae [1].Y )/3};_aegc =append (_aegc ,_fcbag );_fgac =append (_fgac ,_gb .Point {X :2*_fcbag .X -_aaae [0].X ,Y :2*_fcbag .Y -_aaae [0].Y });return _aegc ,_fgac ,nil ;
-};_fgfd :=make ([]float64 ,_dgfeb );for _aaag :=1;_aaag < _dgfeb -1;_aaag ++{_fgfd [_aaag ]=4*_aaae [_aaag ].X +2*_aaae [_aaag +1].X ;};_fgfd [0]=_aaae [0].X +2*_aaae [1].X ;_fgfd [_dgfeb -1]=(8*_aaae [_dgfeb -1].X +_aaae [_dgfeb ].X )/2.0;_fdab :=_bfdda (_fgfd );
-for _fdcab :=1;_fdcab < _dgfeb -1;_fdcab ++{_fgfd [_fdcab ]=4*_aaae [_fdcab ].Y +2*_aaae [_fdcab +1].Y ;};_fgfd [0]=_aaae [0].Y +2*_aaae [1].Y ;_fgfd [_dgfeb -1]=(8*_aaae [_dgfeb -1].Y +_aaae [_dgfeb ].Y )/2.0;_gcca :=_bfdda (_fgfd );_aegc =make ([]_gb .Point ,_dgfeb );
-_fgac =make ([]_gb .Point ,_dgfeb );for _bgdg :=0;_bgdg < _dgfeb ;_bgdg ++{_aegc [_bgdg ]=_gb .Point {X :_fa .RoundDefault (_fdab [_bgdg ]),Y :_fa .RoundDefault (_gcca [_bgdg ])};if _bgdg < _dgfeb -1{_fgac [_bgdg ]=_gb .Point {X :_fa .RoundDefault (2*_aaae [_bgdg +1].X -_fdab [_bgdg +1]),Y :_fa .RoundDefault (2*_aaae [_bgdg +1].Y -_gcca [_bgdg +1])};
-}else {_fgac [_bgdg ]=_gb .Point {X :_fa .RoundDefault ((_aaae [_dgfeb ].X +_fdab [_dgfeb -1])/2),Y :_fa .RoundDefault ((_aaae [_dgfeb ].Y +_gcca [_dgfeb -1])/2)};};};return _aegc ,_fgac ,nil ;};
-
-// Style returns the appearance style of `fa`. If not specified, returns default style.
-func (_fggf ImageFieldAppearance )Style ()AppearanceStyle {if _fggf ._aaa !=nil {return *_fggf ._aaa ;};return AppearanceStyle {BorderSize :0.0,BorderColor :_edf .NewPdfColorDeviceGray (0),FillColor :_edf .NewPdfColorDeviceGray (1),DrawAlignmentReticle :false };
-};func (_baea *AppearanceStyle )applyAppearanceCharacteristics (_aged *_fg .PdfObjectDictionary ,_gegg *_fg .PdfObjectDictionary ,_abg *_edf .PdfFont )error {if !_baea .AllowMK {return nil ;};if CA ,_dcaf :=_fg .GetString (_aged .Get ("\u0043\u0041"));
-_dcaf &&_abg !=nil {_dcade :=CA .Bytes ();if len (_dcade )!=0{_egefb :=_abg .CharcodesToUnicode (_abg .BytesToCharcodes (_dcade ));if len (_egefb )==1&&_egefb [0]!=_ae .MissingCodeRune {_baea .CheckmarkRune =_egefb [0];};};};if BC ,_gbef :=_fg .GetArray (_aged .Get ("\u0042\u0043"));
-_gbef {_gdg ,_fdce :=BC .ToFloat64Array ();if _fdce !=nil {return _fdce ;};switch len (_gdg ){case 1:_baea .BorderColor =_edf .NewPdfColorDeviceGray (_gdg [0]);case 3:_baea .BorderColor =_edf .NewPdfColorDeviceRGB (_gdg [0],_gdg [1],_gdg [2]);case 4:_baea .BorderColor =_edf .NewPdfColorDeviceCMYK (_gdg [0],_gdg [1],_gdg [2],_gdg [3]);
-default:_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0042\u0043\u0020\u002d\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073\u0020\u0028\u0025\u0064)",len (_gdg ));
-};if _gegg !=nil {if _fbea ,_cdag :=_fg .GetNumberAsFloat (_gegg .Get ("\u0057"));_cdag ==nil {_baea .BorderSize =_fbea ;};};};if BG ,_eeg :=_fg .GetArray (_aged .Get ("\u0042\u0047"));_eeg {_gggb ,_dbfdb :=BG .ToFloat64Array ();if _dbfdb !=nil {return _dbfdb ;
-};switch len (_gggb ){case 1:_baea .FillColor =_edf .NewPdfColorDeviceGray (_gggb [0]);case 3:_baea .FillColor =_edf .NewPdfColorDeviceRGB (_gggb [0],_gggb [1],_gggb [2]);case 4:_baea .FillColor =_edf .NewPdfColorDeviceCMYK (_gggb [0],_gggb [1],_gggb [2],_gggb [3]);
-default:_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0042\u0047\u0020\u002d\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073\u0020\u0028\u0025\u0064)",len (_gggb ));
-};};return nil ;};type listboxOption struct{_bbc string ;_bged string ;};func _eega (_ddaa string )*_fg .PdfObjectString {if _ec .IndexFunc (_ddaa ,func (_cbbg rune )bool {return _cbbg >=_db .RuneSelf })< 0{return _fg .MakeString (_ddaa );};return _fg .MakeEncodedString (_ddaa ,true );
-};func _aga (_bcge _fg .PdfObject )(string ,bool ){if _dbd ,_bfc :=_fg .GetString (_bcge );_bfc {return _dbd .Decoded (),true ;};if _bdd ,_afac :=_fg .GetName (_bcge );_afac {return _bdd .String (),true ;};return "",false ;};func (_de *AppearanceFont )fillName (){if _de .Font ==nil ||_de .Name !=""{return ;
-};_fgf :=_de .Font .FontDescriptor ();if _fgf ==nil ||_fgf .FontName ==nil {return ;};_de .Name =_fgf .FontName .String ();};
-
-// ImageFieldOptions defines optional parameters for a push button with image attach capability form field.
-type ImageFieldOptions struct{Image *_edf .Image ;_dcc AppearanceStyle ;};func _bfdda (_acbe []float64 )[]float64 {var (_dbac =len (_acbe );_gfge =make ([]float64 ,_dbac );_agcb =make ([]float64 ,_dbac ););_dedc :=2.0;_gfge [0]=_acbe [0]/_dedc ;for _eeebc :=1;
-_eeebc < _dbac ;_eeebc ++{_agcb [_eeebc ]=1/_dedc ;if _eeebc < _dbac -1{_dedc =4.0;}else {_dedc =3.5;};_dedc -=_agcb [_eeebc ];_gfge [_eeebc ]=(_acbe [_eeebc ]-_gfge [_eeebc -1])/_dedc ;};for _cebf :=1;_cebf < _dbac ;_cebf ++{_gfge [_dbac -_cebf -1]-=_agcb [_dbac -_cebf ]*_gfge [_dbac -_cebf ];
-};return _gfge ;};const (SignatureImageLeft SignatureImagePosition =iota ;SignatureImageRight ;SignatureImageTop ;SignatureImageBottom ;);func _bgf (_becg *_ea .ContentStreamOperations ,_ffdc []byte )[]byte {if _becg ==nil {return _ffdc ;};_dcbc ,_afbg :=0,0;
-for _ ,_aee :=range *_becg {switch _aee .Operand {case "\u0071":_dcbc ++;case "\u0051":_dcbc --;if _dcbc < _afbg {_afbg =_dcbc ;};};};if _dcbc ==0&&_afbg ==0{return _ffdc ;};_agc :=[]byte (_ec .Repeat ("\u0071\u000a",-_afbg ));_agc =append (_agc ,_ffdc ...);
-if _aefa :=len (_agc );_aefa > 0&&_agc [_aefa -1]!='\n'{_agc =append (_agc ,'\n');};return append (_agc ,_ec .Repeat ("\u0051\u000a",_dcbc -_afbg )...);};
-
-// NewImageField generates a new image field with partial name `name` at location `rect`
-// on specified `page` and with field specific options `opt`.
-func NewImageField (page *_edf .PdfPage ,name string ,rect []float64 ,opt ImageFieldOptions )(*_edf .PdfFieldButton ,error ){if page ==nil {return nil ,_fd .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
-};if len (name )<=0{return nil ,_fd .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fd .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
-};_bbae :=_edf .NewPdfField ();_cdaga :=&_edf .PdfFieldButton {};_cdaga .PdfField =_bbae ;_bbae .SetContext (_cdaga );_cdaga .SetType (_edf .ButtonTypePush );_cdaga .T =_fg .MakeString (name );_cccdb :=_edf .NewPdfAnnotationWidget ();_cccdb .Rect =_fg .MakeArrayFromFloats (rect );
-_cccdb .P =page .ToPdfObject ();_cccdb .F =_fg .MakeInteger (4);_cccdb .Parent =_cdaga .ToPdfObject ();_fegg :=rect [2]-rect [0];_abfe :=rect [3]-rect [1];_dffga :=opt ._dcc ;_dccc :=_ea .NewContentCreator ();if _dffga .BorderSize > 0{_ebad (_dccc ,_dffga ,_fegg ,_abfe );
-};if _dffga .DrawAlignmentReticle {_dcf :=_dffga ;_dcf .BorderSize =0.2;_begb (_dccc ,_dcf ,_fegg ,_abfe );};_fbda ,_ebe :=_dfbdf (_fegg ,_abfe ,opt .Image ,_dffga );if _ebe !=nil {return nil ,_ebe ;};_fdcd ,_dgbg :=_fg .GetDict (_cccdb .MK );if _dgbg {_fdcd .Set ("\u006c",_fbda .ToPdfObject ());
-};_fgce :=_fg .MakeDict ();_fgce .Set ("\u0046\u0052\u004d",_fbda .ToPdfObject ());_ccgd :=_edf .NewPdfPageResources ();_ccgd .ProcSet =_fg .MakeArray (_fg .MakeName ("\u0050\u0044\u0046"));_ccgd .XObject =_fgce ;_dcbcb :=_fegg -2;_gegb :=_abfe -2;_dccc .Add_q ();
-_dccc .Add_re (1,1,_dcbcb ,_gegb );_dccc .Add_W ();_dccc .Add_n ();_dcbcb -=2;_gegb -=2;_dccc .Add_q ();_dccc .Add_re (2,2,_dcbcb ,_gegb );_dccc .Add_W ();_dccc .Add_n ();_gfbd :=_cf .Min (_dcbcb /float64 (opt .Image .Width ),_gegb /float64 (opt .Image .Height ));
-_dccc .Add_cm (_gfbd ,0,0,_gfbd ,(_fegg /2)-(float64 (opt .Image .Width )*_gfbd /2)+2,2);_dccc .Add_Do ("\u0046\u0052\u004d");_dccc .Add_Q ();_dccc .Add_Q ();_accc :=_edf .NewXObjectForm ();_accc .FormType =_fg .MakeInteger (1);_accc .Resources =_ccgd ;
-_accc .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_fegg ,_abfe });_accc .Matrix =_fg .MakeArrayFromFloats ([]float64 {1.0,0.0,0.0,1.0,0.0,0.0});_accc .SetContentStream (_dccc .Bytes (),_cef ());_gada :=_fg .MakeDict ();_gada .Set ("\u004e",_accc .ToPdfObject ());
-_cccdb .AP =_gada ;_cdaga .Annotations =append (_cdaga .Annotations ,_cccdb );return _cdaga ,nil ;};
-
-// FormResetActionOptions holds options for creating a form reset button.
-type FormResetActionOptions struct{
-
-// Rectangle holds the button position, size, and color.
-Rectangle _gb .Rectangle ;
-
-// Label specifies the text that would be displayed on the button.
-Label string ;
-
-// LabelColor specifies the button label color.
-LabelColor _edf .PdfColor ;
-
-// Font specifies a font used for rendering the button label.
-// When omitted it will fallback to use a Helvetica font.
-Font *_edf .PdfFont ;
-
-// FontSize specifies the font size used in rendering the button label.
-// The default font size is 12pt.
-FontSize *float64 ;
-
-// Fields specifies list of fields that could be resetted.
-// This list may contain indirect object to fields or field names.
-Fields *_fg .PdfObjectArray ;
-
-// IsExclusionList specifies that the fields in the `Fields` array would be excluded form reset process.
-IsExclusionList bool ;};func _dfaf (_aced [][]_gb .CubicBezierCurve ,_cffb *_edf .PdfColorDeviceRGB ,_aedb float64 )([]byte ,*_edf .PdfRectangle ,error ){_gcag :=_ea .NewContentCreator ();_gcag .Add_q ().SetStrokingColor (_cffb ).Add_w (_aedb );_bcad :=_gb .NewCubicBezierPath ();
-for _ ,_bcee :=range _aced {_bcad .Curves =append (_bcad .Curves ,_bcee ...);for _fcbaa ,_dcgd :=range _bcee {if _fcbaa ==0{_gcag .Add_m (_dcgd .P0 .X ,_dcgd .P0 .Y );}else {_gcag .Add_l (_dcgd .P0 .X ,_dcgd .P0 .Y );};_gcag .Add_c (_dcgd .P1 .X ,_dcgd .P1 .Y ,_dcgd .P2 .X ,_dcgd .P2 .Y ,_dcgd .P3 .X ,_dcgd .P3 .Y );
-};};_gcag .Add_S ().Add_Q ();return _gcag .Bytes (),_bcad .GetBoundingBox ().ToPdfRectangle (),nil ;};func _fegd (_befb *_edf .PdfSignature )[]*SignatureLine {if _befb ==nil {return nil ;};var _bfdc []*SignatureLine ;if _befb .Name !=nil &&_befb .Name .Decoded ()!=""{_bfdc =append (_bfdc ,NewSignatureLine ("\u004e\u0061\u006d\u0065",_befb .Name .Decoded ()));
-};if _befb .M !=nil {if _aebb ,_fdba :=_fb .ParsePdfTime (_befb .M .Decoded ());_fdba ==nil {_decb :=_aebb .Format ("\u00320\u0030\u0036\u002e\u00301\u002e\u0030\u0032\u0020\u00315\u003a0\u0034:\u0030\u0035\u0020\u002d\u0030\u0037\u00300");_decb =_decb [:len (_decb )-2]+"\u0027"+_decb [len (_decb )-2:]+"\u0027";
-_bfdc =append (_bfdc ,NewSignatureLine ("\u0044\u0061\u0074\u0065",_decb ));}else {_c .Log .Debug ("\u0055\u006e\u0070\u0061\u0072\u0073e\u0061\u0062\u006ce\u0020\u0073\u0069g\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0064\u0061\u0074e\u0020\u004d\u0020\u0025\u0071 -\u0020\u006f\u006d\u0069\u0074\u0074\u0069\u006e\u0067\u0020\u0074\u0068\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u006c\u0069\u006e\u0065",_befb .M .Decoded ());
-};};if _befb .Reason !=nil &&_befb .Reason .Decoded ()!=""{_bfdc =append (_bfdc ,NewSignatureLine ("\u0052\u0065\u0061\u0073\u006f\u006e",_befb .Reason .Decoded ()));};if _befb .Location !=nil &&_befb .Location .Decoded ()!=""{_bfdc =append (_bfdc ,NewSignatureLine ("\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e",_befb .Location .Decoded ()));
-};return _bfdc ;};func _dfc (_fe CircleAnnotationDef ,_gac string )([]byte ,*_edf .PdfRectangle ,*_edf .PdfRectangle ,error ){_bb :=_gb .Circle {X :_fe .X ,Y :_fe .Y ,Width :_fe .Width ,Height :_fe .Height ,FillEnabled :_fe .FillEnabled ,FillColor :_fe .FillColor ,BorderEnabled :_fe .BorderEnabled ,BorderWidth :_fe .BorderWidth ,BorderColor :_fe .BorderColor ,Opacity :_fe .Opacity };
-_gg ,_cfa ,_dff :=_bb .Draw (_gac );if _dff !=nil {return nil ,nil ,nil ,_dff ;};_ecc :=&_edf .PdfRectangle {};_ecc .Llx =_fe .X +_cfa .Llx ;_ecc .Lly =_fe .Y +_cfa .Lly ;_ecc .Urx =_fe .X +_cfa .Urx ;_ecc .Ury =_fe .Y +_cfa .Ury ;return _gg ,_cfa ,_ecc ,nil ;
+FieldColors map[string ]_ef .PdfColor ;};func _cbfa (_aadbd *_fa .ContentCreator ,_dfabe AppearanceStyle ,_gfae ,_ceec float64 ){_aadbd .Add_q ().Add_re (0,0,_gfae ,_ceec ).Add_re (0,_ceec /2,_gfae ,_ceec /2).Add_re (0,0,_gfae ,_ceec ).Add_re (_gfae /2,0,_gfae /2,_ceec ).Add_w (_dfabe .BorderSize ).SetStrokingColor (_dfabe .BorderColor ).SetNonStrokingColor (_dfabe .FillColor ).Add_B ().Add_Q ();
 };
 
-// Style returns the appearance style of `fa`. If not specified, returns default style.
-func (_dcb FieldAppearance )Style ()AppearanceStyle {if _dcb ._gaa !=nil {return *_dcb ._gaa ;};_fga :=_dcd ;return AppearanceStyle {AutoFontSizeFraction :0.65,CheckmarkRune :'✔',BorderSize :0.0,BorderColor :_edf .NewPdfColorDeviceGray (0),FillColor :_edf .NewPdfColorDeviceGray (1),MultilineLineHeight :1.2,MultilineVAlignMiddle :false ,DrawAlignmentReticle :false ,AllowMK :true ,MarginLeft :&_fga ,ListBoxHighlightColor :_ggea ()};
-};
+// ComboboxFieldOptions defines optional parameters for a combobox form field.
+type ComboboxFieldOptions struct{
 
-// AppearanceFont represents a font used for generating the appearance of a
-// field in the filling/flattening process.
-type AppearanceFont struct{
-
-// Name represents the name of the font which will be added to the
-// AcroForm resources (DR).
-Name string ;
-
-// Font represents the actual font used for the field appearance.
-Font *_edf .PdfFont ;
-
-// Size represents the size of the font used for the field appearance.
-// If the font size is 0, the value of the FallbackSize field of the
-// AppearanceFontStyle is used, if set. Otherwise, the font size is
-// calculated based on the available annotation height and on the
-// AutoFontSizeFraction field of the AppearanceStyle.
-Size float64 ;};
-
-// NewSignatureFieldOpts returns a new initialized instance of options
-// used to generate a signature appearance.
-func NewSignatureFieldOpts ()*SignatureFieldOpts {return &SignatureFieldOpts {Font :_edf .DefaultFont (),FontSize :10,LineHeight :1,AutoSize :true ,TextColor :_edf .NewPdfColorDeviceGray (0),BorderColor :_edf .NewPdfColorDeviceGray (0),FillColor :_edf .NewPdfColorDeviceGray (1),FillOpacity :1.0,Encoder :_fg .NewFlateEncoder (),ImagePosition :SignatureImageLeft };
-};func _bfaf (_eede *_ea .ContentStreamOperations )_edf .PdfColor {if _eede ==nil {return nil ;};var _gfcc _edf .PdfColor ;for _ ,_gafa :=range *_eede {_aefd ,_fgbc :=_fg .GetNumbersAsFloat (_gafa .Params );if _fgbc !=nil {continue ;};switch {case _gafa .Operand =="\u0067"&&len (_aefd )==1:_gfcc =_edf .NewPdfColorDeviceGray (_aefd [0]);
-case _gafa .Operand =="\u0072\u0067"&&len (_aefd )==3:_gfcc =_edf .NewPdfColorDeviceRGB (_aefd [0],_aefd [1],_aefd [2]);case _gafa .Operand =="\u006b"&&len (_aefd )==4:_gfcc =_edf .NewPdfColorDeviceCMYK (_aefd [0],_aefd [1],_aefd [2],_aefd [3]);};};return _gfcc ;
-};
-
-// NewTextField generates a new text field with partial name `name` at location
-// specified by `rect` on given `page` and with field specific options `opt`.
-func NewTextField (page *_edf .PdfPage ,name string ,rect []float64 ,opt TextFieldOptions )(*_edf .PdfFieldText ,error ){if page ==nil {return nil ,_fd .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");};
-if len (name )<=0{return nil ,_fd .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fd .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
-};_dfdf :=_edf .NewPdfField ();_babf :=&_edf .PdfFieldText {};_dfdf .SetContext (_babf );_babf .PdfField =_dfdf ;_babf .T =_fg .MakeString (name );if opt .MaxLen > 0{_babf .MaxLen =_fg .MakeInteger (int64 (opt .MaxLen ));};if len (opt .Value )> 0{_babf .V =_fg .MakeString (opt .Value );
-};if opt .TextColor !=""{_bffg :=_f .ColorRGBFromHex (opt .TextColor );_dde ,_gfdf ,_aace :=_bffg .ToRGB ();_dedg :=12;if opt .FontSize > 0{_dedg =opt .FontSize ;};_bcb :="\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a";if opt .FontName !=""{_bcb =opt .FontName ;
-};_aafg :=_ed .Sprintf ("/\u0025\u0073\u0020\u0025\u0064\u0020T\u0066\u0020\u0025\u002e\u0033\u0066\u0020\u0025\u002e3\u0066\u0020\u0025.\u0033f\u0020\u0072\u0067",_bcb ,_dedg ,_dde ,_gfdf ,_aace );_babf .DA =_fg .MakeString (_aafg );};_dfdf .SetContext (_babf );
-_fafec :=_edf .NewPdfAnnotationWidget ();_fafec .Rect =_fg .MakeArrayFromFloats (rect );_fafec .P =page .ToPdfObject ();_fafec .F =_fg .MakeInteger (4);_fafec .Parent =_babf .ToPdfObject ();_babf .Annotations =append (_babf .Annotations ,_fafec );return _babf ,nil ;
-};
-
-// GenerateAppearanceDict generates an appearance dictionary for widget annotation `wa` for the `field` in `form`.
-// Implements interface model.FieldAppearanceGenerator.
-func (_fbfa ImageFieldAppearance )GenerateAppearanceDict (form *_edf .PdfAcroForm ,field *_edf .PdfField ,wa *_edf .PdfAnnotationWidget )(*_fg .PdfObjectDictionary ,error ){_ ,_adagc :=field .GetContext ().(*_edf .PdfFieldButton );if !_adagc {if _c .Log .IsLogLevel (_c .LogLevelTrace ){_c .Log .Trace ("C\u006f\u0075\u006c\u0064\u0020\u006fn\u006c\u0079\u0020\u0068\u0061\u006ed\u006c\u0065\u0020\u0062\u0075\u0074\u0074o\u006e\u0020\u002d\u0020\u0069\u0067\u006e\u006f\u0072\u0069n\u0067");
-};return nil ,nil ;};_bgga ,_ceed :=_fg .GetDict (wa .AP );if _ceed &&_fbfa .OnlyIfMissing {if _c .Log .IsLogLevel (_c .LogLevelTrace ){_c .Log .Trace ("\u0041\u006c\u0072\u0065a\u0064\u0079\u0020\u0070\u006f\u0070\u0075\u006c\u0061\u0074e\u0064 \u002d\u0020\u0069\u0067\u006e\u006f\u0072i\u006e\u0067");
-};return _bgga ,nil ;};if form .DR ==nil {form .DR =_edf .NewPdfPageResources ();};switch _cbfdb :=field .GetContext ().(type ){case *_edf .PdfFieldButton :if _cbfdb .IsPush (){_cfga ,_aea :=_bgd (_cbfdb ,wa ,_fbfa .Style ());if _aea !=nil {return nil ,_aea ;
-};return _cfga ,nil ;};};return nil ,nil ;};
-
-// TextFieldOptions defines optional parameter for a text field in a form.
-type TextFieldOptions struct{MaxLen int ;Value string ;
-
-// TextColor defines the color of the text in hex format. e.g #43fd23.
-// If it has an invalid value a #000000 (black) color is taken as default
-TextColor string ;
-
-// FontName defines the font of the text. Helvetica font is the default one.
-// It is recommended to use one of 14 standard PDF fonts.
-FontName string ;
-
-// FontSize defines the font size of the text, 12 is used by default.
-FontSize int ;};
+// Choices is the list of string values that can be selected.
+Choices []string ;};
 
 // AppearanceFontStyle defines font style characteristics for form fields,
 // used in the filling/flattening process.
@@ -542,45 +117,351 @@ FieldFallbacks map[string ]*AppearanceFont ;
 // ForceReplace forces the replacement of fonts in the filling/flattening
 // process, even if the default appearance (DA) specifies a valid font.
 // If no fallback font is provided, setting this field has no effect.
-ForceReplace bool ;};func _badf (_gff *_edf .PdfAcroForm ,_abf *_edf .PdfAnnotationWidget ,_ccfad *_edf .PdfFieldChoice ,_ccaf AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_edbf ,_bag :=_fg .GetArray (_abf .Rect );if !_bag {return nil ,_fd .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
-};_dfee ,_cgbd :=_edf .NewPdfRectangle (*_edbf );if _cgbd !=nil {return nil ,_cgbd ;};_fcba ,_ggdbe :=_dfee .Width (),_dfee .Height ();_c .Log .Debug ("\u0043\u0068\u006f\u0069\u0063\u0065\u002c\u0020\u0077\u0061\u0020\u0042S\u003a\u0020\u0025\u0076",_abf .BS );
-_gfe ,_cgbd :=_ea .NewContentStreamParser (_dagb (_ccfad .PdfField )).Parse ();if _cgbd !=nil {return nil ,_cgbd ;};_ebgb ,_bage :=_fg .GetDict (_abf .MK );if _bage {_fca ,_ :=_fg .GetDict (_abf .BS );_dfaa :=_ccaf .applyAppearanceCharacteristics (_ebgb ,_fca ,nil );
-if _dfaa !=nil {return nil ,_dfaa ;};};_aegg :=_fg .MakeDict ();type displayState struct{_gfaef string ;_deda _fg .PdfObject ;};var _cgc []displayState ;for _ ,_ccc :=range _ccfad .Opt .Elements (){_bbbd ,_ffa :=_ccc ,_ccc ;if _egcg ,_aadc :=_fg .GetArray (_ccc );
-_aadc &&_egcg .Len ()==2{_bbbd ,_ffa =_egcg .Get (0),_egcg .Get (1);};_dfeb ,_egdf :=_aga (_ffa );if !_egdf {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004f\u0070\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006de\u002f\u0073\u0074\u0072\u0069\u006e\u0067 \u002d\u0020\u0025\u0054",_ffa );
-return nil ,_fd .New ("\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067");};_eca ,_egdf :=_aga (_bbbd );if !_egdf {_eca =_dfeb ;};if len (_dfeb )==0{continue ;};_ceda ,_ddf :=_edg (_ccfad .PdfField ,_fcba ,_ggdbe ,_dfeb ,_ccaf ,_gfe ,_gff .DR ,_ebgb );
-if _ddf !=nil {return nil ,_ddf ;};_badd :=_ceda .ToPdfObject ();if len (_eca )> 0{_aegg .Set (*_fg .MakeName (_eca ),_badd );};if _dfeb !=_eca {_cgc =append (_cgc ,displayState {_dfeb ,_badd });};};for _ ,_efc :=range _cgc {if _aegg .Get (_fg .PdfObjectName (_efc ._gfaef ))==nil {_aegg .Set (_fg .PdfObjectName (_efc ._gfaef ),_efc ._deda );
-};};_gda :=_fg .MakeDict ();_gda .Set ("\u004e",_aegg );return _gda ,nil ;};func _fcf (_cdd *_edf .PdfAcroForm ,_aacb *_edf .PdfAnnotationWidget ,_aef *_edf .PdfFieldButton ,_dbe AppearanceStyle )(*_fg .PdfObjectDictionary ,error ){_aacg ,_ggc :=_fg .GetArray (_aacb .Rect );
-if !_ggc {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0070\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0077i\u0064\u0067\u0065\u0074\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0052\u0065\u0063\u0074\u0020\u002d\u0020\u006be\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074\u0069\u006e\u0067 \u0061\u0070\u0070e\u0061\u0072\u0061\u006e\u0063\u0065");
-if _gdd ,_gecc :=_fg .GetDict (_aacb .AP );_gecc &&_gdd !=nil {return _gdd ,nil ;};return nil ,nil ;};_fcc ,_gbd :=_edf .NewPdfRectangle (*_aacg );if _gbd !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0069\u006e\u0076\u0061l\u0069d\u0020\u0070\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0052\u0065\u0063\u0074\u003a\u0020%\u0076\u0020\u002d\u0020\u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074\u0069\u006e\u0067\u0020\u0061\u0070\u0070e\u0061\u0072\u0061\u006e\u0063\u0065",_gbd );
-if _bcf ,_bad :=_fg .GetDict (_aacb .AP );_bad &&_bcf !=nil {return _bcf ,nil ;};return nil ,nil ;};_dca ,_dfda :=_fcc .Width (),_fcc .Height ();_bfg ,_cbfg :=_dca ,_dfda ;_ccfa ,_cad :=_fg .GetDict (_aacb .MK );if _cad &&_ccfa .Get ("\u0049")!=nil {_c .Log .Debug ("\u0050\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0077\u0069\u0074\u0068\u0020\u0069\u0063\u006fn\u0020\u0028\u004d\u004b\u0020\u0049\u0029\u0020\u002d \u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074i\u006e\u0067\u0020\u0061\u0070\u0070e\u0061\u0072\u0061n\u0063\u0065");
-if _adc ,_fdca :=_fg .GetDict (_aacb .AP );_fdca &&_adc !=nil {return _adc ,nil ;};return nil ,nil ;};if _aef .GetFillImage ()!=nil {return _bgd (_aef ,_aacb ,_dbe );};var _ded string ;_egc :=false ;if _cad {_bdc ,_ :=_fg .GetDict (_aacb .BS );if _faea :=_dbe .applyAppearanceCharacteristics (_ccfa ,_bdc ,nil );
-_faea !=nil {return nil ,_faea ;};if _gbad ,_fbdc :=_fg .GetString (_ccfa .Get ("\u0043\u0041"));_fbdc {_ded =_gbad .Decoded ();};if _dbe .AllowMK {if _bbg ,_dbfd :=_fg .GetArray (_ccfa .Get ("\u0042\u0047"));_dbfd &&_bbg .Len ()> 0{_egc =true ;};if _ccba ,_age :=_fg .GetArray (_ccfa .Get ("\u0042\u0043"));
-_age &&_ccba .Len ()> 0&&_dbe .BorderSize <=0{if _bdc ==nil ||_bdc .Get ("\u0057")==nil {_dbe .BorderSize =1;};};};};if _ded ==""&&!_egc &&_dbe .BorderSize <=0&&!_dbe .DrawAlignmentReticle {if _fgda ,_fefe :=_fg .GetDict (_aacb .AP );_fefe &&_fgda !=nil &&_fgda .Get ("\u004e")!=nil {_c .Log .Debug ("\u0050\u0075\u0073\u0068\u0020\u0062\u0075t\u0074\u006f\u006e\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u004d\u004b \u0061p\u0070\u0065\u0061\u0072\u0061\u006ec\u0065\u0020\u0063\u0068\u0061\u0072\u0061c\u0074\u0065\u0072\u0069\u0073\u0074\u0069\u0063\u0073\u0020\u002d\u0020\u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069s\u0074\u0069\u006e\u0067\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006ec\u0065");
-return _fgda ,nil ;};};_ebfgf :=_edf .NewPdfPageResources ();_dgc :=_ea .NewContentCreator ();_dgc .Add_q ();_dca ,_dfda =_dbe .applyRotation (_ccfa ,_dca ,_dfda ,_dgc );_acb :=_dbe .BorderSize ;if _acb > 0&&_egc {_dgc .Add_q ().Add_re (_acb /2,_acb /2,_dca -_acb ,_dfda -_acb ).Add_w (_acb ).SetStrokingColor (_dbe .BorderColor ).SetNonStrokingColor (_dbe .FillColor ).Add_B ().Add_Q ();
-}else if _acb > 0{_dgc .Add_q ().Add_re (_acb /2,_acb /2,_dca -_acb ,_dfda -_acb ).Add_w (_acb ).SetStrokingColor (_dbe .BorderColor ).Add_S ().Add_Q ();}else if _egc {_dgc .Add_q ().Add_re (0,0,_dca ,_dfda ).SetNonStrokingColor (_dbe .FillColor ).Add_f ().Add_Q ();
-};if _dbe .DrawAlignmentReticle {_gca :=_dbe ;_gca .BorderSize =0.2;_begb (_dgc ,_gca ,_dca ,_dfda );};if len (_ded )> 0{_bcg :=_dfca (_aef .PdfField );if _bcg ==""&&_cdd .DA !=nil {_bcg =_cdd .DA .Str ();};_ebfe ,_dgce :=_ea .NewContentStreamParser (_bcg ).Parse ();
-if _dgce !=nil {return nil ,_dgce ;};_dgc .Add_BT ();_ead ,_ ,_dgce :=_dbe .processDA (_aef .PdfField ,_ebfe ,_cdd .DR ,_ebfgf ,_dgc );if _dgce !=nil {return nil ,_dgce ;};if _dbe .TextColor !=nil {_dgc .SetNonStrokingColor (_dbe .TextColor );};_egef :=_ead .Font ;
-_bfe :=_ead .Size ;_fgcf :=_fg .MakeName (_ead .Name );_efa :=_bfe <=0;if _efa {_bfe =_dfda *_dbe .AutoFontSizeFraction ;};_gce :=_egef .Encoder ();if _gce ==nil {_c .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
-_gce =_ae .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};var _bcce float64 ;for _ ,_dada :=range _ded {_fff ,_ccef :=_egef .GetRuneMetrics (_dada );if !_ccef {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_dada );
-continue ;};_bcce +=_fff .Wx ;};_dag :=_dcd ;if _dbe .MarginLeft !=nil {_dag =*_dbe .MarginLeft ;};if _bcce > 0&&_dag +_bcce *_bfe /1000.0> _dca {_bfe =0.95*1000.0*(_dca -_dag )/_bcce ;if _bfe <=0{_bfe =_dbe .AutoFontSizeFraction *_dfda ;};};var _ebd float64 ;
-if _ced ,_fbcc :=_egef .GetFontDescriptor ();_fbcc ==nil &&_ced !=nil {_ebd ,_fbcc =_ced .GetCapHeight ();if _fbcc !=nil {_c .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_fbcc );
-};};if int (_ebd )<=0{_c .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
-_ebd =1000;};if _bfe *_ebd /1000.0> _dfda {_bfe =0.95*1000.0*_dfda /_ebd ;};_ecd :=_ebd /1000.0*_bfe ;_dcad :=_dag ;if _bcce > 0{_dcad =(_dca -_bcce *_bfe /1000.0)/2.0;if _dcad < _dag {_dcad =_dag ;};};_caeb :=(_dfda -_ecd )/2.0;_dgc .Add_Tf (*_fgcf ,_bfe );
-_dgc .Add_Td (_dcad ,_caeb );_dgc .Add_Tj (*_fg .MakeStringFromBytes (_gce .Encode (_ded )));_dgc .Add_ET ();};_dgc .Add_Q ();_baag :=_edf .NewXObjectForm ();_baag .Resources =_ebfgf ;_baag .BBox =_fg .MakeArrayFromFloats ([]float64 {0,0,_bfg ,_cbfg });
-if _ged :=_fcgf (_baag ,_dgc .Bytes ());_ged !=nil {return nil ,_ged ;};_dabb ,_aca :=_fg .GetDict (_aacb .AP );if !_aca ||_dabb ==nil {_dabb =_fg .MakeDict ();};_dabb .Set ("\u004e",_baag .ToPdfObject ());_dabb .Remove ("\u0044");_dabb .Remove ("\u0052");
-return _dabb ,nil ;};
+ForceReplace bool ;};func _cgdb (_bcc string )*_df .PdfObjectString {if _be .IndexFunc (_bcc ,func (_dcdda rune )bool {return _dcdda >=_ed .RuneSelf })< 0{return _df .MakeString (_bcc );};return _df .MakeEncodedString (_bcc ,true );};func _fbec (_eeag *_ef .PdfSignature )[]*SignatureLine {if _eeag ==nil {return nil ;
+};var _ggfbd []*SignatureLine ;if _eeag .Name !=nil &&_eeag .Name .Decoded ()!=""{_ggfbd =append (_ggfbd ,NewSignatureLine ("\u004e\u0061\u006d\u0065",_eeag .Name .Decoded ()));};if _eeag .M !=nil {if _eebd ,_eggbf :=_edg .ParsePdfTime (_eeag .M .Decoded ());
+_eggbf ==nil {_dag :=_eebd .Format ("\u00320\u0030\u0036\u002e\u00301\u002e\u0030\u0032\u0020\u00315\u003a0\u0034:\u0030\u0035\u0020\u002d\u0030\u0037\u00300");_dag =_dag [:len (_dag )-2]+"\u0027"+_dag [len (_dag )-2:]+"\u0027";_ggfbd =append (_ggfbd ,NewSignatureLine ("\u0044\u0061\u0074\u0065",_dag ));
+}else {_a .Log .Debug ("\u0055\u006e\u0070\u0061\u0072\u0073e\u0061\u0062\u006ce\u0020\u0073\u0069g\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0064\u0061\u0074e\u0020\u004d\u0020\u0025\u0071 -\u0020\u006f\u006d\u0069\u0074\u0074\u0069\u006e\u0067\u0020\u0074\u0068\u0065\u0020\u0064\u0061\u0074\u0065\u0020\u006c\u0069\u006e\u0065",_eeag .M .Decoded ());
+};};if _eeag .Reason !=nil &&_eeag .Reason .Decoded ()!=""{_ggfbd =append (_ggfbd ,NewSignatureLine ("\u0052\u0065\u0061\u0073\u006f\u006e",_eeag .Reason .Decoded ()));};if _eeag .Location !=nil &&_eeag .Location .Decoded ()!=""{_ggfbd =append (_ggfbd ,NewSignatureLine ("\u004c\u006f\u0063\u0061\u0074\u0069\u006f\u006e",_eeag .Location .Decoded ()));
+};return _ggfbd ;};
 
-// CreateInkAnnotation creates an ink annotation object that can be added to the annotation list of a PDF page.
-func CreateInkAnnotation (inkDef InkAnnotationDef )(*_edf .PdfAnnotation ,error ){_bdbf :=_edf .NewPdfAnnotationInk ();_ggga :=_fg .MakeArray ();for _ ,_ffaf :=range inkDef .Paths {if _ffaf .Length ()==0{continue ;};_decfa :=[]float64 {};for _ ,_acbb :=range _ffaf .Points {_gddf :=_fa .RoundDefault (_acbb .X );
-_cdfc :=_fa .RoundDefault (_acbb .Y );_decfa =append (_decfa ,_gddf ,_cdfc );};_ggga .Append (_fg .MakeArrayFromFloats (_decfa ));};_bdbf .InkList =_ggga ;if inkDef .Color ==nil {inkDef .Color =_edf .NewPdfColorDeviceRGB (0.0,0.0,0.0);};_bdbf .C =_fg .MakeArrayFromFloats ([]float64 {inkDef .Color .R (),inkDef .Color .G (),inkDef .Color .B ()});
-_gaac ,_bgba ,_fbeg :=_becbf (&inkDef );if _fbeg !=nil {return nil ,_fbeg ;};_bdbf .AP =_gaac ;_bdbf .Rect =_fg .MakeArrayFromFloats ([]float64 {_bgba .Llx ,_bgba .Lly ,_bgba .Urx ,_bgba .Ury });return _bdbf .PdfAnnotation ,nil ;};
+// NewTextField generates a new text field with partial name `name` at location
+// specified by `rect` on given `page` and with field specific options `opt`.
+func NewTextField (page *_ef .PdfPage ,name string ,rect []float64 ,opt TextFieldOptions )(*_ef .PdfFieldText ,error ){if page ==nil {return nil ,_fae .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");};if len (name )<=0{return nil ,_fae .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");
+};if len (rect )!=4{return nil ,_fae .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");};_gccd :=_ef .NewPdfField ();_fddbg :=&_ef .PdfFieldText {};_gccd .SetContext (_fddbg );_fddbg .PdfField =_gccd ;_fddbg .T =_df .MakeString (name );
+if opt .MaxLen > 0{_fddbg .MaxLen =_df .MakeInteger (int64 (opt .MaxLen ));};if len (opt .Value )> 0{_fddbg .V =_df .MakeString (opt .Value );};if opt .TextColor !=""{_eaaa :=_ab .ColorRGBFromHex (opt .TextColor );_bgfa ,_bgag ,_dfff :=_eaaa .ToRGB ();
+_bfga :=12;if opt .FontSize > 0{_bfga =opt .FontSize ;};_abbf :="\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a";if opt .FontName !=""{_abbf =opt .FontName ;};_dage :=_cc .Sprintf ("/\u0025\u0073\u0020\u0025\u0064\u0020T\u0066\u0020\u0025\u002e\u0033\u0066\u0020\u0025\u002e3\u0066\u0020\u0025.\u0033f\u0020\u0072\u0067",_abbf ,_bfga ,_bgfa ,_bgag ,_dfff );
+_fddbg .DA =_df .MakeString (_dage );};_gccd .SetContext (_fddbg );_feef :=_ef .NewPdfAnnotationWidget ();_feef .Rect =_df .MakeArrayFromFloats (rect );_feef .P =page .ToPdfObject ();_feef .F =_df .MakeInteger (4);_feef .Parent =_fddbg .ToPdfObject ();
+_fddbg .Annotations =append (_fddbg .Annotations ,_feef );return _fddbg ,nil ;};func _cab (_ebc *_ef .PdfField ,_ccbc ,_bfgg float64 ,_gce string ,_feg AppearanceStyle ,_ebgf *_fa .ContentStreamOperations ,_edab *_ef .PdfPageResources ,_fdaf *_df .PdfObjectDictionary )(*_ef .XObjectForm ,error ){_cbbb :=_ef .NewPdfPageResources ();
+_ccdg ,_afe :=_ccbc ,_bfgg ;_ggbg :=_fa .NewContentCreator ();if _feg .BorderSize > 0{_dded (_ggbg ,_feg ,_ccbc ,_bfgg );};if _feg .DrawAlignmentReticle {_egga :=_feg ;_egga .BorderSize =0.2;_cbfa (_ggbg ,_egga ,_ccbc ,_bfgg );};_ggbg .Add_BMC ("\u0054\u0078");
+_ggbg .Add_q ();_ggbg .Add_BT ();_ccbc ,_bfgg =_feg .applyRotation (_fdaf ,_ccbc ,_bfgg ,_ggbg );_bgfc ,_fbb ,_cgge :=_feg .processDA (_ebc ,_ebgf ,_edab ,_cbbb ,_ggbg );if _cgge !=nil {return nil ,_cgge ;};_bacd :=_bgfc .Font ;_dcf :=_bgfc .Size ;_aba :=_df .MakeName (_bgfc .Name );
+_gfad :=_dcf ==0;if _gfad &&_fbb {_dcf =_bfgg *_feg .AutoFontSizeFraction ;};_cagc :=_bacd .Encoder ();if _cagc ==nil {_a .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
+_cagc =_b .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};if len (_gce )==0{return nil ,nil ;};_gged :=_cgg ;if _feg .MarginLeft !=nil {_gged =*_feg .MarginLeft ;};_adge :=0.0;if _cagc !=nil {for _ ,_gfdf :=range _gce {_acbgc ,_degf :=_bacd .GetRuneMetrics (_gfdf );
+if !_degf {_a .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_gfdf );
+continue ;};_adge +=_acbgc .Wx ;};_gce =string (_cagc .Encode (_gce ));};if _dcf ==0||_gfad &&_adge > 0&&_gged +_adge *_dcf /1000.0> _ccbc {_dcf =0.95*1000.0*(_ccbc -_gged )/_adge ;};_gfbd :=1.0*_dcf ;_fffe :=2.0;{_cgbcd :=_gfbd ;if _gfad &&_fffe +_cgbcd > _bfgg {_dcf =0.95*(_bfgg -_fffe );
+_gfbd =1.0*_dcf ;_cgbcd =_gfbd ;};if _bfgg > _cgbcd {_fffe =(_bfgg -_cgbcd )/2.0;_fffe +=1.50;};};_ggbg .Add_Tf (*_aba ,_dcf );_ggbg .Add_Td (_gged ,_fffe );_ggbg .Add_Tj (*_df .MakeString (_gce ));_ggbg .Add_ET ();_ggbg .Add_Q ();_ggbg .Add_EMC ();_gfba :=_ef .NewXObjectForm ();
+_gfba .Resources =_cbbb ;_gfba .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_ccdg ,_afe });if _bfde :=_bebf (_gfba ,_ggbg .Bytes ());_bfde !=nil {return nil ,_bfde ;};return _gfba ,nil ;};func _bcdfe (_gdda []_gb .Point )(_afce []_gb .Point ,_caac []_gb .Point ,_degbg error ){_ffafa :=len (_gdda )-1;
+if len (_gdda )< 1{return nil ,nil ,_fae .New ("\u0061\u0074\u0020\u006c\u0065\u0061\u0073\u0074\u0020\u0074\u0077\u006f\u0020\u0070\u006f\u0069\u006e\u0074s \u0072e\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0074\u006f\u0020\u0063\u0061l\u0063\u0075\u006c\u0061\u0074\u0065\u0020\u0063\u0075\u0072\u0076\u0065\u0020\u0063\u006f\u006e\u0074r\u006f\u006c\u0020\u0070\u006f\u0069\u006e\u0074\u0073");
+};if _ffafa ==1{_cddbf :=_gb .Point {X :(2*_gdda [0].X +_gdda [1].X )/3,Y :(2*_gdda [0].Y +_gdda [1].Y )/3};_afce =append (_afce ,_cddbf );_caac =append (_caac ,_gb .Point {X :2*_cddbf .X -_gdda [0].X ,Y :2*_cddbf .Y -_gdda [0].Y });return _afce ,_caac ,nil ;
+};_ddede :=make ([]float64 ,_ffafa );for _fdgg :=1;_fdgg < _ffafa -1;_fdgg ++{_ddede [_fdgg ]=4*_gdda [_fdgg ].X +2*_gdda [_fdgg +1].X ;};_ddede [0]=_gdda [0].X +2*_gdda [1].X ;_ddede [_ffafa -1]=(8*_gdda [_ffafa -1].X +_gdda [_ffafa ].X )/2.0;_cdgb :=_ccef (_ddede );
+for _faef :=1;_faef < _ffafa -1;_faef ++{_ddede [_faef ]=4*_gdda [_faef ].Y +2*_gdda [_faef +1].Y ;};_ddede [0]=_gdda [0].Y +2*_gdda [1].Y ;_ddede [_ffafa -1]=(8*_gdda [_ffafa -1].Y +_gdda [_ffafa ].Y )/2.0;_gecd :=_ccef (_ddede );_afce =make ([]_gb .Point ,_ffafa );
+_caac =make ([]_gb .Point ,_ffafa );for _dgdaa :=0;_dgdaa < _ffafa ;_dgdaa ++{_afce [_dgdaa ]=_gb .Point {X :_d .RoundDefault (_cdgb [_dgdaa ]),Y :_d .RoundDefault (_gecd [_dgdaa ])};if _dgdaa < _ffafa -1{_caac [_dgdaa ]=_gb .Point {X :_d .RoundDefault (2*_gdda [_dgdaa +1].X -_cdgb [_dgdaa +1]),Y :_d .RoundDefault (2*_gdda [_dgdaa +1].Y -_gecd [_dgdaa +1])};
+}else {_caac [_dgdaa ]=_gb .Point {X :_d .RoundDefault ((_gdda [_ffafa ].X +_cdgb [_ffafa -1])/2),Y :_d .RoundDefault ((_gdda [_ffafa ].Y +_gecd [_ffafa -1])/2)};};};return _afce ,_caac ,nil ;};func (_bfed *AppearanceStyle )applyAppearanceCharacteristics (_dfcg *_df .PdfObjectDictionary ,_cgbb *_df .PdfObjectDictionary ,_egeb *_ef .PdfFont )error {if !_bfed .AllowMK {return nil ;
+};if CA ,_gdfg :=_df .GetString (_dfcg .Get ("\u0043\u0041"));_gdfg &&_egeb !=nil {_dfaf :=CA .Bytes ();if len (_dfaf )!=0{_acgd :=_egeb .CharcodesToUnicode (_egeb .BytesToCharcodes (_dfaf ));if len (_acgd )==1&&_acgd [0]!=_b .MissingCodeRune {_bfed .CheckmarkRune =_acgd [0];
+};};};if BC ,_dfaad :=_df .GetArray (_dfcg .Get ("\u0042\u0043"));_dfaad {_fcd ,_fbge :=BC .ToFloat64Array ();if _fbge !=nil {return _fbge ;};switch len (_fcd ){case 1:_bfed .BorderColor =_ef .NewPdfColorDeviceGray (_fcd [0]);case 3:_bfed .BorderColor =_ef .NewPdfColorDeviceRGB (_fcd [0],_fcd [1],_fcd [2]);
+case 4:_bfed .BorderColor =_ef .NewPdfColorDeviceCMYK (_fcd [0],_fcd [1],_fcd [2],_fcd [3]);default:_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0042\u0043\u0020\u002d\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073\u0020\u0028\u0025\u0064)",len (_fcd ));
+};if _cgbb !=nil {if _ecg ,_fde :=_df .GetNumberAsFloat (_cgbb .Get ("\u0057"));_fde ==nil {_bfed .BorderSize =_ecg ;};};};if BG ,_ddfe :=_df .GetArray (_dfcg .Get ("\u0042\u0047"));_ddfe {_fcdf ,_ade :=BG .ToFloat64Array ();if _ade !=nil {return _ade ;
+};switch len (_fcdf ){case 1:_bfed .FillColor =_ef .NewPdfColorDeviceGray (_fcdf [0]);case 3:_bfed .FillColor =_ef .NewPdfColorDeviceRGB (_fcdf [0],_fcdf [1],_fcdf [2]);case 4:_bfed .FillColor =_ef .NewPdfColorDeviceCMYK (_fcdf [0],_fcdf [1],_fcdf [2],_fcdf [3]);
+default:_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0042\u0047\u0020\u002d\u0020\u0049\u006e\u0076\u0061\u006c\u0069\u0064 \u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u0063\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073\u0020\u0028\u0025\u0064)",len (_fcdf ));
+};};return nil ;};func _edba (_gfee *_fa .ContentStreamOperations ,_dacd ,_aegg ,_abee ,_fcdg float64 )bool {if _gfee ==nil ||len (*_gfee )< 5{return false ;};_bdb :=(*_gfee )[:4];if _bdb [0].Operand !="\u0071"||_bdb [1].Operand !="\u0072\u0065"||(_bdb [2].Operand !="\u0057"&&_bdb [2].Operand !="\u0057\u002a")||_bdb [3].Operand !="\u006e"{return false ;
+};_cccf ,_cbcb :=_df .GetNumbersAsFloat (_bdb [1].Params );if _cbcb !=nil ||len (_cccf )!=4{return false ;};const _ffd =1e-3;if _ee .Abs (_cccf [0]-_dacd )>=_ffd ||_ee .Abs (_cccf [1]-_aegg )>=_ffd ||_ee .Abs (_cccf [2]-_abee )>=_ffd ||_ee .Abs (_cccf [3]-_fcdg )>=_ffd {return false ;
+};_fgce :=0;for _adca ,_eefff :=range *_gfee {switch _eefff .Operand {case "\u0071":_fgce ++;case "\u0051":_fgce --;};if _fgce <=0&&_adca < len (*_gfee )-1{return false ;};};return _fgce ==0;};
 
-// SetStyle applies appearance `style` to `fa`.
-func (_fdda *ImageFieldAppearance )SetStyle (style AppearanceStyle ){_fdda ._aaa =&style };
+// FormResetActionOptions holds options for creating a form reset button.
+type FormResetActionOptions struct{
+
+// Rectangle holds the button position, size, and color.
+Rectangle _gb .Rectangle ;
+
+// Label specifies the text that would be displayed on the button.
+Label string ;
+
+// LabelColor specifies the button label color.
+LabelColor _ef .PdfColor ;
+
+// Font specifies a font used for rendering the button label.
+// When omitted it will fallback to use a Helvetica font.
+Font *_ef .PdfFont ;
+
+// FontSize specifies the font size used in rendering the button label.
+// The default font size is 12pt.
+FontSize *float64 ;
+
+// Fields specifies list of fields that could be resetted.
+// This list may contain indirect object to fields or field names.
+Fields *_df .PdfObjectArray ;
+
+// IsExclusionList specifies that the fields in the `Fields` array would be excluded form reset process.
+IsExclusionList bool ;};
+
+// RectangleAnnotationDef is a rectangle defined with a specified Width and Height and a lower left corner at (X,Y).
+// The rectangle can optionally have a border and a filling color.
+// The Width/Height includes the border (if any specified).
+type RectangleAnnotationDef struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor *_ef .PdfColorDeviceRGB ;BorderEnabled bool ;BorderWidth float64 ;BorderColor *_ef .PdfColorDeviceRGB ;Opacity float64 ;};func _dfef (_ ,_ float64 ,_afbac *_ef .Image ,_ AppearanceStyle )(*_ef .XObjectForm ,error ){_fabf ,_aeed :=_ef .NewXObjectImageFromImage (_afbac ,nil ,_df .NewFlateEncoder ());
+if _aeed !=nil {return nil ,_aeed ;};_fabf .Decode =_df .MakeArrayFromFloats ([]float64 {0.0,1.0,0.0,1.0,0.0,1.0});_ebdc :=_ef .NewPdfPageResources ();_ebdc .ProcSet =_df .MakeArray (_df .MakeName ("\u0050\u0044\u0046"),_df .MakeName ("\u0049\u006d\u0061\u0067\u0065\u0043"));
+_ebdc .SetXObjectImageByName (_df .PdfObjectName ("\u0049\u006d\u0030"),_fabf );_bcba :=_fa .NewContentCreator ();_bcba .Add_q ();_bcba .Add_cm (float64 (_afbac .Width ),0,0,float64 (_afbac .Height ),0,0);_bcba .Add_Do ("\u0049\u006d\u0030");_bcba .Add_Q ();
+_ddb :=_ef .NewXObjectForm ();_ddb .FormType =_df .MakeInteger (1);_ddb .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,float64 (_afbac .Width ),float64 (_afbac .Height )});_ddb .Resources =_ebdc ;_ddb .SetContentStream (_bcba .Bytes (),_bebc ());return _ddb ,nil ;
+};func (_gadd *AppearanceStyle )applyRotation (_gac *_df .PdfObjectDictionary ,_fagf ,_fffg float64 ,_ecaf *_fa .ContentCreator )(float64 ,float64 ){if !_gadd .AllowMK {return _fagf ,_fffg ;};if _gac ==nil {return _fagf ,_fffg ;};_ggba ,_ :=_df .GetNumberAsFloat (_gac .Get ("\u0052"));
+if _ggba ==0{return _fagf ,_fffg ;};_aefa :=-_ggba ;_fdcf :=_gb .Path {Points :[]_gb .Point {_gb .NewPoint (0,0).Rotate (_aefa ),_gb .NewPoint (_fagf ,0).Rotate (_aefa ),_gb .NewPoint (0,_fffg ).Rotate (_aefa ),_gb .NewPoint (_fagf ,_fffg ).Rotate (_aefa )}}.GetBoundingBox ();
+_ecaf .RotateDeg (_ggba );_ecaf .Translate (_fdcf .X ,_fdcf .Y );return _fdcf .Width ,_fdcf .Height ;};func _bebf (_efff *_ef .XObjectForm ,_edbd []byte )error {var _bebe []float64 ;if _badd ,_eccb :=_df .GetArray (_efff .BBox );_eccb {if _ccaa ,_cafb :=_df .GetNumbersAsFloat (_badd .Elements ());
+_cafb ==nil &&len (_ccaa )==4{_bebe =_ccaa ;};};if _bebe ==nil {_a .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0066\u006frm\u0020\u0058\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u006d\u0069\u0073\u0073\u0069n\u0067\u0020v\u0061\u006c\u0069d\u0020\u0042\u0042\u006f\u0078\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069\u006e\u0067 \u0065\u0078pl\u0069\u0063\u0069t\u0020\u0063\u006c\u0069\u0070");
+return _efff .SetContentStream (_edbd ,_bebc ());};_facc ,_aeggd :=_ee .Min (_bebe [0],_bebe [2]),_ee .Max (_bebe [0],_bebe [2]);_dabe ,_eefcc :=_ee .Min (_bebe [1],_bebe [3]),_ee .Max (_bebe [1],_bebe [3]);_gbg ,_badg :=_aeggd -_facc ,_eefcc -_dabe ;_cdbd ,_geac :=_fa .NewContentStreamParser (string (_edbd )).Parse ();
+if _geac !=nil {_a .Log .Debug ("\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020p\u0061\u0072\u0073e\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063e\u0020\u0073\u0074\u0072\u0065am\u0020\u0066\u006f\u0072\u0020\u0063\u006c\u0069\u0070\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0076",_geac );
+_cdbd =nil ;};if _edba (_cdbd ,_facc ,_dabe ,_gbg ,_badg ){return _efff .SetContentStream (_edbd ,_bebc ());};_edbd =_dgaa (_cdbd ,_edbd );_efa :=_fa .NewContentCreator ();_efa .Add_q ().Add_re (_facc ,_dabe ,_gbg ,_badg ).Add_W ().Add_n ();_ebab :=append (_efa .Bytes (),_edbd ...);
+if _cff :=len (_ebab );_cff > 0&&_ebab [_cff -1]!='\n'{_ebab =append (_ebab ,'\n');};_ebab =append (_ebab ,'Q');return _efff .SetContentStream (_ebab ,_bebc ());};func _cgcbf (_agcf string )string {if len (_agcf )==0{return _agcf ;};_agbe :=_df .IsTextWriteDirectionLTR (_agcf );
+if !_agbe {_bbabc ,_effa :=_c .ArabicShape (_agcf );if _effa !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0061\u0070\u0070\u006c\u0079\u0069\u006e\u0067\u0020\u0041\u0072\u0061\u0062\u0069\u0063\u0020\u0074\u0065x\u0074\u0020\u0073\u0068\u0061p\u0069\u006eg\u003a\u0020\u0025\u0076",_effa .Error ());
+return _agcf ;};return _df .FormatWriteDirectionLTR (_bbabc ,false );};return _agcf ;};
+
+// Style returns the appearance style of `fa`. If not specified, returns default style.
+func (_dgce ImageFieldAppearance )Style ()AppearanceStyle {if _dgce ._badc !=nil {return *_dgce ._badc ;};return AppearanceStyle {BorderSize :0.0,BorderColor :_ef .NewPdfColorDeviceGray (0),FillColor :_ef .NewPdfColorDeviceGray (1),DrawAlignmentReticle :false };
+};const (_ea quadding =0;_bgd quadding =1;_ggg quadding =2;_cgg float64 =2.0;);func _fecg ()_ef .PdfColor {return _ef .NewPdfColorDeviceRGB (0.6,0.757,0.855)};
+
+// CreateRectangleAnnotation creates a rectangle annotation object that can be added to page PDF annotations.
+func CreateRectangleAnnotation (rectDef RectangleAnnotationDef )(*_ef .PdfAnnotation ,error ){_geagd :=_ef .NewPdfAnnotationSquare ();if rectDef .BorderEnabled {_cef ,_daag ,_aebd :=rectDef .BorderColor .R (),rectDef .BorderColor .G (),rectDef .BorderColor .B ();
+_geagd .C =_df .MakeArrayFromFloats ([]float64 {_cef ,_daag ,_aebd });_dabcc :=_ef .NewBorderStyle ();_dabcc .SetBorderWidth (rectDef .BorderWidth );_geagd .BS =_dabcc .ToPdfObject ();};if rectDef .FillEnabled {_fdabc ,_bgff ,_bgeb :=rectDef .FillColor .R (),rectDef .FillColor .G (),rectDef .FillColor .B ();
+_geagd .IC =_df .MakeArrayFromFloats ([]float64 {_fdabc ,_bgff ,_bgeb });}else {_geagd .IC =_df .MakeArrayFromIntegers ([]int {});};if rectDef .Opacity < 1.0{_geagd .CA =_df .MakeFloat (rectDef .Opacity );};_cgdf ,_gagad ,_aeeg :=_deab (rectDef );if _aeeg !=nil {return nil ,_aeeg ;
+};_geagd .AP =_cgdf ;_geagd .Rect =_df .MakeArrayFromFloats ([]float64 {_gagad .Llx ,_gagad .Lly ,_gagad .Urx ,_gagad .Ury });return _geagd .PdfAnnotation ,nil ;};func _deab (_cabg RectangleAnnotationDef )(*_df .PdfObjectDictionary ,*_ef .PdfRectangle ,error ){_cadg :=_ef .NewXObjectForm ();
+_cadg .Resources =_ef .NewPdfPageResources ();_aaae :="";if _cabg .Opacity < 1.0{_gggc :=_df .MakeDict ();_gggc .Set ("\u0063\u0061",_df .MakeFloat (_cabg .Opacity ));_gggc .Set ("\u0043\u0041",_df .MakeFloat (_cabg .Opacity ));_adgf :=_cadg .Resources .AddExtGState ("\u0067\u0073\u0031",_gggc );
+if _adgf !=nil {_a .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");return nil ,nil ,_adgf ;};_aaae ="\u0067\u0073\u0031";};_eeccg ,_dfde ,_cfcd ,_ggee :=_eddd (_cabg ,_aaae );
+if _ggee !=nil {return nil ,nil ,_ggee ;};_ggee =_cadg .SetContentStream (_eeccg ,nil );if _ggee !=nil {return nil ,nil ,_ggee ;};_cadg .BBox =_dfde .ToPdfObject ();_ffae :=_df .MakeDict ();_ffae .Set ("\u004e",_cadg .ToPdfObject ());return _ffae ,_cfcd ,nil ;
+};
 
 // NewFormResetButtonField would create a reset button in specified page according to the parameter in `FormResetActionOptions`.
-func NewFormResetButtonField (page *_edf .PdfPage ,opt FormResetActionOptions )(*_edf .PdfFieldButton ,error ){_bfec :=_edf .NewPdfActionResetForm ();_bfec .Fields =opt .Fields ;_bfec .Flags =_fg .MakeInteger (0);if opt .IsExclusionList {_bfec .Flags =_fg .MakeInteger (1);
-};_dgg ,_defe :=_ccfga (page ,opt .Rectangle ,"\u0062\u0074\u006e\u0052\u0065\u0073\u0065\u0074",opt .Label ,opt .LabelColor ,opt .Font ,opt .FontSize ,_bfec .ToPdfObject ());if _defe !=nil {return nil ,_defe ;};return _dgg ,nil ;};
+func NewFormResetButtonField (page *_ef .PdfPage ,opt FormResetActionOptions )(*_ef .PdfFieldButton ,error ){_abed :=_ef .NewPdfActionResetForm ();_abed .Fields =opt .Fields ;_abed .Flags =_df .MakeInteger (0);if opt .IsExclusionList {_abed .Flags =_df .MakeInteger (1);
+};_eede ,_feab :=_dbbg (page ,opt .Rectangle ,"\u0062\u0074\u006e\u0052\u0065\u0073\u0065\u0074",opt .Label ,opt .LabelColor ,opt .Font ,opt .FontSize ,_abed .ToPdfObject ());if _feab !=nil {return nil ,_feab ;};return _eede ,nil ;};func _cgd (_eca *_ef .PdfAcroForm ,_eada *_ef .PdfAnnotationWidget ,_ecf *_ef .PdfFieldButton ,_cgf AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_aaf ,_gbed :=_df .GetArray (_eada .Rect );
+if !_gbed {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0070\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0077i\u0064\u0067\u0065\u0074\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0052\u0065\u0063\u0074\u0020\u002d\u0020\u006be\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074\u0069\u006e\u0067 \u0061\u0070\u0070e\u0061\u0072\u0061\u006e\u0063\u0065");
+if _fed ,_gbd :=_df .GetDict (_eada .AP );_gbd &&_fed !=nil {return _fed ,nil ;};return nil ,nil ;};_dead ,_ecfc :=_ef .NewPdfRectangle (*_aaf );if _ecfc !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0069\u006e\u0076\u0061l\u0069d\u0020\u0070\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0052\u0065\u0063\u0074\u003a\u0020%\u0076\u0020\u002d\u0020\u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074\u0069\u006e\u0067\u0020\u0061\u0070\u0070e\u0061\u0072\u0061\u006e\u0063\u0065",_ecfc );
+if _gfbe ,_ega :=_df .GetDict (_eada .AP );_ega &&_gfbe !=nil {return _gfbe ,nil ;};return nil ,nil ;};_bac ,_cde :=_dead .Width (),_dead .Height ();_gefc ,_aga :=_bac ,_cde ;_faba ,_cfb :=_df .GetDict (_eada .MK );if _cfb &&_faba .Get ("\u0049")!=nil {_a .Log .Debug ("\u0050\u0075\u0073\u0068\u0020\u0062\u0075\u0074\u0074\u006f\u006e\u0020\u0077\u0069\u0074\u0068\u0020\u0069\u0063\u006fn\u0020\u0028\u004d\u004b\u0020\u0049\u0029\u0020\u002d \u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069\u0073\u0074i\u006e\u0067\u0020\u0061\u0070\u0070e\u0061\u0072\u0061n\u0063\u0065");
+if _ccfd ,_dfbc :=_df .GetDict (_eada .AP );_dfbc &&_ccfd !=nil {return _ccfd ,nil ;};return nil ,nil ;};if _ecf .GetFillImage ()!=nil {return _adbf (_ecf ,_eada ,_cgf );};var _bddf string ;_ddcg :=false ;if _cfb {_dfa ,_ :=_df .GetDict (_eada .BS );if _ffgg :=_cgf .applyAppearanceCharacteristics (_faba ,_dfa ,nil );
+_ffgg !=nil {return nil ,_ffgg ;};if _acbg ,_cgbc :=_df .GetString (_faba .Get ("\u0043\u0041"));_cgbc {_bddf =_acbg .Decoded ();};if _cgf .AllowMK {if _fce ,_fca :=_df .GetArray (_faba .Get ("\u0042\u0047"));_fca &&_fce .Len ()> 0{_ddcg =true ;};if _dbge ,_ddae :=_df .GetArray (_faba .Get ("\u0042\u0043"));
+_ddae &&_dbge .Len ()> 0&&_cgf .BorderSize <=0{if _dfa ==nil ||_dfa .Get ("\u0057")==nil {_cgf .BorderSize =1;};};};};if _bddf ==""&&!_ddcg &&_cgf .BorderSize <=0&&!_cgf .DrawAlignmentReticle {if _dedd ,_gae :=_df .GetDict (_eada .AP );_gae &&_dedd !=nil &&_dedd .Get ("\u004e")!=nil {_a .Log .Debug ("\u0050\u0075\u0073\u0068\u0020\u0062\u0075t\u0074\u006f\u006e\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u004d\u004b \u0061p\u0070\u0065\u0061\u0072\u0061\u006ec\u0065\u0020\u0063\u0068\u0061\u0072\u0061c\u0074\u0065\u0072\u0069\u0073\u0074\u0069\u0063\u0073\u0020\u002d\u0020\u006b\u0065\u0065\u0070\u0069\u006e\u0067\u0020\u0065\u0078\u0069s\u0074\u0069\u006e\u0067\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006ec\u0065");
+return _dedd ,nil ;};};_gab :=_ef .NewPdfPageResources ();_ddg :=_fa .NewContentCreator ();_ddg .Add_q ();_bac ,_cde =_cgf .applyRotation (_faba ,_bac ,_cde ,_ddg );_fcgb :=_cgf .BorderSize ;if _fcgb > 0&&_ddcg {_ddg .Add_q ().Add_re (_fcgb /2,_fcgb /2,_bac -_fcgb ,_cde -_fcgb ).Add_w (_fcgb ).SetStrokingColor (_cgf .BorderColor ).SetNonStrokingColor (_cgf .FillColor ).Add_B ().Add_Q ();
+}else if _fcgb > 0{_ddg .Add_q ().Add_re (_fcgb /2,_fcgb /2,_bac -_fcgb ,_cde -_fcgb ).Add_w (_fcgb ).SetStrokingColor (_cgf .BorderColor ).Add_S ().Add_Q ();}else if _ddcg {_ddg .Add_q ().Add_re (0,0,_bac ,_cde ).SetNonStrokingColor (_cgf .FillColor ).Add_f ().Add_Q ();
+};if _cgf .DrawAlignmentReticle {_eade :=_cgf ;_eade .BorderSize =0.2;_cbfa (_ddg ,_eade ,_bac ,_cde );};if len (_bddf )> 0{_cbfg :=_cbcd (_ecf .PdfField );if _cbfg ==""&&_eca .DA !=nil {_cbfg =_eca .DA .Str ();};_afd ,_bafa :=_fa .NewContentStreamParser (_cbfg ).Parse ();
+if _bafa !=nil {return nil ,_bafa ;};_ddg .Add_BT ();_aae ,_ ,_bafa :=_cgf .processDA (_ecf .PdfField ,_afd ,_eca .DR ,_gab ,_ddg );if _bafa !=nil {return nil ,_bafa ;};if _cgf .TextColor !=nil {_ddg .SetNonStrokingColor (_cgf .TextColor );};_ggbb :=_aae .Font ;
+_bec :=_aae .Size ;_edf :=_df .MakeName (_aae .Name );_babe :=_bec <=0;if _babe {_bec =_cde *_cgf .AutoFontSizeFraction ;};_cddb :=_ggbb .Encoder ();if _cddb ==nil {_a .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
+_cddb =_b .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};var _dde float64 ;for _ ,_cec :=range _bddf {_dbf ,_cac :=_ggbb .GetRuneMetrics (_cec );if !_cac {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_cec );
+continue ;};_dde +=_dbf .Wx ;};_eabe :=_cgg ;if _cgf .MarginLeft !=nil {_eabe =*_cgf .MarginLeft ;};if _dde > 0&&_eabe +_dde *_bec /1000.0> _bac {_bec =0.95*1000.0*(_bac -_eabe )/_dde ;if _bec <=0{_bec =_cgf .AutoFontSizeFraction *_cde ;};};var _ebdfc float64 ;
+if _ebg ,_eaebc :=_ggbb .GetFontDescriptor ();_eaebc ==nil &&_ebg !=nil {_ebdfc ,_eaebc =_ebg .GetCapHeight ();if _eaebc !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_eaebc );
+};};if int (_ebdfc )<=0{_a .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
+_ebdfc =1000;};if _bec *_ebdfc /1000.0> _cde {_bec =0.95*1000.0*_cde /_ebdfc ;};_egb :=_ebdfc /1000.0*_bec ;_dfag :=_eabe ;if _dde > 0{_dfag =(_bac -_dde *_bec /1000.0)/2.0;if _dfag < _eabe {_dfag =_eabe ;};};_agee :=(_cde -_egb )/2.0;_ddg .Add_Tf (*_edf ,_bec );
+_ddg .Add_Td (_dfag ,_agee );_ddg .Add_Tj (*_df .MakeStringFromBytes (_cddb .Encode (_bddf )));_ddg .Add_ET ();};_ddg .Add_Q ();_aeg :=_ef .NewXObjectForm ();_aeg .Resources =_gab ;_aeg .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_gefc ,_aga });if _bbfc :=_bebf (_aeg ,_ddg .Bytes ());
+_bbfc !=nil {return nil ,_bbfc ;};_ebgg ,_bcbe :=_df .GetDict (_eada .AP );if !_bcbe ||_ebgg ==nil {_ebgg =_df .MakeDict ();};_ebgg .Set ("\u004e",_aeg .ToPdfObject ());_ebgg .Remove ("\u0044");_ebgg .Remove ("\u0052");return _ebgg ,nil ;};func _eefa (_bafffb []*SignatureLine ,_baeg *SignatureFieldOpts )(*_df .PdfObjectDictionary ,error ){if _baeg ==nil {_baeg =NewSignatureFieldOpts ();
+};var _daa error ;var _ggbd *_df .PdfObjectName ;_aaea :=_baeg .Font ;if _aaea !=nil {_dgda ,_ :=_aaea .GetFontDescriptor ();if _dgda !=nil {if _bdg ,_gdfe :=_dgda .FontName .(*_df .PdfObjectName );_gdfe {_ggbd =_bdg ;};};if _ggbd ==nil {_ggbd =_df .MakeName ("\u0046\u006f\u006et\u0031");
+};}else {if _aaea ,_daa =_ef .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");_daa !=nil {return nil ,_daa ;};_ggbd =_df .MakeName ("\u0048\u0065\u006c\u0076");};_agg :=_baeg .FontSize ;if _agg <=0{_agg =10;};if _baeg .LineHeight <=0{_baeg .LineHeight =1;
+};_dbab :=_baeg .LineHeight *_agg ;_deef ,_gegc :=_aaea .GetRuneMetrics (' ');if !_gegc {return nil ,_fae .New ("\u0074\u0068e \u0066\u006f\u006et\u0020\u0064\u006f\u0065s n\u006ft \u0068\u0061\u0076\u0065\u0020\u0061\u0020sp\u0061\u0063\u0065\u0020\u0067\u006c\u0079p\u0068");
+};_ggbe :=_deef .Wx ;var _dad float64 ;var _deaa []string ;for _ ,_eeae :=range _bafffb {if _eeae .Text ==""{continue ;};_acfd :=_eeae .Text ;if _eeae .Desc !=""{_acfd =_eeae .Desc +"\u003a\u0020"+_acfd ;};_deaa =append (_deaa ,_acfd );var _gcef float64 ;
+for _ ,_gaee :=range _acfd {_dcga ,_ecda :=_aaea .GetRuneMetrics (_gaee );if !_ecda {continue ;};_gcef +=_dcga .Wx ;};if _gcef > _dad {_dad =_gcef ;};};_dad =_dad *_agg /1000.0;_bdbg :=float64 (len (_deaa ))*_dbab ;_cbadc :=_baeg .Image !=nil ;_ecbc :=_baeg .Rect ;
+if _ecbc ==nil {_ecbc =[]float64 {0,0,_dad ,_bdbg };if _cbadc {_ecbc [2]=_dad *2;_ecbc [3]=_bdbg *2;};_baeg .Rect =_ecbc ;};_ecbc =[]float64 {_ee .Min (_ecbc [0],_ecbc [2]),_ee .Min (_ecbc [1],_ecbc [3]),_ee .Max (_ecbc [0],_ecbc [2]),_ee .Max (_ecbc [1],_ecbc [3])};
+_fdfb :=_ecbc [2]-_ecbc [0];_abc :=_ecbc [3]-_ecbc [1];_bebca ,_ddgf :=_ecbc ,_ecbc ;var _eaga ,_fabg float64 ;if _cbadc &&len (_deaa )> 0{if _baeg .ImagePosition <=SignatureImageRight {_ggfd :=[]float64 {_ecbc [0],_ecbc [1],_ecbc [0]+(_fdfb /2),_ecbc [3]};
+_dbbd :=[]float64 {_ecbc [0]+(_fdfb /2),_ecbc [1],_ecbc [2],_ecbc [3]};if _baeg .ImagePosition ==SignatureImageLeft {_bebca ,_ddgf =_ggfd ,_dbbd ;}else {_bebca ,_ddgf =_dbbd ,_ggfd ;};}else {_ffgc :=[]float64 {_ecbc [0],_ecbc [1],_ecbc [2],_ecbc [1]+(_abc /2)};
+_acacb :=[]float64 {_ecbc [0],_ecbc [1]+(_abc /2),_ecbc [2],_ecbc [3]};if _baeg .ImagePosition ==SignatureImageTop {_bebca ,_ddgf =_acacb ,_ffgc ;}else {_bebca ,_ddgf =_ffgc ,_acacb ;};};};_eaga =_ddgf [2]-_ddgf [0];_fabg =_ddgf [3]-_ddgf [1];var _ced float64 ;
+if _baeg .AutoSize {if _dad > _eaga ||_bdbg > _fabg {_ffb :=_ee .Min (_eaga /_dad ,_fabg /_bdbg );_agg *=_ffb ;};_dbab =_baeg .LineHeight *_agg ;_ced +=(_fabg -float64 (len (_deaa ))*_dbab )/2;};_cedd :=_fa .NewContentCreator ();_agcd :=_ef .NewPdfPageResources ();
+_agcd .SetFontByName (*_ggbd ,_aaea .ToPdfObject ());if _baeg .BorderSize <=0{_baeg .BorderSize =0;_baeg .BorderColor =_ef .NewPdfColorDeviceGray (1);};_cedd .Add_q ();if _baeg .FillColor !=nil {_cedd .SetNonStrokingColor (_baeg .FillColor );};if _baeg .BorderColor !=nil {_cedd .SetStrokingColor (_baeg .BorderColor );
+};_acea :="";if _baeg .FillOpacity < 1.0{_bdfbe :=0;_acea =_cc .Sprintf ("\u0047\u0053\u0025\u0064",_bdfbe );for {_ ,_ebcb :=_agcd .GetExtGState (_df .PdfObjectName (_acea ));if !_ebcb {break ;};_bdfbe ++;_acea =_cc .Sprintf ("\u0047\u0053\u0025\u0064",_bdfbe );
+};_ddfc :=_df .MakeDict ();_ddfc .Set ("\u0063\u0061",_df .MakeFloat (_baeg .FillOpacity ));_dfca :=_agcd .AddExtGState (_df .PdfObjectName (_acea ),_df .MakeIndirectObject (_ddfc ));if _dfca !=nil {_a .Log .Debug (_dfca .Error ());}else {_cedd .Add_gs (_df .PdfObjectName (_acea ));
+};};_cedd .Add_w (_baeg .BorderSize ).Add_re (_ecbc [0],_ecbc [1],_fdfb ,_abc );if _baeg .FillColor !=nil &&_baeg .BorderColor !=nil {_cedd .Add_B ();}else if _baeg .FillColor !=nil {_cedd .Add_f ();}else if _baeg .BorderColor !=nil {_cedd .Add_S ();};
+_cedd .Add_Q ();if _baeg .WatermarkImage !=nil {_bda :=[]float64 {_ecbc [0],_ecbc [1],_ecbc [2],_ecbc [3]};_abeeg ,_cagce ,_cbgg :=_gcb (_baeg .WatermarkImage ,"\u0049\u006d\u0061\u0067\u0065\u0057\u0061\u0074\u0065r\u006d\u0061\u0072\u006b",_baeg ,_bda ,_cedd );
+if _cbgg !=nil {return nil ,_cbgg ;};_agcd .SetXObjectImageByName (*_abeeg ,_cagce );};_cedd .Add_q ();_cedd .Translate (_ddgf [0],_ddgf [3]-_dbab -_ced );_cedd .Add_BT ();_fcee :=_aaea .Encoder ();for _ ,_gffb :=range _deaa {var _fade []byte ;for _ ,_bdac :=range _gffb {if _cg .IsSpace (_bdac ){if len (_fade )> 0{_cedd .SetNonStrokingColor (_baeg .TextColor ).Add_Tf (*_ggbd ,_agg ).Add_TL (_dbab ).Add_TJ ([]_df .PdfObject {_df .MakeStringFromBytes (_fade )}...);
+_fade =nil ;};_cedd .Add_Tf (*_ggbd ,_agg ).Add_TL (_dbab ).Add_TJ ([]_df .PdfObject {_df .MakeFloat (-_ggbe )}...);}else {_fade =append (_fade ,_fcee .Encode (string (_bdac ))...);};};if len (_fade )> 0{_cedd .SetNonStrokingColor (_baeg .TextColor ).Add_Tf (*_ggbd ,_agg ).Add_TL (_dbab ).Add_TJ ([]_df .PdfObject {_df .MakeStringFromBytes (_fade )}...);
+};_cedd .Add_Td (0,-_dbab );};_cedd .Add_ET ();_cedd .Add_Q ();if _cbadc {_bdcd ,_efaf ,_cedde :=_gcb (_baeg .Image ,"\u0049\u006d\u0061\u0067\u0065\u0053\u0069\u0067\u006ea\u0074\u0075\u0072\u0065",_baeg ,_bebca ,_cedd );if _cedde !=nil {return nil ,_cedde ;
+};_agcd .SetXObjectImageByName (*_bdcd ,_efaf );};_bbbe :=_ef .NewXObjectForm ();_bbbe .Resources =_agcd ;_bbbe .BBox =_df .MakeArrayFromFloats (_ecbc );if _egab :=_bebf (_bbbe ,_cedd .Bytes ());_egab !=nil {return nil ,_egab ;};_adcg :=_df .MakeDict ();
+_adcg .Set ("\u004e",_bbbe .ToPdfObject ());return _adcg ,nil ;};type listboxOption struct{_cege string ;_aagc string ;};func _fddb (_bbdf *_ef .PdfAcroForm ,_bedd *_ef .PdfAnnotationWidget ,_cbc *_ef .PdfFieldChoice ,_bdfb AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_dbbb ,_afba :=_df .GetArray (_bedd .Rect );
+if !_afba {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_accg ,_abef :=_ef .NewPdfRectangle (*_dbbb );if _abef !=nil {return nil ,_abef ;};_caff ,_fged :=_accg .Width (),_accg .Height ();_eded ,_aafg :=_caff ,_fged ;
+_a .Log .Debug ("\u0043\u0068\u006f\u0069c\u0065\u0020\u0028\u006c\u0069\u0073\u0074\u0020\u0062\u006fx\u0029,\u0020\u0077\u0061\u0020\u0042\u0053\u003a \u0025\u0076",_bedd .BS );_egf ,_abef :=_fa .NewContentStreamParser (_bfa (_cbc .PdfField )).Parse ();
+if _abef !=nil {return nil ,_abef ;};_gfc ,_fgg :=_df .GetDict (_bedd .MK );if _fgg {_cggd ,_ :=_df .GetDict (_bedd .BS );if _fdc :=_bdfb .applyAppearanceCharacteristics (_gfc ,_cggd ,nil );_fdc !=nil {return nil ,_fdc ;};};var _gdbg []listboxOption ;if _cbc .Opt !=nil {for _ ,_bbab :=range _cbc .Opt .Elements (){var _afcg listboxOption ;
+if _eeedb ,_cge :=_df .GetArray (_bbab );_cge &&_eeedb .Len ()==2{_ceb ,_cccd :=_aadb (_eeedb .Get (0));_cae ,_gffd :=_aadb (_eeedb .Get (1));if !_cccd ||!_gffd {_a .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u004fp\u0074\u0020\u0070\u0061\u0069\u0072\u0020e\u006c\u0065\u006d\u0065\u006e\u0074s\u0020\u006e\u006f\u0074\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067\u0020\u002d\u0020\u0025\u0076",_eeedb );
+return nil ,_fae .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u006f\u0070\u0074\u0069\u006f\u006e\u0020\u0070\u0061\u0069\u0072");};_afcg ._cege ,_afcg ._aagc =_ceb ,_cae ;}else if _cfaf ,_edgg :=_aadb (_bbab );_edgg {_afcg ._aagc =_cfaf ;_afcg ._cege =_cfaf ;
+}else {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004f\u0070\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006de\u002f\u0073\u0074\u0072\u0069\u006e\u0067 \u002d\u0020\u0025\u0054",_bbab );return nil ,_fae .New ("\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067");
+};_gdbg =append (_gdbg ,_afcg );};};_cecf :=_abb (_cbc ,_gdbg );_dfab :=_ef .NewPdfPageResources ();_bacf :=_fa .NewContentCreator ();_bacf .Add_q ();_caff ,_fged =_bdfb .applyRotation (_gfc ,_caff ,_fged ,_bacf );if _bdfb .BorderSize > 0{_dded (_bacf ,_bdfb ,_caff ,_fged );
+};if _bdfb .DrawAlignmentReticle {_bedc :=_bdfb ;_bedc .BorderSize =0.2;_cbfa (_bacf ,_bedc ,_caff ,_fged );};_afcf ,_ ,_abef :=_bdfb .processDA (_cbc .PdfField ,_egf ,_bbdf .DR ,_dfab ,_bacf );if _abef !=nil {return nil ,_abef ;};_ebaf :=_afcf .Font ;
+_afbb :=_afcf .Size ;if _afbb <=0{_afbb =12.0;};_dgba :=_ebaf .Encoder ();if _dgba ==nil {_a .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
+_dgba =_b .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};_ecdg :=_cgg ;if _bdfb .MarginLeft !=nil {_ecdg =*_bdfb .MarginLeft ;};_ccdb :=_afbb *1.15;if _ccdb > _fged &&_fged > 0{_afbb =_fged /1.15;_ccdb =_fged ;
+};_fgdf :=int (_fged /_ccdb );if _fgdf < 1{_fgdf =1;};_gcdf :=0;if _bagg ,_bbg :=_df .GetIntVal (_cbc .TI );_bbg &&_bagg >=0&&_bagg < len (_gdbg ){_gcdf =_bagg ;}else if len (_cecf )> 0{_geag :=len (_gdbg );for _eed :=range _cecf {if _eed < _geag {_geag =_eed ;
+};};if _geag >=_fgdf {_gcdf =_geag ;if _bbb :=len (_gdbg )-_fgdf ;_gcdf > _bbb {_gcdf =_bbb ;};};};_baff :=_bdfb .ListBoxHighlightColor ;if _baff ==nil {_baff =_fecg ();};_egfe :=_bdfb .BorderSize ;if _egfe < 0{_egfe =0;};type visibleRow struct{_fdg int ;
+_cfe float64 ;_aeeb float64 ;};var _dfaa []visibleRow ;_cded :=_fged ;for _eagf :=_gcdf ;_eagf < len (_gdbg )&&len (_dfaa )< _fgdf ;_eagf ++{_gfg :=_cded -_ccdb ;_ccb :=_gfg +(_ccdb -_afbb )/2.0+_afbb *0.2;_dfaa =append (_dfaa ,visibleRow {_fdg :_eagf ,_cfe :_ccb ,_aeeb :_gfg });
+_cded =_gfg ;};_ddaf :=_caff -2*_egfe ;if _ddaf < 0{_ddaf =0;};for _ ,_agf :=range _dfaa {if !_cecf [_agf ._fdg ]{continue ;};_bacf .Add_q ().SetNonStrokingColor (_baff ).Add_re (_egfe ,_agf ._aeeb ,_ddaf ,_ccdb ).Add_f ().Add_Q ();};_bacf .Add_BMC ("\u0054\u0078");
+_bacf .Add_q ();_bacf .Add_BT ();_bacf .Add_Tf (*_df .MakeName (_afcf .Name ),_afbb );_accgb :=0.0;for _fda ,_bcdg :=range _dfaa {if _fda ==0{_bacf .Add_Td (_ecdg ,_bcdg ._cfe );}else {_bacf .Add_Td (0,_bcdg ._cfe -_accgb );};_accgb =_bcdg ._cfe ;_faeg :=_gdbg [_bcdg ._fdg ]._aagc ;
+if len (_faeg )==0{continue ;};_bacf .Add_Tj (*_df .MakeString (string (_dgba .Encode (_faeg ))));};_bacf .Add_ET ();_bacf .Add_Q ();_bacf .Add_EMC ();_bacf .Add_Q ();_gege :=_ef .NewXObjectForm ();_gege .Resources =_dfab ;_gege .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_eded ,_aafg });
+if _dgfgc :=_bebf (_gege ,_bacf .Bytes ());_dgfgc !=nil {return nil ,_dgfgc ;};_eac :=_df .MakeDict ();_eac .Set ("\u004e",_gege .ToPdfObject ());return _eac ,nil ;};func _ccef (_acag []float64 )[]float64 {var (_caffd =len (_acag );_dceg =make ([]float64 ,_caffd );
+_cebd =make ([]float64 ,_caffd ););_cdaf :=2.0;_dceg [0]=_acag [0]/_cdaf ;for _egfd :=1;_egfd < _caffd ;_egfd ++{_cebd [_egfd ]=1/_cdaf ;if _egfd < _caffd -1{_cdaf =4.0;}else {_cdaf =3.5;};_cdaf -=_cebd [_egfd ];_dceg [_egfd ]=(_acag [_egfd ]-_dceg [_egfd -1])/_cdaf ;
+};for _bgga :=1;_bgga < _caffd ;_bgga ++{_dceg [_caffd -_bgga -1]-=_cebd [_caffd -_bgga ]*_dceg [_caffd -_bgga ];};return _dceg ;};func _cbcd (_bbfef *_ef .PdfField )string {return _cee (_bbfef ,func (_gde *_ef .PdfField )(string ,bool ){if _gde .VariableText !=nil &&_gde .VariableText .DA !=nil {return _gde .VariableText .DA .Str (),true ;
+};return "",false ;});};func _dbbg (_agea *_ef .PdfPage ,_ffdd _gb .Rectangle ,_dfga string ,_afaec string ,_fecd _ef .PdfColor ,_dadc *_ef .PdfFont ,_dfgf *float64 ,_fagc _df .PdfObject )(*_ef .PdfFieldButton ,error ){_efgb ,_fbd :=_ffdd .X ,_ffdd .Y ;
+_gee :=_ffdd .Width ;_aedg :=_ffdd .Height ;if _ffdd .FillColor ==nil {_ffdd .FillColor =_ef .NewPdfColorDeviceGray (0.7);};if _fecd ==nil {_fecd =_ef .NewPdfColorDeviceGray (0);};if _dadc ==nil {_ffaf ,_dcc :=_ef .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");
+if _dcc !=nil {return nil ,_dcc ;};_dadc =_ffaf ;};_dada :=_ef .NewPdfField ();_bbbg :=&_ef .PdfFieldButton {};_dada .SetContext (_bbbg );_bbbg .PdfField =_dada ;_bbbg .T =_df .MakeString (_dfga );_bbbg .SetType (_ef .ButtonTypePush );_bbbg .V =_df .MakeName ("\u004f\u0066\u0066");
+_bbbg .Ff =_df .MakeInteger (4);_ebggce :=_df .MakeDict ();_ebggce .Set (*_df .MakeName ("\u0043\u0041"),_df .MakeString (_afaec ));_fbbf ,_efgde :=_dadc .GetFontDescriptor ();if _efgde !=nil {return nil ,_efgde ;};_gefce :=_df .MakeName ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");
+_bgcc :=12.0;if _fbbf !=nil &&_fbbf .FontName !=nil {_gefce ,_ =_df .GetName (_fbbf .FontName );};if _dfgf !=nil {_bgcc =*_dfgf ;};_fceed :=_fa .NewContentCreator ();_fceed .Add_q ();_fceed .SetNonStrokingColor (_ffdd .FillColor );_fceed .Add_re (0,0,_gee ,_aedg );
+_fceed .Add_f ();_fceed .Add_Q ();_fceed .Add_q ();_fceed .Add_BT ();_dbe :=0.0;for _ ,_babc :=range _afaec {_cdde ,_fcdb :=_dadc .GetRuneMetrics (_babc );if !_fcdb {_a .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_babc );
+continue ;};_dbe +=_cdde .Wx ;};_dbe =_dbe /1000.0*_bgcc ;var _ged float64 ;if _fbbf !=nil {_ged ,_efgde =_fbbf .GetCapHeight ();if _efgde !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_efgde );
+};};if int (_ged )<=0{_a .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
+_ged =1000;};_dgg :=_ged /1000.0*_bgcc ;_edbg :=(_aedg -_dgg )/2.0;_gbba :=(_gee -_dbe )/2.0;_fceed .Add_Tf (*_gefce ,_bgcc );_fceed .SetNonStrokingColor (_fecd );_fceed .Add_Td (_gbba ,_edbg );_fceed .Add_Tj (*_df .MakeString (_afaec ));_fceed .Add_ET ();
+_fceed .Add_Q ();_ddac :=_ef .NewXObjectForm ();_ddac .SetContentStream (_fceed .Bytes (),_df .NewRawEncoder ());_ddac .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_gee ,_aedg });_ddac .Resources =_ef .NewPdfPageResources ();_ddac .Resources .SetFontByName (*_gefce ,_dadc .ToPdfObject ());
+_agge :=_df .MakeDict ();_agge .Set ("\u004e",_ddac .ToPdfObject ());_ggea :=_ef .NewPdfAnnotationWidget ();_ggea .Rect =_df .MakeArrayFromFloats ([]float64 {_efgb ,_fbd ,_efgb +_gee ,_fbd +_aedg });_ggea .P =_agea .ToPdfObject ();_ggea .F =_df .MakeInteger (4);
+_ggea .Parent =_bbbg .ToPdfObject ();_ggea .A =_fagc ;_ggea .MK =_ebggce ;_ggea .AP =_agge ;_bbbg .Annotations =append (_bbbg .Annotations ,_ggea );return _bbbg ,nil ;};
+
+// NewImageField generates a new image field with partial name `name` at location `rect`
+// on specified `page` and with field specific options `opt`.
+func NewImageField (page *_ef .PdfPage ,name string ,rect []float64 ,opt ImageFieldOptions )(*_ef .PdfFieldButton ,error ){if page ==nil {return nil ,_fae .New ("\u0070a\u0067e\u0020\u006e\u006f\u0074\u0020s\u0070\u0065c\u0069\u0066\u0069\u0065\u0064");
+};if len (name )<=0{return nil ,_fae .New ("\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0061\u0074\u0074\u0072\u0069\u0062u\u0074e\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064");};if len (rect )!=4{return nil ,_fae .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u0061\u006e\u0067\u0065");
+};_dgbf :=_ef .NewPdfField ();_gefcb :=&_ef .PdfFieldButton {};_gefcb .PdfField =_dgbf ;_dgbf .SetContext (_gefcb );_gefcb .SetType (_ef .ButtonTypePush );_gefcb .T =_df .MakeString (name );_bfca :=_ef .NewPdfAnnotationWidget ();_bfca .Rect =_df .MakeArrayFromFloats (rect );
+_bfca .P =page .ToPdfObject ();_bfca .F =_df .MakeInteger (4);_bfca .Parent =_gefcb .ToPdfObject ();_afdc :=rect [2]-rect [0];_bcdf :=rect [3]-rect [1];_fddg :=opt ._gabg ;_ccbga :=_fa .NewContentCreator ();if _fddg .BorderSize > 0{_dded (_ccbga ,_fddg ,_afdc ,_bcdf );
+};if _fddg .DrawAlignmentReticle {_ggcd :=_fddg ;_ggcd .BorderSize =0.2;_cbfa (_ccbga ,_ggcd ,_afdc ,_bcdf );};_dgbac ,_edef :=_dfef (_afdc ,_bcdf ,opt .Image ,_fddg );if _edef !=nil {return nil ,_edef ;};_aceb ,_aeab :=_df .GetDict (_bfca .MK );if _aeab {_aceb .Set ("\u006c",_dgbac .ToPdfObject ());
+};_aabd :=_df .MakeDict ();_aabd .Set ("\u0046\u0052\u004d",_dgbac .ToPdfObject ());_gcdg :=_ef .NewPdfPageResources ();_gcdg .ProcSet =_df .MakeArray (_df .MakeName ("\u0050\u0044\u0046"));_gcdg .XObject =_aabd ;_bdgg :=_afdc -2;_efgd :=_bcdf -2;_ccbga .Add_q ();
+_ccbga .Add_re (1,1,_bdgg ,_efgd );_ccbga .Add_W ();_ccbga .Add_n ();_bdgg -=2;_efgd -=2;_ccbga .Add_q ();_ccbga .Add_re (2,2,_bdgg ,_efgd );_ccbga .Add_W ();_ccbga .Add_n ();_geaf :=_ee .Min (_bdgg /float64 (opt .Image .Width ),_efgd /float64 (opt .Image .Height ));
+_ccbga .Add_cm (_geaf ,0,0,_geaf ,(_afdc /2)-(float64 (opt .Image .Width )*_geaf /2)+2,2);_ccbga .Add_Do ("\u0046\u0052\u004d");_ccbga .Add_Q ();_ccbga .Add_Q ();_dcba :=_ef .NewXObjectForm ();_dcba .FormType =_df .MakeInteger (1);_dcba .Resources =_gcdg ;
+_dcba .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_afdc ,_bcdf });_dcba .Matrix =_df .MakeArrayFromFloats ([]float64 {1.0,0.0,0.0,1.0,0.0,0.0});_dcba .SetContentStream (_ccbga .Bytes (),_bebc ());_adae :=_df .MakeDict ();_adae .Set ("\u004e",_dcba .ToPdfObject ());
+_bfca .AP =_adae ;_gefcb .Annotations =append (_gefcb .Annotations ,_bfca );return _gefcb ,nil ;};func (_gbef *AppearanceStyle )processDA (_ecde *_ef .PdfField ,_bfgd *_fa .ContentStreamOperations ,_dec ,_fefb *_ef .PdfPageResources ,_gfcc *_fa .ContentCreator )(*AppearanceFont ,bool ,error ){var _afad *AppearanceFont ;
+var _edag bool ;if _gbef .Fonts !=nil {if _gbef .Fonts .Fallback !=nil {_afad =_gbef .Fonts .Fallback ;};if _dedgf :=_gbef .Fonts .FieldFallbacks ;_dedgf !=nil {if _afaeg ,_eecc :=_dedgf [_ecde .PartialName ()];_eecc {_afad =_afaeg ;}else if _efe ,_gbaf :=_ecde .FullName ();
+_gbaf ==nil {if _ffag ,_gfeb :=_dedgf [_efe ];_gfeb {_afad =_ffag ;};};};if _afad !=nil {_afad .fillName ();};_edag =_gbef .Fonts .ForceReplace ;};var _edgd string ;var _dged float64 ;var _gaag bool ;if _bfgd !=nil {for _ ,_fdge :=range *_bfgd {if _fdge .Operand =="\u0054\u0066"&&len (_fdge .Params )==2{if _eeffb ,_eaf :=_df .GetNameVal (_fdge .Params [0]);
+_eaf {_edgd =_eeffb ;};if _eagb ,_dac :=_df .GetNumberAsFloat (_fdge .Params [1]);_dac ==nil {_dged =_eagb ;};_gaag =true ;continue ;};_gfcc .AddOperand (*_fdge );};};var _ddcag *AppearanceFont ;var _cda _df .PdfObject ;if _edag &&_afad !=nil {_ddcag =_afad ;
+}else {if _dec !=nil &&_edgd !=""{if _egbg ,_dedff :=_dec .GetFontByName (*_df .MakeName (_edgd ));_dedff {if _dgcd ,_bcaf :=_ef .NewPdfFontFromPdfObject (_egbg );_bcaf ==nil {_cda =_egbg ;_ddcag =&AppearanceFont {Name :_edgd ,Font :_dgcd ,Size :_dged };
+}else {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u006c\u006fa\u0064\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0020\u0066\u006f\u006e\u0074\u003a\u0020\u0025\u0076",_bcaf );
+};};};if _ddcag ==nil &&_afad !=nil {_ddcag =_afad ;};if _ddcag ==nil {_gfeba ,_cfbb :=_ef .NewStandard14Font ("\u0048e\u006c\u0076\u0065\u0074\u0069\u0063a");if _cfbb !=nil {return nil ,false ,_cfbb ;};_ddcag =&AppearanceFont {Name :"\u0048\u0065\u006c\u0076",Font :_gfeba ,Size :_dged };
+};};if _ddcag .Size <=0&&_gbef .Fonts !=nil &&_gbef .Fonts .FallbackSize > 0{_ddcag .Size =_gbef .Fonts .FallbackSize ;};_cbcg :=*_df .MakeName (_ddcag .Name );if _cda ==nil {_cda =_ddcag .Font .ToPdfObject ();};if _dec !=nil &&!_dec .HasFontByName (_cbcg ){_dec .SetFontByName (_cbcg ,_cda );
+};if _fefb !=nil &&!_fefb .HasFontByName (_cbcg ){_fefb .SetFontByName (_cbcg ,_cda );};return _ddcag ,_gaag ,nil ;};
+
+// CreateLineAnnotation creates a line annotation object that can be added to page PDF annotations.
+func CreateLineAnnotation (lineDef LineAnnotationDef )(*_ef .PdfAnnotation ,error ){_bafc :=_ef .NewPdfAnnotationLine ();_bafc .L =_df .MakeArrayFromFloats ([]float64 {lineDef .X1 ,lineDef .Y1 ,lineDef .X2 ,lineDef .Y2 });_aege :=_df .MakeName ("\u004e\u006f\u006e\u0065");
+if lineDef .LineEndingStyle1 ==_gb .LineEndingStyleArrow {_aege =_df .MakeName ("C\u006c\u006f\u0073\u0065\u0064\u0041\u0072\u0072\u006f\u0077");};_edgc :=_df .MakeName ("\u004e\u006f\u006e\u0065");if lineDef .LineEndingStyle2 ==_gb .LineEndingStyleArrow {_edgc =_df .MakeName ("C\u006c\u006f\u0073\u0065\u0064\u0041\u0072\u0072\u006f\u0077");
+};_bafc .LE =_df .MakeArray (_aege ,_edgc );if lineDef .Opacity < 1.0{_bafc .CA =_df .MakeFloat (lineDef .Opacity );};_agfa ,_bddg ,_gecb :=lineDef .LineColor .R (),lineDef .LineColor .G (),lineDef .LineColor .B ();_bafc .IC =_df .MakeArrayFromFloats ([]float64 {_agfa ,_bddg ,_gecb });
+_bafc .C =_df .MakeArrayFromFloats ([]float64 {_agfa ,_bddg ,_gecb });_ecec :=_ef .NewBorderStyle ();_ecec .SetBorderWidth (lineDef .LineWidth );_bafc .BS =_ecec .ToPdfObject ();_gcee ,_eedd ,_gbbd :=_abac (lineDef );if _gbbd !=nil {return nil ,_gbbd ;
+};_bafc .AP =_gcee ;_bafc .Rect =_df .MakeArrayFromFloats ([]float64 {_eedd .Llx ,_eedd .Lly ,_eedd .Urx ,_eedd .Ury });return _bafc .PdfAnnotation ,nil ;};
+
+// SetStyle applies appearance `style` to `fa`.
+func (_ecdf *ImageFieldAppearance )SetStyle (style AppearanceStyle ){_ecdf ._badc =&style };
+
+// CircleAnnotationDef defines a circle annotation or ellipse at position (X, Y) and Width and Height.
+// The annotation has various style parameters including Fill and Border options and Opacity.
+type CircleAnnotationDef struct{X float64 ;Y float64 ;Width float64 ;Height float64 ;FillEnabled bool ;FillColor *_ef .PdfColorDeviceRGB ;BorderEnabled bool ;BorderWidth float64 ;BorderColor *_ef .PdfColorDeviceRGB ;Opacity float64 ;};
+
+// ImageFieldAppearance implements interface model.FieldAppearanceGenerator and generates appearance streams
+// for attaching an image to a button field.
+type ImageFieldAppearance struct{OnlyIfMissing bool ;_badc *AppearanceStyle ;};func _abb (_cfac *_ef .PdfFieldChoice ,_dedb []listboxOption )map[int ]bool {_dddb :=map[int ]bool {};if _cfac .I !=nil {for _ ,_gccc :=range _cfac .I .Elements (){if _fee ,_eggb :=_df .GetIntVal (_gccc );
+_eggb &&_fee >=0&&_fee < len (_dedb ){_dddb [_fee ]=true ;};};return _dddb ;};var _cdef []string ;switch _gaga :=_df .TraceToDirectObject (_cfac .V ).(type ){case *_df .PdfObjectString :_cdef =append (_cdef ,_gaga .Decoded ());case *_df .PdfObjectArray :for _ ,_dabg :=range _gaga .Elements (){if _ccac ,_gdd :=_df .GetString (_dabg );
+_gdd {_cdef =append (_cdef ,_ccac .Decoded ());};};};for _ ,_dedg :=range _cdef {_eabd :=false ;for _ccbg ,_bebb :=range _dedb {if _bebb ._cege ==_dedg {_dddb [_ccbg ]=true ;_eabd =true ;};};if _eabd {continue ;};for _bafff ,_gaf :=range _dedb {if _gaf ._aagc ==_dedg {_dddb [_bafff ]=true ;
+};};};return _dddb ;};
+
+// CheckboxFieldOptions defines optional parameters for a checkbox field a form.
+type CheckboxFieldOptions struct{Checked bool ;};func _fbcc (_eedef [][]_gb .CubicBezierCurve ,_gabd *_ef .PdfColorDeviceRGB ,_aebg float64 )([]byte ,*_ef .PdfRectangle ,error ){_ffbe :=_fa .NewContentCreator ();_ffbe .Add_q ().SetStrokingColor (_gabd ).Add_w (_aebg );
+_cfcf :=_gb .NewCubicBezierPath ();for _ ,_gfge :=range _eedef {_cfcf .Curves =append (_cfcf .Curves ,_gfge ...);for _eadee ,_aefbd :=range _gfge {if _eadee ==0{_ffbe .Add_m (_aefbd .P0 .X ,_aefbd .P0 .Y );}else {_ffbe .Add_l (_aefbd .P0 .X ,_aefbd .P0 .Y );
+};_ffbe .Add_c (_aefbd .P1 .X ,_aefbd .P1 .Y ,_aefbd .P2 .X ,_aefbd .P2 .Y ,_aefbd .P3 .X ,_aefbd .P3 .Y );};};_ffbe .Add_S ().Add_Q ();return _ffbe .Bytes (),_cfcf .GetBoundingBox ().ToPdfRectangle (),nil ;};
+
+// NewFormSubmitButtonField would create a submit button in specified page according to the parameter in `FormSubmitActionOptions`.
+func NewFormSubmitButtonField (page *_ef .PdfPage ,opt FormSubmitActionOptions )(*_ef .PdfFieldButton ,error ){_edac :=int64 (_fecf );if opt .IsExclusionList {_edac |=_cfaa ;};if opt .IncludeEmptyFields {_edac |=_eafc ;};if opt .SubmitAsPDF {_edac |=_gegf ;
+};_fea :=_ef .NewPdfActionSubmitForm ();_fea .Flags =_df .MakeInteger (_edac );_fea .F =_ef .NewPdfFilespec ();if opt .Fields !=nil {_fea .Fields =opt .Fields ;};_fea .F .F =_df .MakeString (opt .Url );_fea .F .FS =_df .MakeName ("\u0055\u0052\u004c");
+_fabad ,_gcbd :=_dbbg (page ,opt .Rectangle ,"\u0062t\u006e\u0053\u0075\u0062\u006d\u0069t",opt .Label ,opt .LabelColor ,opt .Font ,opt .FontSize ,_fea .ToPdfObject ());if _gcbd !=nil {return nil ,_gcbd ;};return _fabad ,nil ;};
+
+// FieldAppearance implements interface model.FieldAppearanceGenerator and generates appearance streams
+// for fields taking into account what value is in the field. A common use case is for generating the
+// appearance stream prior to flattening fields.
+//
+// If `OnlyIfMissing` is true, the field appearance is generated only for fields that do not have an
+// appearance stream specified.
+// If `RegenerateTextFields` is true, all text fields are regenerated (even if OnlyIfMissing is true).
+type FieldAppearance struct{OnlyIfMissing bool ;RegenerateTextFields bool ;_gbc *AppearanceStyle ;};
+
+// NewSignatureField returns a new signature field with a visible appearance
+// containing the specified signature lines and styled according to the
+// specified options.
+func NewSignatureField (signature *_ef .PdfSignature ,lines []*SignatureLine ,opts *SignatureFieldOpts )(*_ef .PdfFieldSignature ,error ){if signature ==nil {return nil ,_fae .New ("\u0073\u0069\u0067na\u0074\u0075\u0072\u0065\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006e\u0069\u006c");
+};_ebbg ,_gefb :=_eefa (lines ,opts );if _gefb !=nil {return nil ,_gefb ;};_cbfgf :=_ef .NewPdfFieldSignature (signature );_cbfgf .Rect =_df .MakeArrayFromFloats (opts .Rect );_cbfgf .AP =_ebbg ;return _cbfgf ,nil ;};
+
+// Style returns the appearance style of `fa`. If not specified, returns default style.
+func (_cgb FieldAppearance )Style ()AppearanceStyle {if _cgb ._gbc !=nil {return *_cgb ._gbc ;};_gd :=_cgg ;return AppearanceStyle {AutoFontSizeFraction :0.65,CheckmarkRune :'✔',BorderSize :0.0,BorderColor :_ef .NewPdfColorDeviceGray (0),FillColor :_ef .NewPdfColorDeviceGray (1),MultilineLineHeight :1.2,MultilineVAlignMiddle :false ,DrawAlignmentReticle :false ,AllowMK :true ,MarginLeft :&_gd ,ListBoxHighlightColor :_fecg ()};
+};const (_cfaa =1;_eafc =2;_fecf =4;_bebge =8;_dcddc =16;_bcda =32;_afac =64;_eagfg =128;_gegf =256;_gaba =512;_gaff =1024;_eaed =2048;_bcae =4096;);
+
+// ImageFieldOptions defines optional parameters for a push button with image attach capability form field.
+type ImageFieldOptions struct{Image *_ef .Image ;_gabg AppearanceStyle ;};type quadding int ;
+
+// TextFieldOptions defines optional parameter for a text field in a form.
+type TextFieldOptions struct{MaxLen int ;Value string ;
+
+// TextColor defines the color of the text in hex format. e.g #43fd23.
+// If it has an invalid value a #000000 (black) color is taken as default
+TextColor string ;
+
+// FontName defines the font of the text. Helvetica font is the default one.
+// It is recommended to use one of 14 standard PDF fonts.
+FontName string ;
+
+// FontSize defines the font size of the text, 12 is used by default.
+FontSize int ;};func _dgaa (_fbee *_fa .ContentStreamOperations ,_eeb []byte )[]byte {if _fbee ==nil {return _eeb ;};_geab ,_adga :=0,0;for _ ,_aagb :=range *_fbee {switch _aagb .Operand {case "\u0071":_geab ++;case "\u0051":_geab --;if _geab < _adga {_adga =_geab ;
+};};};if _geab ==0&&_adga ==0{return _eeb ;};_aagbd :=[]byte (_be .Repeat ("\u0071\u000a",-_adga ));_aagbd =append (_aagbd ,_eeb ...);if _dfce :=len (_aagbd );_dfce > 0&&_aagbd [_dfce -1]!='\n'{_aagbd =append (_aagbd ,'\n');};return append (_aagbd ,_be .Repeat ("\u0051\u000a",_geab -_adga )...);
+};
+
+// NewSignatureLine returns a new signature line displayed as a part of the
+// signature field appearance.
+func NewSignatureLine (desc ,text string )*SignatureLine {return &SignatureLine {Desc :desc ,Text :text };};func _adfa (_eedg _df .PdfObject ,_fdfe *_ef .PdfPageResources )(*_df .PdfObjectName ,float64 ,bool ){var (_eabaa *_df .PdfObjectName ;_bbc float64 ;
+_aeee bool ;);if _efcd ,_afabd :=_df .GetDict (_eedg );_afabd &&_efcd !=nil {_cegc :=_df .TraceToDirectObject (_efcd .Get ("\u004e"));switch _cgad :=_cegc .(type ){case *_df .PdfObjectStream :_deb ,_agd :=_df .DecodeStream (_cgad );if _agd !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0063\u006f\u006e\u0074e\u006e\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0025\u0076",_agd .Error ());
+return nil ,0,false ;};_ccca ,_agd :=_fa .NewContentStreamParser (string (_deb )).Parse ();if _agd !=nil {_a .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0075n\u0061\u0062l\u0065\u0020\u0070\u0061\u0072\u0073\u0065\u0020c\u006f\u006e\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u0025\u0076",_agd .Error ());
+return nil ,0,false ;};_gcbe :=_fa .NewContentStreamProcessor (*_ccca );_gcbe .AddHandler (_fa .HandlerConditionEnumOperand ,"\u0054\u0066",func (_gaad *_fa .ContentStreamOperation ,_bdcdf _fa .GraphicsState ,_egad *_ef .PdfPageResources )error {if len (_gaad .Params )==2{if _gcgc ,_adab :=_df .GetName (_gaad .Params [0]);
+_adab {_eabaa =_gcgc ;};if _gagf ,_fgbc :=_df .GetNumberAsFloat (_gaad .Params [1]);_fgbc ==nil {_bbc =_gagf ;};_aeee =true ;return _fa .ErrEarlyExit ;};return nil ;});_gcbe .Process (_fdfe );return _eabaa ,_bbc ,_aeee ;};};return nil ,0,false ;};
+
+// WrapContentStream ensures that the entire content stream for a `page` is wrapped within q ... Q operands.
+// Ensures that following operands that are added are not affected by additional operands that are added.
+// Implements interface model.ContentStreamWrapper.
+func (_caa FieldAppearance )WrapContentStream (page *_ef .PdfPage )error {_cbae ,_edb :=page .GetAllContentStreams ();if _edb !=nil {return _edb ;};_agc :=_fa .NewContentStreamParser (_cbae );_bebg ,_edb :=_agc .Parse ();if _edb !=nil {return _edb ;};_bebg .WrapIfNeeded ();
+_fbbc :=[]string {_bebg .String ()};return page .SetContentStreams (_fbbc ,_bebc ());};
+
+// LineAnnotationDef defines a line between point 1 (X1,Y1) and point 2 (X2,Y2).  The line ending styles can be none
+// (regular line), or arrows at either end.  The line also has a specified width, color and opacity.
+type LineAnnotationDef struct{X1 float64 ;Y1 float64 ;X2 float64 ;Y2 float64 ;LineColor *_ef .PdfColorDeviceRGB ;Opacity float64 ;LineWidth float64 ;LineEndingStyle1 _gb .LineEndingStyle ;LineEndingStyle2 _gb .LineEndingStyle ;};
+
+// FormSubmitActionOptions holds options for creating a form submit button.
+type FormSubmitActionOptions struct{
+
+// Rectangle holds the button position, size, and color.
+Rectangle _gb .Rectangle ;
+
+// Url specifies the URL where the fieds will be submitted.
+Url string ;
+
+// Label specifies the text that would be displayed on the button.
+Label string ;
+
+// LabelColor specifies the button label color.
+LabelColor _ef .PdfColor ;
+
+// Font specifies a font used for rendering the button label.
+// When omitted it will fallback to use a Helvetica font.
+Font *_ef .PdfFont ;
+
+// FontSize specifies the font size used in rendering the button label.
+// The default font size is 12pt.
+FontSize *float64 ;
+
+// Fields specifies list of fields that could be submitted.
+// This list may contain indirect object to fields or field names.
+Fields *_df .PdfObjectArray ;
+
+// IsExclusionList specifies that the fields contain in `Fields` array would not be submitted.
+IsExclusionList bool ;
+
+// IncludeEmptyFields specifies if all fields would be submitted even though it's value is empty.
+IncludeEmptyFields bool ;
+
+// SubmitAsPDF specifies that the document shall be submitted as PDF.
+// If set then all the other flags shall be ignored.
+SubmitAsPDF bool ;};
+
+// AppearanceFont represents a font used for generating the appearance of a
+// field in the filling/flattening process.
+type AppearanceFont struct{
+
+// Name represents the name of the font which will be added to the
+// AcroForm resources (DR).
+Name string ;
+
+// Font represents the actual font used for the field appearance.
+Font *_ef .PdfFont ;
+
+// Size represents the size of the font used for the field appearance.
+// If the font size is 0, the value of the FallbackSize field of the
+// AppearanceFontStyle is used, if set. Otherwise, the font size is
+// calculated based on the available annotation height and on the
+// AutoFontSizeFraction field of the AppearanceStyle.
+Size float64 ;};func _eddd (_gfda RectangleAnnotationDef ,_ebbfa string )([]byte ,*_ef .PdfRectangle ,*_ef .PdfRectangle ,error ){_ceea :=_gb .Rectangle {X :0,Y :0,Width :_gfda .Width ,Height :_gfda .Height ,FillEnabled :_gfda .FillEnabled ,FillColor :_gfda .FillColor ,BorderEnabled :_gfda .BorderEnabled ,BorderWidth :2*_gfda .BorderWidth ,BorderColor :_gfda .BorderColor ,Opacity :_gfda .Opacity };
+_efae ,_dbgd ,_bafg :=_ceea .Draw (_ebbfa );if _bafg !=nil {return nil ,nil ,nil ,_bafg ;};_bcdd :=&_ef .PdfRectangle {};_bcdd .Llx =_gfda .X +_dbgd .Llx ;_bcdd .Lly =_gfda .Y +_dbgd .Lly ;_bcdd .Urx =_gfda .X +_dbgd .Urx ;_bcdd .Ury =_gfda .Y +_dbgd .Ury ;
+return _efae ,_dbgd ,_bcdd ,nil ;};
+
+// CreateInkAnnotation creates an ink annotation object that can be added to the annotation list of a PDF page.
+func CreateInkAnnotation (inkDef InkAnnotationDef )(*_ef .PdfAnnotation ,error ){_ddbb :=_ef .NewPdfAnnotationInk ();_bfff :=_df .MakeArray ();for _ ,_eaec :=range inkDef .Paths {if _eaec .Length ()==0{continue ;};_bgcag :=[]float64 {};for _ ,_cbfag :=range _eaec .Points {_fbfc :=_d .RoundDefault (_cbfag .X );
+_eegf :=_d .RoundDefault (_cbfag .Y );_bgcag =append (_bgcag ,_fbfc ,_eegf );};_bfff .Append (_df .MakeArrayFromFloats (_bgcag ));};_ddbb .InkList =_bfff ;if inkDef .Color ==nil {inkDef .Color =_ef .NewPdfColorDeviceRGB (0.0,0.0,0.0);};_ddbb .C =_df .MakeArrayFromFloats ([]float64 {inkDef .Color .R (),inkDef .Color .G (),inkDef .Color .B ()});
+_gcge ,_afdbg ,_cdgaf :=_cdc (&inkDef );if _cdgaf !=nil {return nil ,_cdgaf ;};_ddbb .AP =_gcge ;_ddbb .Rect =_df .MakeArrayFromFloats ([]float64 {_afdbg .Llx ,_afdbg .Lly ,_afdbg .Urx ,_afdbg .Ury });return _ddbb .PdfAnnotation ,nil ;};func _cdc (_edcb *InkAnnotationDef )(*_df .PdfObjectDictionary ,*_ef .PdfRectangle ,error ){_dbac :=_ef .NewXObjectForm ();
+_cfd ,_eccgc ,_bde :=_fefd (_edcb );if _bde !=nil {return nil ,nil ,_bde ;};_bde =_dbac .SetContentStream (_cfd ,nil );if _bde !=nil {return nil ,nil ,_bde ;};_dbac .BBox =_eccgc .ToPdfObject ();_dbac .Resources =_ef .NewPdfPageResources ();_dbac .Resources .ProcSet =_df .MakeArray (_df .MakeName ("\u0050\u0044\u0046"));
+_aagf :=_df .MakeDict ();_aagf .Set ("\u004e",_dbac .ToPdfObject ());return _aagf ,_eccgc ,nil ;};
+
+// SetStyle applies appearance `style` to `fa`.
+func (_edc *FieldAppearance )SetStyle (style AppearanceStyle ){_edc ._gbc =&style };
 
 // SignatureFieldOpts represents a set of options used to configure
 // an appearance widget dictionary.
@@ -594,7 +475,7 @@ Rect []float64 ;
 AutoSize bool ;
 
 // Font specifies the font of the text content.
-Font *_edf .PdfFont ;
+Font *_ef .PdfFont ;
 
 // FontSize specifies the size of the text content.
 FontSize float64 ;
@@ -603,10 +484,10 @@ FontSize float64 ;
 LineHeight float64 ;
 
 // TextColor represents the color of the text content displayed.
-TextColor _edf .PdfColor ;
+TextColor _ef .PdfColor ;
 
 // FillColor represents the background color of the appearance annotation area.
-FillColor _edf .PdfColor ;
+FillColor _ef .PdfColor ;
 
 // FillOpacity sets the opacity of the background of the appearance annotation area.
 // Range is 0.0 - 1.0. Default is 1.0, opaque.
@@ -616,7 +497,7 @@ FillOpacity float64 ;
 BorderSize float64 ;
 
 // BorderColor represents the border color of the appearance annotation area.
-BorderColor _edf .PdfColor ;
+BorderColor _ef .PdfColor ;
 
 // WatermarkImage specifies the image used as a watermark that will be rendered
 // behind the signature.
@@ -626,16 +507,105 @@ WatermarkImage _g .Image ;
 Image _g .Image ;
 
 // Encoder specifies the image encoder used for image signature. Defaults to flate encoder.
-Encoder _fg .StreamEncoder ;
+Encoder _df .StreamEncoder ;
 
 // ImagePosition specifies the image location relative to the text signature.
-ImagePosition SignatureImagePosition ;};
+ImagePosition SignatureImagePosition ;};func (_bf *AppearanceFont )fillName (){if _bf .Font ==nil ||_bf .Name !=""{return ;};_eg :=_bf .Font .FontDescriptor ();if _eg ==nil ||_eg .FontName ==nil {return ;};_bf .Name =_eg .FontName .String ();};func _fdec (_efb LineAnnotationDef ,_bagbe string )([]byte ,*_ef .PdfRectangle ,*_ef .PdfRectangle ,error ){_ebada :=_gb .Line {X1 :0,Y1 :0,X2 :_efb .X2 -_efb .X1 ,Y2 :_efb .Y2 -_efb .Y1 ,LineColor :_efb .LineColor ,Opacity :_efb .Opacity ,LineWidth :_efb .LineWidth ,LineEndingStyle1 :_efb .LineEndingStyle1 ,LineEndingStyle2 :_efb .LineEndingStyle2 };
+_gbbca ,_dfda ,_ggcf :=_ebada .Draw (_bagbe );if _ggcf !=nil {return nil ,nil ,nil ,_ggcf ;};_acaf :=&_ef .PdfRectangle {};_acaf .Llx =_efb .X1 +_dfda .Llx ;_acaf .Lly =_efb .Y1 +_dfda .Lly ;_acaf .Urx =_efb .X1 +_dfda .Urx ;_acaf .Ury =_efb .Y1 +_dfda .Ury ;
+return _gbbca ,_dfda ,_acaf ,nil ;};
 
-// ComboboxFieldOptions defines optional parameters for a combobox form field.
-type ComboboxFieldOptions struct{
+// NewSignatureFieldOpts returns a new initialized instance of options
+// used to generate a signature appearance.
+func NewSignatureFieldOpts ()*SignatureFieldOpts {return &SignatureFieldOpts {Font :_ef .DefaultFont (),FontSize :10,LineHeight :1,AutoSize :true ,TextColor :_ef .NewPdfColorDeviceGray (0),BorderColor :_ef .NewPdfColorDeviceGray (0),FillColor :_ef .NewPdfColorDeviceGray (1),FillOpacity :1.0,Encoder :_df .NewFlateEncoder (),ImagePosition :SignatureImageLeft };
+};func _ddf (_bea *_ef .PdfAnnotationWidget ,_cade *_ef .PdfFieldText ,_ceg *_ef .PdfPageResources ,_bfd AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_gcf :=_ef .NewPdfPageResources ();_eff ,_eege :=_df .GetArray (_bea .Rect );if !_eege {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
+};_ggb ,_eec :=_ef .NewPdfRectangle (*_eff );if _eec !=nil {return nil ,_eec ;};_cf ,_dfb :=_ggb .Width (),_ggb .Height ();_cag ,_fgd :=_cf ,_dfb ;_aec :=true ;_beae :=_ef .NewXObjectForm ();_beae .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_cag ,_fgd });
+if _bea .AP !=nil {if _bed ,_ag :=_df .GetDict (_bea .AP );_ag &&_bed !=nil {_bc :=_df .TraceToDirectObject (_bed .Get ("\u004e"));switch _fab :=_bc .(type ){case *_df .PdfObjectStream :_cgba ,_accd :=_df .DecodeStream (_fab );if _accd !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0063\u006f\u006e\u0074e\u006e\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0025\u0076",_accd .Error ());
+break ;};_gga ,_accd :=_fa .NewContentStreamParser (string (_cgba )).Parse ();if _accd !=nil {_a .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0075n\u0061\u0062l\u0065\u0020\u0070\u0061\u0072\u0073\u0065\u0020c\u006f\u006e\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u0025\u0076",_accd .Error ());
+break ;};_eda :=_fa .NewContentStreamProcessor (*_gga );_eda .AddHandler (_fa .HandlerConditionEnumAllOperands ,"",func (_bcd *_fa .ContentStreamOperation ,_ec _fa .GraphicsState ,_baa *_ef .PdfPageResources )error {if _bcd .Operand =="\u0054\u006a"||_bcd .Operand =="\u0054\u004a"{if len (_bcd .Params )==1{if _bgfb ,_gbbf :=_df .GetString (_bcd .Params [0]);
+_gbbf {_aec =_be .TrimSpace (_bgfb .Str ())=="";};return _fa .ErrEarlyExit ;};return nil ;};return nil ;});_eda .Process (_gcf );if !_aec {if _ffa ,_gbf :=_df .GetDict (_fab .Get ("\u0052e\u0073\u006f\u0075\u0072\u0063\u0065s"));_gbf {_gcf ,_accd =_ef .NewPdfPageResourcesFromDict (_ffa );
+if _accd !=nil {return nil ,_accd ;};};if _bga ,_fba :=_df .GetArray (_fab .Get ("\u004d\u0061\u0074\u0072\u0069\u0078"));_fba {_beae .Matrix =_bga ;};if _cgc :=_bebf (_beae ,_cgba );_cgc !=nil {return nil ,_cgc ;};};};};};if _aec {_cdd ,_adf :=_df .GetDict (_bea .MK );
+if _adf {_afa ,_ :=_df .GetDict (_bea .BS );_fad :=_bfd .applyAppearanceCharacteristics (_cdd ,_afa ,nil );if _fad !=nil {return nil ,_fad ;};};_eee ,_bge :=_fa .NewContentStreamParser (_bfa (_cade .PdfField )).Parse ();if _bge !=nil {return nil ,_bge ;
+};_cggg :=_fa .NewContentCreator ();if _bfd .BorderSize > 0{_dded (_cggg ,_bfd ,_cf ,_dfb );};if _bfd .DrawAlignmentReticle {_dbg :=_bfd ;_dbg .BorderSize =0.2;_cbfa (_cggg ,_dbg ,_cf ,_dfb );};_cggg .Add_BMC ("\u0054\u0078");_cggg .Add_q ();_cf ,_dfb =_bfd .applyRotation (_cdd ,_cf ,_dfb ,_cggg );
+_cggg .Add_BT ();_faf ,_ded ,_bge :=_bfd .processDA (_cade .PdfField ,_eee ,_ceg ,_gcf ,_cggg );if _bge !=nil {return nil ,_bge ;};_egda :=_faf .Font ;_fdf :=_faf .Size ;_dedf :=_df .MakeName (_faf .Name );if _cade .Flags ().Has (_ef .FieldFlagMultiline )&&_cade .MaxLen !=nil {_a .Log .Debug ("\u004c\u006f\u006f\u006b\u0020\u0066\u006f\u0072\u0020\u0041\u0050\u0020\u0064\u0069\u0063\u0074\u0069\u006fn\u0061\u0072\u0079\u0020\u0066\u006f\u0072 \u004e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0063\u006fn\u0074\u0065\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
+if _bee ,_ge ,_aeb :=_adfa (_bea .AP ,_ceg );_aeb {_dedf =_bee ;_fdf =_ge ;_ded =true ;};};_fbag :=_fdf ==0;if _fbag &&_ded {_fdf =_dfb *_bfd .AutoFontSizeFraction ;};_fbf :=_egda .Encoder ();if _fbf ==nil {_a .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
+_fbf =_b .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};_ggac ,_bge :=_egda .GetFontDescriptor ();if _bge !=nil {_a .Log .Debug ("\u0045\u0072ro\u0072\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f g\u0065\u0074\u0020\u0066\u006f\u006e\u0074 d\u0065\u0073\u0063\u0072\u0069\u0070\u0074o\u0072");
+};var _eba string ;if _afb ,_gge :=_df .GetString (_cade .V );_gge {_eba =_afb .Decoded ();};if len (_eba )==0{return nil ,nil ;};_eba =_cgcbf (_eba );_dfg :=[]string {_eba };_gcc :=false ;if _cade .Flags ().Has (_ef .FieldFlagMultiline ){_gcc =true ;_eba =_be .ReplaceAll (_eba ,"\u000d\u000a","\u000a");
+_eba =_be .ReplaceAll (_eba ,"\u000d","\u000a");_dfg =_be .Split (_eba ,"\u000a");};_gfb :=make ([]string ,len (_dfg ));copy (_gfb ,_dfg );_beb :=_bfd .MultilineLineHeight ;_dgeg :=0.0;_fcc :=0;if _fbf !=nil {for _fdf >=0{_cba :=make ([]string ,len (_dfg ));
+copy (_cba ,_dfg );_bfc :=make ([]string ,len (_gfb ));copy (_bfc ,_gfb );_dgeg =0.0;_fcc =0;_afae :=len (_cba );_acb :=0;for _acb < _afae {var _dab float64 ;_dcdd :=-1;_gag :=_cgg ;if _bfd .MarginLeft !=nil {_gag =*_bfd .MarginLeft ;};for _ccc ,_gagg :=range _cba [_acb ]{if _gagg ==' '{_dcdd =_ccc ;
+};_fgf ,_eaa :=_egda .GetRuneMetrics (_gagg );if !_eaa {_a .Log .Debug ("\u0046\u006f\u006e\u0074\u0020\u0064o\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0068\u0061\u0076\u0065\u0020\u0072\u0075\u006e\u0065\u0020\u006d\u0065\u0074r\u0069\u0063\u0073\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u002d\u0020\u0073k\u0069p\u0070\u0069\u006e\u0067",_gagg );
+continue ;};_dab =_gag ;_gag +=_fgf .Wx ;if _gcc &&!_fbag &&_fdf *_gag /1000.0> _cf {_fgb :=_ccc ;_cddd :=_ccc ;if _dcdd > 0{_fgb =_dcdd +1;_cddd =_dcdd ;};_cfg :=_cba [_acb ][_fgb :];_fdb :=_bfc [_acb ][_fgb :];if _acb < len (_cba )-1{_cba =append (_cba [:_acb +1],_cba [_acb :]...);
+_cba [_acb +1]=_cfg ;_bfc =append (_bfc [:_acb +1],_bfc [_acb :]...);_bfc [_acb +1]=_fdb ;}else {_cba =append (_cba ,_cfg );_bfc =append (_bfc ,_fdb );};_cba [_acb ]=_cba [_acb ][0:_cddd ];_bfc [_acb ]=_bfc [_acb ][0:_cddd ];_afae ++;_gag =_dab ;break ;
+};};if _gag > _dgeg {_dgeg =_gag ;};_cba [_acb ]=string (_fbf .Encode (_cba [_acb ]));if len (_cba [_acb ])> 0{_fcc ++;};_acb ++;};_afcd :=_fdf ;if _fcc > 1{_afcd *=_beb ;};_eea :=float64 (_fcc )*_afcd ;if _fbag ||_eea <=_dfb {_dfg =_cba ;_gfb =_bfc ;break ;
+};_fdf --;};};_afg :=_cgg ;if _bfd .MarginLeft !=nil {_afg =*_bfd .MarginLeft ;};if _fdf ==0||_fbag &&_dgeg > 0&&_afg +_dgeg *_fdf /1000.0> _cf {_fdf =0.95*1000.0*(_cf -_afg )/_dgeg ;};_cbe :=_ea ;{if _ccf ,_dgc :=_df .GetIntVal (_cade .Q );_dgc {switch _ccf {case 0:_cbe =_ea ;
+case 1:_cbe =_bgd ;case 2:_cbe =_ggg ;default:_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0071\u0075\u0061\u0064\u0064\u0069\u006e\u0067\u003a\u0020%\u0064\u0020\u002d\u0020\u0075\u0073\u0069\u006e\u0067\u0020\u006c\u0065ft\u0020\u0061\u006c\u0069\u0067\u006e\u006d\u0065\u006e\u0074",_ccf );
+};};};_fec :=_fdf ;if _gcc &&_fcc > 1{_fec =_beb *_fdf ;};var _cfa float64 ;if _ggac !=nil {_cfa ,_bge =_ggac .GetCapHeight ();if _bge !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_bge );
+};};if int (_cfa )<=0{_a .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
+_cfa =1000;};_fabe :=_cfa /1000.0*_fdf ;_gggg :=0.0;{_ecc :=float64 (_fcc )*_fec ;if _fbag &&_gggg +_ecc > _dfb {_fdf =0.95*(_dfb -_gggg )/float64 (_fcc );_fec =_fdf ;if _gcc &&_fcc > 1{_fec =_beb *_fdf ;};_fabe =_cfa /1000.0*_fdf ;_ecc =float64 (_fcc )*_fec ;
+};if _dfb > _ecc {if _gcc {if _bfd .MultilineVAlignMiddle {_edaf :=(_dfb -(_ecc +_fabe ))/2.0;_fcg :=_edaf +_ecc +_fabe -_fec ;_gggg =_fcg ;if _fcc > 1{_gggg =_gggg +(_ecc /_fdf *float64 (_fcc ))-_fec -_fabe ;};if _gggg < _ecc {_gggg =(_dfb -_fabe )/2.0;
+};}else {_gggg =_dfb -_fec ;if _gggg > _fdf {_adb :=0.0;if _gcc &&_bfd .MultilineLineHeight > 1&&_fcc > 1{_adb =_bfd .MultilineLineHeight -1;};_gggg -=_fdf *(0.5-_adb );};};}else {_gggg =(_dfb -_fabe )/2.0;};};};if _bfd .TextColor !=nil {_adc :=_bfd .TextColor ;
+_gef ,_bca :=_adc .(*_ef .PdfColorDeviceRGB );if !_bca {_gef =_ef .NewPdfColorDeviceRGB (0,0,0);};_cggg .Add_rg (_gef .R (),_gef .G (),_gef .B ());}else {for _ ,_egg :=range *_eee {if _egg .Operand =="\u0072\u0067"||_egg .Operand =="\u0067"{_cggg .AddOperand (*_egg );
+};};};_cggg .Add_Tf (*_dedf ,_fdf );_cggg .Add_Td (_afg ,_gggg );_bb :=_afg ;_dda :=_afg ;for _eag ,_fbc :=range _dfg {_cea :=0.0;for _ ,_gff :=range _gfb [_eag ]{_ece ,_eab :=_egda .GetRuneMetrics (_gff );if !_eab {continue ;};_cea +=_ece .Wx ;};_ggfb :=_cea /1000.0*_fdf ;
+_cdg :=_cf -_ggfb ;var _ege float64 ;switch _cbe {case _ea :_ege =_bb ;case _bgd :_ege =_cdg /2;case _ggg :_ege =_cdg ;};_afg =_ege -_dda ;if _afg > 0.0{_cggg .Add_Td (_afg ,0);};_dda =_ege ;_cggg .Add_Tj (*_df .MakeString (_fbc ));if _eag < len (_dfg )-1{_cggg .Add_Td (0,-_fdf *_beb );
+};};_cggg .Add_ET ();_cggg .Add_Q ();_cggg .Add_EMC ();if _afbc :=_bebf (_beae ,_cggg .Bytes ());_afbc !=nil {return nil ,_afbc ;};};_beae .Resources =_gcf ;_gagb :=_df .MakeDict ();_gagb .Set ("\u004e",_beae .ToPdfObject ());return _gagb ,nil ;};func _abac (_cfab LineAnnotationDef )(*_df .PdfObjectDictionary ,*_ef .PdfRectangle ,error ){_dcfb :=_ef .NewXObjectForm ();
+_dcfb .Resources =_ef .NewPdfPageResources ();_decc :="";if _cfab .Opacity < 1.0{_gggb :=_df .MakeDict ();_gggb .Set ("\u0063\u0061",_df .MakeFloat (_cfab .Opacity ));_ebaff :=_dcfb .Resources .AddExtGState ("\u0067\u0073\u0031",_gggb );if _ebaff !=nil {_a .Log .Debug ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0061\u0064\u0064\u0020\u0065\u0078\u0074g\u0073\u0074\u0061t\u0065 \u0067\u0073\u0031");
+return nil ,nil ,_ebaff ;};_decc ="\u0067\u0073\u0031";};_feee ,_bcf ,_abcc ,_faegf :=_fdec (_cfab ,_decc );if _faegf !=nil {return nil ,nil ,_faegf ;};_faegf =_dcfb .SetContentStream (_feee ,nil );if _faegf !=nil {return nil ,nil ,_faegf ;};_dcfb .BBox =_bcf .ToPdfObject ();
+_bbgd :=_df .MakeDict ();_bbgd .Set ("\u004e",_dcfb .ToPdfObject ());return _bbgd ,_abcc ,nil ;};func _bag (_aef *_ef .PdfFieldText ,_bdd _ef .PdfColor )(*_df .PdfObjectString ,error ){_eeg :=_fa .ContentStreamOperations {};_ebdf :=_bfa (_aef .PdfField );
+_baf ,_ggc :=_fa .NewContentStreamParser (_ebdf ).Parse ();if _ggc !=nil {return nil ,_ggc ;};for _ ,_bgcg :=range *_baf {if _bgcg .Operand =="\u0067"||_bgcg .Operand =="\u0072\u0067"{continue ;};_eeg =append (_eeg ,_bgcg );};_dae ,_dga :=_bdd .(*_ef .PdfColorDeviceRGB );
+if !_dga {return nil ,_ggc ;};_caf ,_fac ,_cad :=_df .MakeFloat (_dae [0]),_df .MakeFloat (_dae [1]),_df .MakeFloat (_dae [2]);_dd :=&_fa .ContentStreamOperation {Params :[]_df .PdfObject {_caf ,_fac ,_cad },Operand :"\u0072\u0067"};_eeg =append (_eeg ,_dd );
+_ffe :=_eeg .String ();_ffe =_be .ReplaceAll (_ffe ,"\u000a","\u0020");_ffe =_be .Trim (_ffe ,"\u0020");return _df .MakeHexString (_ffe ),nil ;};func _fefd (_gcfb *InkAnnotationDef )([]byte ,*_ef .PdfRectangle ,error ){_agbf :=[][]_gb .CubicBezierCurve {};
+for _ ,_aefb :=range _gcfb .Paths {if _aefb .Length ()==0{continue ;};_dgge :=_aefb .Points ;_cgbd ,_ceecf ,_ddfg :=_bcdfe (_dgge );if _ddfg !=nil {return nil ,nil ,_ddfg ;};if len (_cgbd )!=len (_ceecf ){return nil ,nil ,_fae .New ("\u0069\u006e\u0065\u0071\u0075\u0061\u006c\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u006f\u0066\u0020\u0063\u0061l\u0063\u0075\u006c\u0061\u0074\u0065\u0064\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0061\u006e\u0064\u0020\u0073\u0065\u0063\u006f\u006e\u0064\u0020\u0063\u006f\u006e\u0074\u0072o\u006c\u0020\u0070\u006f\u0069n\u0074");
+};_edgf :=[]_gb .CubicBezierCurve {};for _ffedf :=0;_ffedf < len (_cgbd );_ffedf ++{_edgf =append (_edgf ,_gb .CubicBezierCurve {P0 :_dgge [_ffedf ],P1 :_cgbd [_ffedf ],P2 :_ceecf [_ffedf ],P3 :_dgge [_ffedf +1]});};if len (_edgf )> 0{_agbf =append (_agbf ,_edgf );
+};};_afbg ,_dfd ,_gaed :=_fbcc (_agbf ,_gcfb .Color ,_gcfb .LineWidth );if _gaed !=nil {return nil ,nil ,_gaed ;};return _afbg ,_dfd ,nil ;};
 
-// Choices is the list of string values that can be selected.
-Choices []string ;};
+// CreateCircleAnnotation creates a circle/ellipse annotation object with appearance stream that can be added to
+// page PDF annotations.
+func CreateCircleAnnotation (circDef CircleAnnotationDef )(*_ef .PdfAnnotation ,error ){_aa :=_ef .NewPdfAnnotationCircle ();if circDef .BorderEnabled {_gbb ,_aag ,_aad :=circDef .BorderColor .R (),circDef .BorderColor .G (),circDef .BorderColor .B ();
+_aa .C =_df .MakeArrayFromFloats ([]float64 {_gbb ,_aag ,_aad });_aaa :=_ef .NewBorderStyle ();_aaa .SetBorderWidth (circDef .BorderWidth );_aa .BS =_aaa .ToPdfObject ();};if circDef .FillEnabled {_dff ,_gc ,_aaag :=circDef .FillColor .R (),circDef .FillColor .G (),circDef .FillColor .B ();
+_aa .IC =_df .MakeArrayFromFloats ([]float64 {_dff ,_gc ,_aaag });}else {_aa .IC =_df .MakeArrayFromIntegers ([]int {});};if circDef .Opacity < 1.0{_aa .CA =_df .MakeFloat (circDef .Opacity );};_ce ,_fd ,_bg :=_ga (circDef );if _bg !=nil {return nil ,_bg ;
+};_aa .AP =_ce ;_aa .Rect =_df .MakeArrayFromFloats ([]float64 {_fd .Llx ,_fd .Lly ,_fd .Urx ,_fd .Ury });return _aa .PdfAnnotation ,nil ;};
+
+// CreateFileAttachmentAnnotation creates a file attachment annotation object that can be added to the annotation list of a PDF page.
+func CreateFileAttachmentAnnotation (fileDef FileAnnotationDef )(*_ef .PdfAnnotation ,error ){_egdaf :=_ef .NewPdfFileSpecFromEmbeddedFile (fileDef .EmbeddedFile );if fileDef .Color ==nil {fileDef .Color =_ef .NewPdfColorDeviceRGB (0.0,0.0,0.0);};if fileDef .Description ==""{fileDef .Description =fileDef .EmbeddedFile .Name ;
+};if fileDef .CreationDate ==nil {_adfb :=_fc .Now ();fileDef .CreationDate =&_adfb ;};if fileDef .IconName ==""{fileDef .IconName ="\u0050u\u0073\u0068\u0050\u0069\u006e";};_egcg ,_gfff :=_ef .NewPdfDateFromTime (*fileDef .CreationDate );if _gfff !=nil {return nil ,_gfff ;
+};_eaag :=_ef .NewPdfAnnotationFileAttachment ();_eaag .FS =_egdaf .ToPdfObject ();_eaag .C =_df .MakeArrayFromFloats ([]float64 {fileDef .Color .R (),fileDef .Color .G (),fileDef .Color .B ()});_eaag .Contents =_df .MakeString (fileDef .Description );
+_eaag .CreationDate =_egcg .ToPdfObject ();_eaag .M =_egcg .ToPdfObject ();_eaag .Name =_df .MakeName (fileDef .IconName );_eaag .Rect =_df .MakeArrayFromFloats ([]float64 {fileDef .X ,fileDef .Y ,fileDef .X +fileDef .Width ,fileDef .Y +fileDef .Height });
+_eaag .T =_df .MakeString (fileDef .Author );_eaag .Subj =_df .MakeString (fileDef .Subject );return _eaag .PdfAnnotation ,nil ;};
+
+// SignatureLine represents a line of information in the signature field appearance.
+type SignatureLine struct{Desc string ;Text string ;};func _adbf (_bffe *_ef .PdfFieldButton ,_fdef *_ef .PdfAnnotationWidget ,_dffe AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_cbbf ,_fcgd :=_df .GetArray (_fdef .Rect );if !_fcgd {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
+};_cecc ,_fdaa :=_ef .NewPdfRectangle (*_cbbf );if _fdaa !=nil {return nil ,_fdaa ;};_aaab ,_eafca :=_cecc .Width (),_cecc .Height ();_dafe :=_fa .NewContentCreator ();if _dffe .BorderSize > 0{_dded (_dafe ,_dffe ,_aaab ,_eafca );};if _dffe .DrawAlignmentReticle {_bfaf :=_dffe ;
+_bfaf .BorderSize =0.2;_cbfa (_dafe ,_bfaf ,_aaab ,_eafca );};_fbeb :=_bffe .GetFillImage ();_bgfg ,_fdaa :=_dfef (_aaab ,_eafca ,_fbeb ,_dffe );if _fdaa !=nil {return nil ,_fdaa ;};_ccdgg ,_fabaa :=_df .GetDict (_fdef .MK );if _fabaa {_ccdgg .Set ("\u0049",_bgfg .ToPdfObject ());
+};_ebac :=_df .MakeDict ();_ebac .Set ("\u0046\u0052\u004d",_bgfg .ToPdfObject ());_fecc :=_ef .NewPdfPageResources ();_fecc .ProcSet =_df .MakeArray (_df .MakeName ("\u0050\u0044\u0046"));_fecc .XObject =_ebac ;_ffedg :=_aaab -2;_dfbb :=_eafca -2;_dafe .Add_q ();
+_dafe .Add_re (1,1,_ffedg ,_dfbb );_dafe .Add_W ();_dafe .Add_n ();_ffedg -=2;_dfbb -=2;_dafe .Add_q ();_dafe .Add_re (2,2,_ffedg ,_dfbb );_dafe .Add_W ();_dafe .Add_n ();_ceaa :=_ee .Min (_ffedg /float64 (_fbeb .Width ),_dfbb /float64 (_fbeb .Height ));
+_dafe .Add_cm (_ceaa ,0,0,_ceaa ,(_aaab /2)-(float64 (_fbeb .Width )*_ceaa /2)+2,2);_dafe .Add_Do ("\u0046\u0052\u004d");_dafe .Add_Q ();_dafe .Add_Q ();_aaaa :=_ef .NewXObjectForm ();_aaaa .FormType =_df .MakeInteger (1);_aaaa .Resources =_fecc ;_aaaa .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_aaab ,_eafca });
+_aaaa .Matrix =_df .MakeArrayFromFloats ([]float64 {1.0,0.0,0.0,1.0,0.0,0.0});_aaaa .SetContentStream (_dafe .Bytes (),_bebc ());_gdfgb :=_df .MakeDict ();_gdfgb .Set ("\u004e",_aaaa .ToPdfObject ());return _gdfgb ,nil ;};
+
+// GenerateAppearanceDict generates an appearance dictionary for widget annotation `wa` for the `field` in `form`.
+// Implements interface model.FieldAppearanceGenerator.
+func (_dge FieldAppearance )GenerateAppearanceDict (form *_ef .PdfAcroForm ,field *_ef .PdfField ,wa *_ef .PdfAnnotationWidget )(*_df .PdfObjectDictionary ,error ){if _a .Log .IsLogLevel (_a .LogLevelTrace ){_a .Log .Trace ("\u0047\u0065n\u0065\u0072\u0061\u0074e\u0041\u0070p\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0044i\u0063\u0074\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u0020\u0056:\u0020\u0025\u002b\u0076",field .PartialName (),field .V );
+};_ ,_dcd :=field .GetContext ().(*_ef .PdfFieldText );_ccg ,_egd :=_df .GetDict (wa .AP );_egd =_egd &&_ccg !=nil ;_ebb :=_egd &&_ccg .Get ("\u004e")!=nil ;if _ebb &&_dge .OnlyIfMissing &&(!_dcd ||!_dge .RegenerateTextFields ){if _a .Log .IsLogLevel (_a .LogLevelTrace ){_a .Log .Trace ("\u0041\u006c\u0072\u0065a\u0064\u0079\u0020\u0070\u006f\u0070\u0075\u006c\u0061\u0074e\u0064 \u002d\u0020\u0069\u0067\u006e\u006f\u0072i\u006e\u0067");
+};return _ccg ,nil ;};if form .DR ==nil {form .DR =_ef .NewPdfPageResources ();};switch _ac :=field .GetContext ().(type ){case *_ef .PdfFieldText :_dce :=_ac ;if _fb :=_bfa (_dce .PdfField );_fb ==""{_dce .DA =form .DA ;};if _dge ._gbc !=nil {if _dge ._gbc .FieldColors !=nil &&_dge ._gbc .FieldColors [field .PartialName ()]!=nil {_gf :=_dge ._gbc .FieldColors [field .PartialName ()];
+_cd ,_db :=_bag (_dce ,_gf );if _db !=nil {return nil ,_db ;};_dce .DA =_cd ;}else if _dge ._gbc .TextColor !=nil {_cb ,_ffg :=_bag (_dce ,_dge ._gbc .TextColor );if _ffg !=nil {return nil ,_ffg ;};_dce .DA =_cb ;};};switch {case _dce .Flags ().Has (_ef .FieldFlagPassword ):return nil ,nil ;
+case _dce .Flags ().Has (_ef .FieldFlagFileSelect ):return nil ,nil ;case _dce .Flags ().Has (_ef .FieldFlagComb ):if _dce .MaxLen !=nil {_cbf ,_gca :=_bfcg (wa ,_dce ,form .DR ,_dge .Style ());if _gca !=nil {return nil ,_gca ;};return _cbf ,nil ;};};_fcb ,_eae :=_ddf (wa ,_dce ,form .DR ,_dge .Style ());
+if _eae !=nil {return nil ,_eae ;};return _fcb ,nil ;case *_ef .PdfFieldButton :_ede :=_ac ;if _ede .IsCheckbox (){_egc ,_afc :=_cdf (wa ,_ede ,form .DR ,_dge .Style ());if _afc !=nil {return nil ,_afc ;};return _egc ,nil ;};if _ede .IsPush (){_ebd ,_gbe :=_cgd (form ,wa ,_ede ,_dge .Style ());
+if _gbe !=nil {return nil ,_gbe ;};return _ebd ,nil ;};_a .Log .Debug ("\u0054\u004f\u0044\u004f\u003a\u0020\u0055\u004e\u0048\u0041\u004e\u0044\u004c\u0045\u0044 \u0062u\u0074\u0074\u006f\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u002b\u0076",_ede .GetType ());
+case *_ef .PdfFieldChoice :_bgf :=_ac ;switch {case _bgf .Flags ().Has (_ef .FieldFlagCombo ):_dcg ,_gcd :=_ccce (form ,wa ,_bgf ,_dge .Style ());if _gcd !=nil {return nil ,_gcd ;};return _dcg ,nil ;default:_bgc ,_ca :=_fddb (form ,wa ,_bgf ,_dge .Style ());
+if _ca !=nil {return nil ,_ca ;};return _bgc ,nil ;};case *_ef .PdfFieldSignature :_beff :=_ac ;if _ebb {return _ccg ,nil ;};_dcb :=_fbec (_beff .V );if len (_dcb )==0{_a .Log .Debug ("\u0053\u0069\u0067\u006e\u0061t\u0075\u0072e\u0020\u0066\u0069e\u006c\u0064\u0020\u0025\u0073\u0020h\u0061\u0073\u0020no\u0020p\u0072\u0069\u006e\u0074\u0061\u0062\u006ce\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0069\u006e\u0066\u006f\u0020\u002d\u0020sk\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0020\u0067\u0065\u006e\u0065\u0072\u0061\u0074\u0069\u006f\u006e",field .PartialName ());
+return _ccg ,nil ;};_cggb :=NewSignatureFieldOpts ();if _deg ,_fe :=_df .GetArray (wa .Rect );_fe {if _abe ,_ead :=_deg .ToFloat64Array ();_ead ==nil &&len (_abe )==4{_cggb .Rect =[]float64 {_ee .Min (_abe [0],_abe [2]),_ee .Min (_abe [1],_abe [3]),_ee .Max (_abe [0],_abe [2]),_ee .Max (_abe [1],_abe [3])};
+};};_ad :=_cbcd (field );if _ad ==""&&form .DA !=nil {_ad =form .DA .Str ();};_cbg ,_cdb :=_fa .NewContentStreamParser (_ad ).Parse ();if _cdb !=nil {return nil ,_cdb ;};_gdb :=_dge .Style ();_ggf ,_ ,_cdb :=_gdb .processDA (field ,_cbg ,form .DR ,nil ,_fa .NewContentCreator ());
+if _cdb !=nil {return nil ,_cdb ;};_cggb .Font =_ggf .Font ;if _ggf .Size > 0{_cggb .FontSize =_ggf .Size ;};if _acc :=_fcdd (_cbg );_acc !=nil {_cggb .TextColor =_acc ;};if _gdb .TextColor !=nil {_cggb .TextColor =_gdb .TextColor ;};_gfe ,_cdb :=_eefa (_dcb ,_cggb );
+if _cdb !=nil {return nil ,_cdb ;};if _egd {_ccg .Set ("\u004e",_gfe .Get ("\u004e"));return _ccg ,nil ;};return _gfe ,nil ;default:_a .Log .Debug ("\u0054\u004f\u0044\u004f\u003a\u0020\u0055\u004e\u0048\u0041N\u0044\u004c\u0045\u0044\u0020\u0066\u0069e\u006c\u0064\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054",_ac );
+};return nil ,nil ;};func _fcdd (_fada *_fa .ContentStreamOperations )_ef .PdfColor {if _fada ==nil {return nil ;};var _gfaf _ef .PdfColor ;for _ ,_bdc :=range *_fada {_bdfc ,_ada :=_df .GetNumbersAsFloat (_bdc .Params );if _ada !=nil {continue ;};switch {case _bdc .Operand =="\u0067"&&len (_bdfc )==1:_gfaf =_ef .NewPdfColorDeviceGray (_bdfc [0]);
+case _bdc .Operand =="\u0072\u0067"&&len (_bdfc )==3:_gfaf =_ef .NewPdfColorDeviceRGB (_bdfc [0],_bdfc [1],_bdfc [2]);case _bdc .Operand =="\u006b"&&len (_bdfc )==4:_gfaf =_ef .NewPdfColorDeviceCMYK (_bdfc [0],_bdfc [1],_bdfc [2],_bdfc [3]);};};return _gfaf ;
+};func _dded (_aea *_fa .ContentCreator ,_fdde AppearanceStyle ,_fgedg ,_acad float64 ){_aea .Add_q ().Add_re (0,0,_fgedg ,_acad ).Add_w (_fdde .BorderSize ).SetStrokingColor (_fdde .BorderColor ).SetNonStrokingColor (_fdde .FillColor ).Add_B ().Add_Q ();
+};func _ccce (_bfg *_ef .PdfAcroForm ,_gda *_ef .PdfAnnotationWidget ,_afdb *_ef .PdfFieldChoice ,_ffad AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_dbad ,_feca :=_df .GetArray (_gda .Rect );if !_feca {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
+};_afab ,_afga :=_ef .NewPdfRectangle (*_dbad );if _afga !=nil {return nil ,_afga ;};_ebf ,_eeff :=_afab .Width (),_afab .Height ();_a .Log .Debug ("\u0043\u0068\u006f\u0069\u0063\u0065\u002c\u0020\u0077\u0061\u0020\u0042S\u003a\u0020\u0025\u0076",_gda .BS );
+_bba ,_afga :=_fa .NewContentStreamParser (_bfa (_afdb .PdfField )).Parse ();if _afga !=nil {return nil ,_afga ;};_dfc ,_eccc :=_df .GetDict (_gda .MK );if _eccc {_dgfg ,_ :=_df .GetDict (_gda .BS );_ffgb :=_ffad .applyAppearanceCharacteristics (_dfc ,_dgfg ,nil );
+if _ffgb !=nil {return nil ,_ffgb ;};};_afbf :=_df .MakeDict ();type displayState struct{_bae string ;_bgac _df .PdfObject ;};var _eeeb []displayState ;for _ ,_eefc :=range _afdb .Opt .Elements (){_ggaf ,_gcaa :=_eefc ,_eefc ;if _dee ,_faee :=_df .GetArray (_eefc );
+_faee &&_dee .Len ()==2{_ggaf ,_gcaa =_dee .Get (0),_dee .Get (1);};_aece ,_gec :=_aadb (_gcaa );if !_gec {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004f\u0070\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006de\u002f\u0073\u0074\u0072\u0069\u006e\u0067 \u002d\u0020\u0025\u0054",_gcaa );
+return nil ,_fae .New ("\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0061\u006d\u0065\u002f\u0073t\u0072\u0069\u006e\u0067");};_ecb ,_gec :=_aadb (_ggaf );if !_gec {_ecb =_aece ;};if len (_aece )==0{continue ;};_dfbg ,_def :=_cab (_afdb .PdfField ,_ebf ,_eeff ,_aece ,_ffad ,_bba ,_bfg .DR ,_dfc );
+if _def !=nil {return nil ,_def ;};_aaba :=_dfbg .ToPdfObject ();if len (_ecb )> 0{_afbf .Set (*_df .MakeName (_ecb ),_aaba );};if _aece !=_ecb {_eeeb =append (_eeeb ,displayState {_aece ,_aaba });};};for _ ,_cfbe :=range _eeeb {if _afbf .Get (_df .PdfObjectName (_cfbe ._bae ))==nil {_afbf .Set (_df .PdfObjectName (_cfbe ._bae ),_cfbe ._bgac );
+};};_acg :=_df .MakeDict ();_acg .Set ("\u004e",_afbf );return _acg ,nil ;};func _bebc ()_df .StreamEncoder {return _df .NewFlateEncoder ()};
 
 // FileAnnotationDef holds base information for constructing an file attachment annotation.
 type FileAnnotationDef struct{
@@ -644,7 +614,7 @@ type FileAnnotationDef struct{
 X float64 ;Y float64 ;Width float64 ;Height float64 ;
 
 // EmbeddedFile is the file information to be attached.
-EmbeddedFile *_edf .EmbeddedFile ;
+EmbeddedFile *_ef .EmbeddedFile ;
 
 // Author is the author of the attachment file.
 Author string ;
@@ -667,38 +637,63 @@ Description string ;
 IconName string ;
 
 // Color is the color of the annotation.
-Color *_edf .PdfColorDeviceRGB ;
+Color *_ef .PdfColorDeviceRGB ;
 
 // CreationDate is the date and time when the file attachment was created.
 // If not set, the current time is used.
-CreationDate *_dg .Time ;};
+CreationDate *_fc .Time ;};func _cdf (_adce *_ef .PdfAnnotationWidget ,_ *_ef .PdfFieldButton ,_ *_ef .PdfPageResources ,_eaeb AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_cdgg ,_ggd :=_df .GetArray (_adce .Rect );if !_ggd {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");
+};_aaac ,_dfe :=_ef .NewPdfRectangle (*_cdgg );if _dfe !=nil {return nil ,_dfe ;};_gaa ,_fga :=_aaac .Width (),_aaac .Height ();_gdbf ,_ddfa :=_gaa ,_fga ;_a .Log .Debug ("\u0043\u0068\u0065\u0063kb\u006f\u0078\u002c\u0020\u0077\u0061\u0020\u0042\u0053\u003a\u0020\u0025\u0076",_adce .BS );
+_eaee ,_dfe :=_ef .NewStandard14Font ("\u005a\u0061\u0070f\u0044\u0069\u006e\u0067\u0062\u0061\u0074\u0073");if _dfe !=nil {return nil ,_dfe ;};_adg ,_cfc :=_df .GetDict (_adce .MK );if _cfc {_gba ,_ :=_df .GetDict (_adce .BS );_ebbf :=_eaeb .applyAppearanceCharacteristics (_adg ,_gba ,_eaee );
+if _ebbf !=nil {return nil ,_ebbf ;};};_bfe :=_ef .NewXObjectForm ();{_cga :=_fa .NewContentCreator ();if _eaeb .BorderSize > 0{_dded (_cga ,_eaeb ,_gaa ,_fga );};if _eaeb .DrawAlignmentReticle {_gbbc :=_eaeb ;_gbbc .BorderSize =0.2;_cbfa (_cga ,_gbbc ,_gaa ,_fga );
+};_gaa ,_fga =_eaeb .applyRotation (_adg ,_gaa ,_fga ,_cga );_fcbe :=_eaeb .AutoFontSizeFraction *_fga ;_bcb ,_dgd :=_eaee .GetRuneMetrics (_eaeb .CheckmarkRune );if !_dgd {return nil ,_fae .New ("\u0067l\u0079p\u0068\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");
+};_gbcc :=_eaee .Encoder ();_ebe :=_gbcc .Encode (string (_eaeb .CheckmarkRune ));_acac :=_bcb .Wx *_fcbe /1000.0;_bgb :=705.0;_dgag :=_bgb /1000.0*_fcbe ;_bgg :=_cgg ;if _eaeb .MarginLeft !=nil {_bgg =*_eaeb .MarginLeft ;};_cbea :=1.0;if _acac < _gaa {_bgg =(_gaa -_acac )/2.0;
+};if _dgag < _fga {_cbea =(_fga -_dgag )/2.0;};_cga .Add_q ().Add_g (0).Add_BT ().Add_Tf ("\u005a\u0061\u0044\u0062",_fcbe ).Add_Td (_bgg ,_cbea ).Add_Tj (*_df .MakeStringFromBytes (_ebe )).Add_ET ().Add_Q ();_bfe .Resources =_ef .NewPdfPageResources ();
+_bfe .Resources .SetFontByName ("\u005a\u0061\u0044\u0062",_eaee .ToPdfObject ());_bfe .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_gdbf ,_ddfa });if _edde :=_bebf (_bfe ,_cga .Bytes ());_edde !=nil {return nil ,_edde ;};};_ddca :=_ef .NewXObjectForm ();
+{_bgae :=_fa .NewContentCreator ();if _eaeb .BorderSize > 0{_dded (_bgae ,_eaeb ,_gaa ,_fga );};_ddca .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_gdbf ,_ddfa });if _eeaf :=_bebf (_ddca ,_bgae .Bytes ());_eeaf !=nil {return nil ,_eeaf ;};};_bab :=_df .PdfObjectName ("\u0059\u0065\u0073");
+_cbad ,_cfc :=_df .GetDict (_adce .AP );if _cfc &&_cbad !=nil {_cbbd :=_df .TraceToDirectObject (_cbad .Get ("\u004e"));switch _ggdg :=_cbbd .(type ){case *_df .PdfObjectDictionary :_edce :=_ggdg .Keys ();for _ ,_dbaa :=range _edce {if _dbaa !="\u004f\u0066\u0066"{_bab =_dbaa ;
+};};};};_dbb :=_df .MakeDict ();_dbb .Set ("\u004f\u0066\u0066",_ddca .ToPdfObject ());_dbb .Set (_bab ,_bfe .ToPdfObject ());_efd :=_df .MakeDict ();_efd .Set ("\u004e",_dbb );return _efd ,nil ;};
 
-// NewSignatureLine returns a new signature line displayed as a part of the
-// signature field appearance.
-func NewSignatureLine (desc ,text string )*SignatureLine {return &SignatureLine {Desc :desc ,Text :text };};
-
-// GenerateAppearanceDict generates an appearance dictionary for widget annotation `wa` for the `field` in `form`.
-// Implements interface model.FieldAppearanceGenerator.
-func (_ceb FieldAppearance )GenerateAppearanceDict (form *_edf .PdfAcroForm ,field *_edf .PdfField ,wa *_edf .PdfAnnotationWidget )(*_fg .PdfObjectDictionary ,error ){if _c .Log .IsLogLevel (_c .LogLevelTrace ){_c .Log .Trace ("\u0047\u0065n\u0065\u0072\u0061\u0074e\u0041\u0070p\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0044i\u0063\u0074\u0020\u0066\u006f\u0072\u0020\u0025\u0076\u0020\u0020\u0056:\u0020\u0025\u002b\u0076",field .PartialName (),field .V );
-};_ ,_edfg :=field .GetContext ().(*_edf .PdfFieldText );_dbg ,_aeb :=_fg .GetDict (wa .AP );_aeb =_aeb &&_dbg !=nil ;_ede :=_aeb &&_dbg .Get ("\u004e")!=nil ;if _ede &&_ceb .OnlyIfMissing &&(!_edfg ||!_ceb .RegenerateTextFields ){if _c .Log .IsLogLevel (_c .LogLevelTrace ){_c .Log .Trace ("\u0041\u006c\u0072\u0065a\u0064\u0079\u0020\u0070\u006f\u0070\u0075\u006c\u0061\u0074e\u0064 \u002d\u0020\u0069\u0067\u006e\u006f\u0072i\u006e\u0067");
-};return _dbg ,nil ;};if form .DR ==nil {form .DR =_edf .NewPdfPageResources ();};switch _dgf :=field .GetContext ().(type ){case *_edf .PdfFieldText :_ece :=_dgf ;if _fae :=_dagb (_ece .PdfField );_fae ==""{_ece .DA =form .DA ;};if _ceb ._gaa !=nil {if _ceb ._gaa .FieldColors !=nil &&_ceb ._gaa .FieldColors [field .PartialName ()]!=nil {_aff :=_ceb ._gaa .FieldColors [field .PartialName ()];
-_gc ,_aa :=_ag (_ece ,_aff );if _aa !=nil {return nil ,_aa ;};_ece .DA =_gc ;}else if _ceb ._gaa .TextColor !=nil {_ebg ,_ef :=_ag (_ece ,_ceb ._gaa .TextColor );if _ef !=nil {return nil ,_ef ;};_ece .DA =_ebg ;};};switch {case _ece .Flags ().Has (_edf .FieldFlagPassword ):return nil ,nil ;
-case _ece .Flags ().Has (_edf .FieldFlagFileSelect ):return nil ,nil ;case _ece .Flags ().Has (_edf .FieldFlagComb ):if _ece .MaxLen !=nil {_bfb ,_fec :=_gga (wa ,_ece ,form .DR ,_ceb .Style ());if _fec !=nil {return nil ,_fec ;};return _bfb ,nil ;};};
-_bg ,_dd :=_fbb (wa ,_ece ,form .DR ,_ceb .Style ());if _dd !=nil {return nil ,_dd ;};return _bg ,nil ;case *_edf .PdfFieldButton :_fc :=_dgf ;if _fc .IsCheckbox (){_eac ,_fgc :=_fcb (wa ,_fc ,form .DR ,_ceb .Style ());if _fgc !=nil {return nil ,_fgc ;
-};return _eac ,nil ;};if _fc .IsPush (){_fab ,_ee :=_fcf (form ,wa ,_fc ,_ceb .Style ());if _ee !=nil {return nil ,_ee ;};return _fab ,nil ;};_c .Log .Debug ("\u0054\u004f\u0044\u004f\u003a\u0020\u0055\u004e\u0048\u0041\u004e\u0044\u004c\u0045\u0044 \u0062u\u0074\u0074\u006f\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u002b\u0076",_fc .GetType ());
-case *_edf .PdfFieldChoice :_gace :=_dgf ;switch {case _gace .Flags ().Has (_edf .FieldFlagCombo ):_dfd ,_ddg :=_badf (form ,wa ,_gace ,_ceb .Style ());if _ddg !=nil {return nil ,_ddg ;};return _dfd ,nil ;default:_aab ,_cde :=_dagc (form ,wa ,_gace ,_ceb .Style ());
-if _cde !=nil {return nil ,_cde ;};return _aab ,nil ;};case *_edf .PdfFieldSignature :_ad :=_dgf ;if _ede {return _dbg ,nil ;};_bge :=_fegd (_ad .V );if len (_bge )==0{_c .Log .Debug ("\u0053\u0069\u0067\u006e\u0061t\u0075\u0072e\u0020\u0066\u0069e\u006c\u0064\u0020\u0025\u0073\u0020h\u0061\u0073\u0020no\u0020p\u0072\u0069\u006e\u0074\u0061\u0062\u006ce\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0069\u006e\u0066\u006f\u0020\u002d\u0020sk\u0069\u0070\u0070\u0069\u006e\u0067\u0020\u0061\u0070\u0070\u0065\u0061\u0072\u0061\u006e\u0063\u0065\u0020\u0067\u0065\u006e\u0065\u0072\u0061\u0074\u0069\u006f\u006e",field .PartialName ());
-return _dbg ,nil ;};_bc :=NewSignatureFieldOpts ();if _ba ,_egg :=_fg .GetArray (wa .Rect );_egg {if _bca ,_baf :=_ba .ToFloat64Array ();_baf ==nil &&len (_bca )==4{_bc .Rect =[]float64 {_cf .Min (_bca [0],_bca [2]),_cf .Min (_bca [1],_bca [3]),_cf .Max (_bca [0],_bca [2]),_cf .Max (_bca [1],_bca [3])};
-};};_cag :=_dfca (field );if _cag ==""&&form .DA !=nil {_cag =form .DA .Str ();};_ff ,_ccb :=_ea .NewContentStreamParser (_cag ).Parse ();if _ccb !=nil {return nil ,_ccb ;};_geea :=_ceb .Style ();_da ,_ ,_ccb :=_geea .processDA (field ,_ff ,form .DR ,nil ,_ea .NewContentCreator ());
-if _ccb !=nil {return nil ,_ccb ;};_bc .Font =_da .Font ;if _da .Size > 0{_bc .FontSize =_da .Size ;};if _eed :=_bfaf (_ff );_eed !=nil {_bc .TextColor =_eed ;};if _geea .TextColor !=nil {_bc .TextColor =_geea .TextColor ;};_dfa ,_ccb :=_affe (_bge ,_bc );
-if _ccb !=nil {return nil ,_ccb ;};if _aeb {_dbg .Set ("\u004e",_dfa .Get ("\u004e"));return _dbg ,nil ;};return _dfa ,nil ;default:_c .Log .Debug ("\u0054\u004f\u0044\u004f\u003a\u0020\u0055\u004e\u0048\u0041N\u0044\u004c\u0045\u0044\u0020\u0066\u0069e\u006c\u0064\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054",_dgf );
-};return nil ,nil ;};func _ebad (_feea *_ea .ContentCreator ,_bbag AppearanceStyle ,_cgf ,_fbdcb float64 ){_feea .Add_q ().Add_re (0,0,_cgf ,_fbdcb ).Add_w (_bbag .BorderSize ).SetStrokingColor (_bbag .BorderColor ).SetNonStrokingColor (_bbag .FillColor ).Add_B ().Add_Q ();
-};
-
-// ImageFieldAppearance implements interface model.FieldAppearanceGenerator and generates appearance streams
-// for attaching an image to a button field.
-type ImageFieldAppearance struct{OnlyIfMissing bool ;_aaa *AppearanceStyle ;};
+// WrapContentStream ensures that the entire content stream for a `page` is wrapped within q ... Q operands.
+// Ensures that following operands that are added are not affected by additional operands that are added.
+// Implements interface model.ContentStreamWrapper.
+func (_fbac ImageFieldAppearance )WrapContentStream (page *_ef .PdfPage )error {_gdbgd ,_eaef :=page .GetAllContentStreams ();if _eaef !=nil {return _eaef ;};_bgee :=_fa .NewContentStreamParser (_gdbgd );_fcgf ,_eaef :=_bgee .Parse ();if _eaef !=nil {return _eaef ;
+};_fcgf .WrapIfNeeded ();_cacb :=[]string {_fcgf .String ()};return page .SetContentStreams (_cacb ,_bebc ());};
 
 // SignatureImagePosition specifies the image signature location relative to the text signature.
 // If text signature is not defined, this position will be ignored.
-type SignatureImagePosition int ;
+type SignatureImagePosition int ;func _bfcg (_cbb *_ef .PdfAnnotationWidget ,_gea *_ef .PdfFieldText ,_ccgg *_ef .PdfPageResources ,_eef AppearanceStyle )(*_df .PdfObjectDictionary ,error ){_cdbc :=_ef .NewPdfPageResources ();_fge ,_cdga :=_df .GetArray (_cbb .Rect );
+if !_cdga {return nil ,_fae .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0052\u0065\u0063\u0074");};_fef ,_degb :=_ef .NewPdfRectangle (*_fge );if _degb !=nil {return nil ,_degb ;};_fbg ,_dca :=_fef .Width (),_fef .Height ();_ggca ,_acf :=_fbg ,_dca ;
+_bcg ,_ebad :=_df .GetDict (_cbb .MK );if _ebad {_bbd ,_ :=_df .GetDict (_cbb .BS );_fgfc :=_eef .applyAppearanceCharacteristics (_bcg ,_bbd ,nil );if _fgfc !=nil {return nil ,_fgfc ;};};_bad ,_ebad :=_df .GetIntVal (_gea .MaxLen );if !_ebad {return nil ,_fae .New ("\u006d\u0061\u0078\u006c\u0065\u006e\u0020\u006e\u006ft\u0020\u0073\u0065\u0074");
+};if _bad <=0{return nil ,_fae .New ("\u006d\u0061\u0078\u004c\u0065\u006e\u0020\u0069\u006ev\u0061\u006c\u0069\u0064");};_bbf :=_fbg /float64 (_bad );_bfb ,_degb :=_fa .NewContentStreamParser (_bfa (_gea .PdfField )).Parse ();if _degb !=nil {return nil ,_degb ;
+};_dgef :=_fa .NewContentCreator ();if _eef .BorderSize > 0{_dded (_dgef ,_eef ,_fbg ,_dca );};if _eef .DrawAlignmentReticle {_cdbf :=_eef ;_cdbf .BorderSize =0.2;_cbfa (_dgef ,_cdbf ,_fbg ,_dca );};_dgef .Add_BMC ("\u0054\u0078");_dgef .Add_q ();_ ,_dca =_eef .applyRotation (_bcg ,_fbg ,_dca ,_dgef );
+_dgef .Add_BT ();_aca ,_bcgd ,_degb :=_eef .processDA (_gea .PdfField ,_bfb ,_ccgg ,_cdbc ,_dgef );if _degb !=nil {return nil ,_degb ;};_bgca :=_aca .Font ;_aed :=_df .MakeName (_aca .Name );_efc :=_aca .Size ;_aee :=_efc ==0;if _aee &&_bcgd {_efc =_dca *_eef .AutoFontSizeFraction ;
+};_fabee :=_bgca .Encoder ();if _fabee ==nil {_a .Log .Debug ("\u0057\u0041RN\u003a\u0020\u0066\u006f\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u0020\u0069\u0073\u0020\u006e\u0069l\u002e\u0020\u0041\u0073s\u0075\u006d\u0069\u006eg \u0069\u0064e\u006et\u0069\u0074\u0079\u0020\u0065\u006ec\u006f\u0064\u0065r\u002e\u0020O\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e");
+_fabee =_b .NewIdentityTextEncoder ("\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079\u002d\u0048");};var _fff string ;if _eaba ,_ccd :=_df .GetString (_gea .V );_ccd {_fff =_eaba .Decoded ();};_fff =_cgcbf (_fff );_dgef .Add_Tf (*_aed ,_efc );var _dgbc float64 ;
+for _ ,_ggfe :=range _fff {_cead ,_bage :=_bgca .GetRuneMetrics (_ggfe );if !_bage {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_ggfe );
+continue ;};_bgcb :=_cead .Wy ;if int (_bgcb )<=0{_bgcb =_cead .Wx ;};if _bgcb > _dgbc {_dgbc =_bgcb ;};};if int (_dgbc )==0{_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020\u0074o\u0020\u0064\u0065\u0074\u0065\u0072\u006d\u0069\u006e\u0065\u0020\u006d\u0061x\u0020\u0067\u006c\u0079\u0070\u0068\u0020\u0073\u0069\u007a\u0065\u0020- \u0075\u0073\u0069\u006e\u0067\u0020\u0031\u0030\u0030\u0030");
+_dgbc =1000;};_cage ,_degb :=_bgca .GetFontDescriptor ();if _degb !=nil {_a .Log .Debug ("\u0045\u0072ro\u0072\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f g\u0065\u0074\u0020\u0066\u006f\u006e\u0074 d\u0065\u0073\u0063\u0072\u0069\u0070\u0074o\u0072");
+};var _gbec float64 ;if _cage !=nil {_gbec ,_degb =_cage .GetCapHeight ();if _degb !=nil {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0067\u0065\u0074 \u0066\u006f\u006e\u0074\u0020\u0043\u0061\u0070\u0048\u0065\u0069\u0067\u0068t\u003a\u0020\u0025\u0076",_degb );
+};};if int (_gbec )<=0{_a .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0043\u0061\u0070\u0048e\u0069\u0067\u0068\u0074\u0020\u006e\u006ft \u0061\u0076\u0061\u0069l\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0073\u0065tt\u0069\u006eg\u0020\u0074\u006f\u0020\u0031\u0030\u0030\u0030");
+_gbec =1000.0;};_dcad :=_gbec /1000.0*_efc ;_ecd :=0.0;_fgbe :=1.0*_efc *(_dgbc /1000.0);{_daf :=_fgbe ;if _aee &&_ecd +_daf > _dca {_efc =0.95*(_dca -_ecd );_dcad =_gbec /1000.0*_efc ;};if _dca > _dcad {_ecd =(_dca -_dcad )/2.0;};};_dgef .Add_Td (0,_ecd );
+if _dgf ,_bagb :=_df .GetIntVal (_gea .Q );_bagb {switch _dgf {case 2:if len (_fff )< _bad {_edd :=float64 (_bad -len (_fff ))*_bbf ;_dgef .Add_Td (_edd ,0);};};};for _gad ,_ddc :=range _fff {_affa :=_cgg ;if _eef .MarginLeft !=nil {_affa =*_eef .MarginLeft ;
+};_aab :=string (_ddc );if _fabee !=nil {_gcg ,_dea :=_bgca .GetRuneMetrics (_ddc );if !_dea {_a .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0075\u006e\u0065\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020\u0069\u006e\u0020\u0066\u006fn\u0074\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0073\u006b\u0069\u0070\u0070\u0069n\u0067 \u006f\u0076\u0065\u0072",_ddc );
+continue ;};_aab =string (_fabee .Encode (_aab ));_ace :=_efc *_gcg .Wx /1000.0;_age :=(_bbf -_ace )/2;_affa =_age ;};_dgef .Add_Td (_affa ,0);_dgef .Add_Tj (*_df .MakeString (_aab ));if _gad !=len (_fff )-1{_dgef .Add_Td (_bbf -_affa ,0);};};_dgef .Add_ET ();
+_dgef .Add_Q ();_dgef .Add_EMC ();_cgcb :=_ef .NewXObjectForm ();_cgcb .Resources =_cdbc ;_cgcb .BBox =_df .MakeArrayFromFloats ([]float64 {0,0,_ggca ,_acf });if _bfdd :=_bebf (_cgcb ,_dgef .Bytes ());_bfdd !=nil {return nil ,_bfdd ;};_bff :=_df .MakeDict ();
+_bff .Set ("\u004e",_cgcb .ToPdfObject ());return _bff ,nil ;};func _cee (_fbe *_ef .PdfField ,_fgc func (*_ef .PdfField )(string ,bool ))string {for _bacg :=_fbe ;_bacg !=nil ;_bacg =_bacg .Parent {if _affb ,_fecb :=_fgc (_bacg );_fecb {return _affb ;
+};};return "";};func _gcb (_dbd _g .Image ,_gfea string ,_ggdf *SignatureFieldOpts ,_gdfa []float64 ,_fefa *_fa .ContentCreator )(*_df .PdfObjectName ,*_ef .XObjectImage ,error ){_gdg ,_dagg :=_ef .DefaultImageHandler {}.NewImageFromGoImage (_dbd );if _dagg !=nil {return nil ,nil ,_dagg ;
+};_ceeg ,_dagg :=_ef .NewXObjectImageFromImage (_gdg ,nil ,_ggdf .Encoder );if _dagg !=nil {return nil ,nil ,_dagg ;};_fgad ,_abbb :=float64 (*_ceeg .Width ),float64 (*_ceeg .Height );_beec :=_gdfa [2]-_gdfa [0];_fegb :=_gdfa [3]-_gdfa [1];_aeea ,_baec :=_gdfa [0],_gdfa [1];
+if _ggdf .AutoSize {_bdbe :=_ee .Min (_beec /_fgad ,_fegb /_abbb );_fgad *=_bdbe ;_abbb *=_bdbe ;_aeea +=(_beec /2)-(_fgad /2);_baec +=(_fegb /2)-(_abbb /2);};var _agb *_df .PdfObjectName ;if _bbe ,_ffbb :=_df .GetName (_ceeg .Name );_ffbb {_agb =_bbe ;
+}else {_agb =_df .MakeName (_gfea );};if _fefa !=nil {_fefa .Add_q ().Translate (_aeea ,_baec ).Scale (_fgad ,_abbb ).Add_Do (*_agb ).Add_Q ();}else {return nil ,nil ,_fae .New ("\u0043\u006f\u006e\u0074en\u0074\u0043\u0072\u0065\u0061\u0074\u006f\u0072\u0020\u0069\u0073\u0020\u006e\u0075l\u006c");
+};return _agb ,_ceeg ,nil ;};const (SignatureImageLeft SignatureImagePosition =iota ;SignatureImageRight ;SignatureImageTop ;SignatureImageBottom ;);
+
+// InkAnnotationDef holds base information for constructing an ink annotation.
+type InkAnnotationDef struct{
+
+// Paths is the array of stroked paths which compose the annotation.
+Paths []_gb .Path ;
+
+// Color is the color of the line. Default to black.
+Color *_ef .PdfColorDeviceRGB ;
+
+// LineWidth is the width of the line.
+LineWidth float64 ;};

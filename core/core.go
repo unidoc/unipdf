@@ -12,24 +12,671 @@
 // Package core defines and implements the primitive PDF object types in golang, and provides functionality
 // for parsing those from a PDF file stream. This includes I/O handling, cross references, repairs, encryption,
 // encoding and other core capabilities.
-package core ;import (_fc "bufio";_e "bytes";_ab "compress/lzw";_af "compress/zlib";_fcf "crypto";_cbf "crypto/md5";_fg "crypto/rand";_bd "crypto/x509";_g "encoding/binary";_eg "encoding/hex";_ef "errors";_cf "fmt";_acg "github.com/unidoc/unipdf/v5/common";
-_bce "github.com/unidoc/unipdf/v5/core/security";_fd "github.com/unidoc/unipdf/v5/core/security/crypt";_ge "github.com/unidoc/unipdf/v5/internal/bitwise";_fb "github.com/unidoc/unipdf/v5/internal/ccittfax";_ca "github.com/unidoc/unipdf/v5/internal/decodescope";
-_dde "github.com/unidoc/unipdf/v5/internal/imageutil";_df "github.com/unidoc/unipdf/v5/internal/jbig2";_cgf "github.com/unidoc/unipdf/v5/internal/jbig2/bitmap";_aca "github.com/unidoc/unipdf/v5/internal/jbig2/decoder";_gg "github.com/unidoc/unipdf/v5/internal/jbig2/document";
-_ga "github.com/unidoc/unipdf/v5/internal/jbig2/document/segments";_gf "github.com/unidoc/unipdf/v5/internal/jbig2/errors";_cgb "github.com/unidoc/unipdf/v5/internal/lazystream";_dc "github.com/unidoc/unipdf/v5/internal/plainmetadata";_bg "github.com/unidoc/unipdf/v5/internal/precision";
-_eac "github.com/unidoc/unipdf/v5/internal/strutils";_bdc "golang.org/x/image/tiff/lzw";_ac "golang.org/x/sync/singleflight";_bde "golang.org/x/text/unicode/bidi";_dd "golang.org/x/xerrors";_d "image";_cg "image/color";_ag "image/jpeg";_gd "io";_f "maps";
-_bc "math";_dee "os";_de "path/filepath";_c "reflect";_be "regexp";_gc "slices";_ff "sort";_ea "strconv";_bb "strings";_afa "sync";_fe "sync/atomic";_cb "time";_b "unicode";);var _dfgc _fe .Int64 ;func (_fdf *PdfCrypt )resolveWhileDecrypting (_abaf PdfObject ,_cfd int64 )PdfObject {for _dfaea :=0;
-_dfaea <=_adeaac ;_dfaea ++{switch _bbee :=_abaf .(type ){case *PdfIndirectObject :_abaf =_bbee .PdfObject ;case *PdfObjectReference :if _fdf ._dfae ==nil ||_bbee .ObjectNumber ==_cfd {return nil ;};_gfec ,_aefd :=_fdf ._dfae .currentXrefs ().ObjectMap [int (_bbee .ObjectNumber )];
-if _aefd &&_gfec .XType ==XrefTypeObjectStream &&_gfec .OsObjNumber ==int (_cfd ){return nil ;};_gfg ,_faeb :=_fdf ._dfae .LookupByReference (*_bbee );if _faeb !=nil {_acg .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020c\u0072\u0079\u0070\u0074 fi\u006cte\u0072\u0020\u0070\u0061\u0072\u0061\u006det\u0065\u0072\u0020\u0025\u0064\u003a\u0020%\u0076",_bbee .ObjectNumber ,_faeb );
-return nil ;};_abaf =_gfg ;default:return _abaf ;};};return nil ;};func _dcdg (_ecdf any )*PdfParser {switch _aad :=_ecdf .(type ){case *PdfObjectStream :if _aad !=nil {return _aad .GetParser ();};case *PdfIndirectObject :if _aad !=nil {return _aad .GetParser ();
-};};return nil ;};func _ebfa (_fbefg *bitReader )(*ThumbnailHintTable ,error ){_dddab :=&ThumbnailHintTable {};_cgaef :=[]struct{_cggb any ;_ecadb uint ;}{{&_dddab .FirstThumbnailObjNum ,32},{&_dddab .FirstThumbnailOffset ,32},{&_dddab .NumThumbnails ,32},{&_dddab .NumSharedThumbnails ,32},{&_dddab .BitsPerSharedRef ,16},{&_dddab .BitsPerObjectCountDelta ,16},{&_dddab .LeastObjectsInThumbnail ,32},{&_dddab .BitsPerThumbnailLengthDelta ,16},{&_dddab .LeastThumbnailLength ,32}};
-for _ ,_gdeb :=range _cgaef {_cdegb ,_fecea :=_fbefg .readBits (_gdeb ._ecadb );if _fecea !=nil {return nil ,_fecea ;};switch _cede :=_gdeb ._cggb .(type ){case *uint32 :*_cede =_cdegb ;case *uint16 :*_cede =uint16 (_cdegb );};};return _dddab ,nil ;};
+package core ;import (_c "bufio";_ea "bytes";_fb "compress/lzw";_ag "compress/zlib";_ef "crypto";_fa "crypto/md5";_bb "crypto/rand";_ce "crypto/x509";_egg "encoding/binary";_dg "encoding/hex";_dfc "errors";_ba "fmt";_agb "github.com/unidoc/unipdf/v5/common";
+_fde "github.com/unidoc/unipdf/v5/core/security";_fe "github.com/unidoc/unipdf/v5/core/security/crypt";_dfg "github.com/unidoc/unipdf/v5/internal/bitwise";_ed "github.com/unidoc/unipdf/v5/internal/ccittfax";_cef "github.com/unidoc/unipdf/v5/internal/decodescope";
+_cd "github.com/unidoc/unipdf/v5/internal/imageutil";_fbc "github.com/unidoc/unipdf/v5/internal/jbig2";_ee "github.com/unidoc/unipdf/v5/internal/jbig2/bitmap";_fba "github.com/unidoc/unipdf/v5/internal/jbig2/decoder";_ec "github.com/unidoc/unipdf/v5/internal/jbig2/document";
+_fd "github.com/unidoc/unipdf/v5/internal/jbig2/document/segments";_eaf "github.com/unidoc/unipdf/v5/internal/jbig2/errors";_bf "github.com/unidoc/unipdf/v5/internal/lazystream";_aeb "github.com/unidoc/unipdf/v5/internal/plainmetadata";_fg "github.com/unidoc/unipdf/v5/internal/precision";
+_cg "github.com/unidoc/unipdf/v5/internal/strutils";_gf "golang.org/x/image/tiff/lzw";_cf "golang.org/x/sync/singleflight";_aea "golang.org/x/text/unicode/bidi";_gd "golang.org/x/xerrors";_bd "image";_ab "image/color";_aa "image/jpeg";_eae "io";_eg "maps";
+_ca "math";_cc "os";_ffe "path/filepath";_a "reflect";_b "regexp";_df "slices";_g "sort";_da "strconv";_ae "strings";_bbb "sync";_ff "sync/atomic";_eb "time";_d "unicode";_f "unicode/utf8";);
+
+// ReleaseBytes returns buf to the pool bucket whose capacity matches cap(buf).
+// Buffers whose cap does not match any bucket (including nil and empty
+// slices) are dropped silently, so this is safe to call with any []byte.
+func ReleaseBytes (buf []byte ){_cfeb :=cap (buf );if _cfeb ==0{return ;};for _cfb ,_aga :=range _ga {if _cfeb ==_aga {_gab :=buf [:_cfeb ];_ac [_cfb ].Put (&_gab );return ;};};};
+
+// GetFloat returns the *PdfObjectFloat represented by the PdfObject directly or indirectly within an indirect
+// object. On type mismatch the found bool flag is false and a nil pointer is returned.
+func GetFloat (obj PdfObject )(_eecg *PdfObjectFloat ,_dfdgb bool ){_eecg ,_dfdgb =TraceToDirectObject (obj ).(*PdfObjectFloat );return _eecg ,_dfdgb ;};func (_ebbc *PdfCrypt )saveCryptFilters (_acff *PdfObjectDictionary )error {if _ebbc ._cacf .V < 4{return _dfc .New ("\u0063\u0061\u006e\u0020\u006f\u006e\u006c\u0079\u0020\u0062\u0065 \u0075\u0073\u0065\u0064\u0020\u0077\u0069\u0074\u0068\u0020V\u003e\u003d\u0034");
+};_fcde :=MakeDict ();_acff .Set ("\u0043\u0046",_fcde );for _gbf ,_fggd :=range _ebbc ._eeee {if _gbf =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;};_cbg :=_ggef (_fggd ,"");_fcde .Set (PdfObjectName (_gbf ),_cbg );};_acff .Set ("\u0053\u0074\u0072\u0046",MakeName (_ebbc ._ffde ));
+_acff .Set ("\u0053\u0074\u006d\u0046",MakeName (_ebbc ._fcfb ));return nil ;};func (_dcbg *PdfParser )parseFirstXrefTrailer ()(*PdfObjectDictionary ,error ){if _dcbg ._gbdg ==0{return nil ,_dfc .New ("\u0066i\u0072\u0073\u0074\u0020\u0078\u0072\u0065f \u006c\u006f\u0063\u0061\u0074\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020\u0072e\u0063\u006fr\u0064\u0065\u0064;\u0020\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u0020\u0064i\u0063\u0074 n\u006f\u0074\u0020p\u0061\u0072\u0073\u0065\u0064");
+};_cgda :=&PdfParser {_fgfg :_dcbg ._fgfg ,_bddd :_dcbg ._bddd ,Opts :_dcbg .Opts ,_fafe :_dcbg ._fafe };_dcfee :=_dcbg .currentXrefs ();_cbbc :=make (map[int ]XrefObject ,len (_dcfee .ObjectMap ));for _bgaaa ,_bcbfb :=range _dcfee .ObjectMap {_cbbc [_bgaaa ]=_bcbfb ;
+};_cgda .setXrefs (XrefTable {ObjectMap :_cbbc });_cgda ._bcae =make (objectStreams );if _dcbg ._deadg !=nil {_eddgac :=*_dcbg ._deadg ;_cgda ._deadg =&_eddgac ;};_fbddec :=_cgda .newCursor (_dcbg ._gbdg );return _cgda .parseXref (_fbddec ,nil );};
+
+// GetArray returns the *PdfObjectArray represented by the PdfObject directly or indirectly within an indirect
+// object. On type mismatch the found bool flag is false and a nil pointer is returned.
+func GetArray (obj PdfObject )(_bgdd *PdfObjectArray ,_ffcag bool ){_bgdd ,_ffcag =TraceToDirectObject (obj ).(*PdfObjectArray );return _bgdd ,_ffcag ;};
+
+// StreamingDecoder is implemented by stream encoders that can decode their
+// input incrementally, without materializing the full decoded output in
+// memory. Decoders that do not implement this interface (image codecs such
+// as DCT, JPX, CCITTFax, JBIG2) must be consumed via DecodeBytes.
+//
+// The reader returned by DecodeReader produces the same bytes that
+// DecodeBytes would produce for the same valid input. Decoding errors are
+// surfaced lazily via Read.
+type StreamingDecoder interface{DecodeReader (_dged _eae .Reader )_eae .Reader ;};
+
+// Version represents a version of a PDF standard.
+type Version struct{Major int ;Minor int ;};
+
+// Write outputs the object as it is to be written to file.
+func (_dfbaf *PdfObjectString )Write ()[]byte {return _cb (func (_bfeed *_ea .Buffer ){if _dfbaf ._ebecd {_adfea :=_dfbaf ._dbgb ;if !_dfbaf ._fbgc {_adfea =_dg .EncodeToString (_dfbaf .Bytes ());};_bfeed .Grow (len (_adfea )+2);_bfeed .WriteString ("\u003c");
+_bfeed .WriteString (_adfea );_bfeed .WriteString ("\u003e");return ;};_bfeed .Grow (len (_dfbaf ._dbgb )+len (_dfbaf ._dbgb )/5+2);_bfeed .WriteString ("\u0028");for _acbg :=0;_acbg < len (_dfbaf ._dbgb );_acbg ++{_agfb :=_dfbaf ._dbgb [_acbg ];if _aeafc ,_bfaec :=_gfcdg [_agfb ];
+_bfaec {_bfeed .Write (_aeafc );}else {_bfeed .WriteByte (_agfb );};};_bfeed .WriteString ("\u0029");});};
+
+// Resolve resolves a PdfObject to direct object, looking up and resolving references as needed (unlike TraceToDirect).
+func (_cgf *PdfParser )Resolve (obj PdfObject )(PdfObject ,error ){return _cgf .resolveInternal (obj ,map[int ]struct{}{});};
+
+// GetTrailer returns the PDFs trailer dictionary. The trailer dictionary is typically the starting point for a PDF,
+// referencing other key objects that are important in the document structure.
+func (_fggb *PdfParser )GetTrailer ()*PdfObjectDictionary {return _fggb ._dfgg };func (_cbeb *DCTEncoder )setDecodeLimits (_agcg decodeLimits ){_cbeb ._gdbgb =_agcg };var _adc =[]PdfObjectName {"\u0056","\u0052","\u004f","\u0055","\u0050"};
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+// Has the Filter set and the DecodeParms.
+func (_fcce *FlateEncoder )MakeStreamDict ()*PdfObjectDictionary {_fgef :=MakeDict ();_fgef .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_fcce .GetFilterName ()));_fcea :=_fcce .MakeDecodeParams ();if _fcea !=nil {_fgef .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_fcea );
+};return _fgef ;};
+
+// UpdateParams updates the parameter values of the encoder.
+func (_cbeba *JPXEncoder )UpdateParams (params *PdfObjectDictionary ){};func _dcfca (_dgag []byte ,_egceb *PdfObjectDictionary ,_ecaa int )(*HintTables ,error ){if _egceb ==nil {return nil ,_dfc .New ("\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};_eccaf :=&HintTables {};_febfb :=_baagf (_dgag );_cgead ,_dfbe :=_egefc (_febfb ,_ecaa );if _dfbe !=nil {return nil ,_ba .Errorf ("\u0070\u0061\u0067\u0065\u0020\u006f\u0066\u0066\u0073\u0065\u0074 \u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062\u006c\u0065:\u0020\u0025\u0077",_dfbe );
+};_eccaf .PageOffset =_cgead ;_bafg ,_gaae :=_bcgd (_egceb ,"\u0053");if !_gaae {return _eccaf ,_dfc .New ("\u0068\u0069\u006e\u0074\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073i\u006e\u0067\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u002f\u0053 \u006ff\u0066\u0073\u0065\u0074");
+};if _edbaa :=_febfb .seek (_bafg );_edbaa !=nil {return _eccaf ,_ba .Errorf ("\u0073\u0065\u0065k\u0020\u0074\u006f\u0020s\u0068\u0061\u0072\u0065\u0064\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u0074\u0061\u0062\u006c\u0065\u003a\u0020\u0025\u0077",_edbaa );
+};_afec ,_dfbe :=_ddebd (_febfb );if _dfbe !=nil {return _eccaf ,_ba .Errorf ("\u0073\u0068\u0061\u0072e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0068i\u006et\u0020\u0074\u0061\u0062\u006c\u0065\u003a \u0025\u0077",_dfbe );};_eccaf .SharedObject =_afec ;
+_bfcec :=[]struct{_adccbd string ;_dbfd func (*HintTables ,*GenericHintTable );}{{"\u004f",func (_egfb *HintTables ,_defa *GenericHintTable ){_egfb .OutlineHierarchy =_defa }},{"\u0041",func (_fdba *HintTables ,_gabec *GenericHintTable ){_fdba .ArticleThread =_gabec }},{"\u0045",func (_bgeg *HintTables ,_dcdf *GenericHintTable ){_bgeg .NamedDestination =_dcdf }},{"\u0056",func (_ddaa *HintTables ,_eadee *GenericHintTable ){_ddaa .InteractiveForm =_eadee }},{"\u0049",func (_ebee *HintTables ,_gefg *GenericHintTable ){_ebee .InformationDict =_gefg }},{"\u0043",func (_gafd *HintTables ,_ggab *GenericHintTable ){_gafd .LogicalStructure =_ggab }},{"\u004c",func (_edbff *HintTables ,_cdcdb *GenericHintTable ){_edbff .PageLabel =_cdcdb }},{"\u0052",func (_edbde *HintTables ,_edaag *GenericHintTable ){_edbde .Rendition =_edaag }},{"\u0042",func (_dace *HintTables ,_ccgac *GenericHintTable ){_dace .EmbeddedFile =_ccgac }}};
+for _ ,_fgfec :=range _bfcec {_fabc ,_gfbf :=_bcgd (_egceb ,PdfObjectName (_fgfec ._adccbd ));if !_gfbf {continue ;};if _ebcff :=_febfb .seek (_fabc );_ebcff !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0057A\u0052\u004e:\u0020\u006f\u0070t\u0069\u006f\u006e\u0061\u006c\u0020\u0068i\u006e\u0074\u0020\u0074\u0061\u0062l\u0065\u0020\u002f\u0025\u0073\u0020\u0073\u0065\u0065\u006b\u0020f\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_fgfec ._adccbd ,_ebcff );
+};continue ;};_ecff ,_caaa :=_febfb .readBits (32);_ddcg ,_caaba :=_febfb .readBits (32);_dbad ,_egad :=_febfb .readBits (32);_eadaf ,_egfa :=_febfb .readBits (32);if _caaa !=nil ||_caaba !=nil ||_egad !=nil ||_egfa !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0057\u0041R\u004e\u003a\u0020\u006f\u0070\u0074\u0069\u006f\u006e\u0061\u006c\u0020\u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u002f\u0025\u0073\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u0072\u0075\u006e\u0063\u0061\u0074\u0065\u0064",_fgfec ._adccbd );
+};continue ;};_fgfec ._dbfd (_eccaf ,&GenericHintTable {FirstObjNum :_ecff ,FirstOffset :_ddcg ,NumObjects :_dbad ,GroupLength :_eadaf });};if _abeee ,_fbfa :=_bcgd (_egceb ,"\u0054");_fbfa {if _fagf :=_febfb .seek (_abeee );_fagf ==nil {if _cdef ,_cadc :=_decd (_febfb );
+_cadc ==nil {_eccaf .Thumbnail =_cdef ;};};};return _eccaf ,nil ;};func _fagg (_ecaeg uint ,_ced ,_bedd float64 )float64 {_edbf :=_fg .RoundFloat ((float64 (_ecaeg )/255.0),6);_bbbg :=_fg .RoundFloat ((_bedd -_ced )*_edbf ,6);return _fg .RoundFloat ((_ced +_bbbg )*255.0,6);
+};
+
+// GetFilterName returns the name of the encoding filter.
+func (_aebb *DCTEncoder )GetFilterName ()string {return StreamEncodingFilterNameDCT };
+
+// Bytes returns the packed bytes, including any partial trailing byte zero-
+// padded.
+func (_ceag *BitWriter )Bytes ()[]byte {_gcdfd :=append ([]byte (nil ),_ceag ._aceff ...);if _ceag ._abcg > 0{_gcdfd =append (_gcdfd ,byte (_ceag ._ccag <<(8-_ceag ._abcg )));};return _gcdfd ;};type objectStreams map[int ]objectStream ;
+
+// PdfObjectName represents the primitive PDF name object.
+type PdfObjectName string ;
+
+// PdfObjectString represents the primitive PDF string object.
+type PdfObjectString struct{_dbgb string ;_ebecd bool ;_fbgc bool ;};func (_deaa *PdfParser )parseBool (_gdce *readerAtCursor )(PdfObjectBool ,error ){_gfdc ,_gacdb :=_gdce .Peek (4);if _gacdb !=nil {return PdfObjectBool (false ),_gacdb ;};if (len (_gfdc )>=4)&&(string (_gfdc [:4])=="\u0074\u0072\u0075\u0065"){_gdce .Discard (4);
+return PdfObjectBool (true ),nil ;};_gfdc ,_gacdb =_gdce .Peek (5);if _gacdb !=nil {return PdfObjectBool (false ),_gacdb ;};if (len (_gfdc )>=5)&&(string (_gfdc [:5])=="\u0066\u0061\u006cs\u0065"){_gdce .Discard (5);return PdfObjectBool (false ),nil ;};
+return PdfObjectBool (false ),_dfc .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");};func _gabea (_fbbc *PdfObjectStream ,_geb *PdfObjectDictionary )(*CCITTFaxEncoder ,error ){_abba :=NewCCITTFaxEncoder ();
+_adge :=_fbbc .PdfObjectDictionary ;if _adge ==nil {return _abba ,nil ;};if _geb ==nil {_ddfc :=TraceToDirectObject (_adge .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _ddfc !=nil {switch _bfed :=_ddfc .(type ){case *PdfObjectDictionary :_geb =_bfed ;
+case *PdfObjectArray :if _bfed .Len ()==1{if _cdbea ,_ggdb :=GetDict (_bfed .Get (0));_ggdb {_geb =_cdbea ;};};default:_agb .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074 \u0061 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0025\u0023\u0076",_ddfc );
+return nil ,_dfc .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _geb ==nil {_agb .Log .Error ("\u0044\u0065c\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064 %\u0023\u0076",_ddfc );
+return nil ,_dfc .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _dacf ,_eeab :=GetNumberAsInt64 (_geb .Get ("\u004b"));_eeab ==nil {_abba .K =int (_dacf );};if _baade ,_aebf :=GetNumberAsInt64 (_geb .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073"));
+_aebf ==nil {_abba .Columns =int (_baade );}else {_abba .Columns =1728;};if _faga ,_cbfcd :=GetNumberAsInt64 (_geb .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));_cbfcd ==nil {_abba .BlackIs1 =_faga > 0;}else {if _bfce ,_eebc :=GetBoolVal (_geb .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));
+_eebc {_abba .BlackIs1 =_bfce ;}else {if _ccge ,_dff :=GetArray (_geb .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));_dff {_fbbe ,_fgbde :=_ccge .ToIntegerArray ();if _fgbde ==nil {_abba .BlackIs1 =_fbbe [0]==1&&_fbbe [1]==0;};};};};if _cggc ,_aeacb :=GetNumberAsInt64 (_geb .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));
+_aeacb ==nil {_abba .EncodedByteAlign =_cggc > 0;}else {if _effd ,_dabb :=GetBoolVal (_geb .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));_dabb {_abba .EncodedByteAlign =_effd ;};};if _edab ,_aced :=GetNumberAsInt64 (_geb .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));
+_aced ==nil {_abba .EndOfLine =_edab > 0;}else {if _dcege ,_fdff :=GetBoolVal (_geb .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));_fdff {_abba .EndOfLine =_dcege ;};};if _fcfe ,_dcaf :=GetNumberAsInt64 (_geb .Get ("\u0052\u006f\u0077\u0073"));
+_dcaf ==nil {_abba .Rows =int (_fcfe );};_abba .EndOfBlock =true ;if _eeabb ,_bagab :=GetNumberAsInt64 (_geb .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));_bagab ==nil {_abba .EndOfBlock =_eeabb > 0;}else {if _cebaa ,_cgec :=GetBoolVal (_geb .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));
+_cgec {_abba .EndOfBlock =_cebaa ;};};if _cdcbe ,_gfcge :=GetNumberAsInt64 (_geb .Get ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072"));_gfcge !=nil {_abba .DamagedRowsBeforeError =int (_cdcbe );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_geb .String ());};return _abba ,nil ;};func (_aaga *PdfObjectNull )Direct ()PdfObject {return _aaga };
+
+
+// GetRevision returns PdfParser for the specific version of the Pdf document.
+func (_dbfab *PdfParser )GetRevision (revisionNumber int )(*PdfParser ,error ){_fege :=_dbfab ._faea ;if _fege ==revisionNumber {return _dbfab ,nil ;};if revisionNumber < 0||_fege < revisionNumber {return nil ,_dfc .New ("\u0075\u006e\u0064\u0065\u0066\u0069\u006e\u0065\u0064\u0020\u0072\u0065\u0076\u0069\u0073i\u006fn\u004e\u0075\u006d\u0062\u0065\u0072\u0020\u0076\u0065\u0072\u0073\u0069\u006f\u006e");
+};if _dbfab ._gdgg [revisionNumber ]!=nil {return _dbfab ._gdgg [revisionNumber ],nil ;};_faaca :=_dbfab ;for ;_fege > revisionNumber ;_fege --{_dddeb ,_bfccd :=_faaca .GetPreviousRevisionParser ();if _bfccd !=nil {return nil ,_bfccd ;};_dbfab ._gdgg [_fege -1]=_dddeb ;
+_dbfab ._gfea [_faaca ]=_dddeb ;_faaca =_dddeb ;};return _faaca ,nil ;};
+
+// AddEncoder adds the passed in encoder to the underlying encoder slice.
+func (_eaee *MultiEncoder )AddEncoder (encoder StreamEncoder ){_eaee ._cdee =append (_eaee ._cdee ,encoder );};
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_dbee *PdfObjectInteger )Equals (other PdfObject )bool {if _dbee ==nil {return other ==nil ;};return _caac (_dbee ,other ,0,nil );};
+
+// Merge merges in key/values from another dictionary. Overwriting if has same keys.
+// The mutated dictionary (d) is returned in order to allow method chaining.
+func (_dabde *PdfObjectDictionary )Merge (another *PdfObjectDictionary )*PdfObjectDictionary {if another !=nil {for _ ,_efged :=range another .Keys (){_geedag :=another .Get (_efged );_dabde .Set (_efged ,_geedag );};};return _dabde ;};func (_dfdg *asciiHexReader )Read (p []byte )(int ,error ){_deee :=0;
+for _deee < len (p ){if _dfdg ._bdfaf !=nil {if _deee > 0{return _deee ,nil ;};return 0,_dfdg ._bdfaf ;};_gcdaa ,_ggbae :=_dfdg .nextDigit ();if !_ggbae {continue ;};_fcb ,_ggbae :=_dfdg .nextDigit ();if !_ggbae {if _dfdg ._bdfaf ==_eae .EOF {p [_deee ]=_cbdd (_gcdaa )<<4;
+_deee ++;};continue ;};p [_deee ]=_cbdd (_gcdaa )<<4|_cbdd (_fcb );_deee ++;};return _deee ,nil ;};
+
+// HeaderPosition gets the file header position.
+func (_ddf ParserMetadata )HeaderPosition ()int {return _ddf ._agff };
+
+// ParseNumber parses a numeric objects from a buffered stream.
+// Section 7.3.3.
+// Integer or Float.
+//
+// An integer shall be written as one or more decimal digits optionally
+// preceded by a sign. The value shall be interpreted as a signed
+// decimal integer and shall be converted to an integer object.
+//
+// A real value shall be written as one or more decimal digits with an
+// optional sign and a leading, trailing, or embedded PERIOD (2Eh)
+// (decimal point). The value shall be interpreted as a real number
+// and shall be converted to a real object.
+//
+// Regarding exponential numbers: 7.3.3 Numeric Objects:
+// A conforming writer shall not use the PostScript syntax for numbers
+// with non-decimal radices (such as 16#FFFE) or in exponential format
+// (such as 6.02E23).
+// Nonetheless, we sometimes get numbers with exponential format, so
+// we will support it in the reader (no confusion with other types, so
+// no compromise).
+func ParseNumber (buf *_c .Reader )(PdfObject ,error ){_bead :=false ;_cbbdc :=true ;var _edeb _ea .Buffer ;for {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050\u0061\u0072\u0073in\u0067\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0022\u0025\u0073\u0022",_edeb .String ());
+};_eabda ,_gegf :=buf .Peek (1);if _gegf ==_eae .EOF {break ;};if _gegf !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0025\u0073",_gegf );return nil ,_gegf ;};if _cbbdc &&(_eabda [0]=='-'||_eabda [0]=='+'){_fgdca ,_ :=buf .ReadByte ();
+_edeb .WriteByte (_fgdca );_cbbdc =false ;}else if IsDecimalDigit (_eabda [0]){_eeda ,_ :=buf .ReadByte ();_edeb .WriteByte (_eeda );}else if _eabda [0]=='.'{_ffagc ,_ :=buf .ReadByte ();_edeb .WriteByte (_ffagc );_bead =true ;}else if _eabda [0]=='e'||_eabda [0]=='E'{_acgae ,_ :=buf .ReadByte ();
+_edeb .WriteByte (_acgae );_bead =true ;_cbbdc =true ;}else {break ;};};var _bfbbd PdfObject ;if _bead {_eagc ,_ecedb :=_da .ParseFloat (_edeb .String (),64);if _ecedb !=nil {_agb .Log .Debug ("\u0045\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0025v\u0020\u0065\u0072\u0072\u003d\u0025v\u002e\u0020\u0055\u0073\u0069\u006e\u0067\u0020\u0030\u002e\u0030\u002e\u0020\u004fu\u0074\u0070u\u0074\u0020\u006d\u0061y\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074",_edeb .String (),_ecedb );
+_eagc =0.0;};_dageg :=PdfObjectFloat (_eagc );_bfbbd =&_dageg ;}else {_acbgf ,_bcede :=_da .ParseInt (_edeb .String (),10,64);if _bcede !=nil {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0025\u0076\u0020\u0065\u0072\u0072\u003d%\u0076\u002e\u0020\u0055\u0073\u0069\u006e\u0067\u0020\u0030\u002e\u0020\u004f\u0075\u0074\u0070\u0075\u0074 \u006d\u0061\u0079\u0020\u0062\u0065 \u0069\u006ec\u006f\u0072r\u0065c\u0074",_edeb .String (),_bcede );
+_acbgf =0;};_accd :=PdfObjectInteger (_acbgf );_bfbbd =&_accd ;};return _bfbbd ,nil ;};
+
+// ReadByte reads a single byte.
+func (_bfega *readerAtCursor )ReadByte ()(byte ,error ){return _bfega ._beeccd .ReadByte ()};func (_afbb *PdfCrypt )isEncrypted (_fee PdfObject )bool {_ ,_acag :=_afbb ._cdbe [_fee ];if _acag {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0041\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074\u0065\u0064");
+};return true ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004e\u006f\u0074\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0079\u0065\u0074");};return false ;};
+
+// String returns a string representation of `name`.
+func (_cagdfe *PdfObjectName )String ()string {return string (*_cagdfe )};var _ddce =_b .MustCompile ("\u005e\u005b\u005c\u002b\u002d\u002e\u005d\u002a\u0028\u005b\u0030\u002d9\u002e\u005d\u002b\u0029");func _debgf (_cdec *PdfObjectDictionary )(_abbcbd *_cd .ImageBase ){var (_gddbf *PdfObjectInteger ;
+_gdfb bool ;);if _gddbf ,_gdfb =_cdec .Get ("\u0057\u0069\u0064t\u0068").(*PdfObjectInteger );_gdfb {_abbcbd =&_cd .ImageBase {Width :int (*_gddbf )};}else {return nil ;};if _gddbf ,_gdfb =_cdec .Get ("\u0048\u0065\u0069\u0067\u0068\u0074").(*PdfObjectInteger );
+_gdfb {_abbcbd .Height =int (*_gddbf );};if _gddbf ,_gdfb =_cdec .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074").(*PdfObjectInteger );_gdfb {_abbcbd .BitsPerComponent =int (*_gddbf );};if _gddbf ,_gdfb =_cdec .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073").(*PdfObjectInteger );
+_gdfb {_abbcbd .ColorComponents =int (*_gddbf );};return _abbcbd ;};
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+// Has the Filter set.  Some other parameters are generated elsewhere.
+func (_gaefg *DCTEncoder )MakeStreamDict ()*PdfObjectDictionary {_afda :=MakeDict ();_afda .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_gaefg .GetFilterName ()));return _afda ;};const _gddf =256<<20;func (_afad *PdfParser )validateFirstPageAndCount (_gbdaa *LinearizationInfo )[]LinearizationViolation {var _agbge []LinearizationViolation ;
+_gfcd ,_gafdg ,_gcga ,_gegbbb :=_afad .walkPageTree ();if _gegbbb !=nil {_agbge =append (_agbge ,LinearizationViolation {Code :LinErrFirstPageObjectInvalid ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0077\u0061\u006c\u006b\u0020t\u0068e\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u003a\u0020\u0025\u0076",_gegbbb )});
+return _agbge ;};if int64 (_gfcd )!=int64 (_gbdaa .NumPages ){_agbge =append (_agbge ,LinearizationViolation {Code :LinErrPageCountMismatch ,Severity :SeverityWarning ,Message :_ba .Sprintf ("/\u004e\u0020\u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0074\u0068\u0065\u0020p\u0061g\u0065\u0020\u0063\u006fu\u006e\u0074 \u0066\u0072\u006f\u006d\u0020\u0074\u0068\u0065\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u0028\u0025\u0064\u0029",_gbdaa .NumPages ,_gfcd )});
+};if _fbba :=_eddga (_gafdg ,int64 (_gfcd ));_fbba !=nil {_agbge =append (_agbge ,*_fbba );};_egebb :=false ;if _bbace ,_cdcc :=_afad .LookupByNumber (int (_gbdaa .FirstPageObjNum ));_cdcc ==nil {if _aeef ,_geedg :=GetDict (_bbace );_geedg {if _ffa ,_bdfd :=GetName (_aeef .Get ("\u0054\u0079\u0070\u0065"));
+_bdfd &&string (*_ffa )=="\u0050\u0061\u0067\u0065"{_egebb =true ;};};};if !_egebb {_agbge =append (_agbge ,LinearizationViolation {Code :LinErrFirstPageObjectInvalid ,Severity :SeverityError ,Message :_ba .Sprintf ("\u002f\u004f\u0020\u0028\u0025\u0064\u0029\u0020d\u006f\u0065\u0073 n\u006f\u0074\u0020\u0072\u0065\u0073o\u006c\u0076\u0065\u0020\u0074\u006f\u0020\u0061\u0020\u002f\u0054\u0079\u0070\u0065\u0020/\u0050\u0061\u0067\u0065\u0020\u006f\u0062\u006ae\u0063\u0074",_gbdaa .FirstPageObjNum )});
+return _agbge ;};if _gcga >=0&&_gbdaa .FirstPageObjNum !=_gcga {_agbge =append (_agbge ,LinearizationViolation {Code :LinErrFirstPageObjectNotFirstPage ,Severity :SeverityError ,Message :_ba .Sprintf ("/\u004f (\u0025d\u0029 \u0069\u0073\u0020\u006e\u006ft\u0020\u0074\u0068e\u0020\u0066\u0069\u0072\u0073t\u0020\u0070\u0061g\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0070\u0061g\u0065\u0020\u0074ree\u0020\u0028\u0066\u0069\u0072\u0073t\u0020\u0070\u0061\u0067\u0065\u0020\u0069\u0073\u0020\u006f\u0062\u006ae\u0063t\u0020\u0025\u0064\u0029",_gbdaa .FirstPageObjNum ,_gcga )});
+};if _bbdfa ,_fegd :=_afad .objectFileOffset (int (_gbdaa .FirstPageObjNum ));_fegd {if _gbdaa .EndOfFirstPage > 0&&_bbdfa >=_gbdaa .EndOfFirstPage {_agbge =append (_agbge ,LinearizationViolation {Code :LinErrFirstPageObjectOutsideSection ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0066\u0069rs\u0074\u0020\u0070\u0061\u0067\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0061\u0074\u0020o\u0066\u0066\u0073\u0065t\u0020\u0025\u0064\u0020is\u0020\u006eo\u0074 \u0077\u0069\u0074\u0068\u0069\u006e \u0074\u0068\u0065 \u0066\u0069r\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006fn\u0020\u0028\u002f\u0045\u0020\u0025\u0064\u0029",_gbdaa .FirstPageObjNum ,_bbdfa ,_gbdaa .EndOfFirstPage )});
+};};return _agbge ;};func (_acec decodeLimits )readAll (_cead string ,_bebe _eae .Reader )([]byte ,error ){_fbcec :=_acec .remaining ();_gfe :=AcquireBytes (_af )[:0];var _ecgb error ;for {if len (_gfe )==cap (_gfe ){if int64 (len (_gfe ))>=_fbcec {var _fdaa bool ;
+if _fdaa ,_ecgb =_agg (_bebe );_fdaa {ReleaseBytes (_gfe );return nil ,_acec .exceeded (_cead ,_fbcec );};break ;};_eefg :=AcquireBytes (int (min (2*int64 (cap (_gfe )),_fbcec ,_ca .MaxInt )))[:len (_gfe )];copy (_eefg ,_gfe );ReleaseBytes (_gfe );_gfe =_eefg ;
+};var _fdcc int ;_fdcc ,_ecgb =_bebe .Read (_gfe [len (_gfe ):cap (_gfe )]);_gfe =_gfe [:len (_gfe )+_fdcc ];if int64 (len (_gfe ))> _fbcec {ReleaseBytes (_gfe );return nil ,_acec .exceeded (_cead ,_fbcec );};if _ecgb !=nil {break ;};};if _ecgb ==_eae .EOF {_ecgb =nil ;
+};if len (_gfe )==0{ReleaseBytes (_gfe );return nil ,_ecgb ;};if len (_gfe )< _fcf {_dgcg :=make ([]byte ,len (_gfe ));copy (_dgcg ,_gfe );ReleaseBytes (_gfe );return _dgcg ,_ecgb ;};if cap (_gfe )> _cfe &&cap (_gfe )-len (_gfe )> len (_gfe )/2{_egef :=make ([]byte ,len (_gfe ));
+copy (_egef ,_gfe );_gfe =_egef ;};return _gfe ,_ecgb ;};func _ggef (_ccgf _fe .Filter ,_bacde _fde .AuthEvent )*PdfObjectDictionary {if _bacde ==""{_bacde =_fde .EventDocOpen ;};_fbe :=MakeDict ();_fbe .Set ("\u0054\u0079\u0070\u0065",MakeName ("C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074\u0065\u0072"));
+_fbe .Set ("\u0041u\u0074\u0068\u0045\u0076\u0065\u006et",MakeName (string (_bacde )));_fbe .Set ("\u0043\u0046\u004d",MakeName (_ccgf .Name ()));_fbe .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_ccgf .KeyLength ())));return _fbe ;
+};func (_aaae *PdfParser )repairSeekXrefMarker (_faeb *readerAtCursor )error {_fccfb :=_aaae ._bddd ;_dadcg :=_b .MustCompile ("\u005cs\u0078\u0072\u0065\u0066\u005c\u0073*");var _effaf int64 ;var _gbgca int64 =1000;for _effaf < _fccfb {if _fccfb <=(_gbgca +_effaf ){_gbgca =_fccfb -_effaf ;
+};_faeb .SetFileOffset (_fccfb -_effaf -_gbgca );_gfaff :=make ([]byte ,_gbgca );_faeb .Read (_gfaff );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u006f\u006fki\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0078\u0072\u0065\u0066\u0020\u003a\u0020\u0022\u0025\u0073\u0022",string (_gfaff ));
+};_babfc :=_dadcg .FindAllStringIndex (string (_gfaff ),-1);if _babfc !=nil {_edfe :=_babfc [len (_babfc )-1];if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_babfc );};_faeb .SetFileOffset (_fccfb -_effaf -_gbgca +int64 (_edfe [0]));
+for {_acaee ,_dccgb :=_faeb .Peek (1);if _dccgb !=nil {return _dccgb ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0042\u003a\u0020\u0025\u0064\u0020\u0025\u0063",_acaee [0],_acaee [0]);};if !IsWhiteSpace (_acaee [0]){break ;};
+_faeb .Discard (1);};return nil ;};_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006eg\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0021\u0020\u002d\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020s\u0065e\u006b\u0069\u006e\u0067");
+_effaf +=_gbgca ;};_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u0074a\u0062\u006c\u0065\u0020\u006d\u0061r\u006b\u0065\u0072\u0020\u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064\u002e");
+return _dfc .New ("\u0078r\u0065f\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020");};
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_daacb *MultiEncoder )MakeStreamDict ()*PdfObjectDictionary {_fecb :=MakeDict ();_fecb .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",_daacb .GetFilterArray ());for _ ,_bbbf :=range _daacb ._cdee {_fdfe :=_bbbf .MakeStreamDict ();for _ ,_debb :=range _fdfe .Keys (){_ecee :=_fdfe .Get (_debb );
+if _debb !="\u0046\u0069\u006c\u0074\u0065\u0072"&&_debb !="D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"{_fecb .Set (_debb ,_ecee );};};};_dfdd :=_daacb .MakeDecodeParams ();if _dfdd !=nil {_fecb .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_dfdd );
+};return _fecb ;};
+
+// MakeStream creates an PdfObjectStream with specified contents and encoding. If encoding is nil, then raw encoding
+// will be used (i.e. no encoding applied).
+func MakeStream (contents []byte ,encoder StreamEncoder )(*PdfObjectStream ,error ){_fcfde :=&PdfObjectStream {};if encoder ==nil {encoder =NewRawEncoder ();};_fcfde .PdfObjectDictionary =encoder .MakeStreamDict ();_caeag ,_dgada :=encoder .EncodeBytes (contents );
+if _dgada !=nil {return nil ,_dgada ;};_fcfde .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_caeag ))));_fcfde .Stream =_caeag ;return _fcfde ,nil ;};func (_adg *PdfCrypt )cryptFilterDict (_gcag *PdfObjectDictionary ,_cbf string )*PdfObjectDictionary {if _cbf ==""{return nil ;
+};_bcdf :=func (_eef PdfObject )PdfObject {_eef =TraceToDirectObject (_eef );if _defd ,_afca :=_eef .(*PdfObjectReference );_afca &&_adg ._fbdd !=nil {if _gced ,_dfb :=_adg ._fbdd .LookupByReference (*_defd );_dfb ==nil {_eef =TraceToDirectObject (_gced );
+};};return _eef ;};_dgeg ,_gcff :=_bcdf (_gcag .Get ("\u0043\u0046")).(*PdfObjectDictionary );if !_gcff {return nil ;};_caeg ,_ :=_bcdf (_dgeg .Get (PdfObjectName (_cbf ))).(*PdfObjectDictionary );return _caeg ;};const _gbb ="\u0041\u0064\u006fb\u0065\u002e\u0050\u0075\u0062\u0053\u0065\u0063";
+var _bbdca _bbb .Map ;func (_aegb *ascii85Reader )Read (p []byte )(int ,error ){_decc :=0;for _decc < len (p ){if _aegb ._gfage < _aegb ._dfcga {_egag :=copy (p [_decc :],_aegb ._fbec [_aegb ._gfage :_aegb ._dfcga ]);_decc +=_egag ;_aegb ._gfage +=_egag ;
+continue ;};if _aegb ._bdeb !=nil {if _decc > 0{return _decc ,nil ;};return 0,_aegb ._bdeb ;};_aegb ._bdeb =_aegb .fillGroup ();};return _decc ,nil ;};type headerEntry struct{_agaaa int64 ;_bade int ;_ccce int64 ;};func (_add *bitReader )readBits (_fgga uint )(uint32 ,error ){if _fgga ==0{return 0,nil ;
+};if _fgga > 32{return 0,_ba .Errorf ("\u0068\u0069n\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0072\u0065\u0061\u0064\u0042\u0069t\u0073\u0020\u006e\u003d\u0025\u0064\u0020\u0065\u0078\u0063\u0065\u0065d\u0073\u0020\u0033\u0032",_fgga );};for _add ._decbg < _fgga {if _add ._dddd >=len (_add ._babae ){return 0,_ecgf ;
+};_add ._feca =(_add ._feca <<8)|uint64 (_add ._babae [_add ._dddd ]);_add ._dddd ++;_add ._decbg +=8;};_ceacb :=_add ._decbg -_fgga ;_dacbb :=uint64 (1)<<_fgga -1;_cccbc :=uint32 ((_add ._feca >>_ceacb )&_dacbb );_add ._decbg -=_fgga ;_add ._feca &=(uint64 (1)<<_add ._decbg )-1;
+return _cccbc ,nil ;};
+
+// GetXrefOffset returns the offset of the xref table.
+func (_ddfbc *PdfParser )GetXrefOffset ()int64 {return _ddfbc ._dbfb };func (_cgaec *PdfObjectName )Direct ()PdfObject {return _cgaec };
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_dffcg *PdfObjectStream )Equals (other PdfObject )bool {if _dffcg ==nil {return other ==nil ;};return _caac (_dffcg ,other ,0,nil );};
+
+// ToGoImage converts the JBIG2Image to the golang image.Image.
+func (_dbcg *JBIG2Image )ToGoImage ()(_bd .Image ,error ){const _bacdc ="J\u0042I\u0047\u0032\u0049\u006d\u0061\u0067\u0065\u002eT\u006f\u0047\u006f\u0049ma\u0067\u0065";if _dbcg .Data ==nil {return nil ,_eaf .Error (_bacdc ,"\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006ee\u0064");
+};if _dbcg .Width ==0||_dbcg .Height ==0{return nil ,_eaf .Error (_bacdc ,"\u0069\u006d\u0061\u0067\u0065\u0020h\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u0077\u0069\u0064\u0074h\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064");
+};_gbcg ,_feda :=_cd .NewImage (_dbcg .Width ,_dbcg .Height ,1,1,_dbcg .Data ,nil ,nil );if _feda !=nil {return nil ,_feda ;};return _gbcg ,nil ;};func (_gffad *PdfParser )parseString (_fcdf *readerAtCursor )(*PdfObjectString ,error ){_fcdf .ReadByte ();
+_bdcgd :=_ccb ();defer _ge (_bdcgd );_ggfa :=1;for {_bcgca ,_fgbf :=_fcdf .Peek (1);if _fgbf !=nil {return MakeString (_bdcgd .String ()),_fgbf ;};if _bcgca [0]=='\\'{_fcdf .ReadByte ();_adce ,_fbefa :=_fcdf .ReadByte ();if _fbefa !=nil {return MakeString (_bdcgd .String ()),_fbefa ;
+};if IsOctalDigit (_adce ){_aacg ,_abgd :=_fcdf .Peek (2);if _abgd !=nil {return MakeString (_bdcgd .String ()),_abgd ;};var _aade []byte ;_aade =append (_aade ,_adce );for _ ,_fgdc :=range _aacg {if IsOctalDigit (_fgdc ){_aade =append (_aade ,_fgdc );
+}else {break ;};};_fcdf .Discard (len (_aade )-1);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004e\u0075\u006d\u0065ri\u0063\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0022\u0025\u0073\u0022",_aade );};_fgfeg ,_abgd :=_da .ParseUint (string (_aade ),8,32);
+if _abgd !=nil {return MakeString (_bdcgd .String ()),_abgd ;};_bdcgd .WriteByte (byte (_fgfeg ));continue ;};switch _adce {case 'n':_bdcgd .WriteRune ('\n');case 'r':_bdcgd .WriteRune ('\r');case 't':_bdcgd .WriteRune ('\t');case 'b':_bdcgd .WriteRune ('\b');
+case 'f':_bdcgd .WriteRune ('\f');case '(':_bdcgd .WriteRune ('(');case ')':_bdcgd .WriteRune (')');case '\\':_bdcgd .WriteRune ('\\');};continue ;}else if _bcgca [0]=='('{_ggfa ++;}else if _bcgca [0]==')'{_ggfa --;if _ggfa ==0{_fcdf .ReadByte ();break ;
+};};_efcgd ,_ :=_fcdf .ReadByte ();_bdcgd .WriteByte (_efcgd );};return MakeString (_bdcgd .String ()),nil ;};func (_afaga *PdfParser )parseHintStreamObject (_gfaee int64 )(*PdfObjectStream ,error ){_fdbf ,_cfde :=_afaga .ParseIndirectObjectAt (_gfaee );
+if _cfde !=nil {return nil ,_cfde ;};if _edbfa ,_bbaa :=_fdbf .(*PdfObjectStream );_bbaa {return _edbfa ,nil ;};if _agfd ,_aceg :=_fdbf .(*PdfIndirectObject );_aceg {if _dfda ,_baeae :=_agfd .PdfObject .(*PdfObjectStream );_baeae {return _dfda ,nil ;};
+};return nil ,_ba .Errorf ("\u0068i\u006e\u0074 \u006f\u0062\u006ae\u0063\u0074\u0020\u0061\u0074\u0020\u006ff\u0066\u0073\u0065\u0074\u0020\u0025d\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028\u0025\u0054\u0029",_gfaee ,_fdbf );
+};
+
+// GetString returns the *PdfObjectString represented by the PdfObject directly or indirectly within an indirect
+// object. On type mismatch the found bool flag is false and a nil pointer is returned.
+func GetString (obj PdfObject )(_gcgac *PdfObjectString ,_egbeb bool ){_gcgac ,_egbeb =TraceToDirectObject (obj ).(*PdfObjectString );return _gcgac ,_egbeb ;};func (_decfg *bitReader )seek (_ebfcc int )error {if _ebfcc < 0||_ebfcc > len (_decfg ._babae ){return _ba .Errorf ("\u0068\u0069\u006e\u0074\u0020\u0073\u0074r\u0065\u0061\u006d:\u0020\u0073\u0065\u0065k\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0028\u0025\u0064\u002c\u0020\u006c\u0065\u006e\u003d\u0025\u0064\u0029",_ebfcc ,len (_decfg ._babae ));
+};_decfg ._dddd =_ebfcc ;_decfg ._feca =0;_decfg ._decbg =0;return nil ;};
+
+// SizeOfReaderAt auto-detects the byte length of an io.ReaderAt source by
+// type-asserting for the common ways a source carries its size:
+//   - interface{ Size() int64 } — *bytes.Reader, *io.SectionReader
+//   - interface{ Stat() (os.FileInfo, error) } — *os.File
+//   - io.Seeker — fallback for other seekable sources
+//
+// Stat is checked before Seek because *os.File satisfies both, and Stat is
+// side-effect-free whereas Seek mutates the file position.
+//
+// Returns an error if the source supports none of these. Callers with such
+// sources should use the explicit-size constructor (e.g. model.NewPdfReaderAt)
+// and pass the size from their own knowledge.
+func SizeOfReaderAt (r _eae .ReaderAt )(int64 ,error ){if r ==nil {return 0,_dfc .New ("\u0063\u006f\u0072e\u002e\u0053\u0069\u007ae\u004f\u0066\u0052\u0065\u0061\u0064\u0065r\u0041\u0074\u003a\u0020\u006e\u0069\u006c\u0020\u0073\u006f\u0075\u0072\u0063\u0065");
+};if _fddcg ,_gdcc :=r .(interface{Size ()int64 ;});_gdcc {return _fddcg .Size (),nil ;};if _ccbg ,_bced :=r .(interface{Stat ()(_cc .FileInfo ,error );});_bced {_eaddde ,_gage :=_ccbg .Stat ();if _gage !=nil {return 0,_gage ;};return _eaddde .Size (),nil ;
+};if _cgac ,_fceac :=r .(_eae .Seeker );_fceac {_eccef ,_cdaf :=_cgac .Seek (0,_eae .SeekEnd );if _cdaf !=nil {return 0,_cdaf ;};if _ ,_faac :=_cgac .Seek (0,_eae .SeekStart );_faac !=nil {return 0,_faac ;};return _eccef ,nil ;};return 0,_dfc .New ("\u0063\u006f\u0072\u0065\u002e\u0053\u0069\u007a\u0065O\u0066\u0052e\u0061\u0064\u0065\u0072\u0041\u0074:\u0020\u0073\u006f\u0075\u0072\u0063\u0065\u0020d\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0073u\u0070\u0070\u006f\u0072\u0074\u0020\u0053\u0069\u007a\u0065\u0028)\u002c\u0020\u0053\u0074a\u0074\u0028)\u002c \u006f\u0072\u0020\u0053\u0065\u0065\u006b(\u0029;\u0020\u0075\u0073\u0065\u0020\u0074\u0068\u0065\u0020\u0065\u0078\u0070\u006c\u0069\u0063\u0069\u0074-\u0073i\u007a\u0065\u0020\u0063\u006f\u006e\u0073\u0074\u0072\u0075\u0063\u0074\u006fr");
+};
+
+// RunLengthEncoder represents Run length encoding.
+type RunLengthEncoder struct{_ccf decodeLimits };
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_dadd *RunLengthEncoder )MakeDecodeParams ()PdfObject {return nil };
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_gbd *ASCII85Encoder )MakeDecodeParams ()PdfObject {return nil };type offsetReaderAt struct{_fafgc _eae .ReaderAt ;_eabd int64 ;};
+
+// DecodeBytes decodes a slice of LZW encoded bytes and returns the result.
+func (_gbgd *LZWEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_effb :=_ea .NewReader (encoded );var _edbe _eae .ReadCloser ;if _gbgd .EarlyChange ==1{_edbe =_gf .NewReader (_effb ,_gf .MSB ,8);}else {_edbe =_fb .NewReader (_effb ,_fb .MSB ,8);
+};defer _edbe .Close ();_fbbf ,_bafd :=_gbgd ._fefd .readAll (StreamEncodingFilterNameLZW ,_edbe );if _bafd !=nil {if _bafd !=_eae .ErrUnexpectedEOF ||len (_fbbf )==0{ReleaseBytes (_fbbf );return nil ,_bafd ;};_agb .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u004c\u005a\u0057\u0020\u0064\u0065\u0063\u006f\u0064i\u006e\u0067\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0025\u0076\u002e \u004f\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062e \u0069\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e",_bafd );
+};_gbgd ._fefd .charge (int64 (len (_fbbf )));return _fbbf ,nil ;};type emptyReader struct{};func (_adafb *PdfParser )repairRebuildXrefsTopDown ()(*XrefTable ,error ){_adafb ._dedb .Do (func (){_adafb ._gbcd ._fgfb ,_adafb ._gbcd ._fdbc =_adafb .doRepairRebuildXrefsTopDown ()});
+return _adafb ._gbcd ._fgfb ,_adafb ._gbcd ._fdbc ;};
+
+// Len returns the number of complete bytes plus 1 for a partial byte.
+func (_egeca *BitWriter )Len ()int {if _egeca ._abcg ==0{return len (_egeca ._aceff );};return len (_egeca ._aceff )+1;};
 
 // JBIG2CompressionType defines the enum compression type used by the JBIG2Encoder.
-type JBIG2CompressionType int ;func (emptyReader )Read ([]byte )(int ,error ){return 0,_gd .EOF };
+type JBIG2CompressionType int ;func (_febb *PdfCrypt )streamCryptFilter (_cfcd *PdfObjectDictionary ,_ggdgge func (PdfObject )PdfObject )(_dgf string ,_cfa bool ){_dgf =_febb ._fcfb ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0074\u0068\u0069\u0073.s\u0074\u0072\u0065\u0061\u006d\u0046\u0069\u006c\u0074\u0065\u0072\u0020\u003d\u0020%\u0073",_febb ._fcfb );
+};_gcb :=_ggdgge (_cfcd .Get ("\u0046\u0069\u006c\u0074\u0065\u0072"));_cecfd :=_ggdgge (_cfcd .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _fdca ,_bdc :=_gcb .(*PdfObjectArray );_bdc {_gcb =_ggdgge (_fdca .Get (0));if _edga ,_gdbg :=_cecfd .(*PdfObjectArray );
+_gdbg {_cecfd =_ggdgge (_edga .Get (0));};};if _gcbc ,_eaa :=_gcb .(*PdfObjectName );_eaa &&*_gcbc =="\u0043\u0072\u0079p\u0074"{_dgf ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _bbac ,_acca :=_cecfd .(*PdfObjectDictionary );_acca {if _afdd ,_efce :=_ggdgge (_bbac .Get ("\u004e\u0061\u006d\u0065")).(*PdfObjectName );
+_efce {if _ ,_ecae :=_febb ._eeee [string (*_afdd )];_ecae {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0055\u0073\u0069\u006eg \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020%\u0073",*_afdd );
+};_dgf =string (*_afdd );_cfa =true ;};};};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_dgf );};return _dgf ,_cfa ;};
 
-// MakeArrayFromIntegers creates an PdfObjectArray from a slice of ints, where each array element is
-// an PdfObjectInteger.
-func MakeArrayFromIntegers (vals []int )*PdfObjectArray {_dade :=MakeArray ();for _ ,_geca :=range vals {_dade .Append (MakeInteger (int64 (_geca )));};return _dade ;};
+// DecodeStream implements ASCII85 stream decoding.
+func (_dbcff *ASCII85Encoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _dbcff .DecodeBytes (streamObj .Stream );};func (_fdefc *PdfCrypt )decryptBytes (_ddga []byte ,_baddg string ,_fbb []byte )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044\u0065\u0063\u0072\u0079\u0070\u0074\u0020\u0062\u0079\u0074\u0065\u0073");
+};_dbe ,_gba :=_fdefc ._eeee [_baddg ];if !_gba {return nil ,_ba .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_baddg );};return _dbe .DecryptBytes (_ddga ,_fbb );};
+
+// EncodeBytes DCT encodes the passed in slice of bytes.
+func (_bffga *DCTEncoder )EncodeBytes (data []byte )([]byte ,error ){var _bcbc _bd .Image ;if _bffga .ColorComponents ==1&&_bffga .BitsPerComponent ==8{_bcbc =&_bd .Gray {Rect :_bd .Rect (0,0,_bffga .Width ,_bffga .Height ),Pix :data ,Stride :_cd .BytesPerLine (_bffga .Width ,_bffga .BitsPerComponent ,_bffga .ColorComponents )};
+}else {var _effe error ;_bcbc ,_effe =_cd .NewImage (_bffga .Width ,_bffga .Height ,_bffga .BitsPerComponent ,_bffga .ColorComponents ,data ,nil ,nil );if _effe !=nil {return nil ,_effe ;};};_cebec :=_aa .Options {};_cebec .Quality =_bffga .Quality ;var _gegb _ea .Buffer ;
+if _efcf :=_aa .Encode (&_gegb ,_bcbc ,&_cebec );_efcf !=nil {return nil ,_efcf ;};return _gegb .Bytes (),nil ;};
+
+// ValidateLinearization checks whether r contains a correctly linearized PDF as
+// defined in ISO 32000-2 Annex F. It returns a slice of violations; an empty
+// slice means the PDF passes all checks. If the PDF is not linearized it returns
+// exactly [LinErrNotLinearized].
+//
+// The returned error is non-nil only when the file cannot be parsed at all and
+// validation could not run; spec violations are reported through the slice.
+func ValidateLinearization (r _eae .ReaderAt ,size int64 )([]LinearizationViolation ,error ){_acaa ,_abedg :=NewParserAt (r ,size );if _abedg !=nil {return nil ,_abedg ;};return _acaa .validateLinearization ();};var _efbf _ff .Int64 ;
+
+// UpdateParams updates the parameter values of the encoder.
+func (_geca *FlateEncoder )UpdateParams (params *PdfObjectDictionary ){_cfafc ,_dccg :=GetNumberAsInt64 (params .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr"));if _dccg ==nil {_geca .Predictor =int (_cfafc );};_dda ,_dccg :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));
+if _dccg ==nil {_geca .BitsPerComponent =int (_dda );};_afbef ,_dccg :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _dccg ==nil {_geca .Columns =int (_afbef );};_dafb ,_dccg :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));
+if _dccg ==nil {_geca .Colors =int (_dafb );};};func _ccb ()*_ea .Buffer {return _ebb .Get ().(*_ea .Buffer )};
+
+// UpdateParams updates the parameter values of the encoder.
+func (_deaf *MultiEncoder )UpdateParams (params *PdfObjectDictionary ){for _ ,_ddfe :=range _deaf ._cdee {_ddfe .UpdateParams (params );};};
+
+// LoadCachedObject returns the cached PdfObject for the given object number,
+// if any.
+func (_ffdec *PdfParser )LoadCachedObject (objNumber int )(PdfObject ,bool ){_abae ,_fbaa :=_ffdec ._gaggc .Load (objNumber );if !_fbaa {return nil ,false ;};return _abae .(PdfObject ),true ;};
+
+// Set sets the dictionary's key -> val mapping entry. Overwrites if key already set.
+func (_deba *PdfObjectDictionary )Set (key PdfObjectName ,val PdfObject ){_deba .setWithLock (key ,val ,true );};func _gfbd (_dadf StreamEncoder ,_fgcf decodeLimits ){if _dgbc ,_ggae :=_dadf .(limitedDecoder );_ggae {_dgbc .setDecodeLimits (_fgcf );};};
+
+
+// Remove removes an element specified by key.
+func (_fcebd *PdfObjectDictionary )Remove (key PdfObjectName ){_fcebd ._daacc .Lock ();defer _fcebd ._daacc .Unlock ();_ggfbb :=-1;for _ebega ,_fcac :=range _fcebd ._cbcfa {if _fcac ==key {_ggfbb =_ebega ;break ;};};if _ggfbb >=0{_fcebd ._cbcfa =append (_fcebd ._cbcfa [:_ggfbb ],_fcebd ._cbcfa [_ggfbb +1:]...);
+delete (_fcebd ._ffaf ,key );};};func _gbddc (_edgeg bool ,_agee ,_acgda ,_eedgb int64 )*LinearizationViolation {_bbbfg :=!_edgeg ||_agee <=0||(_acgda > 0&&_agee < _acgda )||(_eedgb > 0&&_agee >=_eedgb );if _bbbfg {return &LinearizationViolation {Code :LinErrPrevChainBroken ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0066\u0069\u0072\u0073\u0074\u002d\u0078\u0072\u0065\u0066\u0020/\u0050\u0072\u0065\u0076\u0020\u0028\u0070\u0072\u0065s\u0065\u006e\u0074\u003d\u0025\u0076\u002c\u0020of\u0066\u0073\u0065\u0074\u003d\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0070\u006fi\u006e\u0074\u0020\u0070\u0061\u0073\u0074 \u0074\u0068\u0065\u0020\u0066i\u0072\u0073t\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063t\u0069\u006f\u006e\u0020i\u006e\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020b\u006f\u0064\u0079\u0020(\u002f\u0045\u0020\u0025\u0064\u002c \u0073\u0069\u007a\u0065\u0020\u0025\u0064\u0029",_edgeg ,_agee ,_acgda ,_eedgb )};
+};return nil ;};func (_gcgeg *PdfParser )readComment (_dddc *readerAtCursor )(string ,error ){var _cfdbb _ea .Buffer ;_ ,_decae :=_gcgeg .skipSpaces (_dddc );if _decae !=nil {return _cfdbb .String (),_decae ;};_dgebd :=true ;for {_gcba ,_bdgd :=_dddc .Peek (1);
+if _bdgd !=nil {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_bdgd .Error ());return _cfdbb .String (),_bdgd ;};if _dgebd &&_gcba [0]!='%'{return _cfdbb .String (),_dfc .New ("c\u006f\u006d\u006d\u0065\u006e\u0074 \u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0073\u0074a\u0072\u0074\u0020w\u0069t\u0068\u0020\u0025");
+};_dgebd =false ;if (_gcba [0]!='\r')&&(_gcba [0]!='\n'){_gggc ,_ :=_dddc .ReadByte ();_cfdbb .WriteByte (_gggc );}else {break ;};};return _cfdbb .String (),nil ;};
+
+// UpdateParams updates the parameter values of the encoder.
+func (_ecad *ASCIIHexEncoder )UpdateParams (params *PdfObjectDictionary ){};
+
+// UpdateParams updates the parameter values of the encoder.
+func (_ggge *DCTEncoder )UpdateParams (params *PdfObjectDictionary ){_dadfg ,_acgd :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));if _acgd ==nil {_ggge .ColorComponents =int (_dadfg );
+};_cfbf ,_acgd :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));if _acgd ==nil {_ggge .BitsPerComponent =int (_cfbf );};_gdfd ,_acgd :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));
+if _acgd ==nil {_ggge .Width =int (_gdfd );};_cebgd ,_acgd :=GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));if _acgd ==nil {_ggge .Height =int (_cebgd );};_efac ,_acgd :=GetNumberAsInt64 (params .Get ("\u0051u\u0061\u006c\u0069\u0074\u0079"));
+if _acgd ==nil {_ggge .Quality =int (_efac );};_defe ,_eacf :=GetArray (params .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));if _eacf {_ggge .Decode ,_acgd =_defe .ToFloat64Array ();if _acgd !=nil {_agb .Log .Error ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u006f\u006ev\u0065\u0072\u0074\u0069\u006e\u0067\u0020de\u0063\u006f\u0064\u0065 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u006eto\u0020\u0061r\u0072\u0061\u0079\u0073\u003a\u0020\u0025\u0076",_acgd );
+};};};func init (){_bf .Take =func (_gbac ,_bgfc any )(_bf .EncryptFunc ,bool ){_fafg ,_bedf :=_gbac .(*PdfCrypt );_febe ,_dfce :=_bgfc .(*PdfObjectStream );if !_bedf ||!_dfce ||_fafg ==nil {return nil ,false ;};return _fafg .takeLazyEncrypter (_febe );
+};_aeb .SetCatalog =func (_gbe ,_fdab any ){if _gcfe ,_fabea :=_gbe .(*PdfCrypt );_fabea {_gcfe ._ada ,_ =_fdab .(*PdfObjectDictionary );};};_bf .Drop =func (_aaff any ){if _aeeb ,_cebg :=_aaff .(*PdfCrypt );_cebg &&_aeeb !=nil {_aeeb ._bacd =nil ;};};
+};func (_gfeee *PdfParser )validateFirstPageSelfContained (_efbc *LinearizationInfo )[]LinearizationViolation {var _cbedc []LinearizationViolation ;_cccab ,_ccbcb :=_gfeee .LookupByNumber (int (_efbc .FirstPageObjNum ));if _ccbcb !=nil {return nil ;};_dead ,_aecg :=GetDict (_cccab );
+if !_aecg {return nil ;};for _ ,_edfcc :=range _faeeb (_dead ,_dfbf ...){_fcbc ,_gafa :=_gfeee .LookupByNumber (_edfcc );if _gafa !=nil ||_fcbc ==nil ||IsNullObject (_fcbc ){_cbedc =append (_cbedc ,LinearizationViolation {Code :LinErrFirstPageObjectUnresolved ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0066\u0069\u0072\u0073\u0074\u0020\u0070\u0061\u0067\u0065\u0020\u0064\u0065\u0070\u0065\u006e\u0064\u0065n\u0063\u0079\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0025\u0064\u0020\u0063\u0061\u006e\u006e\u006f\u0074 \u0062\u0065\u0020\u0072\u0065\u0073\u006f\u006c\u0076\u0065\u0064",_edfcc )});
+continue ;};_ccff ,_fbeb :=_gfeee .objectFileOffset (_edfcc );if !_fbeb {continue ;};if _efbc .EndOfFirstPage > 0&&_ccff >=_efbc .EndOfFirstPage {_cbedc =append (_cbedc ,LinearizationViolation {Code :LinErrFirstPageObjectOutsideSection ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0066\u0069r\u0073\u0074\u0020p\u0061\u0067\u0065\u0020\u0064e\u0070\u0065\u006e\u0064\u0065nc\u0079\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0061\u0074\u0020\u006f\u0066\u0066s\u0065t\u0020\u0025\u0064\u0020\u0069\u0073 ou\u0074\u0073\u0069\u0064\u0065\u0020\u0074\u0068\u0065\u0020\u0066\u0069rs\u0074-\u0070\u0061\u0067\u0065 \u0073e\u0063t\u0069\u006fn\u0020\u0028/E\u0020\u0025\u0064\u0029",_edfcc ,_ccff ,_efbc .EndOfFirstPage )});
+};};return _cbedc ;};func (_bcdba decodeLimits )streamLimit ()int64 {if _bcdba ._cege <=0{return DefaultMaxDecodedStreamSize ();};return _bcdba ._cege ;};func _gge (_bab int )bool {for _ ,_bae :=range _ga {if _bab ==_bae {return true ;};};return false ;
+};func _abc (_caegc *PdfObjectDictionary )([][]byte ,error ){_fgba ,_agbc :=GetArray (_caegc .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073"));if !_agbc ||_fgba .Len ()==0{return nil ,_dfc .New ("\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006be\u0079\u0020\u0065nc\u0072\u0079\u0070\u0074\u0020\u0064i\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0052\u0065\u0063\u0069\u0070\u0069\u0065n\u0074\u0073");
+};_cdbg :=make ([][]byte ,0,_fgba .Len ());for _gfaa ,_cdbf :=range _fgba .Elements (){_cbed ,_fbefd :=GetStringBytes (_cdbf );if !_fbefd ||len (_cbed )==0{return nil ,_ba .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074s\u0020\u0065\u006et\u0072y\u0020\u0025\u0064",_gfaa );
+};_cdbg =append (_cdbg ,_cbed );};return _cdbg ,nil ;};func (_aaaed *PdfParser )inspect ()(map[string ]int ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0049\u004e\u0053P\u0045\u0043\u0054\u0020\u002d\u002d\u002d\u002d\u002d\u002d-\u002d\u002d\u002d");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("X\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u003a");};_cbfd :=map[string ]int {};_aefag :=0;_cdfbc :=0;var _fbecd []int ;for _fdeg :=range _aaaed .currentXrefs ().ObjectMap {_fbecd =append (_fbecd ,_fdeg );
+};_g .Ints (_fbecd );_dede :=0;for _ ,_faeaff :=range _fbecd {_feddd :=_aaaed .currentXrefs ().ObjectMap [_faeaff ];if _feddd .ObjectNumber ==0{continue ;};_aefag ++;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u006f\u006f\u006bi\u006e\u0067\u0020\u0075\u0070\u0020\u006f\u0062\u006a\u0065c\u0074 \u006e\u0075\u006d\u0062\u0065\u0072\u003a \u0025\u0064",_feddd .ObjectNumber );};_bffbbb ,_bfab :=_aaaed .LookupByNumber (_feddd .ObjectNumber );
+if _bfab !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u0052\u0052\u004f\u0052\u003a \u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u006c\u006f\u006f\u006b\u0075p\u0020\u006f\u0062\u006a\u0020\u0025\u0064 \u0028\u0025\u0073\u0029",_feddd .ObjectNumber ,_bfab );
+};_cdfbc ++;continue ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u006fb\u006a\u003a\u0020\u0025\u0073",_bffbbb );};_afege ,_daebf :=_bffbbb .(*PdfIndirectObject );if _daebf {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049N\u0044 \u004f\u004f\u0042\u004a\u0020\u0025\u0064\u003a\u0020\u0025\u0073",_feddd .ObjectNumber ,_afege );
+};_aaba ,_efgbfd :=_afege .PdfObject .(*PdfObjectDictionary );if _efgbfd {if _ebfga ,_fdfef :=_aaba .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );_fdfef {_gdaeb :=string (*_ebfga );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u002d\u002d\u003e\u0020\u004f\u0062\u006a\u0020\u0074\u0079\u0070e\u003a\u0020\u0025\u0073",_gdaeb );
+};_ ,_fcfa :=_cbfd [_gdaeb ];if _fcfa {_cbfd [_gdaeb ]++;}else {_cbfd [_gdaeb ]=1;};}else if _gded ,_gcbda :=_aaba .Get ("\u0053u\u0062\u0074\u0079\u0070\u0065").(*PdfObjectName );_gcbda {_ffad :=string (*_gded );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("-\u002d-\u003e\u0020\u004f\u0062\u006a\u0020\u0073\u0075b\u0074\u0079\u0070\u0065: \u0025\u0073",_ffad );
+};_ ,_cegbd :=_cbfd [_ffad ];if _cegbd {_cbfd [_ffad ]++;}else {_cbfd [_ffad ]=1;};};if _daaca ,_gacgd :=_aaba .Get ("\u0053").(*PdfObjectName );_gacgd &&*_daaca =="\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"{_ ,_caggbb :=_cbfd ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"];
+if _caggbb {_cbfd ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"]++;}else {_cbfd ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"]=1;};};};}else if _gfbag ,_faebb :=_bffbbb .(*PdfObjectStream );_faebb {if _abef ,_cecd :=_gfbag .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
+_cecd {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u002d\u003e\u0020\u0053\u0074\u0072\u0065\u0061\u006d\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0074\u0079\u0070\u0065:\u0020\u0025\u0073",*_abef );};_fdafe :=string (*_abef );
+_cbfd [_fdafe ]++;};}else {_cbcc ,_eedfg :=_bffbbb .(*PdfObjectDictionary );if _eedfg {_cdde ,_feddc :=_cbcc .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );if _feddc {_gggdef :=string (*_cdde );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d-\u002d \u006f\u0062\u006a\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073",_gggdef );
+};_cbfd [_gggdef ]++;};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u004f\u0042\u004a\u0020\u0025d\u003a\u0020\u0025\u0073",_feddd .ObjectNumber ,_bffbbb );};};_dede ++;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0045\u004fF\u0020\u0049\u004e\u0053\u0050\u0045\u0043T\u0020\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u003d=\u003d\u003d\u003d\u003d\u003d");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004f\u0062j\u0065\u0063\u0074 \u0063\u006f\u0075\u006e\u0074\u003a\u0020\u0025\u0064",_aefag );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u006c\u006f\u006f\u006b\u0075p\u003a\u0020\u0025\u0064",_cdfbc );};for _cabc ,_dfff :=range _cbfd {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0025\u0073\u003a\u0020\u0025\u0064",_cabc ,_dfff );
+};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u003d=\u003d\u003d\u003d\u003d\u003d");};if len (_aaaed .currentXrefs ().ObjectMap )< 1{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0054\u0068\u0069\u0073 \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074 \u0069s\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0028\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062l\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0021\u0029");
+return nil ,_ba .Errorf ("\u0069\u006ev\u0061\u006c\u0069\u0064 \u0064\u006fc\u0075\u006d\u0065\u006e\u0074\u0020\u0028\u0078r\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u006d\u0069\u0073s\u0069\u006e\u0067\u0029");};_efbcc ,_ddcgd :=_cbfd ["\u0046\u006f\u006e\u0074"];
+if !_ddcgd ||_efbcc < 2{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0054\u0068\u0069s \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u0020i\u0073 \u0070r\u006fb\u0061\u0062\u006c\u0079\u0020\u0073\u0063\u0061\u006e\u006e\u0065\u0064\u0021");
+};}else {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0054\u0068\u0069\u0073\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u0020\u0069\u0073\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0066o\u0072\u0020\u0065\u0078\u0074r\u0061\u0063t\u0069\u006f\u006e\u0021");
+};};return _cbfd ,nil ;};var _acbfd =_b .MustCompile ("\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u0028\u005c\u0064+\u0029\u005c\u0073\u002b\u0028\u005b\u006e\u0066\u005d\u0029\\\u0073\u002a\u0024");func init (){_efbf .Store (_gddf );_cef .Apply =func (_gcdag ,_gccg any ,_gabd *_cef .Scope ){_accb ,_ :=_gcdag .(StreamEncoder );
+_feec (_accb ,_ecbg (_gccg ),_gabd );};_cef .PageLimit =func (_adcf any )int64 {return _eggf (_ecbg (_adcf ))};_cef .Decode =func (_fddb any ,_gcee *_cef .Scope )([]byte ,error ){_fdb ,_ffcf :=_fddb .(*PdfObjectStream );if !_ffcf {return nil ,_dfc .New ("\u006e\u006f\u0074 \u0061\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
+};return _cgb (_fdb ,_gcee );};_cef .Encoder =func (_ddgb any ,_ade *_cef .Scope )(any ,error ){_face ,_gefb :=_ddgb .(*PdfObjectStream );if !_gefb {return nil ,_dfc .New ("\u006e\u006f\u0074 \u0061\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};_cagd ,_ ,_fffgd :=_dbedb (_face ,_ade );
+return _cagd ,_fffgd ;};};type indirectPair struct{_fdaab ,_ccadf *PdfIndirectObject };func (_gbgc *PdfParser )checkPostEOFData ()error {const _adec ="\u0025\u0025\u0045O\u0046";_acbf :=make ([]byte ,len ([]byte (_adec ))+1);_bcec :=_gbgc ._bddd -int64 (len (_acbf ));
+if _bcec < 0{_bcec =0;};if _ ,_bgaea :=_gbgc ._fgfg .ReadAt (_acbf ,_bcec );_bgaea !=nil &&_bgaea !=_eae .EOF {return _bgaea ;};if string (_acbf )==_adec ||string (_acbf )==_adec +"\u000a"{_gbgc ._gcbca ._cgcb =true ;};return nil ;};
+
+// Write outputs the object as it is to be written to file.
+func (_bagag *PdfObjectInteger )Write ()[]byte {return []byte (_da .FormatInt (int64 (*_bagag ),10))};
+
+// ShallowCopy returns a new PdfObjectDictionary with the same key-value mappings.
+// The new dictionary has its own mutex and independent keys slice, but values
+// are shared (not deep-copied).
+func (_deace *PdfObjectDictionary )ShallowCopy ()*PdfObjectDictionary {_deace ._daacc .RLock ();defer _deace ._daacc .RUnlock ();_egbfe :=&PdfObjectDictionary {};_egbfe ._ffaf =make (map[PdfObjectName ]PdfObject ,len (_deace ._ffaf ));_egbfe ._cbcfa =make ([]PdfObjectName ,len (_deace ._cbcfa ));
+copy (_egbfe ._cbcfa ,_deace ._cbcfa );for _ffca ,_bdce :=range _deace ._ffaf {_egbfe ._ffaf [_ffca ]=_bdce ;};_egbfe ._aegffb =_deace ._aegffb ;return _egbfe ;};
+
+// UnreadByte unreads the last byte read.
+func (_fbdab *readerAtCursor )UnreadByte ()error {return _fbdab ._beeccd .UnreadByte ()};func _bbf (_bbee *PdfObjectStream ,_eaff *PdfObjectDictionary )(*FlateEncoder ,error ){_babc :=NewFlateEncoder ();_fdgf :=_bbee .PdfObjectDictionary ;if _fdgf ==nil {return _babc ,nil ;
+};_babc ._edggd =_debgf (_fdgf );if _eaff ==nil {_febad :=TraceToDirectObject (_fdgf .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));switch _daee :=_febad .(type ){case *PdfObjectArray :if _daee .Len ()!=1{_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072:\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020a\u0072\u0072\u0061\u0079\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0021\u003d\u0020\u0031\u0020\u0028\u0025\u0064\u0029",_daee .Len ());
+return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};if _ebdf ,_ecca :=GetDict (_daee .Get (0));_ecca {_eaff =_ebdf ;};case *PdfObjectDictionary :_eaff =_daee ;case *PdfObjectNull ,nil :default:_agb .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_febad );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _eaff ==nil {return _babc ,nil ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_eaff .String ());
+};_ddee :=_eaff .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _ddee ==nil {_agb .Log .Debug ("E\u0072\u0072o\u0072\u003a\u0020\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067 \u0066\u0072\u006f\u006d\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073 \u002d\u0020\u0043\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020\u0077\u0069t\u0068\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u0020\u00281\u0029");
+}else {_fggcc ,_egede :=_ddee .(*PdfObjectInteger );if !_egede {_agb .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_ddee );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_babc .Predictor =int (*_fggcc );};_ddee =_eaff .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+if _ddee !=nil {_ecfa ,_bdga :=_ddee .(*PdfObjectInteger );if !_bdga {_agb .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+return nil ,_ba .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_babc .BitsPerComponent =int (*_ecfa );};if _babc .Predictor > 1{_babc .Columns =1;_ddee =_eaff .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
+if _ddee !=nil {_cgce ,_gbga :=_ddee .(*PdfObjectInteger );if !_gbga {return nil ,_ba .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_babc .Columns =int (*_cgce );
+};_babc .Colors =1;_ddee =_eaff .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _ddee !=nil {_cfbg ,_degc :=_ddee .(*PdfObjectInteger );if !_degc {return nil ,_ba .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
+};_babc .Colors =int (*_cfbg );};};return _babc ,nil ;};
+
+// GetCrypter returns the PdfCrypt instance which has information about the PDFs encryption.
+func (_gacac *PdfParser )GetCrypter ()*PdfCrypt {return _gacac ._ebeg };type multiFallbackReader struct{_aadbd _eae .Reader ;_gede []StreamEncoder ;_gfbgg bool ;_ebdb error ;_cecc []byte ;_fgbaf int ;};func (_efdc *PdfParser )xrefNextObjectOffset (_bbbgf int64 )int64 {_bebcb :=_efdc .currentXrefs ();
+if len (_bebcb ._dfcf )==0{return 0;};_efea :=_g .Search (len (_bebcb ._dfcf ),func (_afge int )bool {return _bebcb ._dfcf [_afge ].Offset >=_bbbgf });_cdgg :=int64 (0);if _efea < len (_bebcb ._dfcf ){_cdgg =_bebcb ._dfcf [_efea ].Offset ;};return _cdgg ;
+};
+
+// DecodeStream decodes the stream containing CCITTFax encoded image data.
+func (_cafg *CCITTFaxEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _cafg .DecodeBytes (streamObj .Stream );};
+
+// GetFloatVal returns the float64 value represented by the PdfObject directly or indirectly if contained within an
+// indirect object. On type mismatch the found bool flag returned is false and a nil pointer is returned.
+func GetFloatVal (obj PdfObject )(_ddaff float64 ,_bbeb bool ){_gdfec ,_bbeb :=TraceToDirectObject (obj ).(*PdfObjectFloat );if _bbeb {return float64 (*_gdfec ),true ;};return 0,false ;};func (_fdce *PdfCrypt )isPlaintextMetadata (_efgb *PdfObjectStream ,_caag bool )bool {if _fdce .metadataEncrypted (){return false ;
+};if _caag &&_fdce ._ada !=nil {return _fgge (_fdce ._ada .Get ("\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"),_efgb );};_gcda :=_fdce ._gdae ;if _gcda ==nil &&_fdce ._bcd !=nil {_gcda =_fdce ._bcd ();};return _fgge (_gcda ,_efgb );};func (_dbcf *LZWEncoder )setDecodeLimits (_agcd decodeLimits ){_dbcf ._fefd =_agcd };
+func _daf (_gca *_fde .StdEncryptDict ,_faf *PdfObjectDictionary )error {R ,_bbg :=_faf .Get ("\u0052").(*PdfObjectInteger );if !_bbg {return _dfc .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0052");
+};if *R < 2||*R > 6{return _ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0052 \u0028\u0025\u0064\u0029",*R );};_gca .R =int (*R );O ,_bbg :=_faf .GetString ("\u004f");if !_bbg {return _dfc .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u004f");
+};if _gca .R ==5||_gca .R ==6{if len (O )< 48{return _ba .Errorf ("\u004c\u0065\u006e\u0067th\u0028\u004f\u0029\u0020\u003c\u0020\u0034\u0038\u0020\u0028\u0025\u0064\u0029",len (O ));};}else if len (O )!=32{return _ba .Errorf ("L\u0065n\u0067\u0074\u0068\u0028\u004f\u0029\u0020\u0021=\u0020\u0033\u0032\u0020(%\u0064\u0029",len (O ));
+};_gca .O =[]byte (O );U ,_bbg :=_faf .GetString ("\u0055");if !_bbg {return _dfc .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0055");};if _gca .R ==5||_gca .R ==6{if len (U )< 48{return _ba .Errorf ("\u004c\u0065\u006e\u0067th\u0028\u0055\u0029\u0020\u003c\u0020\u0034\u0038\u0020\u0028\u0025\u0064\u0029",len (U ));
+};}else if len (U )!=32{_agb .Log .Debug ("\u0057\u0061r\u006e\u0069\u006e\u0067\u003a\u0020\u004c\u0065\u006e\u0067\u0074\u0068\u0028\u0055\u0029\u0020\u0021\u003d\u0020\u0033\u0032\u0020(%\u0064\u0029",len (U ));};_gca .U =[]byte (U );if _gca .R >=5{OE ,_bg :=_faf .GetString ("\u004f\u0045");
+if !_bg {return _dfc .New ("\u0065\u006ec\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg \u004f\u0045");}else if len (OE )!=32{return _ba .Errorf ("L\u0065\u006e\u0067\u0074h(\u004fE\u0029\u0020\u0021\u003d\u00203\u0032\u0020\u0028\u0025\u0064\u0029",len (OE ));
+};_gca .OE =[]byte (OE );UE ,_bg :=_faf .GetString ("\u0055\u0045");if !_bg {return _dfc .New ("\u0065\u006ec\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg \u0055\u0045");
+}else if len (UE )!=32{return _ba .Errorf ("L\u0065\u006e\u0067\u0074h(\u0055E\u0029\u0020\u0021\u003d\u00203\u0032\u0020\u0028\u0025\u0064\u0029",len (UE ));};_gca .UE =[]byte (UE );};P ,_bbg :=_faf .Get ("\u0050").(*PdfObjectInteger );if !_bbg {return _dfc .New ("\u0065\u006e\u0063\u0072\u0079\u0070\u0074 \u0064\u0069\u0063t\u0069\u006f\u006e\u0061r\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0070\u0065\u0072\u006d\u0069\u0073\u0073\u0069\u006f\u006e\u0073\u0020\u0061\u0074\u0074\u0072");
+};_gca .P =_fde .Permissions (*P );if _gca .R ==6{Perms ,_dec :=_faf .GetString ("\u0050\u0065\u0072m\u0073");if !_dec {return _dfc .New ("\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0050\u0065\u0072\u006d\u0073");
+}else if len (Perms )!=16{return _ba .Errorf ("\u004ce\u006e\u0067\u0074\u0068\u0028\u0050\u0065\u0072\u006d\u0073\u0029 \u0021\u003d\u0020\u0031\u0036\u0020\u0028\u0025\u0064\u0029",len (Perms ));};_gca .Perms =[]byte (Perms );};if _cda ,_fgfd :=_faf .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061").(*PdfObjectBool );
+_fgfd {_gca .EncryptMetadata =bool (*_cda );}else {_gca .EncryptMetadata =true ;};return nil ;};
+
+// PdfCrypt provides PDF encryption/decryption support.
+// The PDF standard supports encryption of strings and streams (Section 7.6).
+type PdfCrypt struct{_cacf encryptDict ;_gdb _fde .StdEncryptDict ;_gga *_fde .PubSecEncryptDict ;_dee string ;_gfa _fde .Permissions ;_ccg string ;_fedb []byte ;_gdae PdfObject ;_bcd func ()PdfObject ;_ada *PdfObjectDictionary ;_afc map[PdfObject ]bool ;
+_cdbe map[PdfObject ]bool ;_cec bool ;_eeee cryptFilters ;_fcfb string ;_ffde string ;_fbdd *PdfParser ;_abbc map[int ]struct{};_bacd map[*PdfObjectStream ]_bf .EncryptFunc ;};const (_ LinearizationViolationCode =iota ;LinErrNotLinearized ;LinErrParamDictNotFirstObject ;
+LinErrFileLengthMismatch ;LinErrFirstPageObjectInvalid ;LinErrFirstPageEndOffset ;LinErrPageCountMismatch ;LinErrHintStreamMissing ;LinErrXRefOffsetMismatch ;LinErrIDMismatch ;LinErrUpdateBreaksLinearization ;LinErrTrailingStartxrefMismatch ;LinErrHintPageCountMismatch ;
+LinErrFirstPageObjectNotFirstPage ;LinErrFirstPageObjectOutsideSection ;LinErrPageCountTreeMismatch ;LinErrHintStreamLengthMismatch ;LinErrHintStreamMisplaced ;LinErrOverflowHintStreamInvalid ;LinErrPrevChainBroken ;LinErrInvalidVersion ;LinErrFirstPageObjectUnresolved ;
+LinErrTrailerReadFailure ;);const (XrefTypeTableEntry xrefType =iota ;XrefTypeObjectStream xrefType =iota ;);func (_eage *PdfParser )rebuildXrefTable (_daaa map[int ]struct{})error {_cbda :=XrefTable {};_cbda .ObjectMap =map[int ]XrefObject {};_eecaa :=map[int ]int {};
+_dedcg :=make ([]int ,0,len (_eage .currentXrefs ().ObjectMap ));for _cgffd :=range _eage .currentXrefs ().ObjectMap {_dedcg =append (_dedcg ,_cgffd );};_g .Ints (_dedcg );_dfcgab :=true ;var _ggcgb int ;for _aegg ,_bdcec :=range _dedcg {_fbccc :=_eage .currentXrefs ().ObjectMap [_bdcec ];
+var (_gbad PdfObject ;_bfced error ;);if _ ,_geeca :=_daaa [_bdcec ];_geeca {_gbad ,_ ,_bfced =_eage .lookupByNumber (_bdcec ,false ,_daaa );}else {_gbad ,_ ,_bfced =_eage .lookupByNumberWrapperInternal (_bdcec ,false ,_daaa );};if _bfced !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f l\u006f\u006f\u006b\u0020\u0075\u0070\u0020ob\u006a\u0065\u0063\u0074\u0020\u0028\u0025s\u0029",_bfced );
+_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0063\u006fm\u0070\u006c\u0065\u0074\u0065\u006c\u0079\u0020\u0062\u0072\u006f\u006b\u0065\u006e\u0020\u002d\u0020\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0074\u006f \u0072\u0065\u0070\u0061\u0069r\u0020");
+};return _eage .rebuildXrefTableTopDown ();};_fgca ,_aafff ,_bfced :=_aeeg (_gbad );if _bfced !=nil {return _bfced ;};if _ ,_ccbee :=_cbda .ObjectMap [int (_fgca )];_ccbee {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0058\u0072\u0065\u0066\u0020re\u006e\u0075m\u0062\u0065\u0072\u0069\u006e\u0067\u0020\u0063\u006f\u006c\u006c\u0069\u0073\u0069\u006f\u006e\u003a\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0025\u0064\u0020a\u006e\u0064\u0020%\u0064\u0020\u0062\u006f\u0074\u0068\u0020\u0072\u0065\u0073\u006f\u006c\u0076e\u0020\u0074\u006f\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u002d \u0072\u0065b\u0075i\u006c\u0064\u0069\u006e\u0067\u0020\u0074o\u0070\u002d\u0064\u006f\u0077\u006e",_eecaa [int (_fgca )],_bdcec ,_fgca );
+};return _eage .rebuildXrefTableTopDown ();};if _aegg ==0{_ggcgb =int (_fgca )-_bdcec ;}else if int (_fgca )-_bdcec !=_ggcgb {_dfcgab =false ;};_fbccc .ObjectNumber =int (_fgca );_fbccc .Generation =int (_aafff );_cbda .ObjectMap [int (_fgca )]=_fbccc ;
+_eecaa [int (_fgca )]=_bdcec ;};if !_dfcgab {for _ ,_dccfa :=range _dedcg {if _ ,_dbbbd :=_cbda .ObjectMap [_dccfa ];_dbbbd {continue ;};if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0058\u0072\u0065\u0066\u0020\u0072\u0065\u006e\u0075\u006d\u0062e\u0072\u0069\u006e\u0067\u0020\u006c\u006f\u0073t\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u002d\u0020\u0072\u0065\u0062\u0075\u0069\u006c\u0064i\u006e\u0067\u0020\u0074\u006f\u0070\u002d\u0064\u006f\u0077\u006e",_dccfa );
+};return _eage .rebuildXrefTableTopDown ();};};_cbda ._ffd =_eage .currentXrefs ()._ffd ;_eage .setXrefs (_cbda );_eage .clearObjCache ();_agb .Log .Debug ("N\u0065w\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061b\u006c\u0065\u0020\u0062ui\u006c\u0074");
+_ecf (*_eage .currentXrefs ());return nil ;};
+
+// ShallowEqualObjects returns true if `obj1` and `obj2` are equal at the top level
+// without recursing into nested objects. Indirect objects are compared by object number
+// (identity), not by content. Dictionary and array values are compared by pointer equality.
+func ShallowEqualObjects (obj1 ,obj2 PdfObject )bool {if obj1 ==nil &&obj2 ==nil {return true ;}else if obj1 ==nil ||obj2 ==nil {return false ;};if _a .TypeOf (obj1 )!=_a .TypeOf (obj2 ){return false ;};switch _gaab :=obj1 .(type ){case *PdfObjectNull :return true ;
+case *PdfObjectReference :_cfdf :=obj2 .(*PdfObjectReference );return _gaab .ObjectNumber ==_cfdf .ObjectNumber &&_gaab .GenerationNumber ==_cfdf .GenerationNumber ;case *PdfObjectName :return *_gaab ==*(obj2 .(*PdfObjectName ));case *PdfObjectString :return *_gaab ==*(obj2 .(*PdfObjectString ));
+case *PdfObjectInteger :return *_gaab ==*(obj2 .(*PdfObjectInteger ));case *PdfObjectBool :return *_gaab ==*(obj2 .(*PdfObjectBool ));case *PdfObjectFloat :return *_gaab ==*(obj2 .(*PdfObjectFloat ));case *PdfIndirectObject :_bbgfg :=obj2 .(*PdfIndirectObject );
+return _gaab .ObjectNumber ==_bbgfg .ObjectNumber &&_gaab .GenerationNumber ==_bbgfg .GenerationNumber ;case *PdfObjectArray :_cdadg :=obj2 .(*PdfObjectArray );if len (_gaab ._bacbb )!=len (_cdadg ._bacbb ){return false ;};for _bdbe ,_dfbagc :=range _gaab ._bacbb {if _dfbagc !=_cdadg ._bacbb [_bdbe ]{return false ;
+};};return true ;case *PdfObjectDictionary :_acabeb :=obj2 .(*PdfObjectDictionary );_ggccc :=_gaab .Keys ();_fdfbb :=_acabeb .Keys ();if len (_ggccc )!=len (_fdfbb ){return false ;};for _ ,_bebcd :=range _ggccc {_debfg :=_gaab .Get (_bebcd );_cacff :=_acabeb .Get (_bebcd );
+if _debfg !=_cacff {return false ;};};return true ;case *PdfObjectStream :_gebed :=obj2 .(*PdfObjectStream );if _gaab .PdfObjectDictionary !=_gebed .PdfObjectDictionary {return false ;};return _ea .Equal (_gaab .Stream ,_gebed .Stream );default:_agb .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",obj1 );
+};return false ;};
+
+// Severity classifies a linearization violation as a hard error or a warning.
+// The ISO 32000-2 Annex F checks differ in how strictly they bear on whether a
+// PDF works in Fast Web View: some violations break it outright (Error), others
+// only degrade or signal staleness (Warning).
+type Severity int ;func (_bffgd *runLengthReader )fillRun ()error {_bfaab ,_beba :=_bffgd ._agdd .ReadByte ();if _beba !=nil {return _beba ;};switch {case _bfaab ==128:return _eae .EOF ;case _bfaab > 128:_gaggd ,_cegb :=_bffgd ._agdd .ReadByte ();if _cegb !=nil {return _cegb ;
+};_aggg :=257-int (_bfaab );for _geba :=0;_geba < _aggg ;_geba ++{_bffgd ._ggfd [_geba ]=_gaggd ;};_bffgd ._fbge =_aggg ;_bffgd ._aeafa =0;return nil ;default:_gfbcc :=int (_bfaab )+1;if _ ,_dgea :=_eae .ReadFull (_bffgd ._agdd ,_bffgd ._ggfd [:_gfbcc ]);
+_dgea !=nil {return _dgea ;};_bffgd ._fbge =_gfbcc ;_bffgd ._aeafa =0;return nil ;};};func _eddga (_adgge ,_afbba int64 )*LinearizationViolation {if _adgge > 0&&_adgge !=_afbba {return &LinearizationViolation {Code :LinErrPageCountTreeMismatch ,Severity :SeverityWarning ,Message :_ba .Sprintf ("\u002f\u0050\u0061\u0067\u0065s\u0020\u002f\u0043\u006f\u0075n\u0074 \u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068 \u0074\u0068\u0065\u0020\u0077\u0061\u006c\u006b\u0065\u0064\u0020\u006c\u0065\u0061\u0066\u0020\u0070\u0061\u0067\u0065\u0020\u0063\u006f\u0075n\u0074\u0020\u0028\u0025\u0064\u0029",_adgge ,_afbba )};
+};return nil ;};func _baagf (_dbfea []byte )*bitReader {return &bitReader {_babae :_dbfea }};func (_cfdgb *RunLengthEncoder )setDecodeLimits (_dbbb decodeLimits ){_cfdgb ._ccf =_dbbb };type runLengthReader struct{_agdd byteReader ;_aagf error ;_ggfd [128]byte ;
+_fbge int ;_aeafa int ;};func _ddebd (_dgegag *bitReader )(*SharedObjectHintTable ,error ){_dgdg :=&SharedObjectHintTable {};_dgbe :=[]struct{_deef any ;_dgced uint ;}{{&_dgdg .FirstSharedObjNum ,32},{&_dgdg .FirstSharedOffset ,32},{&_dgdg .NumSharedFirstPage ,32},{&_dgdg .NumSharedTotal ,32},{&_dgdg .BitsPerGroupIdentifier ,16},{&_dgdg .LeastSharedGroupLength ,32},{&_dgdg .BitsPerSharedGroupLengthDelta ,16}};
+for _ ,_bdge :=range _dgbe {_fega ,_cfabf :=_dgegag .readBits (_bdge ._dgced );if _cfabf !=nil {return nil ,_cfabf ;};switch _gegbb :=_bdge ._deef .(type ){case *uint32 :*_gegbb =_fega ;case *uint16 :*_gegbb =uint16 (_fega );};};if _dgdg .NumSharedFirstPage > _dgdg .NumSharedTotal {return nil ,_ba .Errorf ("hi\u006e\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u004eu\u006d\u0053\u0068\u0061\u0072\u0065\u0064\u0046\u0069\u0072\u0073\u0074\u0050\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0065\u0078\u0063\u0065\u0065\u0064\u0073\u0020N\u0075m\u0053\u0068\u0061\u0072\u0065\u0064\u0054\u006ft\u0061l\u0020\u0025d",_dgdg .NumSharedFirstPage ,_dgdg .NumSharedTotal );
+};if _dgdg .NumSharedTotal ==0{return _dgdg ,nil ;};if _dgdg .NumSharedTotal > _ccaag {return nil ,_ba .Errorf ("h\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u004e\u0075\u006d\u0053\u0068ar\u0065\u0064\u0054\u006ft\u0061\u006c\u0020\u0025\u0064\u0020\u0065\u0078\u0063ee\u0064\u0073 \u006c\u0069\u006d\u0069\u0074\u0020\u0025\u0064",_dgdg .NumSharedTotal ,_ccaag );
+};_dgdg .Entries =make ([]SharedObjectEntry ,_dgdg .NumSharedTotal );for _cfdd :=uint32 (0);_cfdd < _dgdg .NumSharedTotal ;_cfdd ++{_dgdg .Entries [_cfdd ].ObjectsInGroup =1;};for _edgdf :=uint32 (0);_edgdf < _dgdg .NumSharedTotal ;_edgdf ++{_adae ,_dcae :=_dgegag .readBits (uint (_dgdg .BitsPerSharedGroupLengthDelta ));
+if _dcae !=nil {return _dgdg ,_ba .Errorf ("\u0073\u0068\u0061\u0072e\u0064\u005b\u0025\u0064\u005d\u0020\u0067\u0072\u006f\u0075p\u004ce\u006e\u0044\u0065\u006c\u0074\u0061\u003a \u0025\u0077",_edgdf ,_dcae );};_dgdg .Entries [_edgdf ].GroupLengthDelta =_adae ;
+};_dgegag .skipToNextByte ();for _gcfb :=uint32 (0);_gcfb < _dgdg .NumSharedTotal ;_gcfb ++{_egca ,_ebgf :=_dgegag .readBits (1);if _ebgf !=nil {return _dgdg ,_ba .Errorf ("\u0073\u0068\u0061r\u0065\u0064\u005b\u0025d\u005d\u0020\u0073\u0069\u0067\u006e\u0061t\u0075\u0072\u0065\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u003a\u0020\u0025\u0077",_gcfb ,_ebgf );
+};_dgdg .Entries [_gcfb ].SignaturePresent =_egca !=0;};_dgegag .skipToNextByte ();for _gegg :=uint32 (0);_gegg < _dgdg .NumSharedTotal ;_gegg ++{if !_dgdg .Entries [_gegg ].SignaturePresent {continue ;};if _abgc :=_dgegag .skipBits (128);_abgc !=nil {return _dgdg ,_ba .Errorf ("\u0073h\u0061\u0072\u0065\u0064\u005b\u0025\u0064\u005d\u0020\u0073\u0069g\u006e\u0061\u0074\u0075\u0072\u0065\u003a\u0020\u0025\u0077",_gegg ,_abgc );
+};};for _egcd :=uint32 (0);_egcd < _dgdg .NumSharedTotal ;_egcd ++{_faae ,_eeef :=_dgegag .readBits (uint (_dgdg .BitsPerGroupIdentifier ));if _eeef !=nil {return _dgdg ,_ba .Errorf ("\u0073h\u0061\u0072\u0065\u0064[\u0025\u0064\u005d\u0020\u006eo\u0062j\u0065c\u0074\u0073\u002d\u0031\u003a\u0020\u0025w",_egcd ,_eeef );
+};_dgdg .Entries [_egcd ].ObjectsInGroup =_faae +1;};_dgegag .skipToNextByte ();return _dgdg ,nil ;};
+
+// ParseIndirectObjectAt parses an indirect object starting at the given byte
+// offset in the source. Returns the indirect object (*PdfIndirectObject) or
+// the stream object (*PdfObjectStream).
+func (_efag *PdfParser )ParseIndirectObjectAt (offset int64 )(PdfObject ,error ){return _efag .parseIndirectObject (_efag .newCursor (offset ),map[int ]struct{}{});};
+
+// NewASCIIHexEncoder makes a new ASCII hex encoder.
+func NewASCIIHexEncoder ()*ASCIIHexEncoder {_dbbf :=&ASCIIHexEncoder {};return _dbbf };func _dbge (_bgab ,_adfd ,_ccac int64 )*LinearizationViolation {if _bgab <=_adfd ||(_ccac > 0&&_bgab >=_ccac ){return &LinearizationViolation {Code :LinErrTrailingStartxrefMismatch ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0074\u0072\u0061\u0069\u006c\u0069\u006e\u0067\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020p\u006f\u0069\u006e\u0074\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0078\u0072ef\u0020\u0028\u0061\u0066\u0074\u0065\u0072\u0020\u006c\u0069n\u0020di\u0063t\u0020\u0025\u0064\u002c\u0020\u0062\u0065f\u006f\u0072\u0065\u0020\u002f\u0045\u0020\u0025\u0064\u0029",_bgab ,_adfd ,_ccac )};
+};return nil ;};func (_dgbda *PdfParser )computeRevisionEndOffsets ()([]int64 ,bool ,error ){_gfgd ,_cdcad :=_dgbda .scanEOFMarkers ();if _cdcad !=nil {return nil ,false ,_cdcad ;};if len (_gfgd )==0{return nil ,false ,_gfgb ;};_fagga :=_dgbda ._faea +1;
+_gbegd :=false ;if _fdcaf ,_gdded :=_dgbda .filterEOFMarkersByContext (_gfgd );len (_fdcaf )>=_fagga {_gfgd =_fdcaf ;_gbegd =_gdded ;};_gdcec :=make ([]int64 ,len (_gfgd ));for _cffad ,_cdgf :=range _gfgd {_gdcec [_cffad ]=_cdgf ._babg ;};if len (_gdcec )<=_fagga {return _gdcec ,_gbegd &&len (_gdcec )==_fagga ,nil ;
+};_adccbc :=append ([]int64 (nil ),_dgbda ._eagd ...);_g .Slice (_adccbc ,func (_cebae ,_fafa int )bool {return _adccbc [_cebae ]< _adccbc [_fafa ]});if len (_adccbc )> _fagga -1{_adccbc =_adccbc [len (_adccbc )-(_fagga -1):];};_ddba :=make ([]int64 ,0,_fagga );
+_dcfgb :=0;for _ ,_fddfb :=range _adccbc {for _dcfgb < len (_gdcec )&&_gdcec [_dcfgb ]<=_fddfb {_dcfgb ++;};if _dcfgb >=len (_gdcec )-1{return _gdcec [len (_gdcec )-_fagga :],false ,nil ;};_ddba =append (_ddba ,_gdcec [_dcfgb ]);_dcfgb ++;};return append (_ddba ,_gdcec [len (_gdcec )-1]),false ,nil ;
+};const (JB2Generic JBIG2CompressionType =iota ;JB2SymbolCorrelation ;JB2SymbolRankHaus ;);
+
+// Close closes the wrapped reader when it is an io.Closer.
+func (_fbcb *limitedDecodeReader )Close ()error {if _bca ,_eafb :=_fbcb ._gfada .(_eae .Closer );_eafb {return _bca .Close ();};return nil ;};
+
+// NewASCII85Encoder makes a new ASCII85 encoder.
+func NewASCII85Encoder ()*ASCII85Encoder {_eadd :=&ASCII85Encoder {};return _eadd };
+
+// IsAuthenticated returns true if the PDF has already been authenticated for accessing.
+func (_fcdeg *PdfParser )IsAuthenticated ()bool {return _fcdeg ._ebeg ._cec };
+
+// Write outputs the object as it is to be written to file.
+func (_adbd *PdfObjectStreams )Write ()[]byte {return _cb (func (_edgc *_ea .Buffer ){_edgc .WriteString (_da .FormatInt (_adbd .ObjectNumber ,10));_edgc .WriteString ("\u0020\u0030\u0020\u0052");});};
+
+// GetIndirect returns the *PdfIndirectObject represented by the PdfObject. On type mismatch the found bool flag is
+// false and a nil pointer is returned.
+func GetIndirect (obj PdfObject )(_efcde *PdfIndirectObject ,_ageeb bool ){obj =ResolveReference (obj );_efcde ,_ageeb =obj .(*PdfIndirectObject );return _efcde ,_ageeb ;};
+
+// GetObjectNums returns a sorted list of object numbers of the PDF objects in the file.
+func (_bbaf *PdfParser )GetObjectNums ()[]int {var _gdfba []int ;for _ ,_ecgc :=range _bbaf .currentXrefs ().ObjectMap {_gdfba =append (_gdfba ,_ecgc .ObjectNumber );};_g .Ints (_gdfba );return _gdfba ;};
+
+// String returns a string representation of the *PdfObjectString.
+func (_abegb *PdfObjectString )String ()string {return _abegb ._dbgb };
+
+// MakeArrayFromFloats creates an PdfObjectArray from a slice of float64s, where each array element is an
+// PdfObjectFloat.
+func MakeArrayFromFloats (vals []float64 )*PdfObjectArray {_aebgd :=MakeArray ();for _ ,_ecec :=range vals {_aebgd .Append (MakeFloat (_ecec ));};return _aebgd ;};func _cabb (_ *PdfObjectStream ,_ *PdfObjectDictionary )(*RunLengthEncoder ,error ){return NewRunLengthEncoder (),nil ;
+};func (_cbbd *PdfParser )repairLocateXref (_efdf *readerAtCursor )(int64 ,error ){_dgbba :=int64 (1000);_efdf .SetFileOffset (_efdf .GetFileOffset ()-_dgbba );_afdc :=_efdf .GetFileOffset ();_gcde :=make ([]byte ,_dgbba );_efdf .Read (_gcde );_baffb :=_eegbe .FindAllStringIndex (string (_gcde ),-1);
+if len (_baffb )< 1{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0052\u0065\u0070a\u0069\u0072\u003a\u0020\u0078\u0072\u0065f\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0021");return 0,_dfc .New ("\u0072\u0065\u0070\u0061ir\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");
+};_ggadd :=int64 (_baffb [len (_baffb )-1][0]);_gaecf :=_afdc +_ggadd ;return _gaecf ,nil ;};func _fdac (_agbg *PdfObjectStream )(*MultiEncoder ,error ){_eeac :=NewMultiEncoder ();_gecb :=_cccaf (_agbg );_gdga :=_agbg .PdfObjectDictionary ;if _gdga ==nil {return _eeac ,nil ;
+};var _debf *PdfObjectDictionary ;var _bacf []PdfObject ;_dgfg :=_gdga .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");if _dgfg !=nil {_ebdg ,_eeaa :=_dgfg .(*PdfObjectDictionary );if _eeaa {_debf =_ebdg ;};_cbdf ,_febfd :=_dgfg .(*PdfObjectArray );
+if _febfd {for _ ,_efgg :=range _cbdf .Elements (){_efgg =TraceToDirectObject (_efgg );if _eafd ,_decea :=_efgg .(*PdfObjectDictionary );_decea {_bacf =append (_bacf ,_eafd );}else {_bacf =append (_bacf ,MakeDict ());};};};};_dgfg =_gdga .Get ("\u0046\u0069\u006c\u0074\u0065\u0072");
+if _dgfg ==nil {return nil ,_ba .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006d\u0069s\u0073\u0069\u006e\u0067");};_cccb ,_daff :=_dgfg .(*PdfObjectArray );if !_daff {return nil ,_ba .Errorf ("m\u0075\u006c\u0074\u0069\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0063\u0061\u006e\u0020\u006f\u006el\u0079\u0020\u0062\u0065\u0020\u006d\u0061\u0064\u0065\u0020fr\u006f\u006d\u0020a\u0072r\u0061\u0079");
+};for _feeca ,_ddgd :=range _cccb .Elements (){_edgaa ,_bcbgc :=_ddgd .(*PdfObjectName );if !_bcbgc {return nil ,_ba .Errorf ("\u006d\u0075l\u0074\u0069\u0020\u0066i\u006c\u0074e\u0072\u0020\u0061\u0072\u0072\u0061\u0079\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061 \u006e\u0061\u006d\u0065");
+};var _ffda PdfObject ;if _debf !=nil {_ffda =_debf ;}else {if len (_bacf )> 0{if _feeca >=len (_bacf ){return nil ,_ba .Errorf ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020d\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u0020a\u0072\u0072\u0061\u0079");
+};_ffda =_bacf [_feeca ];};};var _efbb *PdfObjectDictionary ;if _gfga ,_adccb :=_ffda .(*PdfObjectDictionary );_adccb {_efbb =_gfga ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004e\u0065\u0078t \u006e\u0061\u006d\u0065\u003a\u0020\u0025\u0073\u002c \u0064p\u003a \u0025v\u002c\u0020\u0064\u0050\u0061\u0072\u0061\u006d\u0073\u003a\u0020\u0025\u0076",*_edgaa ,_ffda ,_efbb );
+};switch *_edgaa {case StreamEncodingFilterNameFlate :_dcfb ,_afde :=_bbf (_agbg ,_efbb );if _afde !=nil {return nil ,_afde ;};_gfbd (_dcfb ,_gecb );_eeac .AddEncoder (_dcfb );case StreamEncodingFilterNameLZW :_aeaa ,_gcbb :=_adf (_agbg ,_efbb );if _gcbb !=nil {return nil ,_gcbb ;
+};_gfbd (_aeaa ,_gecb );_eeac .AddEncoder (_aeaa );case StreamEncodingFilterNameASCIIHex :_aaab :=NewASCIIHexEncoder ();_gfbd (_aaab ,_gecb );_eeac .AddEncoder (_aaab );case StreamEncodingFilterNameASCII85 :_dgffa :=NewASCII85Encoder ();_gfbd (_dgffa ,_gecb );
+_eeac .AddEncoder (_dgffa );case StreamEncodingFilterNameDCT :_ccga ,_daeb :=_acdg (_agbg ,_eeac );if _daeb !=nil {return nil ,_daeb ;};_gfbd (_ccga ,_gecb );_eeac .AddEncoder (_ccga );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("A\u0064d\u0065\u0064\u0020\u0044\u0043\u0054\u0020\u0065n\u0063\u006f\u0064\u0065r.\u002e\u002e");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004du\u006ct\u0069\u0020\u0065\u006e\u0063o\u0064\u0065r\u003a\u0020\u0025\u0023\u0076",_eeac );};case StreamEncodingFilterNameCCITTFax :_ddgf ,_gaa :=_gabea (_agbg ,_efbb );if _gaa !=nil {return nil ,_gaa ;
+};_gfbd (_ddgf ,_gecb );_eeac .AddEncoder (_ddgf );default:_agb .Log .Error ("U\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073",*_edgaa );return nil ,_ba .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0066\u0069\u006c\u0074er \u0069n \u006d\u0075\u006c\u0074\u0069\u0020\u0066il\u0074\u0065\u0072\u0020\u0061\u0072\u0072a\u0079");
+};};return _eeac ,nil ;};
+
+// GetFilterName returns the name of the encoding filter.
+func (_cdff *JPXEncoder )GetFilterName ()string {return StreamEncodingFilterNameJPX };func (_dfcb *PdfParser )scanEOFMarkers ()([]eofMarker ,error ){_fafb :=[]byte ("\u0025\u0025\u0045O\u0046");const _gfbeg =int64 (64*1024);_ffgc :=int64 (len (_fafb ))+2;
+var _ffggd []eofMarker ;_caea :=make ([]byte ,_gfbeg +_ffgc );for _dfdbd :=int64 (0);_dfdbd < _dfcb ._bddd ;_dfdbd +=_gfbeg {_defba :=_gfbeg +_ffgc ;if _dfdbd +_defba > _dfcb ._bddd {_defba =_dfcb ._bddd -_dfdbd ;};_bdcb :=_caea [:_defba ];if _cgbae ,_ecaga :=_dfcb ._fgfg .ReadAt (_bdcb ,_dfdbd );
+_ecaga !=nil &&(_ecaga !=_eae .EOF ||int64 (_cgbae )!=_defba ){return nil ,_ecaga ;};for _aeeef :=int64 (0);;{_cfae :=int64 (_ea .Index (_bdcb [_aeeef :],_fafb ));if _cfae < 0{break ;};_gagac :=_aeeef +_cfae ;_aeeef =_gagac +int64 (len (_fafb ));if _gagac >=_gfbeg {continue ;
+};_aege :=_aeeef ;if _aege < _defba &&_bdcb [_aege ]=='\r'{_aege ++;};if _aege < _defba &&_bdcb [_aege ]=='\n'{_aege ++;};_ffggd =append (_ffggd ,eofMarker {_effce :_dfdbd +_gagac ,_babg :_dfdbd +_aege });};};return _ffggd ,nil ;};
+
+// HasInvalidSubsectionHeader implements core.ParserMetadata interface.
+func (_fbcad ParserMetadata )HasInvalidSubsectionHeader ()bool {return _fbcad ._bedg };func (_bffa *PdfParser )parseHintStreamIfPresent ()error {if _bffa ._edcbd ==nil ||len (_bffa ._edcbd .HintOffsets )==0{return nil ;};_fdag :=_bffa ._edcbd .HintOffsets [0];
+if _fdag .Length <=0{return nil ;};_dbgf ,_cdbde :=_bffa .parseHintStreamObject (_fdag .Offset );if _cdbde !=nil {return _ba .Errorf ("\u0070\u0072\u0069ma\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0025\u0077",_cdbde );
+};_ccbb ,_cdbde :=DecodeStream (_dbgf );if _cdbde !=nil {return _ba .Errorf ("\u0070\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069n\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u0025\u0077",_cdbde );
+};if len (_bffa ._edcbd .HintOffsets )> 1{_acga :=_bffa ._edcbd .HintOffsets [1];if _acga .Length > 0{_cgbfa ,_faag :=_bffa .parseHintStreamObject (_acga .Offset );if _faag ==nil {if _affb ,_cafd :=DecodeStream (_cgbfa );_cafd ==nil {_ccbb =append (_ccbb ,_affb ...);
+}else {_agb .Log .Debug ("\u0057A\u0052\u004e:\u0020\u0073\u0065c\u006f\u006e\u0064\u0061\u0072\u0079\u0020h\u0069\u006e\u0074\u0020\u0073\u0074r\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020f\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_cafd );
+};}else {_agb .Log .Debug ("\u0057A\u0052\u004e:\u0020\u0073\u0065\u0063o\u006e\u0064\u0061r\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074re\u0061\u006d\u0020p\u0061\u0072s\u0065\u0020\u0066\u0061\u0069\u006ce\u0064\u003a \u0025\u0076",_faag );
+};};};_gcagb ,_cdbde :=_dcfca (_ccbb ,_dbgf .PdfObjectDictionary ,_bffa ._edcbd .NumPages );if _cdbde !=nil {return _cdbde ;};_bffa ._edcbd .HintTables =_gcagb ;return nil ;};
+
+// GetFilterName returns the name of the encoding filter.
+func (_dfdbc *JBIG2Encoder )GetFilterName ()string {return StreamEncodingFilterNameJBIG2 };
+
+// DefaultMaxDecodedStreamSize returns the per-stream decoded size limit set by
+// SetDefaultMaxDecodedStreamSize.
+func DefaultMaxDecodedStreamSize ()int64 {return _efbf .Load ()};
+
+// ReadAt exposes the underlying io.ReaderAt so callers that don't need cursor
+// state (e.g. ReadBytesAt) can read directly. Does not advance the cursor.
+func (_bbfeg *readerAtCursor )ReadAt (p []byte ,off int64 )(int ,error ){return _bbfeg ._agfg .ReadAt (p ,off );};
+
+// SetPredictor sets the predictor function.  Specify the number of columns per row.
+// The columns indicates the number of samples per row.
+// Used for grouping data together for compression.
+func (_ddbd *FlateEncoder )SetPredictor (columns int ){_ddbd .Predictor =11;_ddbd .Columns =columns };
+
+// StreamEncoder represents the interface for all PDF stream encoders.
+type StreamEncoder interface{GetFilterName ()string ;MakeDecodeParams ()PdfObject ;MakeStreamDict ()*PdfObjectDictionary ;UpdateParams (_dbc *PdfObjectDictionary );EncodeBytes (_adcb []byte )([]byte ,error );DecodeBytes (_gffb []byte )([]byte ,error );
+DecodeStream (_feff *PdfObjectStream )([]byte ,error );};
+
+// GetRevisionNumber returns the current version of the Pdf document.
+func (_ggdbc *PdfParser )GetRevisionNumber ()int {return _ggdbc ._faea };
+
+// IsDecimalDigit checks if the character is a part of a decimal number string.
+func IsDecimalDigit (c byte )bool {return '0'<=c &&c <='9'};
+
+// PdfObjectStreams represents the primitive PDF object streams.
+// 7.5.7 Object Streams (page 45).
+type PdfObjectStreams struct{PdfObjectReference ;_aecgf []PdfObject ;};
+
+// IsUTF16BE reports whether the string is UTF-16BE encoded text, i.e. starts
+// with the byte order mark 0xFE 0xFF. A text string for which neither
+// IsUTF16BE nor IsUTF8 holds is PDFDocEncoded.
+func (_afbgg *PdfObjectString )IsUTF16BE ()bool {return _afbgg !=nil &&len (_afbgg ._dbgb )>=2&&_afbgg ._dbgb [0]==0xFE&&_afbgg ._dbgb [1]==0xFF;};func _egefc (_geffb *bitReader ,_ggde int )(*PageOffsetHintTable ,error ){_dfddfa :=&PageOffsetHintTable {};
+_dcda :=[]struct{_fcfeb any ;_dgcdb uint ;}{{&_dfddfa .LeastObjectsInPage ,32},{&_dfddfa .FirstPageOffset ,32},{&_dfddfa .BitsPerObjectCountDelta ,16},{&_dfddfa .LeastPageLength ,32},{&_dfddfa .BitsPerPageLengthDelta ,16},{&_dfddfa .LeastContentStreamOffset ,32},{&_dfddfa .BitsPerContentStreamOffsetDelta ,16},{&_dfddfa .LeastContentStreamLength ,32},{&_dfddfa .BitsPerContentStreamLengthDelta ,16},{&_dfddfa .BitsPerNumSharedObjects ,16},{&_dfddfa .BitsPerSharedIdentifier ,16},{&_dfddfa .BitsPerSharedNumerator ,16},{&_dfddfa .SharedDenominator ,16}};
+for _ ,_dcgd :=range _dcda {_eeeeg ,_gaad :=_geffb .readBits (_dcgd ._dgcdb );if _gaad !=nil {return nil ,_gaad ;};switch _beeg :=_dcgd ._fcfeb .(type ){case *uint32 :*_beeg =_eeeeg ;case *uint16 :*_beeg =uint16 (_eeeeg );};};if _ggde <=0||_ggde > _gdgab {return _dfddfa ,nil ;
+};_dfddfa .PerPage =make ([]PageOffsetEntry ,_ggde );_fagd :=func (_aecc string ,_gageg uint ,_edbgc func (_bbfd int ,_acecbe uint32 ))error {for _ffege :=0;_ffege < _ggde ;_ffege ++{_ecac ,_beddb :=_geffb .readBits (_gageg );if _beddb !=nil {return _ba .Errorf ("\u0070\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0025s\u003a\u0020\u0025\u0077",_ffege ,_aecc ,_beddb );
+};_edbgc (_ffege ,_ecac );};_geffb .skipToNextByte ();return nil ;};if _faace :=_fagd ("\u006f\u0062\u006a\u0043\u006f\u0075\u006e\u0074\u0044\u0065\u006c\u0074\u0061",uint (_dfddfa .BitsPerObjectCountDelta ),func (_afcf int ,_abgb uint32 ){_dfddfa .PerPage [_afcf ].ObjectCountDelta =_abgb });
+_faace !=nil {return _dfddfa ,_faace ;};if _eeeg :=_fagd ("\u0070a\u0067e\u004c\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u006c\u0074\u0061",uint (_dfddfa .BitsPerPageLengthDelta ),func (_ddbc int ,_caff uint32 ){_dfddfa .PerPage [_ddbc ].PageLengthDelta =_caff });
+_eeeg !=nil {return _dfddfa ,_eeeg ;};if _faee :=_fagd ("\u006e\u0075m\u0053\u0068\u0061r\u0065\u0064\u004f\u0062\u006a\u0065\u0063\u0074\u0073",uint (_dfddfa .BitsPerNumSharedObjects ),func (_dbfdc int ,_fegfc uint32 ){_dfddfa .PerPage [_dbfdc ].NumSharedObjects =_fegfc });
+_faee !=nil {return _dfddfa ,_faee ;};for _abdd :=0;_abdd < _ggde ;_abdd ++{if _dfddfa .PerPage [_abdd ].NumSharedObjects > _fabg {return nil ,_ba .Errorf ("\u0068\u0069\u006e\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0070a\u0067\u0065\u0020\u0025\u0064\u0020\u004e\u0075\u006d\u0053\u0068\u0061\u0072\u0065\u0064\u004f\u0062\u006ae\u0063\u0074\u0073\u0020\u0025d\u0020\u0065\u0078\u0063\u0065\u0065\u0064\u0073\u0020\u006c\u0069\u006d\u0069\u0074\u0020\u0025\u0064",_abdd ,_dfddfa .PerPage [_abdd ].NumSharedObjects ,_fabg );
+};};for _ddffc :=0;_ddffc < _ggde ;_ddffc ++{_eaga :=_dfddfa .PerPage [_ddffc ].NumSharedObjects ;if _eaga ==0{continue ;};_dfddfa .PerPage [_ddffc ].SharedObjectIdentifiers =make ([]uint32 ,_eaga );for _bbbff :=uint32 (0);_bbbff < _eaga ;_bbbff ++{_deac ,_fbfg :=_geffb .readBits (uint (_dfddfa .BitsPerSharedIdentifier ));
+if _fbfg !=nil {return _dfddfa ,_ba .Errorf ("\u0070a\u0067\u0065\u0020\u0025\u0064\u0020\u0073\u0068\u0061\u0072\u0065d\u0049\u0044\u005b\u0025\u0064\u005d\u003a\u0020\u0025\u0077",_ddffc ,_bbbff ,_fbfg );};_dfddfa .PerPage [_ddffc ].SharedObjectIdentifiers [_bbbff ]=_deac ;
+};};_geffb .skipToNextByte ();for _ggbd :=0;_ggbd < _ggde ;_ggbd ++{_cefe :=_dfddfa .PerPage [_ggbd ].NumSharedObjects ;if _cefe ==0{continue ;};_dfddfa .PerPage [_ggbd ].SharedObjectNumerators =make ([]uint32 ,_cefe );for _fcbb :=uint32 (0);_fcbb < _cefe ;
+_fcbb ++{_dabgb ,_gcfg :=_geffb .readBits (uint (_dfddfa .BitsPerSharedNumerator ));if _gcfg !=nil {return _dfddfa ,_ba .Errorf ("\u0070a\u0067\u0065\u0020\u0025d\u0020\u0073\u0068\u0061\u0072e\u0064N\u0075m\u005b\u0025\u0064\u005d\u003a\u0020\u0025w",_ggbd ,_fcbb ,_gcfg );
+};_dfddfa .PerPage [_ggbd ].SharedObjectNumerators [_fcbb ]=_dabgb ;};};_geffb .skipToNextByte ();if _dggd :=_fagd ("\u0063\u0073\u004f\u0066\u0066\u0073\u0065\u0074\u0044\u0065\u006c\u0074\u0061",uint (_dfddfa .BitsPerContentStreamOffsetDelta ),func (_gacd int ,_ceaba uint32 ){_dfddfa .PerPage [_gacd ].ContentStreamOffsetDelta =_ceaba });
+_dggd !=nil {return _dfddfa ,_dggd ;};if _abgg :=_fagd ("\u0063\u0073\u004c\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u006c\u0074\u0061",uint (_dfddfa .BitsPerContentStreamLengthDelta ),func (_agfda int ,_ceefc uint32 ){_dfddfa .PerPage [_agfda ].ContentStreamLengthDelta =_ceefc });
+_abgg !=nil {return _dfddfa ,_abgg ;};return _dfddfa ,nil ;};
+
+// IsLinearized reports whether the PDF is a linearized ("fast web view") file
+// as defined in ISO 32000-2 Annex F.
+func (_beegd *PdfParser )IsLinearized ()bool {return _beegd ._cace };func (_eaeef *readerAtCursor )reset (_adac int64 ){_eaeef ._bafc =_adac ;_eaeef ._bbabe =_eae .NewSectionReader (_eaeef ._agfg ,_adac ,_eaeef ._ceefd -_adac );_eaeef ._beeccd =_c .NewReader (_eaeef ._bbabe );
+};
+
+// ASCIIHexEncoder implements ASCII hex encoder/decoder.
+type ASCIIHexEncoder struct{_cbaf decodeLimits };
+
+// Write outputs the object as it is to be written to file.
+func (_fgae *PdfObjectArray )Write ()[]byte {return _cb (func (_gfccd *_ea .Buffer ){_gfccd .WriteString ("\u005b");for _eeca ,_gfdbb :=range _fgae .Elements (){_gfccd .Write (_gfdbb .Write ());if _eeca < (_fgae .Len ()-1){_gfccd .WriteString ("\u0020");
+};};_gfccd .WriteString ("\u005d");});};
+
+// DecodeImages decodes the page images from the jbig2 'encoded' data input.
+// The jbig2 document may contain multiple pages, thus the function can return multiple
+// images. The images order corresponds to the page number.
+func (_eeaag *JBIG2Encoder )DecodeImages (encoded []byte )([]_bd .Image ,error ){const _cdgc ="\u004aB\u0049\u0047\u0032\u0045n\u0063\u006f\u0064\u0065\u0072.\u0044e\u0063o\u0064\u0065\u0049\u006d\u0061\u0067\u0065s";_gaag ,_cadgg :=_fba .Decode (encoded ,_fba .Parameters {Charge :_eeaag .chargeSymbols },_eeaag .Globals .ToDocumentGlobals ());
+if _cadgg !=nil {return nil ,_eaf .Wrap (_cadgg ,_cdgc ,"");};_dgfc ,_cadgg :=_gaag .PageNumber ();if _cadgg !=nil {return nil ,_eaf .Wrap (_cadgg ,_cdgc ,"");};_gcaa :=[]_bd .Image {};var _bgc _bd .Image ;for _gfae :=1;_gfae <=_dgfc ;_gfae ++{_bgc ,_cadgg =_gaag .DecodePageImage (_gfae );
+if _cadgg !=nil {return nil ,_eaf .Wrapf (_cadgg ,_cdgc ,"\u0070\u0061\u0067\u0065\u003a\u0020\u0027\u0025\u0064\u0027",_gfae );};_gcaa =append (_gcaa ,_bgc );};return _gcaa ,nil ;};type ascii85Reader struct{_gdgf byteReader ;_bdeb error ;_fbec [4]byte ;
+_dfcga int ;_gfage int ;};
+
+// NewRawEncoder returns a new instace of RawEncoder.
+func NewRawEncoder ()*RawEncoder {return &RawEncoder {}};func (_bbceb *PdfParser )checkLinearizedInformation (_ggecb *PdfObjectDictionary )(bool ,error ){var _bfdgf error ;_bbceb ._gefbc ,_bfdgf =GetNumberAsInt64 (_ggecb .Get ("\u004c"));if _bfdgf !=nil {return false ,_bfdgf ;
+};_aagea :=_bbceb .newCursor (0);_bfdgf =_bbceb .seekToEOFMarker (_aagea ,_bbceb ._gefbc );switch _bfdgf {case nil :return true ,nil ;case _gfgb :return false ,nil ;default:return false ,_bfdgf ;};};func (_dgdf *PdfParser )parseName (_dcgcb *readerAtCursor )(PdfObjectName ,error ){_bbgf :=_ccb ();
+defer _ge (_bbgf );_eafc :=false ;for {_fgdg ,_cafde :=_dcgcb .Peek (1);if _cafde ==_eae .EOF {break ;};if _cafde !=nil {return PdfObjectName (_bbgf .String ()),_cafde ;};if !_eafc {switch _fgdg [0]{case '/':_eafc =true ;_dcgcb .ReadByte ();case '%':_dgdf .readComment (_dcgcb );
+_dgdf .skipSpaces (_dcgcb );default:_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020N\u0061\u006d\u0065\u0020\u0073\u0074\u0061\u0072\u0074\u0069\u006e\u0067\u0020w\u0069\u0074\u0068\u0020\u0025\u0073\u0020(\u0025\u0020\u0078\u0029",_fgdg ,_fgdg );
+return PdfObjectName (_bbgf .String ()),_ba .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006ea\u006d\u0065:\u0020\u0028\u0025\u0063\u0029",_fgdg [0]);};}else {if IsWhiteSpace (_fgdg [0]){break ;}else if (_fgdg [0]=='/')||(_fgdg [0]=='[')||(_fgdg [0]=='(')||(_fgdg [0]==']')||(_fgdg [0]=='<')||(_fgdg [0]=='>'){break ;
+}else if _fgdg [0]=='#'{_gbbbc ,_ceefb :=_dcgcb .Peek (3);if _ceefb !=nil {return PdfObjectName (_bbgf .String ()),_ceefb ;};var _agda [1]byte ;_ ,_ceefb =_dg .Decode (_agda [:],_gbbbc [1:3]);if _ceefb !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004fR\u003a\u0020\u0049\u006ev\u0061\u006c\u0069d\u0020\u0068\u0065\u0078\u0020\u0066o\u006c\u006co\u0077\u0069\u006e\u0067 \u0027\u0023\u0027\u002c \u0063\u006f\u006e\u0074\u0069n\u0075\u0069\u006e\u0067\u0020\u0075\u0073i\u006e\u0067\u0020\u006c\u0069t\u0065\u0072\u0061\u006c\u0020\u002d\u0020\u004f\u0075t\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074");
+_bbgf .WriteByte ('#');_dcgcb .Discard (1);continue ;};_dcgcb .Discard (3);_bbgf .WriteByte (_agda [0]);}else {_efeg ,_ :=_dcgcb .ReadByte ();_bbgf .WriteByte (_efeg );};};};return PdfObjectName (_bbgf .String ()),nil ;};
+
+// ParserMetadata is the parser based metadata information about document.
+// The data here could be used on document verification.
+type ParserMetadata struct{_agff int ;_gacg bool ;_aeda [4]byte ;_cgcb bool ;_fabeb bool ;_afbge bool ;_fddc bool ;_bedg bool ;_bfdd bool ;};
+
+// EncodeMandatoryHintStream encodes the two mandatory hint tables (Page
+// Offset + Shared Object) and returns the concatenated bytes along with the
+// byte offset at which the Shared Object table begins (the /S value of the
+// hint stream's stream dictionary). The two tables are byte-aligned.
+func EncodeMandatoryHintStream (po *PageOffsetHintTable ,so *SharedObjectHintTable )([]byte ,int64 ,error ){_gfef :=NewBitWriter ();if _cbddd :=EncodePageOffsetHintTable (_gfef ,po );_cbddd !=nil {return nil ,0,_cbddd ;};_gfef .AlignByte ();_feabg :=int64 (_gfef .Len ());
+if _accag :=EncodeSharedObjectHintTable (_gfef ,so );_accag !=nil {return nil ,0,_accag ;};_gfef .AlignByte ();return _gfef .Bytes (),_feabg ,nil ;};
+
+// MakeStringFromBytes creates an PdfObjectString from a byte array.
+// This is more natural than MakeString as `data` is usually not utf-8 encoded.
+func MakeStringFromBytes (data []byte )*PdfObjectString {return MakeString (string (data ))};
+
+// GetNumberAsInt64 returns the contents of `obj` as an int64 if it is an integer or float, or an
+// error if it isn't. This is for cases where expecting an integer, but some implementations
+// actually store the number in a floating point format.
+func GetNumberAsInt64 (obj PdfObject )(int64 ,error ){switch _fbggg :=obj .(type ){case *PdfObjectFloat :_agb .Log .Debug ("\u004e\u0075m\u0062\u0065\u0072\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0061\u0073\u0020\u0069\u006e\u0074e\u0067\u0065\u0072\u0020\u0077\u0061s\u0020\u0073\u0074\u006f\u0072\u0065\u0064\u0020\u0061\u0073\u0020\u0066\u006c\u006fa\u0074\u0020(\u0074\u0079\u0070\u0065 \u0063\u0061\u0073\u0074\u0069n\u0067\u0020\u0075\u0073\u0065\u0064\u0029");
+return int64 (*_fbggg ),nil ;case *PdfObjectInteger :return int64 (*_fbggg ),nil ;case *PdfObjectReference :_acaef :=TraceToDirectObject (obj );return GetNumberAsInt64 (_acaef );case *PdfIndirectObject :return GetNumberAsInt64 (_fbggg .PdfObject );};return 0,ErrNotANumber ;
+};
+
+// Get returns the PdfObject corresponding to the specified key.
+// Returns a nil value if the key is not set.
+func (_ebef *PdfObjectDictionary )Get (key PdfObjectName )PdfObject {_ebef ._daacc .RLock ();defer _ebef ._daacc .RUnlock ();_cebgb ,_fgbbe :=_ebef ._ffaf [key ];if !_fgbbe {return nil ;};return _cebgb ;};
+
+// Direct traces the indirect object to the direct object it contains.
+func (_gbfab *PdfIndirectObject )Direct ()PdfObject {return TraceToDirectObject (_gbfab )};
+
+// PdfIndirectObject represents the primitive PDF indirect object.
+type PdfIndirectObject struct{PdfObjectReference ;PdfObject ;};
+
+// HasInvalidSeparationAfterXRef implements core.ParserMetadata interface.
+func (_daba ParserMetadata )HasInvalidSeparationAfterXRef ()bool {return _daba ._bfdd };
+
+// SetDefaultMaxDecodedPageSize sets the maximum number of bytes one page may
+// decode to together, as ParserOpts.MaxDecodedPageSize lists, when no
+// ParserOpts.MaxDecodedPageSize applies. That covers pages whose content was
+// not read by a parser, such as content set in memory or passed to
+// extractor.NewFromContents, and parsers whose options leave the limit at 0.
+// A value <= 0 restores the built-in default of 1 GiB.
+// Decoding past the limit fails with ErrDecodedSizeLimitExceeded.
+// The default is shared by the whole process: it applies to every parser and
+// page, including those of other callers.
+func SetDefaultMaxDecodedPageSize (n int64 ){_cef .SetDefaultPageLimit (n )};
+
+// LinearizationViolation describes a single violation of the PDF linearization spec
+// (ISO 32000-2 Annex F).
+type LinearizationViolation struct{Code LinearizationViolationCode ;Severity Severity ;Message string ;};var _fefg =[]byte ("\u0030\u0031\u0032\u003345\u0036\u0037\u0038\u0039\u0061\u0062\u0063\u0064\u0065\u0066\u0041\u0042\u0043\u0044E\u0046");
+
+// DecodeStream decodes RunLengthEncoded stream object and give back decoded bytes.
+func (_cbfbc *RunLengthEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _cbfbc .DecodeBytes (streamObj .Stream );};
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_bdfac *RawEncoder )MakeStreamDict ()*PdfObjectDictionary {return MakeDict ()};func (_bfgg *PdfParser )afterAuthentication ()error {_bfgg .clearObjCache ();var _ggdf error ;if _bfgg ._geec {_bfgg ._geec =false ;_ggdf =_bfgg .checkAndRepairXrefTable (_bfgg ._dfgg );
+};if _bfgg ._cgde !=nil {_bfgg .StoreCachedObject (int (_bfgg ._cgde .ObjectNumber ),_bfgg ._cgde );};if !_bfgg ._ebeg .metadataEncrypted ()&&_bfgg ._dfgg !=nil {if _ ,_eaegg :=_bfgg .Resolve (_bfgg ._dfgg .Get ("\u0052\u006f\u006f\u0074"));_eaegg !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0072\u0065\u0073\u006f\u006c\u0076\u0069\u006eg\u0020t\u0068\u0065\u0020\u0063\u0061\u0074\u0061\u006c\u006f\u0067\u003a\u0020\u0025\u0076",_eaegg );
+_bfgg ._ebeg ._bcd =_bfgg .cachedCatalogMetadata ;}else {_bfgg ._ebeg ._gdae =_bfgg .cachedCatalogMetadata ();};};return _ggdf ;};
+
+// PdfObject is an interface which all primitive PDF objects must implement.
+type PdfObject interface{
+
+// String outputs a string representation of the primitive (for debugging).
+String ()string ;
+
+// Write outputs the PDF primitive as written to file as expected by the standard.
+Write ()[]byte ;
+
+// Direct returns the direct object this object represents, dereferencing
+// references and indirect objects. Leaf and container objects return themselves.
+// It is equivalent to TraceToDirectObject(obj).
+Direct ()PdfObject ;
+
+// Equals reports whether other has the same contents as this object. It performs
+// the same deep comparison as EqualObjects(obj, other).
+Equals (_gdcbe PdfObject )bool ;};
+
+// Set sets the PdfObject at index i of the array. An error is returned if the index is outside bounds.
+func (_fadaf *PdfObjectArray )Set (i int ,obj PdfObject )error {if i < 0||i >=len (_fadaf ._bacbb ){return _dfc .New ("\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u0062o\u0075\u006e\u0064\u0073");};_fadaf ._bacbb [i ]=obj ;return nil ;};
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_efagbe *PdfIndirectObject )Equals (other PdfObject )bool {if _efagbe ==nil {return other ==nil ;};return _caac (_efagbe ,other ,0,nil );};func (_gbef *PdfParser )checkAndRepairXrefTable (_dgga *PdfObjectDictionary )error {_acab :=_gbef .xrefTableHealthCheck (_dgga );
+if _acab ==nil {return nil ;};_agb .Log .Debug ("\u0058\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0068\u0065\u0061\u006c\u0074\u0068\u0020c\u0068\u0065\u0063\u006b\u0020\u0066\u0061i\u006c\u0065\u0064\u003a\u0020\u0025\u0076\u002c\u0020\u0061\u0074t\u0065\u006d\u0070\u0074\u0020\u0072\u0065\u0070\u0061\u0069\u0072",_acab );
+if _dbebg :=_gbef .rebuildXrefTableTopDown ();_dbebg !=nil {_agb .Log .Debug ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020r\u0065\u0062\u0075\u0069\u006c\u0064\u0020xr\u0065\u0066\u0073\u003a \u0025\u0076\u002c\u0020\u0066\u0069\u006c\u0065\u0020un\u0072\u0065c\u006f\u0076\u0065\u0072\u0061\u0062\u006c\u0065",_dbebg );
+return _dbebg ;};return nil ;};
 
 // XrefObject defines a cross reference entry which is a map between object number (with generation number) and the
 // location of the actual object, either as a file offset (xref table entry), or as a location within an xref
@@ -40,225 +687,325 @@ type XrefObject struct{XType xrefType ;ObjectNumber int ;Generation int ;
 Offset int64 ;
 
 // For xrefs to object streams.
-OsObjNumber int ;OsObjIndex int ;};
+OsObjNumber int ;OsObjIndex int ;};func (_gffg *PdfParser )checkFirstXrefPrevChain (_dbed *LinearizationInfo )*LinearizationViolation {_cdbee ,_ccda :=_gffg .FirstXrefTrailer ();if _ccda !=nil ||_cdbee ==nil {return &LinearizationViolation {Code :LinErrPrevChainBroken ,Severity :SeverityError ,Message :"\u0075n\u0061\u0062\u006c\u0065\u0020\u0074\u006f r\u0065\u0061\u0064\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020x\u0072\u0065f\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u0074\u006f\u0020\u0076\u0065\u0072\u0069\u0066\u0079\u0020\u0074h\u0065\u0020/P\u0072\u0065\u0076 \u0063\u0068\u0061\u0069\u006e"};
+};_fegff :=_cdbee .Get ("\u0050\u0072\u0065\u0076");_ddde :=_fegff !=nil ;var _dfec int64 ;if _ddde {if _gcbg ,_dfbd :=GetNumberAsInt64 (_fegff );_dfbd ==nil {_dfec =_gcbg ;}else {_ddde =false ;};};return _gbddc (_ddde ,_dfec ,_dbed .EndOfFirstPage ,_gffg ._bddd );
+};
 
-// Len returns the number of elements in the streams.
-func (_ebga *PdfObjectStreams )Len ()int {if _ebga ==nil {return 0;};return len (_ebga ._gcfff );};
-
-// EncodeImage encodes 'img' golang image.Image into jbig2 encoded bytes document using default encoder settings.
-func (_dddf *JBIG2Encoder )EncodeImage (img _d .Image )([]byte ,error ){return _dddf .encodeImage (img )};func (_fffd *PdfParser )parseNull (_ecaf *readerAtCursor )(PdfObjectNull ,error ){_ ,_dcdf :=_ecaf .Discard (4);return PdfObjectNull {},_dcdf ;};func (_cfdbe *bitReader )skipToNextByte (){_cfdbe ._agbgf -=_cfdbe ._agbgf %8;
-if _cfdbe ._agbgf ==0{_cfdbe ._gaddf =0;};};func (_aade *PdfParser )loadXrefs ()(_cedg *PdfObjectDictionary ,_gded error ){_aade .setXrefs (XrefTable {ObjectMap :map[int ]XrefObject {}});_aade ._gfdgc =make (objectStreams );_aade ._dgcb =map[int ]struct{}{};
-defer func (){_aade ._dgcb =nil }();defer func (){if _gded ==nil {_aade .setXrefs (*_aade .currentXrefs ());};}();if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0066s\u0069\u007a\u0065\u003a\u0020\u0025d",_aade ._gfcd );};_acebb :=_aade .newCursor (0);
-_gded =_aade .seekToEOFMarker (_acebb ,_aade ._gfcd );if _gded !=nil {_acg .Log .Debug ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0073\u0065\u0065\u006b\u0020\u0074\u006f\u0020\u0065\u006f\u0066\u0020\u006d\u0061\u0072\u006b\u0065\u0072: \u0025\u0076",_gded );
-return nil ,_gded ;};_cffeg :=_acebb .GetFileOffset ();var _afabbb int64 =64;_deaa :=_cffeg -_afabbb ;if _deaa < 0{_deaa =0;};_acebb .SetFileOffset (_deaa );_gggab :=make ([]byte ,_afabbb );_ ,_gded =_acebb .Read (_gggab );if _gded !=nil {_acg .Log .Debug ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0077\u0068\u0069\u006c\u0065\u0020\u006c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u003a\u0020\u0025\u0076",_gded );
-return nil ,_gded ;};_fbecd :=_afbbb .FindStringSubmatch (string (_gggab ));if len (_fbecd )< 2{_acg .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020s\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020n\u006f\u0074\u0020f\u006fu\u006e\u0064\u0021");
-return nil ,_ef .New ("\u0073\u0074\u0061\u0072tx\u0072\u0065\u0066\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");};if len (_fbecd )> 2{_acg .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u004du\u006c\u0074\u0069\u0070\u006c\u0065\u0020s\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0073\u0029\u0021",_gggab );
-return nil ,_ef .New ("m\u0075\u006c\u0074\u0069\u0070\u006ce\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065f\u0020\u0065\u006et\u0072i\u0065\u0073\u003f");};_dbbg ,_ :=_ea .ParseInt (_fbecd [1],10,64);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0073t\u0061r\u0074\u0078\u0072\u0065\u0066\u0020\u0061\u0074\u0020\u0025\u0064",_dbbg );
-};_aade ._edabg =_dbbg ;if _dbbg > _aade ._gfcd {_acg .Log .Debug ("\u0045\u0052\u0052OR\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u006f\u0066f\u0073e\u0074 \u006fu\u0074\u0073\u0069\u0064\u0065\u0020\u006f\u0066\u0020\u0066\u0069\u006c\u0065");_acg .Log .Debug ("\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0072e\u0070\u0061\u0069\u0072");
-_dbbg ,_gded =_aade .repairLocateXref (_acebb );if _gded !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0065\u0070\u0061\u0069\u0072\u0020\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0066\u0061\u0069\u006c\u0065\u0064 \u0028\u0025\u0073\u0029");
-return nil ,_gded ;};};_acebb .SetFileOffset (_dbbg );_fcacg ,_gded :=_aade .parseXref (_acebb ,&_aade ._ecadd );if _gded !=nil {return nil ,_gded ;};_fdcdg :=[]int64 {_dbbg };_gaffb :=_aade .lastXrefSectionEnd ();_dace :=[]int64 {_gaffb };_cdaag :=map[int64 ]map[int ]struct{}{};
-_cgee :=_fcacg .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d");if _cgee !=nil {_abfga ,_gcba :=_cgee .(*PdfObjectInteger );if !_gcba {return nil ,_ef .New ("\u0058\u0052\u0065\u0066\u0053\u0074\u006d\u0020\u0021=\u0020\u0069\u006e\u0074");};_ ,_gded =_aade .parseXrefStream (_acebb ,_abfga );
-if _gded !=nil &&_aade .Opts !=nil &&!_aade .Opts .RelaxedMode {return nil ,_gded ;};if _gded ==nil {_fdcdg =append (_fdcdg ,int64 (*_abfga ));_cdaag [int64 (*_abfga )]=map[int ]struct{}{};};};_aade .commitFreeEntries (_gaffb );_cgee =_fcacg .Get ("\u0050\u0072\u0065\u0076");
-for _cgee !=nil {_fdad ,_bdfff :=_cgee .(*PdfObjectInteger );if !_bdfff {if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0049\u006ev\u0061\u006c\u0069\u0064\u0020P\u0072\u0065\u0076\u0020\u0072e\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u004e\u006f\u0074\u0020\u0061\u0020\u002a\u0050\u0064\u0066\u004f\u0062\u006a\u0065\u0063\u0074\u0049\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u0028\u0025\u0054\u0029",_cgee );
-};break ;};_cdbgc :=int64 (*_fdad );if _gc .Contains (_fdcdg ,_cdbgc )||_gc .Contains (_aade ._accbd ,_cdbgc ){_acg .Log .Debug ("\u0050\u0072ev\u0065\u006e\u0074i\u006e\u0067\u0020\u0063irc\u0075la\u0072\u0020\u0078\u0072\u0065\u0066\u0020re\u0066\u0065\u0072\u0065\u006e\u0063\u0069n\u0067");
-break ;};if _cdbgc <=0||_cdbgc >=_aade ._gfcd {_acg .Log .Debug ("\u0050r\u0065\u0076 \u0078\u0072\u0065f\u0020\u006f\u0066\u0066\u0073\u0065\u0074 \u006f\u0075\u0074\u0073\u0069\u0064e\u0020\u006f\u0066\u0020\u0066\u0069\u006c\u0065\u002c\u0020\u0069g\u006e\u006f\u0072\u0069\u006e\u0067\u0020\u0069\u0074");
-break ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0041\u006eot\u0068\u0065\u0072 \u0050\u0072\u0065\u0076 xr\u0065f \u0074\u0061\u0062\u006c\u0065\u0020\u006fbj\u0065\u0063\u0074\u0020\u0061\u0074\u0020%\u0064",_cdbgc );};_acebb .SetFileOffset (_cdbgc );
-_ddbdf ,_adcg :=_aade .parseXref (_acebb ,&_aade ._ecadd );if _adcg !=nil {_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006e\u0067\u003a\u0020\u0045\u0072\u0072\u006f\u0072\u0020-\u0020\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u006c\u006f\u0061\u0064\u0069n\u0067\u0020\u0061\u006e\u006f\u0074\u0068\u0065\u0072\u0020\u0028\u0050re\u0076\u0029\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072");
-_acg .Log .Debug ("\u0041\u0074t\u0065\u006d\u0070\u0074i\u006e\u0067 \u0074\u006f\u0020\u0063\u006f\u006e\u0074\u0069n\u0075\u0065\u0020\u0062\u0079\u0020\u0069\u0067\u006e\u006f\u0072\u0069n\u0067\u0020\u0069\u0074");break ;};_ggcf :=_aade .lastXrefSectionEnd ();
-switch {case _gc .Contains (_dace ,_ggcf ):clear (_aade ._dgcb );case _ddbdf .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d")!=nil &&len (_aade ._dgcb )> 0:var _aafa map[int ]struct{};if _cdfa ,_ddfb :=_ddbdf .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d").(*PdfObjectInteger );
-_ddfb {var _fedeb bool ;if _aafa ,_fedeb =_cdaag [int64 (*_cdfa )];!_fedeb {_aafa =_aade .xrefStreamObjects (_cdfa );_cdaag [int64 (*_cdfa )]=_aafa ;};};if _aafa ==nil {clear (_aade ._dgcb );break ;};for _aeef :=range _aade ._dgcb {if _ ,_baea :=_aafa [_aeef ];
-_baea {delete (_aade ._dgcb ,_aeef );};};_aade .commitFreeEntries (_ggcf );_dace =append (_dace ,_ggcf );default:_aade .commitFreeEntries (_ggcf );_dace =append (_dace ,_ggcf );};_aade ._accbd =append (_aade ._accbd ,_cdbgc );_cgee =_ddbdf .Get ("\u0050\u0072\u0065\u0076");
-};if _aade .Opts !=nil &&_aade .Opts .AutoRepairXrefTable {if _aade .trailerHasEncrypt (_fcacg ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0064\u0065\u0066e\u0072\u0072\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065 \u0068\u0065\u0061\u006c\u0074\u0068\u0020\u0063\u0068\u0065\u0063\u006b\u0020\u0075\u006e\u0074\u0069\u006c\u0020\u0061\u0075\u0074\u0068\u0065n\u0074\u0069\u0063\u0061\u0074i\u006f\u006e");
-};_aade ._adefb =true ;}else if _gafcb :=_aade .checkAndRepairXrefTable (_fcacg );_gafcb !=nil {return _fcacg ,_gafcb ;};};return _fcacg ,nil ;};func (_gba *PdfCrypt )takeLazyStreamData (_edbfd *PdfObjectStream )([]byte ,bool ){_gbdbf ,_ggfbe :=_gba ._ggfb [_edbfd ];
-if _ggfbe {delete (_gba ._ggfb ,_edbfd );};return _gbdbf ,_ggfbe ;};
-
-// DecodeImages decodes the page images from the jbig2 'encoded' data input.
-// The jbig2 document may contain multiple pages, thus the function can return multiple
-// images. The images order corresponds to the page number.
-func (_deebc *JBIG2Encoder )DecodeImages (encoded []byte )([]_d .Image ,error ){const _adbef ="\u004aB\u0049\u0047\u0032\u0045n\u0063\u006f\u0064\u0065\u0072.\u0044e\u0063o\u0064\u0065\u0049\u006d\u0061\u0067\u0065s";_fcg ,_fdbcf :=_aca .Decode (encoded ,_aca .Parameters {Charge :_deebc .chargeSymbols },_deebc .Globals .ToDocumentGlobals ());
-if _fdbcf !=nil {return nil ,_gf .Wrap (_fdbcf ,_adbef ,"");};_ebefd ,_fdbcf :=_fcg .PageNumber ();if _fdbcf !=nil {return nil ,_gf .Wrap (_fdbcf ,_adbef ,"");};_fcfb :=[]_d .Image {};var _deb _d .Image ;for _eefg :=1;_eefg <=_ebefd ;_eefg ++{_deb ,_fdbcf =_fcg .DecodePageImage (_eefg );
-if _fdbcf !=nil {return nil ,_gf .Wrapf (_fdbcf ,_adbef ,"\u0070\u0061\u0067\u0065\u003a\u0020\u0027\u0025\u0064\u0027",_eefg );};_fcfb =append (_fcfb ,_deb );};return _fcfb ,nil ;};func (_gefd *PdfCrypt )metadataEncrypted ()bool {if _gefd .isPubSec (){return _gefd ._gbf .V < 4||_gefd ._bbb .EncryptMetadata ;
-};return _gefd ._da .R < 4||_gefd ._da .EncryptMetadata ;};func _baffb (_gbggf _gd .Reader )byteReader {if _eefe ,_ecfe :=_gbggf .(byteReader );_ecfe {return _eefe ;};return _fc .NewReader (_gbggf );};
-
-// IsHexadecimal checks if the PdfObjectString contains Hexadecimal data.
-func (_bbadf *PdfObjectString )IsHexadecimal ()bool {return _bbadf ._gdbea };
-
-// ReadAt exposes the underlying io.ReaderAt so callers that don't need cursor
-// state (e.g. ReadBytesAt) can read directly. Does not advance the cursor.
-func (_fbeec *readerAtCursor )ReadAt (p []byte ,off int64 )(int ,error ){return _fbeec ._abcce .ReadAt (p ,off );};
-
-// GetStringBytes is like GetStringVal except that it returns the string as a []byte.
-// It is for convenience.
-func GetStringBytes (obj PdfObject )(_edec []byte ,_afed bool ){_dcbca ,_afed :=TraceToDirectObject (obj ).(*PdfObjectString );if _afed {return _dcbca .Bytes (),true ;};return ;};
-
-// EncodeBytes ASCII encodes the passed in slice of bytes.
-func (_cgace *ASCIIHexEncoder )EncodeBytes (data []byte )([]byte ,error ){var _fbef _e .Buffer ;for _ ,_bbfed :=range data {_fbef .WriteString (_cf .Sprintf ("\u0025\u002e\u0032X\u0020",_bbfed ));};_fbef .WriteByte ('>');return _fbef .Bytes (),nil ;};
-
-// Bytes returns the packed bytes, including any partial trailing byte zero-
-// padded.
-func (_efea *BitWriter )Bytes ()[]byte {_cccc :=append ([]byte (nil ),_efea ._cabd ...);if _efea ._dbef > 0{_cccc =append (_cccc ,byte (_efea ._fbbdd <<(8-_efea ._dbef )));};return _cccc ;};
-
-// DecodeBytes returns the passed in slice of bytes.
-// The purpose of the method is to satisfy the StreamEncoder interface.
-func (_gdcge *RawEncoder )DecodeBytes (encoded []byte )([]byte ,error ){return encoded ,nil };var _aabcg =_be .MustCompile ("\u0028\u005c\u0064\u002b)\\\u0073\u002b\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u006f\u0062\u006a");type xrefType int ;
-
-
-// Encode encodes previously prepare jbig2 document and stores it as the byte slice.
-func (_edcef *JBIG2Encoder )Encode ()(_bbfca []byte ,_cbff error ){const _ceff ="J\u0042I\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u002e\u0045\u006eco\u0064\u0065";if _edcef ._ecgae ==nil {return nil ,_gf .Errorf (_ceff ,"\u0064\u006f\u0063u\u006d\u0065\u006e\u0074 \u0069\u006e\u0070\u0075\u0074\u0020\u0064a\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006e\u0065\u0064");
-};_edcef ._ecgae .FullHeaders =_edcef .DefaultPageSettings .FileMode ;_bbfca ,_cbff =_edcef ._ecgae .Encode ();if _cbff !=nil {return nil ,_gf .Wrap (_cbff ,_ceff ,"");};return _bbfca ,nil ;};
-
-// DecodeBytes decodes a slice of JBIG2 encoded bytes and returns the results.
-func (_ccbf *JBIG2Encoder )DecodeBytes (encoded []byte )([]byte ,error ){if _bbeec ,_egfb :=_ffgg (encoded ,_ccbf .Globals );_egfb {if _cbaf :=_ccbf ._bcagf .check (StreamEncodingFilterNameJBIG2 ,_bbeec );_cbaf !=nil {return nil ,_cbaf ;};};_bbfg ,_afae :=_df .DecodeBytes (encoded ,_aca .Parameters {Charge :_ccbf .chargeSymbols },_ccbf .Globals );
-if _afae !=nil {return nil ,_afae ;};if _gddeg :=_ccbf ._bcagf .check (StreamEncodingFilterNameJBIG2 ,int64 (len (_bbfg )));_gddeg !=nil {return nil ,_gddeg ;};_ccbf ._bcagf .charge (int64 (len (_bbfg )));return _bbfg ,nil ;};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_eag *CCITTFaxEncoder )UpdateParams (params *PdfObjectDictionary ){if _gage ,_ffbe :=GetNumberAsInt64 (params .Get ("\u004b"));_ffbe ==nil {_eag .K =int (_gage );};if _ffbf ,_faagb :=GetNumberAsInt64 (params .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073"));
-_faagb ==nil {_eag .Columns =int (_ffbf );}else if _ffbf ,_faagb =GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));_faagb ==nil {_eag .Columns =int (_ffbf );};if _aggc ,_eegg :=GetNumberAsInt64 (params .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));
-_eegg ==nil {_eag .BlackIs1 =_aggc > 0;}else {if _caga ,_ggbd :=GetBoolVal (params .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));_ggbd {_eag .BlackIs1 =_caga ;}else {if _dgcf ,_edbfdb :=GetArray (params .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));
-_edbfdb {_afabg ,_bfge :=_dgcf .ToIntegerArray ();if _bfge ==nil {_eag .BlackIs1 =_afabg [0]==1&&_afabg [1]==0;};};};};if _dfcb ,_gcfe :=GetNumberAsInt64 (params .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));
-_gcfe ==nil {_eag .EncodedByteAlign =_dfcb > 0;}else {if _acead ,_fdcac :=GetBoolVal (params .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));_fdcac {_eag .EncodedByteAlign =_acead ;};};if _agbbf ,_fgga :=GetNumberAsInt64 (params .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));
-_fgga ==nil {_eag .EndOfLine =_agbbf > 0;}else {if _cegc ,_dcfbg :=GetBoolVal (params .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));_dcfbg {_eag .EndOfLine =_cegc ;};};if _daegf ,_cdce :=GetNumberAsInt64 (params .Get ("\u0052\u006f\u0077\u0073"));
-_cdce ==nil {_eag .Rows =int (_daegf );}else if _daegf ,_cdce =GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));_cdce ==nil {_eag .Rows =int (_daegf );};if _efbbg ,_abgab :=GetNumberAsInt64 (params .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));
-_abgab ==nil {_eag .EndOfBlock =_efbbg > 0;}else {if _cccef ,_gbbdg :=GetBoolVal (params .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));_gbbdg {_eag .EndOfBlock =_cccef ;};};if _bdaa ,_acga :=GetNumberAsInt64 (params .Get ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072"));
-_acga !=nil {_eag .DamagedRowsBeforeError =int (_bdaa );};};
-
-// GetPrefixParser returns a parser over the first `end` bytes of the
-// document, with the parser's options and sharing its decoded byte budget.
-func (_dfeg *PdfParser )GetPrefixParser (end int64 )(*PdfParser ,error ){if end <=0||end > _dfeg ._gfcd {return nil ,_ef .New ("\u0070\u0072\u0065fi\u0078\u0020\u0065\u006e\u0064\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072\u0061\u006e\u0067\u0065");
-};return _dfeg .newRevisionParser (_gd .NewSectionReader (_dfeg ._eacag ,0,end ));};type objectStream struct{N int ;_fca []byte ;_fa map[int ]int64 ;};
-
-// GetFilterName returns the name of the encoding filter.
-func (_bgab *RawEncoder )GetFilterName ()string {return StreamEncodingFilterNameRaw };
-
-// GetFilterName returns the name of the encoding filter.
-func (_fdfc *JPXEncoder )GetFilterName ()string {return StreamEncodingFilterNameJPX };
+// NewJBIG2Encoder creates a new JBIG2Encoder.
+func NewJBIG2Encoder ()*JBIG2Encoder {return &JBIG2Encoder {_ddfeg :_ec .InitEncodeDocument (false )}};const (_gdgab =1<<20;_ccaag =1<<20;_fabg =1<<16;);func _abde (_faegg []byte ,_ceabc ,_ffebc int )([]byte ,error ){_faeadb :=_ceabc +1;if len (_faegg )%_faeadb !=0{return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u006f\u0077 \u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0028\u0025\u0064/\u0025\u0064\u0029",len (_faegg ),_faeadb );
+};if _faeadb > len (_faegg ){return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_dfcd :=0;_bgcd :=make ([]byte ,_ceabc );_ccggga :=_bgcd ;for _bggab :=0;_bggab < len (_faegg );_bggab +=_faeadb {_baec ,_fbcbb :=_faegg [_bggab ],_faegg [_bggab +1:_bggab +_faeadb ];
+switch _baec {case _ecd :case _eac :for _gefea :=_ffebc ;_gefea < _ceabc ;_gefea ++{_fbcbb [_gefea ]+=_fbcbb [_gefea -_ffebc ];};case _cddg :for _ffff :=range _fbcbb {_fbcbb [_ffff ]+=_ccggga [_ffff ];};case _gbbb :for _badgd :=range _fbcbb {var _afagae int ;
+if _badgd >=_ffebc {_afagae =int (_fbcbb [_badgd -_ffebc ]);};_fbcbb [_badgd ]+=byte ((_afagae +int (_ccggga [_badgd ]))/2);};case _ggag :for _bgdbbb :=range _fbcbb {var _addf ,_acgge byte ;if _bgdbbb >=_ffebc {_addf ,_acgge =_fbcbb [_bgdbbb -_ffebc ],_ccggga [_bgdbbb -_ffebc ];
+};_fbcbb [_bgdbbb ]+=_ccbf (_addf ,_ccggga [_bgdbbb ],_acgge );};default:return nil ,_ba .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u0069\u006c\u0074\u0065r\u0020\u0062\u0079\u0074\u0065\u0020\u0028\u0025\u0064\u0029",_baec );};copy (_faegg [_dfcd :],_fbcbb );
+_ccggga =_faegg [_dfcd :_dfcd +_ceabc ];_dfcd +=_ceabc ;};return _faegg [:_dfcd ],nil ;};
 
 // MakeDecodeParams makes a new instance of an encoding dictionary based on
 // the current encoder settings.
-func (_gegab *ASCII85Encoder )MakeDecodeParams ()PdfObject {return nil };
+func (_fdabc *ASCIIHexEncoder )MakeDecodeParams ()PdfObject {return nil };func (_adcff *PdfObjectInteger )String ()string {return _ba .Sprintf ("\u0025\u0064",*_adcff )};
 
-// CCITTFaxEncoder implements Group3 and Group4 facsimile (fax) encoder/decoder.
-type CCITTFaxEncoder struct{K int ;EndOfLine bool ;EncodedByteAlign bool ;Columns int ;Rows int ;EndOfBlock bool ;BlackIs1 bool ;DamagedRowsBeforeError int ;_dcg decodeLimits ;};
+// ToInt64Slice returns a slice of all array elements as an int64 slice. An error is returned if the
+// array non-integer objects. Each element can only be PdfObjectInteger.
+func (_dccd *PdfObjectArray )ToInt64Slice ()([]int64 ,error ){var _ffdba []int64 ;for _ ,_ffaa :=range _dccd .Elements (){if _gfgg ,_bgedf :=_ffaa .(*PdfObjectInteger );_bgedf {_ffdba =append (_ffdba ,int64 (*_gfgg ));}else {return nil ,ErrTypeError ;};
+};return _ffdba ,nil ;};func (_ffbdd *ASCII85Encoder )setDecodeLimits (_dbeb decodeLimits ){_ffbdd ._cfab =_dbeb };
 
-// ValidateLinearization runs the ISO 32000-2 Annex F checks against this
-// already-parsed PDF. Callers that already hold a parser (e.g. a PdfReader)
-// should use this rather than the package-level ValidateLinearization, which
-// re-parses from scratch. Returns [LinErrNotLinearized] if the PDF is not
-// linearized.
-func (_ggfa *PdfParser )ValidateLinearization ()([]LinearizationViolation ,error ){return _ggfa .validateLinearization ();};func _bbe ()*_e .Buffer {return _bf .Get ().(*_e .Buffer )};const (_eae =16<<10;_ce =64<<10;_cc =256<<10;_bfg =1<<20;_fdg =4<<20;
-_bfa =16<<20;);func _eecf (_adca *PdfObjectStream )(*MultiEncoder ,error ){_cgbe :=NewMultiEncoder ();_dcaf :=_eca (_adca );_eagfe :=_adca .PdfObjectDictionary ;if _eagfe ==nil {return _cgbe ,nil ;};var _ebf *PdfObjectDictionary ;var _gcgbf []PdfObject ;
-_eacde :=_eagfe .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");if _eacde !=nil {_abce ,_baaaf :=_eacde .(*PdfObjectDictionary );if _baaaf {_ebf =_abce ;};_bagc ,_cgdg :=_eacde .(*PdfObjectArray );if _cgdg {for _ ,_aege :=range _bagc .Elements (){_aege =TraceToDirectObject (_aege );
-if _ccgb ,_egaaf :=_aege .(*PdfObjectDictionary );_egaaf {_gcgbf =append (_gcgbf ,_ccgb );}else {_gcgbf =append (_gcgbf ,MakeDict ());};};};};_eacde =_eagfe .Get ("\u0046\u0069\u006c\u0074\u0065\u0072");if _eacde ==nil {return nil ,_cf .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u006d\u0069s\u0073\u0069\u006e\u0067");
-};_badd ,_bbfdc :=_eacde .(*PdfObjectArray );if !_bbfdc {return nil ,_cf .Errorf ("m\u0075\u006c\u0074\u0069\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0063\u0061\u006e\u0020\u006f\u006el\u0079\u0020\u0062\u0065\u0020\u006d\u0061\u0064\u0065\u0020fr\u006f\u006d\u0020a\u0072r\u0061\u0079");
-};for _bgad ,_eafe :=range _badd .Elements (){_bfee ,_eecd :=_eafe .(*PdfObjectName );if !_eecd {return nil ,_cf .Errorf ("\u006d\u0075l\u0074\u0069\u0020\u0066i\u006c\u0074e\u0072\u0020\u0061\u0072\u0072\u0061\u0079\u0020e\u006c\u0065\u006d\u0065\u006e\u0074\u0020\u006e\u006f\u0074\u0020\u0061 \u006e\u0061\u006d\u0065");
-};var _gcef PdfObject ;if _ebf !=nil {_gcef =_ebf ;}else {if len (_gcgbf )> 0{if _bgad >=len (_gcgbf ){return nil ,_cf .Errorf ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0073\u0020\u0069\u006e\u0020d\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006d\u0073\u0020a\u0072\u0072\u0061\u0079");
-};_gcef =_gcgbf [_bgad ];};};var _bcga *PdfObjectDictionary ;if _cdbea ,_egce :=_gcef .(*PdfObjectDictionary );_egce {_bcga =_cdbea ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004e\u0065\u0078t \u006e\u0061\u006d\u0065\u003a\u0020\u0025\u0073\u002c \u0064p\u003a \u0025v\u002c\u0020\u0064\u0050\u0061\u0072\u0061\u006d\u0073\u003a\u0020\u0025\u0076",*_bfee ,_gcef ,_bcga );
-};switch *_bfee {case StreamEncodingFilterNameFlate :_gadgd ,_fgdcd :=_gagb (_adca ,_bcga );if _fgdcd !=nil {return nil ,_fgdcd ;};_cfed (_gadgd ,_dcaf );_cgbe .AddEncoder (_gadgd );case StreamEncodingFilterNameLZW :_efde ,_ddac :=_cdeg (_adca ,_bcga );
-if _ddac !=nil {return nil ,_ddac ;};_cfed (_efde ,_dcaf );_cgbe .AddEncoder (_efde );case StreamEncodingFilterNameASCIIHex :_egea :=NewASCIIHexEncoder ();_cfed (_egea ,_dcaf );_cgbe .AddEncoder (_egea );case StreamEncodingFilterNameASCII85 :_fgdcb :=NewASCII85Encoder ();
-_cfed (_fgdcb ,_dcaf );_cgbe .AddEncoder (_fgdcb );case StreamEncodingFilterNameDCT :_bbbc ,_daea :=_dgge (_adca ,_cgbe );if _daea !=nil {return nil ,_daea ;};_cfed (_bbbc ,_dcaf );_cgbe .AddEncoder (_bbbc );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("A\u0064d\u0065\u0064\u0020\u0044\u0043\u0054\u0020\u0065n\u0063\u006f\u0064\u0065r.\u002e\u002e");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004du\u006ct\u0069\u0020\u0065\u006e\u0063o\u0064\u0065r\u003a\u0020\u0025\u0023\u0076",_cgbe );};case StreamEncodingFilterNameCCITTFax :_efgf ,_cgfd :=_gcac (_adca ,_bcga );if _cgfd !=nil {return nil ,_cgfd ;
-};_cfed (_efgf ,_dcaf );_cgbe .AddEncoder (_efgf );default:_acg .Log .Error ("U\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073",*_bfee );return nil ,_cf .Errorf ("\u0069\u006eva\u006c\u0069\u0064 \u0066\u0069\u006c\u0074er \u0069n \u006d\u0075\u006c\u0074\u0069\u0020\u0066il\u0074\u0065\u0072\u0020\u0061\u0072\u0072a\u0079");
-};};return _cgbe ,nil ;};
+// SharedObjectEntry is a per-shared-object record. The PDF spec also defines
+// optional MD5 signatures and object-count fields; this v1 reader only
+// retains the offset/length information needed for layout.
+type SharedObjectEntry struct{GroupLengthDelta uint32 ;SignaturePresent bool ;ObjectsInGroup uint32 ;};func (_gafe *PdfParser )newCursor (_gebb int64 )*readerAtCursor {return _bbagd (_gafe ._fgfg ,_gafe ._bddd ,_gebb );};
 
-// IsLinearized reports whether the PDF is a linearized ("fast web view") file
-// as defined in ISO 32000-2 Annex F.
-func (_abbag *PdfParser )IsLinearized ()bool {return _abbag ._gedf };const _caed ="\u0044e\u0066a\u0075\u006c\u0074\u0043\u0072y\u0070\u0074F\u0069\u006c\u0074\u0065\u0072";const _bdfa =32<<(^uint (0)>>63);func (_agecb *PdfParser )newRevisionParser (_cafbf *_gd .SectionReader )(*PdfParser ,error ){if _agecb ._accf {_ddfgb ,_egdgg :=_fdac (_cafbf ,_cafbf .Size (),_agecb ._ecbdb );
-if _egdgg !=nil {return nil ,_egdgg ;};_ddfgb .Opts =_agecb .Opts ;return _ddfgb ,nil ;};var _dfbag *ParserOpts ;if _agecb .Opts !=nil {_bgdc :=*_agecb .Opts ;_dfbag =&_bgdc ;};return _cfgce (_cafbf ,_cafbf .Size (),_dfbag ,_agecb ._ecbdb );};const _aefe =65535;
-func (_bbfc *PdfCrypt )isPlaintextMetadata (_bdad *PdfObjectStream ,_aaeg bool )bool {if _bbfc .metadataEncrypted (){return false ;};if _aaeg &&_bbfc ._fdab !=nil {return _abbf (_bbfc ._fdab .Get ("\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"),_bdad );
-};_ggea :=_bbfc ._bad ;if _ggea ==nil &&_bbfc ._edf !=nil {_ggea =_bbfc ._edf ();};return _abbf (_ggea ,_bdad );};func (_cead *PdfCrypt )setLazyStreamData (_ece *PdfObjectStream ,_age []byte ){if _cead ._ggfb ==nil {_cead ._ggfb =map[*PdfObjectStream ][]byte {};
-};_cead ._ggfb [_ece ]=_age ;};
+// LookupByNumber looks up a PdfObject by object number. Returns an error on failure.
+// Safe for concurrent use; cache hits are lock-free, cache misses are deduped
+// via singleflight (one goroutine parses, others wait and share the result).
+func (_bfe *PdfParser )LookupByNumber (objNumber int )(PdfObject ,error ){_cad ,_ ,_bdb :=_bfe .lookupByNumberWrapperInternal (objNumber ,true ,map[int ]struct{}{});return _cad ,_bdb ;};var _aggb =_b .MustCompile ("\u005c\u0073\u002a\u0078\u0072\u0065\u0066\u005c\u0073\u002a");
+func (_aebc *PdfCrypt )isPubSec ()bool {return _aebc ._gga !=nil };func (_dad *PdfCrypt )pubSecKeyBits ()int {if _dad ._cacf .V >=4{for _ ,_fbfb :=range []string {_dad ._dee ,_dad ._fcfb ,_dad ._ffde }{if _fbfb ==""||_fbfb =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;
+};if _dbf ,_faa :=_dad ._eeee [_fbfb ];_faa &&_dbf .KeyLength ()> 0{return _dbf .KeyLength ()*8;};};};return _dad ._cacf .Length ;};
+
+// DecodeBytes decodes a multi-encoded slice of bytes by passing it through the
+// DecodeBytes method of the underlying encoders.
+func (_dfbac *MultiEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_fecc :=encoded ;var _dfgf error ;for _ ,_acdge :=range _dfbac ._cdee {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004du\u006c\u0074i\u0020\u0045\u006e\u0063o\u0064\u0065\u0072 \u0044\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u0041pp\u006c\u0079\u0069n\u0067\u0020F\u0069\u006c\u0074\u0065\u0072\u003a \u0025\u0076 \u0025\u0054",_acdge ,_acdge );
+};_fecc ,_dfgf =_acdge .DecodeBytes (_fecc );if _dfgf !=nil {return nil ,_dfgf ;};};return _fecc ,nil ;};
 
 // Equals reports whether other has the same contents as this object (deep comparison).
-func (_ebcf *PdfObjectDictionary )Equals (other PdfObject )bool {if _ebcf ==nil {return other ==nil ;};return _agbbe (_ebcf ,other ,0,nil );};
+func (_ddgbe *PdfObjectNull )Equals (other PdfObject )bool {if _ddgbe ==nil {return other ==nil ;};return _caac (_ddgbe ,other ,0,nil );};
 
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_ebbbf *PdfObjectStream )Equals (other PdfObject )bool {if _ebbbf ==nil {return other ==nil ;};return _agbbe (_ebbbf ,other ,0,nil );};
+// AcquireBytes returns a []byte with cap at least size, drawn from a pooled
+// size-class bucket. The returned slice has len == size. If size exceeds the
+// largest bucket, a plain make([]byte, size) is returned instead; that buffer
+// is still safe to pass to ReleaseBytes (it is dropped because its cap does
+// not match a bucket). If size <= 0, returns nil.
+func AcquireBytes (size int )[]byte {if size <=0{return nil ;};_fae :=_fgf (size );if _fae < 0{return make ([]byte ,size );};_cag :=_ac [_fae ].Get ().(*[]byte );return (*_cag )[:size ];};func (_edb *recursiveLookupError )Error ()string {return "\u0072\u0065\u0063\u0075\u0072\u0073\u0069\u0076\u0065\u0020\u006c\u006f\u006f\u006b\u0075p\u0020a\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0062\u006c\u006f\u0063\u006b\u0065\u0064";
+};
 
-// GetBoolVal returns the bool value within a *PdObjectBool represented by an PdfObject interface directly or indirectly.
-// If the PdfObject does not represent a bool value, a default value of false is returned (found = false also).
-func GetBoolVal (obj PdfObject )(_ccfeg bool ,_gdbba bool ){_dfde ,_gdbba :=TraceToDirectObject (obj ).(*PdfObjectBool );if _gdbba {return bool (*_dfde ),true ;};return false ,false ;};
+// MakeArrayFromIntegers64 creates an PdfObjectArray from a slice of int64s, where each array element
+// is an PdfObjectInteger.
+func MakeArrayFromIntegers64 (vals []int64 )*PdfObjectArray {_efcfe :=MakeArray ();for _ ,_eedb :=range vals {_efcfe .Append (MakeInteger (_eedb ));};return _efcfe ;};type byteReader interface{_eae .Reader ;_eae .ByteReader ;};
 
-// GetStream returns the *PdfObjectStream represented by the PdfObject. On type mismatch the found bool flag is
-// false and a nil pointer is returned.
-func GetStream (obj PdfObject )(_afccc *PdfObjectStream ,_becf bool ){obj =ResolveReference (obj );_afccc ,_becf =obj .(*PdfObjectStream );return _afccc ,_becf ;};
+// Get returns the i-th element of the array or nil if out of bounds (by index).
+func (_cffg *PdfObjectArray )Get (i int )PdfObject {if _cffg ==nil ||i >=len (_cffg ._bacbb )||i < 0{return nil ;};return _cffg ._bacbb [i ];};
 
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_bbdcbb *PdfObjectInteger )Equals (other PdfObject )bool {if _bbdcbb ==nil {return other ==nil ;};return _agbbe (_bbdcbb ,other ,0,nil );};
+// PageOffsetHintTable is the mandatory page offset hint table
+// (ISO 32000-1 Annex F, Table F.3).
+//
+// The header carries baseline values, and PerPage[i] carries the per-page
+// deltas (object count, byte length, shared-object usage, etc.) for page i.
+// Page 0 corresponds to the first page in the document (which is laid out at
+// the start of the file in a linearized PDF).
+//
+// Field order in the bit stream matches the spec items 1..13:
+//
+//  1. least objects in a page
+//  2. first page's page object offset
+//  3. bits per (max-min) object-count delta
+//  4. least page length
+//  5. bits per (max-min) page-length delta
+//  6. least content-stream offset
+//  7. bits per (max-min) content-stream-offset delta
+//  8. least content-stream length
+//  9. bits per (max-min) content-stream-length delta
+//  10. bits per max shared object references count
+//  11. bits per max shared object identifier
+//  12. bits per fractional position numerator
+//  13. shared denominator
+//
+// The first page's object NUMBER is not in this table; it is in /O of the
+// linearization dictionary.
+type PageOffsetHintTable struct{LeastObjectsInPage uint32 ;FirstPageOffset uint32 ;BitsPerObjectCountDelta uint16 ;LeastPageLength uint32 ;BitsPerPageLengthDelta uint16 ;LeastContentStreamOffset uint32 ;BitsPerContentStreamOffsetDelta uint16 ;LeastContentStreamLength uint32 ;
+BitsPerContentStreamLengthDelta uint16 ;
 
-// Write outputs the object as it is to be written to file.
-func (_dcbeg *PdfObjectArray )Write ()[]byte {return _fda (func (_adbde *_e .Buffer ){_adbde .WriteString ("\u005b");for _eece ,_ecfb :=range _dcbeg .Elements (){_adbde .Write (_ecfb .Write ());if _eece < (_dcbeg .Len ()-1){_adbde .WriteString ("\u0020");
-};};_adbde .WriteString ("\u005d");});};
+// BitsPerNumSharedObjects is the bit width of each page's
+// NumSharedObjects count (spec item 10: "bits needed to represent the
+// greatest number of shared object references"). It is a count width, not
+// a delta.
+BitsPerNumSharedObjects uint16 ;BitsPerSharedIdentifier uint16 ;BitsPerSharedNumerator uint16 ;SharedDenominator uint16 ;PerPage []PageOffsetEntry ;};
 
-// GenericHintTable is the common shape of the optional hint tables that all
-// share the same four-field header: outline (F.4.7), article thread (F.4.8),
-// named destination (F.4.9), interactive form (F.4.10), information dict
-// (F.4.11), logical structure (F.4.12), page label (F.4.13), rendition
-// (F.4.14) and embedded file stream (F.4.15). The v1 reader records the
-// location header for each; per-entry decoding is producer-specific and not
-// retained. If one of these tables ever needs fields beyond the common four,
-// promote it back to a dedicated type.
-type GenericHintTable struct{FirstObjNum uint32 ;FirstOffset uint32 ;NumObjects uint32 ;GroupLength uint32 ;};func (_efgg *PdfCrypt )encryptDict (_fgg *PdfObjectDictionary ,_def bool ,_gad ,_ggg int64 )error {for _ ,_fbae :=range _fgg .Keys (){_fgbg :=_fgg .Get (_fbae );
-if _def &&string (_fbae )=="\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"{continue ;};if string (_fbae )!="\u0050\u0061\u0072\u0065\u006e\u0074"&&string (_fbae )!="\u0050\u0072\u0065\u0076"&&string (_fbae )!="\u004c\u0061\u0073\u0074"{_aed :=_efgg .Encrypt (_fgbg ,_gad ,_ggg );
-if _aed !=nil {return _aed ;};};};return nil ;};
+// PdfObjectNull represents the primitive PDF null object.
+type PdfObjectNull struct{};
 
-// GetRevisionNumber returns the current version of the Pdf document.
-func (_efff *PdfParser )GetRevisionNumber ()int {return _efff ._ebeeb };const _bfaea =1024;
+// MakeNull creates an PdfObjectNull.
+func MakeNull ()*PdfObjectNull {_agaac :=PdfObjectNull {};return &_agaac };
 
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_bdag *PdfObjectString )Equals (other PdfObject )bool {if _bdag ==nil {return other ==nil ;};return _agbbe (_bdag ,other ,0,nil );};var _gdca =_be .MustCompile ("\u0025\u0025\u0045\u004f\u0046\u003f");
+// EncodePageOffsetHintTable encodes the mandatory page offset hint table
+// from header parameters and per-page entries. It writes to bw without
+// aligning at the end — caller aligns before encoding the next table.
+//
+// The encoding matches the read-side decoder in linearization_hint.go:
+// items 1..13 of the header followed by per-page entries that use the
+// header-declared bit widths.
+func EncodePageOffsetHintTable (bw *BitWriter ,t *PageOffsetHintTable )error {if t ==nil {return _ba .Errorf ("h\u0069\u006e\u0074\u0020\u0065\u006ec\u006f\u0064\u0065\u0072\u003a\u0020n\u0069\u006c\u0020\u0070\u0061\u0067\u0065 \u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062l\u0065");
+};bw .WriteBits (t .LeastObjectsInPage ,32);bw .WriteBits (t .FirstPageOffset ,32);bw .WriteBits (uint32 (t .BitsPerObjectCountDelta ),16);bw .WriteBits (t .LeastPageLength ,32);bw .WriteBits (uint32 (t .BitsPerPageLengthDelta ),16);bw .WriteBits (t .LeastContentStreamOffset ,32);
+bw .WriteBits (uint32 (t .BitsPerContentStreamOffsetDelta ),16);bw .WriteBits (t .LeastContentStreamLength ,32);bw .WriteBits (uint32 (t .BitsPerContentStreamLengthDelta ),16);bw .WriteBits (uint32 (t .BitsPerNumSharedObjects ),16);bw .WriteBits (uint32 (t .BitsPerSharedIdentifier ),16);
+bw .WriteBits (uint32 (t .BitsPerSharedNumerator ),16);bw .WriteBits (uint32 (t .SharedDenominator ),16);for _bgff ,_fcfcg :=range t .PerPage {if uint32 (len (_fcfcg .SharedObjectIdentifiers ))!=_fcfcg .NumSharedObjects {return _ba .Errorf ("\u0068\u0069\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0070\u0061\u0067\u0065 %\u0064 \u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0073\u0068\u0061\u0072\u0065d\u0049\u0044\u0073\u0020\u0062\u0075\u0074\u0020\u004e\u0075\u006d\u0053\u0068\u0061\u0072\u0065\u0064O\u0062\u006a\u0065\u0063\u0074\u0073\u003d\u0025\u0064",_bgff ,len (_fcfcg .SharedObjectIdentifiers ),_fcfcg .NumSharedObjects );
+};if uint32 (len (_fcfcg .SharedObjectNumerators ))!=_fcfcg .NumSharedObjects {return _ba .Errorf ("\u0068i\u006e\u0074\u0020\u0065\u006e\u0063\u006fde\u0072\u003a\u0020\u0070\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0068\u0061\u0073 \u0025\u0064 \u0073\u0068\u0061r\u0065\u0064\u004e\u0075\u006d\u0073\u0020\u0062\u0075\u0074\u0020\u004e\u0075\u006d\u0053\u0068a\u0072\u0065dO\u0062\u006a\u0065c\u0074\u0073\u003d\u0025\u0064",_bgff ,len (_fcfcg .SharedObjectNumerators ),_fcfcg .NumSharedObjects );
+};};for _ ,_beec :=range t .PerPage {bw .WriteBits (_beec .ObjectCountDelta ,uint (t .BitsPerObjectCountDelta ));};bw .AlignByte ();for _ ,_gafg :=range t .PerPage {bw .WriteBits (_gafg .PageLengthDelta ,uint (t .BitsPerPageLengthDelta ));};bw .AlignByte ();
+for _ ,_gfbe :=range t .PerPage {bw .WriteBits (_gfbe .NumSharedObjects ,uint (t .BitsPerNumSharedObjects ));};bw .AlignByte ();for _ ,_afea :=range t .PerPage {for _ ,_becb :=range _afea .SharedObjectIdentifiers {bw .WriteBits (_becb ,uint (t .BitsPerSharedIdentifier ));
+};};bw .AlignByte ();for _ ,_babcg :=range t .PerPage {for _ ,_eegbb :=range _babcg .SharedObjectNumerators {bw .WriteBits (_eegbb ,uint (t .BitsPerSharedNumerator ));};};bw .AlignByte ();for _ ,_adgdd :=range t .PerPage {bw .WriteBits (_adgdd .ContentStreamOffsetDelta ,uint (t .BitsPerContentStreamOffsetDelta ));
+};bw .AlignByte ();for _ ,_bbfe :=range t .PerPage {bw .WriteBits (_bbfe .ContentStreamLengthDelta ,uint (t .BitsPerContentStreamLengthDelta ));};bw .AlignByte ();return nil ;};func (_cffa *PdfParser )noteDefinedEntry (_cfceg int )bool {if _cffa ._dadbd ==nil {return false ;
+};_cffa ._dadbd [_cfceg ]=struct{}{};return true ;};func _agg (_dafe _eae .Reader )(bool ,error ){var _gcgd [1]byte ;for {_edcb ,_dca :=_dafe .Read (_gcgd [:]);if _edcb > 0{return true ,nil ;};if _dca !=nil {return false ,_dca ;};};};
 
-// JPXEncoder implements JPX encoder/decoder (dummy, for now)
-// FIXME: implement
-type JPXEncoder struct{};
+// SetDefaultMaxDecodedStreamSize sets the maximum number of bytes a single
+// stream, or a single filter stage of a filter chain, may decode to when no
+// ParserOpts.MaxDecodedStreamSize applies. That covers streams created in
+// memory and streams read by a parser whose options leave the limit at 0.
+// A value <= 0 restores the built-in default of 256 MiB.
+// Decoding past the limit fails with ErrDecodedSizeLimitExceeded.
+// The default is shared by the whole process: it applies to every parser and
+// stream, including those of other callers.
+func SetDefaultMaxDecodedStreamSize (n int64 ){if n <=0{n =_gddf ;};_efbf .Store (n );};
 
-// Discard skips the next n bytes.
-func (_bcabd *readerAtCursor )Discard (n int )(int ,error ){return _bcabd ._geef .Discard (n )};func _bdff (_ *PdfObjectStream ,_ *PdfObjectDictionary )(*RunLengthEncoder ,error ){return NewRunLengthEncoder (),nil ;};func _fecd (_bdccc PdfObject ,_gcddg int )PdfObject {if _gcddg > _adeaac {_acg .Log .Error ("\u0054\u0072ac\u0065\u0020\u0064e\u0070\u0074\u0068\u0020lev\u0065l \u0062\u0065\u0079\u006f\u006e\u0064\u0020%d\u0020\u002d\u0020\u0065\u0072\u0072\u006fr\u0021",_adeaac );
-return MakeNull ();};switch _ebfab :=_bdccc .(type ){case *PdfIndirectObject :_bdccc =_fecd ((*_ebfab ).PdfObject ,_gcddg +1);case *PdfObjectArray :for _afggf ,_fdcfe :=range (*_ebfab )._ddgde {(*_ebfab )._ddgde [_afggf ]=_fecd (_fdcfe ,_gcddg +1);};case *PdfObjectDictionary :_ebfab ._bgcag .RLock ();
-_afbca :=make (map[PdfObjectName ]PdfObject ,len (_ebfab ._gbdcd ));for _cdfgg ,_dccfb :=range _ebfab ._gbdcd {_afbca [_cdfgg ]=_dccfb ;};_ebfab ._bgcag .RUnlock ();for _bgebg ,_feged :=range _afbca {_afbca [_bgebg ]=_fecd (_feged ,_gcddg +1);};_ebfab ._bgcag .Lock ();
-for _dbbbb ,_dcfdc :=range _afbca {_ebfab ._gbdcd [_dbbbb ]=_dcfdc ;};_ff .Slice (_ebfab ._gdagd ,func (_efeafb ,_aaeeg int )bool {return _ebfab ._gdagd [_efeafb ]< _ebfab ._gdagd [_aaeeg ]});_ebfab ._bgcag .Unlock ();};return _bdccc ;};
+// GetFilterName returns the name of the encoding filter.
+func (_facg *FlateEncoder )GetFilterName ()string {return StreamEncodingFilterNameFlate };func _adf (_cfeg *PdfObjectStream ,_dafg *PdfObjectDictionary )(*LZWEncoder ,error ){_gfd :=NewLZWEncoder ();_gfag :=_cfeg .PdfObjectDictionary ;if _gfag ==nil {return _gfd ,nil ;
+};if _dafg ==nil {_gddd :=TraceToDirectObject (_gfag .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _gddd !=nil {if _cbc ,_fbea :=_gddd .(*PdfObjectDictionary );_fbea {_dafg =_cbc ;}else if _efe ,_dgebb :=_gddd .(*PdfObjectArray );
+_dgebb {if _efe .Len ()==1{if _gcbd ,_bcda :=GetDict (_efe .Get (0));_bcda {_dafg =_gcbd ;};};};if _dafg ==nil {_agb .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074 \u0061 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0025\u0023\u0076",_gddd );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};};_gbfe :=_gfag .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");if _gbfe !=nil {_gdfg ,_fcfc :=_gbfe .(*PdfObjectInteger );
+if !_fcfc {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a \u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u006e\u0075\u006d\u0065\u0072i\u0063 \u0028\u0025\u0054\u0029",_gbfe );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");};if *_gdfg !=0&&*_gdfg !=1{return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075e\u0020\u0028\u006e\u006f\u0074 \u0030\u0020o\u0072\u0020\u0031\u0029");
+};_gfd .EarlyChange =int (*_gdfg );}else {_gfd .EarlyChange =1;};if _dafg ==nil {return _gfd ,nil ;};if _acdb ,_afed :=GetIntVal (_dafg .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065"));_afed {if _acdb ==0||_acdb ==1{_gfd .EarlyChange =_acdb ;
+}else {_agb .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0069n\u0076\u0061\u006c\u0069\u0064\u0020E\u0061\u0072\u006c\u0079\u0043\u0068\u0061n\u0067\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u003a\u0020%\u0064",_acdb );};};_gbfe =_dafg .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");
+if _gbfe !=nil {_fea ,_bgdb :=_gbfe .(*PdfObjectInteger );if !_bgdb {_agb .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_gbfe );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_gfd .Predictor =int (*_fea );};_gbfe =_dafg .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+if _gbfe !=nil {_egfg ,_dbce :=_gbfe .(*PdfObjectInteger );if !_dbce {_agb .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
+return nil ,_ba .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_gfd .BitsPerComponent =int (*_egfg );};if _gfd .Predictor > 1{_gfd .Columns =1;_gbfe =_dafg .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
+if _gbfe !=nil {_dcaad ,_aag :=_gbfe .(*PdfObjectInteger );if !_aag {return nil ,_ba .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_gfd .Columns =int (*_dcaad );
+};_gfd .Colors =1;_gbfe =_dafg .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _gbfe !=nil {_dbfeg ,_gbbg :=_gbfe .(*PdfObjectInteger );if !_gbbg {return nil ,_ba .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
+};_gfd .Colors =int (*_dbfeg );};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_dafg .String ());};return _gfd ,nil ;};func (_ebccd *PdfParser )commitFreeEntries (_gbcb int64 ){_fdbd :=_ebccd .currentXrefs ();
+for _ggec :=range _ebccd ._ecdad {if _ ,_dgbb :=_fdbd .ObjectMap [_ggec ];_dgbb {continue ;};if _fdbd ._ffd ==nil {_fdbd ._ffd =map[int ]int64 {};};_fdbd ._ffd [_ggec ]=_gbcb ;};clear (_ebccd ._ecdad );};
 
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_acef *RawEncoder )MakeStreamDict ()*PdfObjectDictionary {return MakeDict ()};
+// AddPageImage adds the page with the image 'img' to the encoder context in order to encode it jbig2 document.
+// The 'settings' defines what encoding type should be used by the encoder.
+func (_decg *JBIG2Encoder )AddPageImage (img *JBIG2Image ,settings *JBIG2EncoderSettings )(_gfee error ){const _gfbc ="\u004a\u0042\u0049\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u002e\u0041\u0064\u0064\u0050\u0061\u0067\u0065\u0049m\u0061\u0067\u0065";
+if _decg ==nil {return _eaf .Error (_gfbc ,"J\u0042I\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u0020\u0069\u0073 n\u0069\u006c");};if settings ==nil {settings =&_decg .DefaultPageSettings ;};if _decg ._ddfeg ==nil {_decg ._ddfeg =_ec .InitEncodeDocument (settings .FileMode );
+};if _gfee =settings .Validate ();_gfee !=nil {return _eaf .Wrap (_gfee ,_gfbc ,"");};_geef ,_gfee :=img .toBitmap ();if _gfee !=nil {return _eaf .Wrap (_gfee ,_gfbc ,"");};switch settings .Compression {case JB2Generic :if _gfee =_decg ._ddfeg .AddGenericPage (_geef ,settings .DuplicatedLinesRemoval );
+_gfee !=nil {return _eaf .Wrap (_gfee ,_gfbc ,"");};case JB2SymbolCorrelation :return _eaf .Error (_gfbc ,"s\u0079\u006d\u0062\u006f\u006c\u0020\u0063\u006f\u0072r\u0065\u006c\u0061\u0074\u0069\u006f\u006e e\u006e\u0063\u006f\u0064i\u006e\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006dpl\u0065\u006de\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
+case JB2SymbolRankHaus :return _eaf .Error (_gfbc ,"\u0073y\u006d\u0062o\u006c\u0020\u0072a\u006e\u006b\u0020\u0068\u0061\u0075\u0073 \u0065\u006e\u0063\u006f\u0064\u0069n\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065m\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
+default:return _eaf .Error (_gfbc ,"\u0070\u0072\u006f\u0076i\u0064\u0065\u0064\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020c\u006f\u006d\u0070\u0072\u0065\u0073\u0073i\u006f\u006e");};return nil ;};func _cgecgc (_ccggg map[int ]XrefObject )[]XrefObject {_bfaac :=0;
+for _ ,_gegec :=range _ccggg {if _gegec .Offset > 0{_bfaac ++;};};if _bfaac ==0{return nil ;};_ebgfc :=make ([]XrefObject ,0,_bfaac );for _ ,_gefcg :=range _ccggg {if _gefcg .Offset > 0{_ebgfc =append (_ebgfc ,_gefcg );};};_g .Slice (_ebgfc ,func (_eebf ,_bdgg int )bool {return _ebgfc [_eebf ].Offset < _ebgfc [_bdgg ].Offset });
+return _ebgfc ;};func (_fbfbc *PdfParser )checkLinearizedTrailerID ()*LinearizationViolation {_defb ,_dbgfg :=_fbfbc .FirstXrefTrailer ();if _dbgfg !=nil ||_defb ==nil {return &LinearizationViolation {Code :LinErrTrailerReadFailure ,Severity :SeverityError ,Message :"\u0075\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020r\u0065\u0061\u0064 \u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020x\u0072\u0065\u0066\u0020\u0074ra\u0069\u006c\u0065\u0072\u0020\u0066\u006f\u0072\u0020\u002f\u0049\u0044\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0069\u0073\u006f\u006e"};
+};_egaa :=_fbfbc .GetTrailer ();if _egaa ==nil {return &LinearizationViolation {Code :LinErrTrailerReadFailure ,Severity :SeverityError ,Message :"\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u006d\u0061\u0069\u006e\u0020t\u0072\u0061\u0069\u006c\u0065\u0072 \u0066\u006f\u0072\u0020\u002f\u0049\u0044\u0020\u0063\u006f\u006d\u0070\u0061r\u0069\u0073\u006f\u006e"};
+};_cefde :=_defb .Get ("\u0049\u0044");_dcab :=_egaa .Get ("\u0049\u0044");if _cefde ==nil ||_dcab ==nil {return &LinearizationViolation {Code :LinErrIDMismatch ,Severity :SeverityError ,Message :"\u002f\u0049\u0044\u0020\u006d\u0075\u0073\u0074\u0020b\u0065\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0069\u006e\u0020\u0062\u006f\u0074\u0068\u0020\u0074\u0068\u0065\u0020\u0066i\u0072\u0073t\u0020\u0078r\u0065\u0066\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072\u0020\u0061\u006ed \u0074\u0068\u0065\u0020\u006d\u0061\u0069\u006e\u0020t\u0072\u0061\u0069\u006c\u0065\u0072"};
+};if !_gcce (_cefde ,_dcab ){return &LinearizationViolation {Code :LinErrIDMismatch ,Severity :SeverityError ,Message :"\u002f\u0049D\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0078\u0072\u0065\u0066\u0020t\u0072\u0061\u0069\u006c\u0065\u0072 \u0064\u0069\u0066\u0066\u0065\u0072\u0073\u0020\u0066\u0072\u006f\u006d\u0020\u002fI\u0044\u0020i\u006e\u0020\u0074\u0068e\u0020\u006d\u0061\u0069\u006e \u0074\u0072\u0061\u0069\u006c\u0065\u0072"};
+};return nil ;};func (_efdcf *PdfParser )findEndstream (_dedcd int64 )(int64 ,bool ,error ){_eagdb :=_efdcf .xrefNextObjectOffset (_dedcd );if _eagdb ==0{_eagdb =_efdcf ._bddd ;};if _eagdb <=_dedcd {return 0,false ,nil ;};_dbcef :=[]byte ("\u0065n\u0064\u0073\u0074\u0072\u0065\u0061m");
+_edffa :=make ([]byte ,min (64*1024,_eagdb -_dedcd ));for _ccdg :=_dedcd ;_ccdg < _eagdb ;{_bedb ,_eaedd :=_efdcf ._fgfg .ReadAt (_edffa [:min (int64 (len (_edffa )),_eagdb -_ccdg )],_ccdg );if _dcba :=_ea .Index (_edffa [:_bedb ],_dbcef );_dcba >=0{_ebbb :=_ccdg +int64 (_dcba );
+_cceaa :=max (_ebbb -2,_dedcd );_cafgf :=make ([]byte ,_ebbb -_cceaa );if _ ,_dgbd :=_efdcf ._fgfg .ReadAt (_cafgf ,_cceaa );_dgbd !=nil &&_dgbd !=_eae .EOF {return 0,false ,_dgbd ;};_cafgf =_ea .TrimSuffix (_cafgf ,[]byte ("\u000a"));_cafgf =_ea .TrimSuffix (_cafgf ,[]byte ("\u000d"));
+return _cceaa +int64 (len (_cafgf ))-_dedcd ,true ,nil ;};if _eaedd !=nil &&_eaedd !=_eae .EOF {return 0,false ,_eaedd ;};if _eaedd !=nil ||_ccdg +int64 (_bedb )>=_eagdb {break ;};_ccdg +=int64 (_bedb -len (_dbcef )+1);};return 0,false ,nil ;};
 
-// Severity classifies a linearization violation as a hard error or a warning.
-// The ISO 32000-2 Annex F checks differ in how strictly they bear on whether a
-// PDF works in Fast Web View: some violations break it outright (Error), others
-// only degrade or signal staleness (Warning).
-type Severity int ;
+// NewParser creates a new parser for a PDF source. The source's byte length
+// is auto-detected via Size() / Seek() / Stat() — *os.File, *bytes.Reader,
+// and *io.SectionReader all work. For exotic sources that can't be
+// auto-sized, use NewParserAt.
+func NewParser (r _eae .ReaderAt )(*PdfParser ,error ){_fdgfd ,_dcbb :=SizeOfReaderAt (r );if _dcbb !=nil {return nil ,_dcbb ;};return NewParserAt (r ,_fdgfd );};
 
-// HeaderCommentBytes gets the header comment bytes.
-func (_fdge ParserMetadata )HeaderCommentBytes ()[4]byte {return _fdge ._egcfa };
+// NewEncoderFromStream creates a StreamEncoder based on the stream's dictionary.
+func NewEncoderFromStream (streamObj *PdfObjectStream )(StreamEncoder ,error ){_geedge ,_ ,_feaed :=_dbedb (streamObj ,nil );return _geedge ,_feaed ;};func _cged (_gfefb _eae .ReaderAt ,_gbbfe int64 ,_adabd *ParserOpts ,_feac *_ff .Int64 )(*PdfParser ,error ){_bggad :=&PdfParser {_fafe :_feac ,_fgfg :_gfefb ,_bddd :_gbbfe ,_eagd :make ([]int64 ,0),_gfea :make (map[*PdfParser ]*PdfParser ),Opts :_adabd };
+if _bcgaa :=_bggad .initParser ();_bcgaa !=nil {return nil ,_bcgaa ;};return _bggad ,nil ;};func _daae (_ecab _eae .ReaderAt ,_cdeb int64 )*offsetReaderAt {return &offsetReaderAt {_fafgc :_ecab ,_eabd :_cdeb };};
 
-// IsAuthenticated returns true if the PDF has already been authenticated for accessing.
-func (_gfged *PdfParser )IsAuthenticated ()bool {return _gfged ._fdbae ._cae };func (_gaag *PdfCrypt )encryptLazyStream (_egb *PdfObjectStream ,_eaab string ,_deg []byte )error {if _egb .TempFile ==""{return _cf .Errorf ("\u006c\u0061zy\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0025\u0064\u003a\u0020\u0061\u006c\u0072\u0065\u0061\u0064\u0079\u0020w\u0072\u0069\u0074\u0074e\u006e\u0020\u0028\u006caz\u0079\u0020s\u0074r\u0065\u0061\u006d\u0073\u0020\u0061r\u0065\u0020\u0063o\u006e\u0073u\u006d\u0065\u0064\u0020\u0062\u0079\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072s\u0074\u0020\u0077\u0072\u0069\u0074\u0065\u0029",_egb .ObjectNumber );
-};_acdg ,_acbab :=_dee .ReadFile (_de .Clean (_egb .TempFile ));if _acbab !=nil {return _cf .Errorf ("\u006c\u0061z\u0079\u0020\u0073\u0074r\u0065\u0061m\u0020\u0025\u0064\u003a\u0020\u0072\u0065\u0061d\u0069\u006e\u0067\u0020\u0074\u0065\u006d\u0070\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0077",_egb .ObjectNumber ,_acbab );
-};_bgda ,_acbab :=_gaag .encryptBytes (_acdg ,_eaab ,_deg );if _acbab !=nil {return _acbab ;};_gaag .setLazyStreamData (_egb ,_bgda );_egb .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_bgda ))));return nil ;};
+// ReadBytesAt reads length bytes at the given offset within the PDF. It
+// returns an error on a short read (fewer than length bytes available), so
+// callers never receive silently zero-padded data.
+func (_eega *PdfParser )ReadBytesAt (offset ,length int64 )([]byte ,error ){_ffef :=make ([]byte ,length );_dcd ,_efgbf :=_eega ._fgfg .ReadAt (_ffef ,offset );if _efgbf !=nil &&_efgbf !=_eae .EOF {return nil ,_efgbf ;};if int64 (_dcd )!=length {return nil ,_ba .Errorf ("c\u006f\u0072\u0065\u002e\u0052\u0065\u0061\u0064\u0042\u0079\u0074\u0065\u0073\u0041\u0074\u003a\u0020\u0073\u0068\u006f\u0072\u0074\u0020\u0072\u0065\u0061d\u0020a\u0074\u0020\u006f\u0066f\u0073\u0065t\u0020\u0025\u0064\u003a\u0020\u0067\u006f\u0074\u0020\u0025\u0064\u0020\u006f\u0066\u0020\u0025\u0064\u0020\u0062\u0079\u0074\u0065\u0073",offset ,_dcd ,length );
+};return _ffef ,nil ;};
+
+// NewDCTEncoder makes a new DCT encoder with default parameters.
+func NewDCTEncoder ()*DCTEncoder {_fbceg :=&DCTEncoder {};_fbceg .ColorComponents =3;_fbceg .BitsPerComponent =8;_fbceg .Quality =DefaultJPEGQuality ;_fbceg .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};return _fbceg ;};func (_fabe *PdfCrypt )resolveWhileDecrypting (_bcde PdfObject ,_affg int64 )PdfObject {for _gcgg :=0;
+_gcgg <=_cefac ;_gcgg ++{switch _cgfa :=_bcde .(type ){case *PdfIndirectObject :_bcde =_cgfa .PdfObject ;case *PdfObjectReference :if _fabe ._fbdd ==nil ||_cgfa .ObjectNumber ==_affg {return nil ;};_bddf ,_accg :=_fabe ._fbdd .currentXrefs ().ObjectMap [int (_cgfa .ObjectNumber )];
+if _accg &&_bddf .XType ==XrefTypeObjectStream &&_bddf .OsObjNumber ==int (_affg ){return nil ;};_eca ,_dece :=_fabe ._fbdd .LookupByReference (*_cgfa );if _dece !=nil {_agb .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020c\u0072\u0079\u0070\u0074 fi\u006cte\u0072\u0020\u0070\u0061\u0072\u0061\u006det\u0065\u0072\u0020\u0025\u0064\u003a\u0020%\u0076",_cgfa .ObjectNumber ,_dece );
+return nil ;};_bcde =_eca ;default:return _bcde ;};};return nil ;};
+
+// SetIfNotNil sets the dictionary's key -> val mapping entry -IF- val is not nil.
+// Note that we take care to perform a type switch.  Otherwise if we would supply a nil value
+// of another type, e.g. (PdfObjectArray*)(nil), then it would not be a PdfObject(nil) and thus
+// would get set.
+func (_acdd *PdfObjectDictionary )SetIfNotNil (key PdfObjectName ,val PdfObject ){if val !=nil {switch _gfeae :=val .(type ){case *PdfObjectName :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectDictionary :if _gfeae !=nil {_acdd .Set (key ,val );
+};case *PdfObjectStream :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectString :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectNull :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectInteger :if _gfeae !=nil {_acdd .Set (key ,val );
+};case *PdfObjectArray :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectBool :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectFloat :if _gfeae !=nil {_acdd .Set (key ,val );};case *PdfObjectReference :if _gfeae !=nil {_acdd .Set (key ,val );
+};case *PdfIndirectObject :if _gfeae !=nil {_acdd .Set (key ,val );};default:_agb .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",val );
+};};};
+
+// GetString is a helper for Get that returns a string value.
+// Returns false if the key is missing or a value is not a string.
+func (_bfeg *PdfObjectDictionary )GetString (key PdfObjectName )(string ,bool ){_gcca :=_bfeg .Get (key );if _gcca ==nil {return "",false ;};_agea ,_cddag :=_gcca .(*PdfObjectString );if !_cddag {return "",false ;};return _agea .Str (),true ;};
+
+// String returns a string describing `null`.
+func (_bcef *PdfObjectNull )String ()string {return "\u006e\u0075\u006c\u006c"};
 
 // GetFilterArray returns the names of the underlying encoding filters in an array that
 // can be used as /Filter entry.
-func (_bgbe *MultiEncoder )GetFilterArray ()*PdfObjectArray {_bbdd :=make ([]PdfObject ,len (_bgbe ._cffge ));for _dcc ,_eecdd :=range _bgbe ._cffge {_bbdd [_dcc ]=MakeName (_eecdd .GetFilterName ());};return MakeArray (_bbdd ...);};func (_dcfdd *PdfObjectInteger )Direct ()PdfObject {return _dcfdd };
-var _dfcbd =_ef .New ("\u0061\u0072\u0072\u0061\u0079s\u0020\u0061\u006e\u0064\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0069\u0065\u0073\u0020\u006e\u0065\u0073\u0074\u0065\u0064\u0020\u0074\u006f\u006f\u0020\u0064\u0065\u0065\u0070\u006c\u0079");
+func (_gegeg *MultiEncoder )GetFilterArray ()*PdfObjectArray {_afab :=make ([]PdfObject ,len (_gegeg ._cdee ));for _dfba ,_aeegf :=range _gegeg ._cdee {_afab [_dfba ]=MakeName (_aeegf .GetFilterName ());};return MakeArray (_afab ...);};
 
+// Equals compares reference identity (ObjectNumber and GenerationNumber), not the
+// contents of the referenced object. This is consistent with EqualObjects for
+// references. For content equality, use ref.Direct().Equals(other.Direct()) instead.
+func (_cbffe *PdfObjectReference )Equals (other PdfObject )bool {if _cbffe ==nil {return other ==nil ;};return _caac (_cbffe ,other ,0,nil );};
 
-// RangeCachedObjects iterates over every cached object, invoking fn for each
-// (object number, object) pair. Iteration stops early if fn returns false.
-// Iteration order is unspecified.
-func (_cccde *PdfParser )RangeCachedObjects (fn func (_fgbac int ,_adbag PdfObject )bool ){_cccde ._ggbad .Range (func (_dddfb ,_aebgg any )bool {return fn (_dddfb .(int ),_aebgg .(PdfObject ))});};
+// EncodeImage encodes 'img' golang image.Image into jbig2 encoded bytes document using default encoder settings.
+func (_abbcb *JBIG2Encoder )EncodeImage (img _bd .Image )([]byte ,error ){return _abbcb .encodeImage (img );};
 
-// Close closes the wrapped reader when it is an io.Closer.
-func (_cdcfa *limitedDecodeReader )Close ()error {if _bdee ,_bgde :=_cdcfa ._cdbb .(_gd .Closer );_bgde {return _bdee .Close ();};return nil ;};
+// MakeDecodeParams makes a new instance of an encoding dictionary based on the current encoder settings.
+func (_aeee *JBIG2Encoder )MakeDecodeParams ()PdfObject {return MakeDict ()};
 
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-// Has the Filter set.  Some other parameters are generated elsewhere.
-func (_febdg *DCTEncoder )MakeStreamDict ()*PdfObjectDictionary {_ccbg :=MakeDict ();_ccbg .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_febdg .GetFilterName ()));return _ccbg ;};
+// Discard skips the next n bytes.
+func (_caeae *readerAtCursor )Discard (n int )(int ,error ){return _caeae ._beeccd .Discard (n )};func (_eccbc *PdfParser )parseLinearizedDictionary ()(*PdfObjectDictionary ,error ){_eaddg :=_eccbc ._bddd ;_gdaff :=_eccbc .newCursor (0);var _ccaaa int64 ;
+var _befa int64 =2048;for _ccaaa < _eaddg -4{if _eaddg <=(_befa +_ccaaa ){_befa =_eaddg -_ccaaa ;};_gdaff .SetFileOffset (_ccaaa );_daea :=make ([]byte ,_befa );_ ,_bgde :=_gdaff .Read (_daea );if _bgde !=nil {return nil ,_bgde ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0066i\u0072\u0073\u0074\u0020\u0069\u006ed\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u003a \u0022\u0025\u0073\u0022",string (_daea ));
+};_bfcf :=_gaaa .FindAllStringIndex (string (_daea ),-1);if _bfcf !=nil {_gfgaf :=_bfcf [0];if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_bfcf );};_gdaff .SetFileOffset (_ccaaa +int64 (_gfgaf [0]));
+_ebbcg ,_eddfd :=_eccbc .parseIndirectObject (_gdaff ,map[int ]struct{}{});if _eddfd !=nil {return nil ,nil ;};if _fcbac ,_bfggf :=GetIndirect (_ebbcg );_bfggf {if _deacg ,_acgab :=GetDict (_fcbac .PdfObject );_acgab {if _gbfa :=_deacg .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064");
+_gbfa !=nil {_eccbc ._gbdg =_gdaff .GetFileOffset ();_eccbc ._cgdc =int (_fcbac .ObjectNumber );return _deacg ,nil ;};return nil ,nil ;};};return nil ,nil ;};_ccaaa +=_befa -4;};return nil ,_dfc .New ("\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064");
+};
 
-// GetNameVal returns the string value represented by the PdfObject directly or indirectly if
-// contained within an indirect object. On type mismatch the found bool flag returned is false and
-// an empty string is returned.
-func GetNameVal (obj PdfObject )(_accfd string ,_gbeb bool ){_gdacd ,_gbeb :=TraceToDirectObject (obj ).(*PdfObjectName );if _gbeb {return string (*_gdacd ),true ;};return ;};
+// ParseIndirectObject parses an indirect object at the start of the source
+// (offset 0). Returns the indirect object (*PdfIndirectObject) or the stream
+// object (*PdfObjectStream). Convenience wrapper for ParseIndirectObjectAt(0),
+// intended for parsers built from a buffer containing a single object. To
+// parse at a non-zero offset use ParseIndirectObjectAt(offset); to walk many
+// objects sequentially use ParseIndirectObjectsSequential. The parser no
+// longer carries an internal cursor, so SetFileOffset-then-ParseIndirectObject
+// patterns must be rewritten in offset-explicit form.
+func (_cfcec *PdfParser )ParseIndirectObject ()(PdfObject ,error ){return _cfcec .ParseIndirectObjectAt (0);};
 
-// GetFilterName returns the name of the encoding filter.
-func (_gaagc *FlateEncoder )GetFilterName ()string {return StreamEncodingFilterNameFlate };
+// MakeFloat creates an PdfObjectFloat from a float64.
+func MakeFloat (val float64 )*PdfObjectFloat {val =_fg .RoundDefault (val );_effec :=PdfObjectFloat (val );return &_effec ;};
+
+// IsHexadecimal checks if the PdfObjectString contains Hexadecimal data.
+func (_dffe *PdfObjectString )IsHexadecimal ()bool {return _dffe ._ebecd };func (_gff *PdfCrypt )encryptLazyStream (_gdad *PdfObjectStream ,_cadd string ,_bgae []byte )error {if _gdad .TempFile ==""{return _ba .Errorf ("\u006c\u0061zy\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0025\u0064\u003a\u0020\u0061\u006c\u0072\u0065\u0061\u0064\u0079\u0020w\u0072\u0069\u0074\u0074e\u006e\u0020\u0028\u006caz\u0079\u0020s\u0074r\u0065\u0061\u006d\u0073\u0020\u0061r\u0065\u0020\u0063o\u006e\u0073u\u006d\u0065\u0064\u0020\u0062\u0079\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072s\u0074\u0020\u0077\u0072\u0069\u0074\u0065\u0029",_gdad .ObjectNumber );
+};_adcd ,_gbbd :=_gff ._eeee [_cadd ].(_bf .Filter );if !_gbbd {_egcc ,_dfge :=_cc .ReadFile (_ffe .Clean (_gdad .TempFile ));if _dfge !=nil {return _ba .Errorf ("\u006c\u0061z\u0079\u0020\u0073\u0074r\u0065\u0061m\u0020\u0025\u0064\u003a\u0020\u0072\u0065\u0061d\u0069\u006e\u0067\u0020\u0074\u0065\u006d\u0070\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0077",_gdad .ObjectNumber ,_dfge );
+};_dfgc ,_dfge :=_gff .encryptBytes (_egcc ,_cadd ,_bgae );if _dfge !=nil {return _dfge ;};_gff .setLazyEncrypter (_gdad ,func (_bgaa _eae .Writer ,_ _eae .Reader )error {_ ,_abbe :=_bgaa .Write (_dfgc );return _abbe });_gdad .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_dfgc ))));
+return nil ;};_eegb ,_cadb :=_cc .Stat (_ffe .Clean (_gdad .TempFile ));if _cadb !=nil {return _ba .Errorf ("\u006c\u0061z\u0079\u0020\u0073\u0074r\u0065\u0061m\u0020\u0025\u0064\u003a\u0020\u0072\u0065\u0061d\u0069\u006e\u0067\u0020\u0074\u0065\u006d\u0070\u0020\u0066\u0069\u006ce\u003a\u0020\u0025\u0077",_gdad .ObjectNumber ,_cadb );
+};_edc ,_eda :=_gdad .ObjectNumber ,_adcd .EncryptedLen (_eegb .Size ());_gff .setLazyEncrypter (_gdad ,func (_edgg _eae .Writer ,_fgd _eae .Reader )error {_eged ,_ebdc :=_adcd .EncryptStream (_edgg ,_fgd ,_bgae );if _ebdc !=nil {return _ebdc ;};if _eged !=_eda {return _ba .Errorf ("\u006c\u0061\u007a\u0079\u0020\u0073\u0074r\u0065\u0061\u006d \u0025\u0064\u003a \u0065\u006ec\u0072\u0079\u0070\u0074\u0065\u0064 \u0062od\u0079\u0020\u0069\u0073\u0020\u0025\u0064\u0020\u0062\u0079\u0074\u0065\u0073\u002c\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0025\u0064",_edc ,_eged ,_eda );
+};return nil ;});_gdad .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (_eda ));return nil ;};func _cca (_abe int )cryptFilters {return cryptFilters {_bfa :_fe .NewFilterV2 (_abe )}};
+
+// GetNumbersAsFloat converts a list of pdf objects representing floats or integers to a slice of
+// float64 values.
+func GetNumbersAsFloat (objects []PdfObject )(_dbeg []float64 ,_caggb error ){for _ ,_ccafd :=range objects {_dcaac ,_agfbd :=GetNumberAsFloat (_ccafd );if _agfbd !=nil {return nil ,_agfbd ;};_dbeg =append (_dbeg ,_dcaac );};return _dbeg ,nil ;};
+
+// NewFlateEncoder makes a new flate encoder with default parameters, predictor 1 and bits per component 8.
+func NewFlateEncoder ()*FlateEncoder {_fbda :=&FlateEncoder {};_fbda .Predictor =1;_fbda .BitsPerComponent =8;_fbda .Colors =1;_fbda .Columns =1;return _fbda ;};func (_bded *PdfParser )parseObject (_efgf *readerAtCursor ,_ffcg int )(PdfObject ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052e\u0061d\u0020\u0064\u0069\u0072\u0065c\u0074\u0020o\u0062\u006a\u0065\u0063\u0074");
+};_bded .skipSpaces (_efgf );for {_gcfbd ,_egedf :=_efgf .Peek (2);if _egedf !=nil {if _egedf !=_eae .EOF ||len (_gcfbd )==0{return nil ,_egedf ;};if len (_gcfbd )==1{_gcfbd =append (_gcfbd ,' ');};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_gcfbd ));
+};if _gcfbd [0]=='/'{_ebgg ,_fgggc :=_bded .parseName (_efgf );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u004ea\u006d\u0065\u003a\u0020\u0027\u0025\u0073\u0027",_ebgg );};return &_ebgg ,_fgggc ;}else if _gcfbd [0]=='('{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d>\u0053\u0074\u0072\u0069\u006e\u0067!");
+};_affbd ,_fgced :=_bded .parseString (_efgf );return _affbd ,_fgced ;}else if _gcfbd [0]=='['{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u0041\u0072\u0072\u0061\u0079\u0021");};_fbddd ,_adabb :=_bded .parseArray (_efgf ,_ffcg );
+return _fbddd ,_adabb ;}else if (_gcfbd [0]=='<')&&(_gcfbd [1]=='<'){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d>\u0044\u0069\u0063\u0074\u0021");};_dgac ,_cafb :=_bded .parseDict (_efgf ,_ffcg );return _dgac ,_cafb ;}else if _gcfbd [0]=='<'{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u0048\u0065\u0078\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0021");
+};_egab ,_ffdcg :=_bded .parseHexString (_efgf );return _egab ,_ffdcg ;}else if _gcfbd [0]=='%'{_bded .readComment (_efgf );_bded .skipSpaces (_efgf );}else {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003eN\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0072\u0065\u0066\u003f");
+};_gcfbd ,_ =_efgf .Peek (15);_gecc :=string (_gcfbd );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050\u0065\u0065k\u0020\u0073\u0074\u0072\u003a\u0020\u0025\u0073",_gecc );};if (len (_gecc )> 3)&&(_gecc [:4]=="\u006e\u0075\u006c\u006c"){_eeae ,_cafgg :=_bded .parseNull (_efgf );
+return &_eeae ,_cafgg ;}else if (len (_gecc )> 4)&&(_gecc [:5]=="\u0066\u0061\u006cs\u0065"){_acaf ,_bafa :=_bded .parseBool (_efgf );return &_acaf ,_bafa ;}else if (len (_gecc )> 3)&&(_gecc [:4]=="\u0074\u0072\u0075\u0065"){_dfeag ,_adcg :=_bded .parseBool (_efgf );
+return &_dfeag ,_adcg ;};_ecfb :=_dbgee .FindStringSubmatchIndex (_gecc );if len (_ecfb )>=6{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u0020\u0021\u0052\u0065\u0066\u003a\u0020\u0027\u0025\u0073\u0027",_gecc [:_ecfb [1]]);
+};_cebag ,_ :=_da .Atoi (_gecc [_ecfb [2]:_ecfb [3]]);_ddge ,_ :=_da .Atoi (_gecc [_ecfb [4]:_ecfb [5]]);_efgf .Discard (_ecfb [1]);_fged :=PdfObjectReference {ObjectNumber :int64 (_cebag ),GenerationNumber :int64 (_ddge ),_bgcg :_bded };return &_fged ,nil ;
+};_bfgbc :=_ddce .FindStringSubmatch (_gecc );if len (_bfgbc )> 1{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u0020\u004e\u0075\u006d\u0062\u0065\u0072\u0021");};_afcb ,_cffdg :=_bded .parseNumber (_efgf );return _afcb ,_cffdg ;
+};_bfgbc =_ddfb .FindStringSubmatch (_gecc );if len (_bfgbc )> 1{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u003e\u0020\u0045xp\u006f\u006e\u0065\u006e\u0074\u0069\u0061\u006c\u0020\u004e\u0075\u006d\u0062\u0065r\u0021");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0025\u0020\u0073",_bfgbc );};_dccae ,_baeg :=_bded .parseNumber (_efgf );return _dccae ,_baeg ;};_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020U\u006e\u006b\u006e\u006f\u0077n\u0020(\u0070e\u0065\u006b\u0020\u0022\u0025\u0073\u0022)",_gecc );
+return nil ,_dfc .New ("\u006f\u0062\u006a\u0065\u0063t\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0065\u0072\u0072\u006fr\u0020\u002d\u0020\u0075\u006e\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0070\u0061\u0074\u0074\u0065\u0072\u006e");
+};};};func _bcgd (_dfeg *PdfObjectDictionary ,_abebe PdfObjectName )(int ,bool ){_gbdad :=_dfeg .Get (_abebe );if _gbdad ==nil {return 0,false ;};_acfdg ,_dade :=GetNumberAsInt64 (_gbdad );if _dade !=nil ||_acfdg < 0{return 0,false ;};return int (_acfdg ),true ;
+};
+
+// GetXrefType returns the type of the first xref object (table or stream).
+func (_gacaa *PdfParser )GetXrefType ()*xrefType {return _gacaa ._deadg };func _bbagd (_bbcd _eae .ReaderAt ,_ccbcg ,_bbaced int64 )*readerAtCursor {if _bbaced < 0{_bbaced =0;};_eegbbf :=&readerAtCursor {_agfg :_bbcd ,_ceefd :_ccbcg };_eegbbf .reset (_bbaced );
+return _eegbbf ;};
+
+// EncodeBytes encodes a bytes array and return the encoded value based on the encoder parameters.
+func (_gaea *RunLengthEncoder )EncodeBytes (data []byte )([]byte ,error ){_eecd :=_ea .NewReader (data );var _gggde []byte ;var _abcc []byte ;_dada ,_bcgc :=_eecd .ReadByte ();if _bcgc ==_eae .EOF {return []byte {},nil ;}else if _bcgc !=nil {return nil ,_bcgc ;
+};_acbb :=1;for {_bcbge ,_dfcc :=_eecd .ReadByte ();if _dfcc ==_eae .EOF {break ;}else if _dfcc !=nil {return nil ,_dfcc ;};if _bcbge ==_dada {if len (_abcc )> 0{_abcc =_abcc [:len (_abcc )-1];if len (_abcc )> 0{_gggde =append (_gggde ,byte (len (_abcc )-1));
+_gggde =append (_gggde ,_abcc ...);};_acbb =1;_abcc =[]byte {};};_acbb ++;if _acbb >=127{_gggde =append (_gggde ,byte (257-_acbb ),_dada );_acbb =0;};}else {if _acbb > 0{if _acbb ==1{_abcc =[]byte {_dada };}else {_gggde =append (_gggde ,byte (257-_acbb ),_dada );
+};_acbb =0;};_abcc =append (_abcc ,_bcbge );if len (_abcc )>=127{_gggde =append (_gggde ,byte (len (_abcc )-1));_gggde =append (_gggde ,_abcc ...);_abcc =[]byte {};};};_dada =_bcbge ;};if len (_abcc )> 0{_gggde =append (_gggde ,byte (len (_abcc )-1));_gggde =append (_gggde ,_abcc ...);
+}else if _acbb > 0{_gggde =append (_gggde ,byte (257-_acbb ),_dada );};_gggde =append (_gggde ,128);return _gggde ,nil ;};func (_adece *PdfParser )loadXrefs ()(_ceada *PdfObjectDictionary ,_bdgbd error ){_adece .setXrefs (XrefTable {ObjectMap :map[int ]XrefObject {}});
+_adece ._bcae =make (objectStreams );_adece ._ecdad =map[int ]struct{}{};_adece ._aecgb =map[int ]headerEntry {};defer func (){_adece ._ecdad ,_adece ._aecgb =nil ,nil }();defer func (){if _bdgbd ==nil {_adece .setXrefs (*_adece .currentXrefs ());};}();
+if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0066s\u0069\u007a\u0065\u003a\u0020\u0025d",_adece ._bddd );};_dabbe :=_adece .newCursor (0);_bdgbd =_adece .seekToEOFMarker (_dabbe ,_adece ._bddd );if _bdgbd !=nil {_agb .Log .Debug ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0073\u0065\u0065\u006b\u0020\u0074\u006f\u0020\u0065\u006f\u0066\u0020\u006d\u0061\u0072\u006b\u0065\u0072: \u0025\u0076",_bdgbd );
+return nil ,_bdgbd ;};_cabff :=_dabbe .GetFileOffset ();var _acea int64 =64;_gdfee :=_cabff -_acea ;if _gdfee < 0{_gdfee =0;};_dabbe .SetFileOffset (_gdfee );_bbeg :=make ([]byte ,_acea );_ ,_bdgbd =_dabbe .Read (_bbeg );if _bdgbd !=nil {_agb .Log .Debug ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0072\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0077\u0068\u0069\u006c\u0065\u0020\u006c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u003a\u0020\u0025\u0076",_bdgbd );
+return nil ,_bdgbd ;};_ggcac :=_egced .FindStringSubmatch (string (_bbeg ));if len (_ggcac )< 2{_agb .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020s\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020n\u006f\u0074\u0020f\u006fu\u006e\u0064\u0021");
+return nil ,_dfc .New ("\u0073\u0074\u0061\u0072tx\u0072\u0065\u0066\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");};if len (_ggcac )> 2{_agb .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u004du\u006c\u0074\u0069\u0070\u006c\u0065\u0020s\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0073\u0029\u0021",_bbeg );
+return nil ,_dfc .New ("m\u0075\u006c\u0074\u0069\u0070\u006ce\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065f\u0020\u0065\u006et\u0072i\u0065\u0073\u003f");};_gfaeb ,_ :=_da .ParseInt (_ggcac [1],10,64);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0073t\u0061r\u0074\u0078\u0072\u0065\u0066\u0020\u0061\u0074\u0020\u0025\u0064",_gfaeb );
+};_adece ._gdebe =_gfaeb ;if _gfaeb > _adece ._bddd {_agb .Log .Debug ("\u0045\u0052\u0052OR\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u006f\u0066f\u0073e\u0074 \u006fu\u0074\u0073\u0069\u0064\u0065\u0020\u006f\u0066\u0020\u0066\u0069\u006c\u0065");_agb .Log .Debug ("\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0072e\u0070\u0061\u0069\u0072");
+_gfaeb ,_bdgbd =_adece .repairLocateXref (_dabbe );if _bdgbd !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0052\u0065\u0070\u0061\u0069\u0072\u0020\u0061\u0074\u0074\u0065\u006d\u0070t\u0020\u0066\u0061\u0069\u006c\u0065\u0064 \u0028\u0025\u0073\u0029");
+return nil ,_bdgbd ;};};_dabbe .SetFileOffset (_gfaeb );_eadecd ,_bdgbd :=_adece .parseXref (_dabbe ,&_adece ._dbfb );if _bdgbd !=nil {return nil ,_bdgbd ;};_dccb :=[]int64 {_gfaeb };_cabdc :=_adece .lastXrefSectionEnd ();_cecb :=[]int64 {_cabdc };_abaa :=map[int64 ]map[int ]struct{}{};
+_fgadd :=_eadecd .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d");if _fgadd !=nil {_fccd ,_dbec :=_fgadd .(*PdfObjectInteger );if !_dbec {return nil ,_dfc .New ("\u0058\u0052\u0065\u0066\u0053\u0074\u006d\u0020\u0021=\u0020\u0069\u006e\u0074");};_ ,_bdgbd =_adece .parseXrefStream (_dabbe ,_fccd );
+if _bdgbd !=nil &&_adece .Opts !=nil &&!_adece .Opts .RelaxedMode {return nil ,_bdgbd ;};if _bdgbd ==nil {_dccb =append (_dccb ,int64 (*_fccd ));_abaa [int64 (*_fccd )]=map[int ]struct{}{};};};_adece .commitFreeEntries (_cabdc );_fgadd =_eadecd .Get ("\u0050\u0072\u0065\u0076");
+for _fgadd !=nil {_gdddce ,_becg :=_fgadd .(*PdfObjectInteger );if !_becg {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0049\u006ev\u0061\u006c\u0069\u0064\u0020P\u0072\u0065\u0076\u0020\u0072e\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u003a\u0020\u004e\u006f\u0074\u0020\u0061\u0020\u002a\u0050\u0064\u0066\u004f\u0062\u006a\u0065\u0063\u0074\u0049\u006e\u0074\u0065\u0067\u0065\u0072\u0020\u0028\u0025\u0054\u0029",_fgadd );
+};break ;};_gfdb :=int64 (*_gdddce );if _df .Contains (_dccb ,_gfdb )||_df .Contains (_adece ._eagd ,_gfdb ){_agb .Log .Debug ("\u0050\u0072ev\u0065\u006e\u0074i\u006e\u0067\u0020\u0063irc\u0075la\u0072\u0020\u0078\u0072\u0065\u0066\u0020re\u0066\u0065\u0072\u0065\u006e\u0063\u0069n\u0067");
+break ;};if _gfdb <=0||_gfdb >=_adece ._bddd {_agb .Log .Debug ("\u0050r\u0065\u0076 \u0078\u0072\u0065f\u0020\u006f\u0066\u0066\u0073\u0065\u0074 \u006f\u0075\u0074\u0073\u0069\u0064e\u0020\u006f\u0066\u0020\u0066\u0069\u006c\u0065\u002c\u0020\u0069g\u006e\u006f\u0072\u0069\u006e\u0067\u0020\u0069\u0074");
+break ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0041\u006eot\u0068\u0065\u0072 \u0050\u0072\u0065\u0076 xr\u0065f \u0074\u0061\u0062\u006c\u0065\u0020\u006fbj\u0065\u0063\u0074\u0020\u0061\u0074\u0020%\u0064",_gfdb );};_dabbe .SetFileOffset (_gfdb );
+_edgf ,_ccad :=_adece .parseXref (_dabbe ,&_adece ._dbfb );if _ccad !=nil {_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006e\u0067\u003a\u0020\u0045\u0072\u0072\u006f\u0072\u0020-\u0020\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u006c\u006f\u0061\u0064\u0069n\u0067\u0020\u0061\u006e\u006f\u0074\u0068\u0065\u0072\u0020\u0028\u0050re\u0076\u0029\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072");
+_agb .Log .Debug ("\u0041\u0074t\u0065\u006d\u0070\u0074i\u006e\u0067 \u0074\u006f\u0020\u0063\u006f\u006e\u0074\u0069n\u0075\u0065\u0020\u0062\u0079\u0020\u0069\u0067\u006e\u006f\u0072\u0069n\u0067\u0020\u0069\u0074");break ;};_fggeb :=_adece .lastXrefSectionEnd ();
+switch {case _df .Contains (_cecb ,_fggeb ):clear (_adece ._ecdad );case _edgf .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d")!=nil &&len (_adece ._ecdad )> 0:var _daafg map[int ]struct{};if _bdeg ,_fedea :=_edgf .Get ("\u0058R\u0065\u0066\u0053\u0074\u006d").(*PdfObjectInteger );
+_fedea {var _gecg bool ;if _daafg ,_gecg =_abaa [int64 (*_bdeg )];!_gecg {_daafg =_adece .xrefStreamObjects (_bdeg );_abaa [int64 (*_bdeg )]=_daafg ;};};if _daafg ==nil {clear (_adece ._ecdad );break ;};for _cfcac :=range _adece ._ecdad {if _ ,_beaa :=_daafg [_cfcac ];
+_beaa {delete (_adece ._ecdad ,_cfcac );};};_adece .commitFreeEntries (_fggeb );_cecb =append (_cecb ,_fggeb );default:_adece .commitFreeEntries (_fggeb );_cecb =append (_cecb ,_fggeb );};_adece ._eagd =append (_adece ._eagd ,_gfdb );_fgadd =_edgf .Get ("\u0050\u0072\u0065\u0076");
+};_agdff :=_adece .currentXrefs ();for _dedg ,_gedd :=range _adece ._aecgb {if _ ,_baeab :=_agdff .ObjectMap [_dedg ];_baeab {continue ;};_agdff .ObjectMap [_dedg ]=XrefObject {ObjectNumber :_dedg ,XType :XrefTypeTableEntry ,Offset :_gedd ._agaaa ,Generation :_gedd ._bade };
+if _gedd ._ccce > 0{_agdff ._ffd [_dedg ]=_gedd ._ccce ;}else {delete (_agdff ._ffd ,_dedg );};};if _adece .Opts !=nil &&_adece .Opts .AutoRepairXrefTable {if _adece .trailerHasEncrypt (_eadecd ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0064\u0065\u0066e\u0072\u0072\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065 \u0068\u0065\u0061\u006c\u0074\u0068\u0020\u0063\u0068\u0065\u0063\u006b\u0020\u0075\u006e\u0074\u0069\u006c\u0020\u0061\u0075\u0074\u0068\u0065n\u0074\u0069\u0063\u0061\u0074i\u006f\u006e");
+};_adece ._geec =true ;}else if _fcafa :=_adece .checkAndRepairXrefTable (_eadecd );_fcafa !=nil {return _eadecd ,_fcafa ;};};return _eadecd ,nil ;};
+
+// Less reports whether v is an earlier PDF version than o.
+func (_bgcbc Version )Less (o Version )bool {return _bgcbc .Major < o .Major ||(_bgcbc .Major ==o .Major &&_bgcbc .Minor < o .Minor );};
+
+// LinearizationViolationCode identifies a specific linearization check failure.
+type LinearizationViolationCode int ;func (_becda *PdfParser )walkPageTree ()(_debbc int ,_agfa int64 ,_dfdfb int64 ,_dafgg error ){_dfdfb =-1;_acegf :=_becda .GetTrailer ();if _acegf ==nil {return 0,0,-1,_dfc .New ("\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074i\u006f\u006e\u003a\u0020\u006d\u0069\u0073s\u0069\u006e\u0067\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072");
+};_cfga ,_dafgg :=_becda .Resolve (_acegf .Get ("\u0052\u006f\u006f\u0074"));if _dafgg !=nil {return 0,0,-1,_dafgg ;};_edca ,_fbccg :=GetDict (_cfga );if !_fbccg {return 0,0,-1,_dfc .New ("l\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u002f\u0052\u006f\u006ft\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020di\u0063\u0074\u0069o\u006ea\u0072\u0079");
+};_dcga :=_edca .Get ("\u0050\u0061\u0067e\u0073");_fcba ,_dafgg :=_becda .Resolve (_dcga );if _dafgg !=nil {return 0,0,-1,_dafgg ;};_egecd ,_fbccg :=GetDict (_fcba );if !_fbccg {return 0,0,-1,_dfc .New ("\u006c\u0069\u006e\u0065\u0061r\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u002f\u0050\u0061\u0067e\u0073\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};if _dagd ,_deada :=GetNumberAsInt64 (_egecd .Get ("\u0043\u006f\u0075n\u0074"));_deada ==nil {_agfa =_dagd ;};_dgbg :=map[int ]struct{}{};var _ddec func (_afgb PdfObject )error ;_ddec =func (_abggg PdfObject )error {_dfceb :=int64 (-1);if _deec ,_ebecb :=_abggg .(*PdfObjectReference );
+_ebecb {_dfceb =_deec .ObjectNumber ;if _ ,_cgae :=_dgbg [int (_dfceb )];_cgae {return nil ;};_dgbg [int (_dfceb )]=struct{}{};};_efec ,_eggfd :=_becda .Resolve (_abggg );if _eggfd !=nil {return _eggfd ;};_debba ,_edbgf :=GetDict (_efec );if !_edbgf {return _dfc .New ("\u006c\u0069\u006e\u0065\u0061\u0072i\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u006e\u006fd\u0065\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063t\u0069o\u006e\u0061\u0072\u0079");
+};if _cgbg ,_aabc :=GetName (_debba .Get ("\u0054\u0079\u0070\u0065"));_aabc &&string (*_cgbg )=="\u0050\u0061\u0067\u0065"{_debbc ++;if _dfdfb < 0{_dfdfb =_dfceb ;};return nil ;};_bfgee ,_gcfac :=GetArray (_debba .Get ("\u004b\u0069\u0064\u0073"));if !_gcfac {_cddd ,_cgfad :=_becda .Resolve (_debba .Get ("\u004b\u0069\u0064\u0073"));
+if _cgfad !=nil {return _cgfad ;};if _bfgee ,_gcfac =GetArray (_cddd );!_gcfac {return _dfc .New ("\u006c\u0069\u006e\u0065\u0061\u0072\u0069z\u0061\u0074\u0069o\u006e\u003a\u0020\u0070a\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u006e\u006f\u0064\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u002f\u004b\u0069\u0064\u0073");
+};};for _ ,_cecg :=range _bfgee .Elements (){if _ccaf :=_ddec (_cecg );_ccaf !=nil {return _ccaf ;};};return nil ;};if _dbbbg :=_ddec (_dcga );_dbbbg !=nil {return _debbc ,_agfa ,_dfdfb ,_dbbbg ;};return _debbc ,_agfa ,_dfdfb ,nil ;};
+
+// EncodeStream encodes the stream data using the encoded specified by the stream's dictionary.
+func EncodeStream (streamObj *PdfObjectStream )error {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};_gacdfa ,_ebde :=NewEncoderFromStream (streamObj );
+if _ebde !=nil {_agb .Log .Debug ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006fd\u0069\u006e\u0067\u0020\u0066\u0061\u0069\u006c\u0065\u0064:\u0020\u0025\u0076",_ebde );return _ebde ;};if _aebgg ,_cade :=_gacdfa .(*LZWEncoder );_cade {_aebgg .EarlyChange =0;
+streamObj .Set ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065",MakeInteger (0));};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076\u000a",_gacdfa );
+};_cdaga ,_ebde :=_gacdfa .EncodeBytes (streamObj .Stream );if _ebde !=nil {_agb .Log .Debug ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0066\u0061\u0069\u006c\u0065\u0064:\u0020\u0025\u0076",_ebde );return _ebde ;
+};streamObj .Stream =_cdaga ;streamObj .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_cdaga ))));return nil ;};
 
 // DecodeBytes decodes a byte slice from Run length encoding.
 //
@@ -268,257 +1015,837 @@ func (_gaagc *FlateEncoder )GetFilterName ()string {return StreamEncodingFilterN
 // bytes of data. If the length byte is in the range 0 to 127, the following length + 1 (1 to 128) bytes shall be
 // copied literally during decompression. If length is in the range 129 to 255, the following single byte shall be
 // copied 257 - length (2 to 128) times during decompression. A length value of 128 shall denote EOD.
-func (_baac *RunLengthEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_acab :=_e .NewReader (encoded );var _babb []byte ;_baaa :=_baac ._daab .remaining ();for {_fgaad ,_ccfe :=_acab .ReadByte ();if _ccfe !=nil {return nil ,_ccfe ;};if _fgaad !=128{_aabc :=int64 (_fgaad )+1;
-if _fgaad > 128{_aabc =257-int64 (_fgaad );};if int64 (len (_babb ))+_aabc > _baaa {return nil ,_baac ._daab .exceeded (StreamEncodingFilterNameRunLength ,_baaa );};};if _fgaad > 128{_ace ,_faagg :=_acab .ReadByte ();if _faagg !=nil {return nil ,_faagg ;
-};for _geaf :=0;_geaf < 257-int (_fgaad );_geaf ++{_babb =append (_babb ,_ace );};}else if _fgaad < 128{for _beecb :=0;_beecb < int (_fgaad )+1;_beecb ++{_cbdc ,_fagc :=_acab .ReadByte ();if _fagc !=nil {return nil ,_fagc ;};_babb =append (_babb ,_cbdc );
-};}else {break ;};};_baac ._daab .charge (int64 (len (_babb )));return _babb ,nil ;};func (_edc *PdfCrypt )authenticate (_dgca []byte )(bool ,error ){if _edc .isPubSec (){return false ,ErrCertificateRequired ;};_edc ._cae =false ;_faac :=_edc .securityHandler ();
-_bbbg ,_ ,_cgd :=_faac .Authenticate (&_edc ._da ,_dgca );if _cgd !=nil {return false ,_cgd ;}else if len (_bbbg )==0{return false ,nil ;};_edc ._cae =true ;_edc ._cdcg =_bbbg ;return true ,nil ;};
+func (_fefa *RunLengthEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_efaf :=_ea .NewReader (encoded );var _cfgf []byte ;_caee :=_fefa ._ccf .remaining ();for {_cbbf ,_gdfdf :=_efaf .ReadByte ();if _gdfdf !=nil {return nil ,_gdfdf ;};if _cbbf !=128{_aaeg :=int64 (_cbbf )+1;
+if _cbbf > 128{_aaeg =257-int64 (_cbbf );};if int64 (len (_cfgf ))+_aaeg > _caee {return nil ,_fefa ._ccf .exceeded (StreamEncodingFilterNameRunLength ,_caee );};};if _cbbf > 128{_edcf ,_fcgc :=_efaf .ReadByte ();if _fcgc !=nil {return nil ,_fcgc ;};for _bbfb :=0;
+_bbfb < 257-int (_cbbf );_bbfb ++{_cfgf =append (_cfgf ,_edcf );};}else if _cbbf < 128{for _eacb :=0;_eacb < int (_cbbf )+1;_eacb ++{_deag ,_bfdgd :=_efaf .ReadByte ();if _bfdgd !=nil {return nil ,_bfdgd ;};_cfgf =append (_cfgf ,_deag );};}else {break ;
+};};_fefa ._ccf .charge (int64 (len (_cfgf )));return _cfgf ,nil ;};
 
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_adge *ASCIIHexEncoder )MakeDecodeParams ()PdfObject {return nil };
+// EncodeBytes ASCII encodes the passed in slice of bytes.
+func (_cfcb *ASCIIHexEncoder )EncodeBytes (data []byte )([]byte ,error ){var _daac _ea .Buffer ;for _ ,_cga :=range data {_daac .WriteString (_ba .Sprintf ("\u0025\u002e\u0032X\u0020",_cga ));};_daac .WriteByte ('>');return _daac .Bytes (),nil ;};
 
-// Bytes returns the PdfObjectString content as a []byte array.
-func (_dgde *PdfObjectString )Bytes ()[]byte {return []byte (_dgde ._efcge )};func (_ggdf *MultiEncoder )setDecodeLimits (_ggca decodeLimits ){for _ ,_cbgga :=range _ggdf ._cffge {_cfed (_cbgga ,_ggca );};};
+// MakeLazy moves the stream data into a temporary file to reduce memory usage,
+// e.g. when creating a PDF with many images.
+//
+// A lazy stream is single-use: the temporary file is removed once a Write
+// that serializes it succeeds, after which writing the stream again returns
+// an error. A failed write leaves the stream intact so the document can be
+// written again, with the same PdfWriter unless that write copied the
+// objects (optimizer, append mode, linearization) or encrypted them, in
+// which case the writer requires a new PdfWriter. When writing encrypted,
+// the data is encrypted in chunks while it is copied to the output.
+// Linearized output is assembled in memory, so there a lazy stream does not
+// lower the peak memory of the write.
+func (_ccfd *PdfObjectStream )MakeLazy ()error {if _ccfd .Lazy {return nil ;};_dbagd ,_deafd :=_cc .CreateTemp ("","\u0078o\u0062\u006a\u0065\u0063\u0074");if _deafd !=nil {return _deafd ;};defer _dbagd .Close ();_ ,_deafd =_dbagd .Write (_ccfd .Stream );
+if _deafd !=nil {return _deafd ;};_ccfd .Lazy =true ;_ccfd .Stream =nil ;_ccfd .TempFile =_dbagd .Name ();return nil ;};func _cdgd (_abgbd int )int {_ceadf :=_abgbd >>(_ggbde -1);return (_abgbd ^_ceadf )-_ceadf };
 
-// DecodeStream decodes a LZW encoded stream and returns the result as a
-// slice of bytes.
-func (_ggd *LZWEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u005a\u0057 \u0044\u0065\u0063\u006f\u0064\u0069\u006e\u0067");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0064",_ggd .Predictor );
-};_agfe ,_dcda :=_ggd .DecodeBytes (streamObj .Stream );if _dcda !=nil {return nil ,_dcda ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0020\u0049\u004e\u003a\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (streamObj .Stream ),streamObj .Stream );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004f\u0055\u0054\u003a\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (_agfe ),_agfe );};if _ggd .Predictor > 1{_ebbf ,_dbab :=_aefeg (_agfe ,_ggd .Predictor ,_ggd .Colors ,_ggd .BitsPerComponent ,_ggd .Columns );
-if _dbab !=nil {ReleaseBytes (_agfe );return nil ,_dbab ;};return _ebbf ,nil ;};return _agfe ,nil ;};
+// LookupByReference looks up a PdfObject by a reference.
+func (_baa *PdfParser )LookupByReference (ref PdfObjectReference )(PdfObject ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u006f\u006fki\u006e\u0067\u0020\u0075\u0070\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073",ref .String ());
+};return _baa .LookupByNumber (int (ref .ObjectNumber ));};func (emptyReader )Read ([]byte )(int ,error ){return 0,_eae .EOF };
 
-// NewParser creates a new parser for a PDF source. The source's byte length
-// is auto-detected via Size() / Seek() / Stat() — *os.File, *bytes.Reader,
-// and *io.SectionReader all work. For exotic sources that can't be
-// auto-sized, use NewParserAt.
-func NewParser (r _gd .ReaderAt )(*PdfParser ,error ){_bggfg ,_agdfba :=SizeOfReaderAt (r );if _agdfba !=nil {return nil ,_agdfba ;};return NewParserAt (r ,_bggfg );};
+// NewParserFromString is used for testing purposes.
+func NewParserFromString (txt string )*PdfParser {_egfbg :=_ea .NewReader ([]byte (txt ));_ebaga :=&PdfParser {_fafe :new (_ff .Int64 ),_fgfg :_egfbg ,_bddd :int64 (len (txt )),_gfea :make (map[*PdfParser ]*PdfParser )};_ebaga .setXrefs (XrefTable {ObjectMap :map[int ]XrefObject {}});
+return _ebaga ;};var _faaf =_bbb .Pool {New :func ()any {_cfadd ,_ :=_ag .NewReader (_ea .NewReader ([]byte {0x78,0x9c,0x01,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x01}));return _cfadd ;}};
 
-// Merge merges in key/values from another dictionary. Overwriting if has same keys.
-// The mutated dictionary (d) is returned in order to allow method chaining.
-func (_bafb *PdfObjectDictionary )Merge (another *PdfObjectDictionary )*PdfObjectDictionary {if another !=nil {for _ ,_bacff :=range another .Keys (){_ddecg :=another .Get (_bacff );_bafb .Set (_bacff ,_ddecg );};};return _bafb ;};
+// DCTEncoder provides a DCT (JPG) encoding/decoding functionality for images.
+type DCTEncoder struct{ColorComponents int ;BitsPerComponent int ;Width int ;Height int ;Quality int ;Decode []float64 ;_gdbgb decodeLimits ;};
 
-// Write outputs the object as it is to be written to file.
-func (_bbfebe *PdfObjectStreams )Write ()[]byte {return _fda (func (_acaa *_e .Buffer ){_acaa .WriteString (_ea .FormatInt (_bbfebe .ObjectNumber ,10));_acaa .WriteString ("\u0020\u0030\u0020\u0052");});};func _dbd (_dad *PdfParser )decodeLimits {if _dad ==nil {return decodeLimits {};
-};_gfea :=decodeLimits {_gbbd :_dad ._ecbdb };if _dad .Opts !=nil {_gfea ._bfgd =_dad .Opts .MaxDecodedStreamSize ;_gfea ._dce =_dad .Opts .MaxDecodedTotalSize ;};return _gfea ;};func _dffbb (_dcbg *bitReader ,_bggd int )(*PageOffsetHintTable ,error ){_ccbcb :=&PageOffsetHintTable {};
-_afgdb :=[]struct{_ebagc any ;_bdeea uint ;}{{&_ccbcb .LeastObjectsInPage ,32},{&_ccbcb .FirstPageOffset ,32},{&_ccbcb .BitsPerObjectCountDelta ,16},{&_ccbcb .LeastPageLength ,32},{&_ccbcb .BitsPerPageLengthDelta ,16},{&_ccbcb .LeastContentStreamOffset ,32},{&_ccbcb .BitsPerContentStreamOffsetDelta ,16},{&_ccbcb .LeastContentStreamLength ,32},{&_ccbcb .BitsPerContentStreamLengthDelta ,16},{&_ccbcb .BitsPerNumSharedObjects ,16},{&_ccbcb .BitsPerSharedIdentifier ,16},{&_ccbcb .BitsPerSharedNumerator ,16},{&_ccbcb .SharedDenominator ,16}};
-for _ ,_cefb :=range _afgdb {_dfcec ,_gafe :=_dcbg .readBits (_cefb ._bdeea );if _gafe !=nil {return nil ,_gafe ;};switch _fgddb :=_cefb ._ebagc .(type ){case *uint32 :*_fgddb =_dfcec ;case *uint16 :*_fgddb =uint16 (_dfcec );};};if _bggd <=0||_bggd > _gcffb {return _ccbcb ,nil ;
-};_ccbcb .PerPage =make ([]PageOffsetEntry ,_bggd );_aage :=func (_fabbb string ,_ggfdc uint ,_beeea func (_aadf int ,_gafed uint32 ))error {for _ecgg :=0;_ecgg < _bggd ;_ecgg ++{_geed ,_gecg :=_dcbg .readBits (_ggfdc );if _gecg !=nil {return _cf .Errorf ("\u0070\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0025s\u003a\u0020\u0025\u0077",_ecgg ,_fabbb ,_gecg );
-};_beeea (_ecgg ,_geed );};_dcbg .skipToNextByte ();return nil ;};if _affd :=_aage ("\u006f\u0062\u006a\u0043\u006f\u0075\u006e\u0074\u0044\u0065\u006c\u0074\u0061",uint (_ccbcb .BitsPerObjectCountDelta ),func (_fcdd int ,_dbff uint32 ){_ccbcb .PerPage [_fcdd ].ObjectCountDelta =_dbff });
-_affd !=nil {return _ccbcb ,_affd ;};if _ecccd :=_aage ("\u0070a\u0067e\u004c\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u006c\u0074\u0061",uint (_ccbcb .BitsPerPageLengthDelta ),func (_cgedd int ,_dbbe uint32 ){_ccbcb .PerPage [_cgedd ].PageLengthDelta =_dbbe });
-_ecccd !=nil {return _ccbcb ,_ecccd ;};if _facc :=_aage ("\u006e\u0075m\u0053\u0068\u0061r\u0065\u0064\u004f\u0062\u006a\u0065\u0063\u0074\u0073",uint (_ccbcb .BitsPerNumSharedObjects ),func (_ffcb int ,_cdbd uint32 ){_ccbcb .PerPage [_ffcb ].NumSharedObjects =_cdbd });
-_facc !=nil {return _ccbcb ,_facc ;};for _aece :=0;_aece < _bggd ;_aece ++{if _ccbcb .PerPage [_aece ].NumSharedObjects > _ceee {return nil ,_cf .Errorf ("\u0068\u0069\u006e\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0070a\u0067\u0065\u0020\u0025\u0064\u0020\u004e\u0075\u006d\u0053\u0068\u0061\u0072\u0065\u0064\u004f\u0062\u006ae\u0063\u0074\u0073\u0020\u0025d\u0020\u0065\u0078\u0063\u0065\u0065\u0064\u0073\u0020\u006c\u0069\u006d\u0069\u0074\u0020\u0025\u0064",_aece ,_ccbcb .PerPage [_aece ].NumSharedObjects ,_ceee );
-};};for _bgcg :=0;_bgcg < _bggd ;_bgcg ++{_cecb :=_ccbcb .PerPage [_bgcg ].NumSharedObjects ;if _cecb ==0{continue ;};_ccbcb .PerPage [_bgcg ].SharedObjectIdentifiers =make ([]uint32 ,_cecb );for _eaffd :=uint32 (0);_eaffd < _cecb ;_eaffd ++{_adaa ,_aegdb :=_dcbg .readBits (uint (_ccbcb .BitsPerSharedIdentifier ));
-if _aegdb !=nil {return _ccbcb ,_cf .Errorf ("\u0070a\u0067\u0065\u0020\u0025\u0064\u0020\u0073\u0068\u0061\u0072\u0065d\u0049\u0044\u005b\u0025\u0064\u005d\u003a\u0020\u0025\u0077",_bgcg ,_eaffd ,_aegdb );};_ccbcb .PerPage [_bgcg ].SharedObjectIdentifiers [_eaffd ]=_adaa ;
-};};_dcbg .skipToNextByte ();for _egcfb :=0;_egcfb < _bggd ;_egcfb ++{_feecg :=_ccbcb .PerPage [_egcfb ].NumSharedObjects ;if _feecg ==0{continue ;};_ccbcb .PerPage [_egcfb ].SharedObjectNumerators =make ([]uint32 ,_feecg );for _feefg :=uint32 (0);_feefg < _feecg ;
-_feefg ++{_adgg ,_cafcgf :=_dcbg .readBits (uint (_ccbcb .BitsPerSharedNumerator ));if _cafcgf !=nil {return _ccbcb ,_cf .Errorf ("\u0070a\u0067\u0065\u0020\u0025d\u0020\u0073\u0068\u0061\u0072e\u0064N\u0075m\u005b\u0025\u0064\u005d\u003a\u0020\u0025w",_egcfb ,_feefg ,_cafcgf );
-};_ccbcb .PerPage [_egcfb ].SharedObjectNumerators [_feefg ]=_adgg ;};};_dcbg .skipToNextByte ();if _egfc :=_aage ("\u0063\u0073\u004f\u0066\u0066\u0073\u0065\u0074\u0044\u0065\u006c\u0074\u0061",uint (_ccbcb .BitsPerContentStreamOffsetDelta ),func (_ababc int ,_eebc uint32 ){_ccbcb .PerPage [_ababc ].ContentStreamOffsetDelta =_eebc });
-_egfc !=nil {return _ccbcb ,_egfc ;};if _cagaf :=_aage ("\u0063\u0073\u004c\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u006c\u0074\u0061",uint (_ccbcb .BitsPerContentStreamLengthDelta ),func (_faccb int ,_ccgba uint32 ){_ccbcb .PerPage [_faccb ].ContentStreamLengthDelta =_ccgba });
-_cagaf !=nil {return _ccbcb ,_cagaf ;};return _ccbcb ,nil ;};
+// String returns a string describing `stream`.
+func (_adba *PdfObjectStream )String ()string {return _ba .Sprintf ("O\u0062j\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u0025\u0064: \u0025\u0073",_adba .ObjectNumber ,_adba .PdfObjectDictionary );};
 
-// Validate validates the page settings for the JBIG2 encoder.
-func (_dgfde JBIG2EncoderSettings )Validate ()error {const _cfbf ="\u0076a\u006ci\u0064\u0061\u0074\u0065\u0045\u006e\u0063\u006f\u0064\u0065\u0072";if _dgfde .Threshold < 0||_dgfde .Threshold > 1.0{return _gf .Errorf (_cfbf ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0074\u0068\u0072\u0065\u0073\u0068\u006f\u006c\u0064\u0020\u0076a\u006c\u0075\u0065\u003a\u0020\u0027\u0025\u0076\u0027 \u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0072\u0061n\u0067\u0065\u0020\u005b\u0030\u002e0\u002c\u0020\u0031.\u0030\u005d",_dgfde .Threshold );
-};if _dgfde .ResolutionX < 0{return _gf .Errorf (_cfbf ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0078\u0020\u0072\u0065\u0073\u006f\u006c\u0075\u0074\u0069\u006fn\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065 \u006f\u0072\u0020\u007a\u0065\u0072o\u0020\u0076\u0061l\u0075\u0065",_dgfde .ResolutionX );
-};if _dgfde .ResolutionY < 0{return _gf .Errorf (_cfbf ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0079\u0020\u0072\u0065\u0073\u006f\u006c\u0075\u0074\u0069\u006fn\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065 \u006f\u0072\u0020\u007a\u0065\u0072o\u0020\u0076\u0061l\u0075\u0065",_dgfde .ResolutionY );
-};if _dgfde .DefaultPixelValue !=0&&_dgfde .DefaultPixelValue !=1{return _gf .Errorf (_cfbf ,"de\u0066\u0061u\u006c\u0074\u0020\u0070\u0069\u0078\u0065\u006c\u0020v\u0061\u006c\u0075\u0065\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0066o\u0072 \u0074\u0068\u0065\u0020\u0062\u0069\u0074\u003a \u007b0\u002c\u0031}",_dgfde .DefaultPixelValue );
-};if _dgfde .Compression !=JB2Generic {return _gf .Errorf (_cfbf ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065d\u0020\u0063\u006fm\u0070\u0072\u0065\u0073s\u0069\u006f\u006e\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
-};return nil ;};func init (){_cgb .Take =func (_caec ,_dbgca any )([]byte ,bool ){_afbae ,_agdaf :=_caec .(*PdfCrypt );_ccce ,_edce :=_dbgca .(*PdfObjectStream );if !_agdaf ||!_edce ||_afbae ==nil {return nil ,false ;};return _afbae .takeLazyStreamData (_ccce );
-};_dc .SetCatalog =func (_egg ,_bfde any ){if _dfaa ,_ddgc :=_egg .(*PdfCrypt );_ddgc {_dfaa ._fdab ,_ =_bfde .(*PdfObjectDictionary );};};_cgb .Drop =func (_ecbb any ){if _cdbe ,_gegb :=_ecbb .(*PdfCrypt );_gegb &&_cdbe !=nil {_cdbe .dropLazyStreamData ();
-};};};
+// GetFilterName returns the name of the encoding filter.
+func (_cbfb *RunLengthEncoder )GetFilterName ()string {return StreamEncodingFilterNameRunLength };
 
-// NewCCITTFaxEncoder makes a new CCITTFax encoder.
-func NewCCITTFaxEncoder ()*CCITTFaxEncoder {return &CCITTFaxEncoder {Columns :1728,EndOfBlock :true }};
+// DecodeStream decodes the stream data and returns the decoded data.
+// An error is returned upon failure.
+func DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044\u0065\u0063\u006f\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};return _cgb (streamObj ,nil );};
 
-// GetDict returns the *PdfObjectDictionary represented by the PdfObject directly or indirectly within an indirect
-// object. On type mismatch the found bool flag is false and a nil pointer is returned.
-func GetDict (obj PdfObject )(_bdgg *PdfObjectDictionary ,_acfc bool ){_bdgg ,_acfc =TraceToDirectObject (obj ).(*PdfObjectDictionary );return _bdgg ,_acfc ;};
-
-// HasInvalidSeparationAfterXRef implements core.ParserMetadata interface.
-func (_cafbg ParserMetadata )HasInvalidSeparationAfterXRef ()bool {return _cafbg ._caa };
-
-// MakeNull creates an PdfObjectNull.
-func MakeNull ()*PdfObjectNull {_acefe :=PdfObjectNull {};return &_acefe };
-
-// ReadBytes reads until the first occurrence of delim.
-func (_ffef *readerAtCursor )ReadBytes (delim byte )([]byte ,error ){return _ffef ._geef .ReadBytes (delim );};type encryptDict struct{Filter string ;V int ;SubFilter string ;Length int ;StmF string ;StrF string ;EFF string ;CF map[string ]_fd .FilterDict ;
-};func init (){_dfgc .Store (_fac );_ca .Apply =func (_aeee ,_gffg any ,_ggcd *_ca .Scope ){_defg ,_ :=_aeee .(StreamEncoder );_add (_defg ,_dcdg (_gffg ),_ggcd );};_ca .PageLimit =func (_dab any )int64 {return _bbad (_dcdg (_dab ))};_ca .Decode =func (_gdge any ,_agdf *_ca .Scope )([]byte ,error ){_bdgc ,_fcd :=_gdge .(*PdfObjectStream );
-if !_fcd {return nil ,_ef .New ("\u006e\u006f\u0074 \u0061\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};return _afdf (_bdgc ,_agdf );};_ca .Encoder =func (_afg any ,_adbd *_ca .Scope )(any ,error ){_bfec ,_gdef :=_afg .(*PdfObjectStream );if !_gdef {return nil ,_ef .New ("\u006e\u006f\u0074 \u0061\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
-};_aaef ,_ ,_abac :=_gcdeb (_bfec ,_adbd );return _aaef ,_abac ;};};func _gcfa (_ceddgc *LinearizationInfo ,_acdbe int64 )[]LinearizationViolation {var _fabc []LinearizationViolation ;if len (_ceddgc .HintOffsets )==0{_fabc =append (_fabc ,LinearizationViolation {Code :LinErrHintStreamMissing ,Severity :SeverityWarning ,Message :"\u002f\u0048\u0020\u0069\u0073\u0020a\u0062\u0073\u0065\u006e\u0074 \u006f\u0072\u0020\u006d\u0061\u006cf\u006f\u0072\u006d\u0065\u0064 \u0069\u006e\u0020\u0074\u0068\u0065\u0020\u006c\u0069\u006e\u0065\u0061r\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0020\u0064\u0069\u0063\u0074\u0069\u006fn\u0061\u0072\u0079"});
-return _fabc ;};if _ceddgc .HintTables ==nil {_fabc =append (_fabc ,LinearizationViolation {Code :LinErrHintStreamMissing ,Severity :SeverityWarning ,Message :"p\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d \u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020be\u0020\u0064\u0065c\u006fd\u0065\u0064"});
-return _fabc ;};if _eedg :=len (_ceddgc .HintTables .PageOffset .PerPage );int64 (_eedg )!=int64 (_ceddgc .NumPages ){_fabc =append (_fabc ,LinearizationViolation {Code :LinErrHintPageCountMismatch ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0070\u0061\u0067\u0065\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062l\u0065\u0020\u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0070\u0065\u0072\u002d\u0070\u0061\u0067\u0065\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0062\u0075\u0074\u0020/\u004e\u0020\u0069\u0073\u0020%\u0064",_eedg ,_ceddgc .NumPages )});
-};_feeg :=_ceddgc .HintOffsets [0];if _feeg .Offset <=0||_feeg .Offset >=_acdbe ||(_ceddgc .EndOfFirstPage > 0&&_feeg .Offset >=_ceddgc .EndOfFirstPage ){_fabc =append (_fabc ,LinearizationViolation {Code :LinErrHintStreamMisplaced ,Severity :SeverityWarning ,Message :_cf .Sprintf ("\u0070\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020s\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0066\u0066s\u0065\u0074\u0020\u0028\u0025\u0064\u0029\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006f\u006e\u0020(\u002f\u0045\u0020\u0025\u0064\u002c\u0020\u0073\u0069z\u0065\u0020%\u0064\u0029",_feeg .Offset ,_ceddgc .EndOfFirstPage ,_acdbe )});
-};if _feeg .Length <=0||_feeg .Offset < 0||_feeg .Length > _acdbe -_feeg .Offset {_fabc =append (_fabc ,LinearizationViolation {Code :LinErrHintStreamLengthMismatch ,Severity :SeverityWarning ,Message :_cf .Sprintf ("\u0070\u0072\u0069\u006d\u0061r\u0079\u0020\u0068\u0069\u006e\u0074\u0020s\u0074\u0072\u0065\u0061\u006d\u0020\u0072\u0065\u0067\u0069\u006f\u006e\u0020\u0028\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0025\u0064\u002c\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0025\u0064\u0029\u0020\u0065\u0078\u0063\u0065e\u0064\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020s\u0069\u007a\u0065\u0020\u0028\u0025d\u0029",_feeg .Offset ,_feeg .Length ,_acdbe )});
-};if len (_ceddgc .HintOffsets )>=2{_efggd :=_ceddgc .HintOffsets [1];if _efggd .Offset <=0||_efggd .Length <=0||_efggd .Offset >=_acdbe ||_efggd .Length > _acdbe -_efggd .Offset {_fabc =append (_fabc ,LinearizationViolation {Code :LinErrOverflowHintStreamInvalid ,Severity :SeverityWarning ,Message :_cf .Sprintf ("\u006f\u0076er\u0066\u006c\u006f\u0077\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0072\u0065\u0067i\u006f\u006e\u0020\u0028o\u0066\u0066\u0073\u0065t \u0025\u0064,\u0020l\u0065\u006e\u0067\u0074\u0068\u0020%\u0064\u0029\u0020i\u0073\u0020i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u0020\u0066\u0069\u006ce\u0020\u0073\u0069\u007a\u0065\u0020\u0025\u0064",_efggd .Offset ,_efggd .Length ,_acdbe )});
-};};return _fabc ;};
-
-// DrawableImage is same as golang image/draw's Image interface that allow drawing images.
-type DrawableImage interface{ColorModel ()_cg .Model ;Bounds ()_d .Rectangle ;At (_dfea ,_egfe int )_cg .Color ;Set (_cddb ,_adde int ,_ccdf _cg .Color );};
-
-// GetAsFloat64Slice returns the array as []float64 slice.
-// Returns an error if not entirely numeric (only PdfObjectIntegers, PdfObjectFloats).
-func (_eabaa *PdfObjectArray )GetAsFloat64Slice ()([]float64 ,error ){var _edafg []float64 ;for _ ,_dgfcb :=range _eabaa .Elements (){_cegd ,_dbcdc :=GetNumberAsFloat (TraceToDirectObject (_dgfcb ));if _dbcdc !=nil {return nil ,_cf .Errorf ("\u0061\u0072\u0072\u0061\u0079\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0075m\u0062\u0065\u0072");
-};_edafg =append (_edafg ,_cegd );};return _edafg ,nil ;};func (_fgbfg *PdfParser )rebuildXrefTableTopDown ()error {_fdgea ,_edgbe :=_fgbfg .repairRebuildXrefsTopDown ();if _edgbe !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0072\u0065\u0062\u0075\u0069l\u0064\u0020\u0072\u0065\u0070a\u0069\u0072 \u0028\u0025\u0073\u0029",_edgbe );
-return _edgbe ;};if _fgbfg .currentXrefs ()==_fgbfg ._fggce .Load (){return nil ;};_daef :=XrefTable {ObjectMap :make (map[int ]XrefObject ,len (_fdgea .ObjectMap ))};for _agabf ,_dcea :=range _fdgea .ObjectMap {_daef .ObjectMap [_agabf ]=_dcea ;};for _dcce ,_abgd :=range _fgbfg .currentXrefs ().ObjectMap {if _abgd .XType !=XrefTypeObjectStream {continue ;
-};_bccbd ,_bbca :=_fdgea .ObjectMap [_abgd .OsObjNumber ];if !_bbca {continue ;};if _cdefb ,_gdfe :=_daef .ObjectMap [_dcce ];!_gdfe ||_bccbd .Offset > _cdefb .Offset {_daef .ObjectMap [_dcce ]=_abgd ;};};if _gcadg :=_fgbfg .currentXrefs ();_f .Equal (_daef .ObjectMap ,_gcadg .ObjectMap ){_acg .Log .Debug ("\u0052\u0065p\u0061\u0069\u0072\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0075\u006e\u0063\u0068\u0061ng\u0065\u0064");
-_fgbfg ._fggce .Store (_gcadg );return nil ;};_daef ._fbf =_fgbfg .currentXrefs ()._fbf ;_fgbfg .setXrefs (_daef );_fgbfg ._fggce .Store (_fgbfg .currentXrefs ());_fgbfg .clearObjCache ();_acg .Log .Debug ("\u0052e\u0070\u0061\u0069\u0072e\u0064\u0020\u0078\u0072\u0065f\u0020t\u0061b\u006c\u0065\u0020\u0062\u0075\u0069\u006ct");
-return nil ;};
-
-// EncodeBytes encodes the image data using either Group3 or Group4 CCITT facsimile (fax) encoding.
-// `data` is expected to be 1 color component, 1 bit per component. It is also valid to provide 8 BPC, 1 CC image like
-// a standard go image Gray data.
-func (_aacf *CCITTFaxEncoder )EncodeBytes (data []byte )([]byte ,error ){var _adga _dde .Gray ;switch len (data ){case _aacf .Rows *_aacf .Columns :_dgcce ,_deeb :=_dde .NewImage (_aacf .Columns ,_aacf .Rows ,8,1,data ,nil ,nil );if _deeb !=nil {return nil ,_deeb ;
-};_adga =_dgcce .(_dde .Gray );case (_aacf .Columns *_aacf .Rows )+7>>3:_dgccf ,_aebg :=_dde .NewImage (_aacf .Columns ,_aacf .Rows ,1,1,data ,nil ,nil );if _aebg !=nil {return nil ,_aebg ;};_fgeb :=_dgccf .(*_dde .Monochrome );if _aebg =_fgeb .AddPadding ();
-_aebg !=nil {return nil ,_aebg ;};_adga =_fgeb ;default:if len (data )< _dde .BytesPerLine (_aacf .Columns ,1,1)*_aacf .Rows {return nil ,_ef .New ("p\u0072\u006f\u0076\u0069\u0064\u0065d\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020i\u006e\u0070\u0075t\u0020d\u0061\u0074\u0061");
-};_cddc ,_aaggd :=_dde .NewImage (_aacf .Columns ,_aacf .Rows ,1,1,data ,nil ,nil );if _aaggd !=nil {return nil ,_aaggd ;};_bbfd :=_cddc .(*_dde .Monochrome );_adga =_bbfd ;};_efab :=make ([][]byte ,_aacf .Rows );for _bfbg :=0;_bfbg < _aacf .Rows ;_bfbg ++{_fbccb :=make ([]byte ,_aacf .Columns );
-for _dcbf :=0;_dcbf < _aacf .Columns ;_dcbf ++{_ggbfeb :=_adga .GrayAt (_dcbf ,_bfbg );_fbccb [_dcbf ]=_ggbfeb .Y >>7;};_efab [_bfbg ]=_fbccb ;};_cadg :=&_fb .Encoder {K :_aacf .K ,Columns :_aacf .Columns ,EndOfLine :_aacf .EndOfLine ,EndOfBlock :_aacf .EndOfBlock ,BlackIs1 :_aacf .BlackIs1 ,DamagedRowsBeforeError :_aacf .DamagedRowsBeforeError ,Rows :_aacf .Rows ,EncodedByteAlign :_aacf .EncodedByteAlign };
-return _cadg .Encode (_efab ),nil ;};
-
-// ParseDictAt reads and parses a PDF dictionary object enclosed with '<<' and '>>'
-// starting at the given offset.
-func (_dcfbf *PdfParser )ParseDictAt (offset int64 )(*PdfObjectDictionary ,error ){return _dcfbf .parseDict (_dcfbf .newCursor (offset ),0);};func (_begcg *PdfParser )validateFirstPageAndCount (_eea *LinearizationInfo )[]LinearizationViolation {var _dead []LinearizationViolation ;
-_eadg ,_dfadd ,_ddggd ,_faae :=_begcg .walkPageTree ();if _faae !=nil {_dead =append (_dead ,LinearizationViolation {Code :LinErrFirstPageObjectInvalid ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0075\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0077\u0061\u006c\u006b\u0020t\u0068e\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u003a\u0020\u0025\u0076",_faae )});
-return _dead ;};if int64 (_eadg )!=int64 (_eea .NumPages ){_dead =append (_dead ,LinearizationViolation {Code :LinErrPageCountMismatch ,Severity :SeverityWarning ,Message :_cf .Sprintf ("/\u004e\u0020\u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020\u0074\u0068\u0065\u0020p\u0061g\u0065\u0020\u0063\u006fu\u006e\u0074 \u0066\u0072\u006f\u006d\u0020\u0074\u0068\u0065\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u0028\u0025\u0064\u0029",_eea .NumPages ,_eadg )});
-};if _cdfdb :=_cabdd (_dfadd ,int64 (_eadg ));_cdfdb !=nil {_dead =append (_dead ,*_cdfdb );};_dgggd :=false ;if _ebece ,_bcgc :=_begcg .LookupByNumber (int (_eea .FirstPageObjNum ));_bcgc ==nil {if _dacc ,_gcee :=GetDict (_ebece );_gcee {if _cefa ,_gabgf :=GetName (_dacc .Get ("\u0054\u0079\u0070\u0065"));
-_gabgf &&string (*_cefa )=="\u0050\u0061\u0067\u0065"{_dgggd =true ;};};};if !_dgggd {_dead =append (_dead ,LinearizationViolation {Code :LinErrFirstPageObjectInvalid ,Severity :SeverityError ,Message :_cf .Sprintf ("\u002f\u004f\u0020\u0028\u0025\u0064\u0029\u0020d\u006f\u0065\u0073 n\u006f\u0074\u0020\u0072\u0065\u0073o\u006c\u0076\u0065\u0020\u0074\u006f\u0020\u0061\u0020\u002f\u0054\u0079\u0070\u0065\u0020/\u0050\u0061\u0067\u0065\u0020\u006f\u0062\u006ae\u0063\u0074",_eea .FirstPageObjNum )});
-return _dead ;};if _ddggd >=0&&_eea .FirstPageObjNum !=_ddggd {_dead =append (_dead ,LinearizationViolation {Code :LinErrFirstPageObjectNotFirstPage ,Severity :SeverityError ,Message :_cf .Sprintf ("/\u004f (\u0025d\u0029 \u0069\u0073\u0020\u006e\u006ft\u0020\u0074\u0068e\u0020\u0066\u0069\u0072\u0073t\u0020\u0070\u0061g\u0065\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0070\u0061g\u0065\u0020\u0074ree\u0020\u0028\u0066\u0069\u0072\u0073t\u0020\u0070\u0061\u0067\u0065\u0020\u0069\u0073\u0020\u006f\u0062\u006ae\u0063t\u0020\u0025\u0064\u0029",_eea .FirstPageObjNum ,_ddggd )});
-};if _fbab ,_ffac :=_begcg .objectFileOffset (int (_eea .FirstPageObjNum ));_ffac {if _eea .EndOfFirstPage > 0&&_fbab >=_eea .EndOfFirstPage {_dead =append (_dead ,LinearizationViolation {Code :LinErrFirstPageObjectOutsideSection ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0066\u0069rs\u0074\u0020\u0070\u0061\u0067\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0061\u0074\u0020o\u0066\u0066\u0073\u0065t\u0020\u0025\u0064\u0020is\u0020\u006eo\u0074 \u0077\u0069\u0074\u0068\u0069\u006e \u0074\u0068\u0065 \u0066\u0069r\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006fn\u0020\u0028\u002f\u0045\u0020\u0025\u0064\u0029",_eea .FirstPageObjNum ,_fbab ,_eea .EndOfFirstPage )});
-};};return _dead ;};
-
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_ccag *LZWEncoder )MakeDecodeParams ()PdfObject {if _ccag .Predictor > 1{_ggae :=MakeDict ();_ggae .Set ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr",MakeInteger (int64 (_ccag .Predictor )));if _ccag .BitsPerComponent !=8{_ggae .Set ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074",MakeInteger (int64 (_ccag .BitsPerComponent )));
-};if _ccag .Columns !=1{_ggae .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_ccag .Columns )));};if _ccag .Colors !=1{_ggae .Set ("\u0043\u006f\u006c\u006f\u0072\u0073",MakeInteger (int64 (_ccag .Colors )));};return _ggae ;};return nil ;
+// MakeArrayFromIntegers creates an PdfObjectArray from a slice of ints, where each array element is
+// an PdfObjectInteger.
+func MakeArrayFromIntegers (vals []int )*PdfObjectArray {_ddafg :=MakeArray ();for _ ,_fabfe :=range vals {_ddafg .Append (MakeInteger (int64 (_fabfe )));};return _ddafg ;};func _dega (_efgbfb []byte ,_bcdd ,_fcdcc ,_bggbb ,_dbdf int )([]byte ,error ){_dcdg ,_gefe ,_effac ,_ebbac :=_ggdcb (_fcdcc ,_bggbb ,_dbdf );
+if _ebbac !=nil {return nil ,_ebbac ;};switch {case _bcdd ==2:return _fabfa (_efgbfb ,_fcdcc ,_effac ,_dbdf ,_dcdg );case _bcdd >=10&&_bcdd <=15:return _abde (_efgbfb ,_dcdg ,_gefe );};return nil ,_ba .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0070\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020(\u0025\u0064\u0029",_bcdd );
+};func (_badd *PdfCrypt )checkAccessRightsCertificate (_bceb *_ce .Certificate ,_aac _ef .PrivateKey )(bool ,_fde .Permissions ,error ){_ ,_daga ,_ ,_baea :=_badd .unwrapRecipient (_bceb ,_aac );if _baea !=nil {return false ,0,_baea ;};return true ,_fde .PubSecPermissions (_daga ),nil ;
 };
 
-// LoadCachedObject returns the cached PdfObject for the given object number,
-// if any.
-func (_acaef *PdfParser )LoadCachedObject (objNumber int )(PdfObject ,bool ){_gadgg ,_bcbe :=_acaef ._ggbad .Load (objNumber );if !_bcbe {return nil ,false ;};return _gadgg .(PdfObject ),true ;};func _baec (_dbag ,_defgf ,_adcd int64 )*LinearizationViolation {if _dbag <=0||_dbag >=_adcd ||_dbag <=_defgf {return &LinearizationViolation {Code :LinErrXRefOffsetMismatch ,Severity :SeverityError ,Message :_cf .Sprintf ("\u002f\u0054\u0020\u0028\u0025\u0064\u0029 \u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0070\u006f\u0069\u006e\u0074 \u0070a\u0073\u0074\u0020\u0074\u0068\u0065 \u0066\u0069\u0072\u0073\u0074\u002d\u0070a\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006f\u006e\u0020\u0028\u002f\u0045\u0020\u0025\u0064\u0029\u0020\u0077\u0069\u0074\u0068i\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0028\u0025d\u0029",_dbag ,_defgf ,_adcd )};
-};return nil ;};func (_ceac *PdfParser )parseXrefStream (_afcaf *readerAtCursor ,_ecac *PdfObjectInteger )(*PdfObjectDictionary ,error ){defer _ceac ._fggce .Store (nil );if _ecac !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0058\u0052\u0065f\u0053\u0074\u006d\u0020x\u0072\u0065\u0066\u0020\u0074\u0061\u0062l\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0061\u0074\u0020\u0025\u0064",_ecac );
-};_afcaf .SetFileOffset (int64 (*_ecac ));};_ecbda :=_afcaf .GetFileOffset ();_bdgd ,_fbfba :=_ceac .parseIndirectObject (_afcaf ,map[int ]struct{}{});if _fbfba !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0046\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020\u0072\u0065\u0061d\u0020\u0078\u0072\u0065\u0066\u0020\u006fb\u006a\u0065\u0063\u0074");
-return nil ,_ef .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020\u0072e\u0061\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062j\u0065\u0063\u0074");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0058R\u0065f\u0053\u0074\u006d\u0020\u006fb\u006a\u0065c\u0074\u003a\u0020\u0025\u0073",_bdgd );
-};_caba ,_gagea :=_bdgd .(*PdfObjectStream );if !_gagea {_acg .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0058R\u0065\u0066\u0053\u0074\u006d\u0020\u0070o\u0069\u006e\u0074\u0069\u006e\u0067 \u0074\u006f\u0020\u006e\u006f\u006e\u002d\u0073\u0074\u0072\u0065a\u006d\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0021");
-return nil ,_ef .New ("\u0058\u0052\u0065\u0066\u0053\u0074\u006d\u0020\u0070\u006f\u0069\u006e\u0074i\u006e\u0067\u0020\u0074\u006f\u0020a\u0020\u006e\u006f\u006e\u002d\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006fb\u006a\u0065\u0063\u0074");};_egdg :=_caba .PdfObjectDictionary ;
-_aegf ,_gagea :=_caba .Get ("\u0053\u0069\u007a\u0065").(*PdfObjectInteger );if !_gagea {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0073\u0069\u007a\u0065\u0020f\u0072\u006f\u006d\u0020\u0078\u0072\u0065f\u0020\u0073\u0074\u006d");
-return nil ,_ef .New ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0053\u0069\u007ae\u0020\u0066\u0072\u006f\u006d\u0020\u0078\u0072\u0065\u0066 \u0073\u0074\u006d");};if int64 (*_aegf )> 8388607{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u0053\u0069\u007a\u0065\u0020\u0065x\u0063\u0065\u0065\u0064\u0065\u0064\u0020l\u0069\u006d\u0069\u0074\u002c\u0020\u006f\u0076\u0065\u0072\u00208\u0033\u0038\u0038\u0036\u0030\u0037\u0020\u0028\u0025\u0064\u0029",*_aegf );
-return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_ecaa :=_caba .Get ("\u0057");_gfba ,_gagea :=_ecaa .(*PdfObjectArray );if !_gagea {return nil ,_ef .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0057\u0020\u0069\u006e\u0020x\u0072\u0065\u0066\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
-};_edddfb :=_gfba .Len ();if _edddfb !=3{_acg .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020\u0028\u006c\u0065\u006e\u0028\u0057\u0029\u0020\u0021\u003d\u0020\u0033\u0020\u002d\u0020\u0025\u0064\u0029",_edddfb );
-return nil ,_ef .New ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0078\u0072\u0065f\u0020s\u0074\u006d\u0020\u006c\u0065\u006e\u0028\u0057\u0029\u0020\u0021\u003d\u0020\u0033");};var _agbdb []int64 ;for _dcdgdg :=0;_dcdgdg < 3;
-_dcdgdg ++{_acfd ,_bffg :=GetInt (_gfba .Get (_dcdgdg ));if !_bffg {return nil ,_ef .New ("i\u006e\u0076\u0061\u006cid\u0020w\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0074\u0079\u0070\u0065");};_agbdb =append (_agbdb ,int64 (*_acfd ));};_aceb ,_fbfba :=DecodeStream (_caba );
-if _fbfba !=nil {_acg .Log .Debug ("\u0045\u0052\u0052OR\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020t\u006f \u0064e\u0063o\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0025\u0076",_fbfba );return nil ,_fbfba ;};_egbfa :=int (_agbdb [0]);
-_eebd :=int (_agbdb [0]+_agbdb [1]);_efc :=int (_agbdb [0]+_agbdb [1]+_agbdb [2]);_ebbc :=int (_agbdb [0]+_agbdb [1]+_agbdb [2]);if _egbfa < 0||_eebd < 0||_efc < 0{_acg .Log .Debug ("\u0045\u0072\u0072\u006fr\u0020\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u003c \u0030 \u0028\u0025\u0064\u002c\u0025\u0064\u002c%\u0064\u0029",_egbfa ,_eebd ,_efc );
-return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};if _ebbc ==0{_acg .Log .Debug ("\u004e\u006f\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062\u006a\u0065\u0063t\u0073\u0020\u0069\u006e\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028\u0064\u0065\u006c\u0074\u0061\u0062\u0020=\u003d\u0020\u0030\u0029");
-return _egdg ,nil ;};_cdcb :=len (_aceb )/_ebbc ;_fcde :=0;_fgef :=_caba .Get ("\u0049\u006e\u0064e\u0078");var _bfedf []int ;if _fgef !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049n\u0064\u0065\u0078\u003a\u0020\u0025b",_fgef );
-};_aggcc ,_bagff :=_fgef .(*PdfObjectArray );if !_bagff {_acg .Log .Debug ("\u0049\u006e\u0076\u0061\u006ci\u0064\u0020\u0049\u006e\u0064\u0065\u0078\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0028\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u006e\u0020\u0061\u0072\u0072\u0061\u0079\u0029");
-return nil ,_ef .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0049\u006e\u0064e\u0078\u0020\u006f\u0062je\u0063\u0074");};if _aggcc .Len ()%2!=0{_acg .Log .Debug ("\u0057\u0041\u0052\u004eI\u004e\u0047\u0020\u0046\u0061\u0069\u006c\u0075\u0072e\u0020\u006c\u006f\u0061\u0064\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020i\u006e\u0064\u0065\u0078\u0020n\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069\u0070\u006c\u0065\u0020\u006f\u0066\u0020\u0032\u002e");
-return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_fcde =0;_abfgea ,_aaadd :=_aggcc .ToIntegerArray ();if _aaadd !=nil {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072 \u0067\u0065\u0074\u0074\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078 \u0061\u0072\u0072\u0061\u0079\u0020\u0061\u0073\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0073\u003a\u0020\u0025\u0076",_aaadd );
-return nil ,_aaadd ;};for _cdfg :=0;_cdfg < len (_abfgea );_cdfg +=2{_egbg :=_abfgea [_cdfg ];_gddec :=_abfgea [_cdfg +1];for _dggb :=0;_dggb < _gddec ;_dggb ++{_bfedf =append (_bfedf ,_egbg +_dggb );};_fcde +=_gddec ;};}else {for _cfef :=0;_cfef < int (*_aegf );
-_cfef ++{_bfedf =append (_bfedf ,_cfef );};_fcde =int (*_aegf );};if _cdcb ==_fcde +1{_acg .Log .Debug ("\u0049n\u0063\u006f\u006d\u0070ati\u0062\u0069\u006c\u0069t\u0079\u003a\u0020\u0049\u006e\u0064\u0065\u0078\u0020\u006di\u0073\u0073\u0069\u006e\u0067\u0020\u0063\u006f\u0076\u0065\u0072\u0061\u0067\u0065\u0020\u006f\u0066\u0020\u0031\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u002d\u0020\u0061\u0070\u0070en\u0064\u0069\u006eg\u0020\u006f\u006e\u0065\u0020-\u0020M\u0061\u0079\u0020\u006c\u0065\u0061\u0064\u0020\u0074o\u0020\u0070\u0072\u006f\u0062\u006c\u0065\u006d\u0073");
-_fdfb :=_fcde -1;for _ ,_fgbdc :=range _bfedf {if _fgbdc > _fdfb {_fdfb =_fgbdc ;};};_bfedf =append (_bfedf ,_fdfb +1);_fcde ++;};if _cdcb !=len (_bfedf ){_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020x\u0072\u0065\u0066 \u0073\u0074\u006d:\u0020\u006eu\u006d\u0020\u0065\u006e\u0074\u0072i\u0065s \u0021\u003d\u0020\u006c\u0065\u006e\u0028\u0069\u006e\u0064\u0069\u0063\u0065\u0073\u0029\u0020\u0028\u0025\u0064\u0020\u0021\u003d\u0020\u0025\u0064\u0029",_cdcb ,len (_bfedf ));
-return nil ,_ef .New ("\u0078\u0072ef\u0020\u0073\u0074m\u0020\u006e\u0075\u006d en\u0074ri\u0065\u0073\u0020\u0021\u003d\u0020\u006cen\u0028\u0069\u006e\u0064\u0069\u0063\u0065s\u0029");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004f\u0062j\u0065\u0063\u0074s\u0020\u0063\u006f\u0075\u006e\u0074\u0020\u0025\u0064",_fcde );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u006e\u0064i\u0063\u0065\u0073\u003a\u0020\u0025\u0020\u0064",_bfedf );};_cdgd :=func (_dgcbg []byte )int64 {var _ecgdd int64 ;for _daag :=0;_daag < len (_dgcbg );_daag ++{_ecgdd +=int64 (_dgcbg [_daag ])*(1<<uint (8*(len (_dgcbg )-_daag -1)));
-};return _ecgdd ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044e\u0063\u006f\u0064\u0065d\u0020\u0073\u0074\u0072\u0065a\u006d \u006ce\u006e\u0067\u0074\u0068\u003a\u0020\u0025d",len (_aceb ));};_bcgb :=0;for _abdfe :=0;_abdfe < len (_aceb );
-_abdfe +=_ebbc {_dbfgg :=_fcga (len (_aceb ),_abdfe ,_abdfe +_egbfa );if _dbfgg !=nil {_acg .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbfgg );return nil ,_dbfgg ;
-};_abeb :=_aceb [_abdfe :_abdfe +_egbfa ];_dbfgg =_fcga (len (_aceb ),_abdfe +_egbfa ,_abdfe +_eebd );if _dbfgg !=nil {_acg .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbfgg );
-return nil ,_dbfgg ;};_dccf :=_aceb [_abdfe +_egbfa :_abdfe +_eebd ];_dbfgg =_fcga (len (_aceb ),_abdfe +_eebd ,_abdfe +_efc );if _dbfgg !=nil {_acg .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbfgg );
-return nil ,_dbfgg ;};_bbafb :=_aceb [_abdfe +_eebd :_abdfe +_efc ];_gbce :=_cdgd (_abeb );_bfbf :=_cdgd (_dccf );_agbgd :=_cdgd (_bbafb );if _agbdb [0]==0{_gbce =1;};if _bcgb >=len (_bfedf ){_acg .Log .Debug ("X\u0052\u0065\u0066\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u002d\u0020\u0054\u0072\u0079\u0069\u006e\u0067\u0020\u0074\u006f\u0020\u0061\u0063\u0063e\u0073s\u0020\u0069\u006e\u0064e\u0078\u0020o\u0075\u0074\u0020\u006f\u0066\u0020\u0062\u006f\u0075\u006e\u0064\u0073\u0020\u002d\u0020\u0062\u0072\u0065\u0061\u006b\u0069\u006e\u0067");
-break ;};_efcg :=_bfedf [_bcgb ];_bcgb ++;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("%\u0064\u002e\u0020\u0070\u0031\u003a\u0020\u0025\u0020\u0078",_efcg ,_abeb );};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("%\u0064\u002e\u0020\u0070\u0032\u003a\u0020\u0025\u0020\u0078",_efcg ,_dccf );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("%\u0064\u002e\u0020\u0070\u0033\u003a\u0020\u0025\u0020\u0078",_efcg ,_bbafb );};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0025d\u002e \u0078\u0072\u0065\u0066\u003a \u0025\u0064 \u0025\u0064\u0020\u0025\u0064",_efcg ,_gbce ,_bfbf ,_agbgd );
-};switch _gbce {case 0:if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u0020\u0046\u0072\u0065\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074");};_ceac .noteFreeEntry (_efcg );case 1:if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u0020I\u006e\u0020\u0075\u0073e\u0020\u002d \u0075\u006e\u0063\u006f\u006d\u0070\u0072\u0065s\u0073\u0065\u0064\u0020\u0076\u0069\u0061\u0020\u006f\u0066\u0066\u0073e\u0074\u0020\u0025\u0062",_dccf );
-};if _bfbf ==_ecbda {_acg .Log .Debug ("\u0055\u0070d\u0061\u0074\u0069\u006e\u0067\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0066\u006f\u0072\u0020\u0058\u0052\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0025\u0064\u0020\u002d\u003e\u0020\u0025\u0064",_efcg ,_caba .ObjectNumber );
-_efcg =int (_caba .ObjectNumber );};if _ceac .noteDefinedEntry (_efcg ){continue ;};if _feefgf ,_adda :=_ceac .currentXrefs ().ObjectMap [_efcg ];!_adda ||int (_agbgd )> _feefgf .Generation {_ddeg :=XrefObject {ObjectNumber :_efcg ,XType :XrefTypeTableEntry ,Offset :_bfbf ,Generation :int (_agbgd )};
-_ceac .currentXrefs ().ObjectMap [_efcg ]=_ddeg ;};case 2:if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u0020\u0049\u006e \u0075\u0073\u0065\u0020\u002d\u0020\u0063\u006f\u006d\u0070r\u0065s\u0073\u0065\u0064\u0020\u006f\u0062\u006ae\u0063\u0074");
-};if _ceac .noteDefinedEntry (_efcg ){continue ;};if _ ,_acbag :=_ceac .currentXrefs ().ObjectMap [_efcg ];!_acbag {_agbe :=XrefObject {ObjectNumber :_efcg ,XType :XrefTypeObjectStream ,OsObjNumber :int (_bfbf ),OsObjIndex :int (_agbgd )};_ceac .currentXrefs ().ObjectMap [_efcg ]=_agbe ;
-if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0065\u006e\u0074\u0072\u0079\u003a\u0020\u0025\u002b\u0076",_agbe );};};default:_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0049\u004e\u0056\u0041L\u0049\u0044\u0020\u0054\u0059\u0050\u0045\u0020\u0058\u0072\u0065\u0066\u0053\u0074\u006d\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u003f\u002d\u002d\u002d\u002d\u002d\u002d-");
-continue ;};};if _ceac ._eaag ==nil {_efeff :=XrefTypeObjectStream ;_ceac ._eaag =&_efeff ;};return _egdg ,nil ;};const (_ LinearizationViolationCode =iota ;LinErrNotLinearized ;LinErrParamDictNotFirstObject ;LinErrFileLengthMismatch ;LinErrFirstPageObjectInvalid ;
-LinErrFirstPageEndOffset ;LinErrPageCountMismatch ;LinErrHintStreamMissing ;LinErrXRefOffsetMismatch ;LinErrIDMismatch ;LinErrUpdateBreaksLinearization ;LinErrTrailingStartxrefMismatch ;LinErrHintPageCountMismatch ;LinErrFirstPageObjectNotFirstPage ;LinErrFirstPageObjectOutsideSection ;
-LinErrPageCountTreeMismatch ;LinErrHintStreamLengthMismatch ;LinErrHintStreamMisplaced ;LinErrOverflowHintStreamInvalid ;LinErrPrevChainBroken ;LinErrInvalidVersion ;LinErrFirstPageObjectUnresolved ;LinErrTrailerReadFailure ;);
+// DecodeStream implements ASCII hex decoding.
+func (_edge *ASCIIHexEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _edge .DecodeBytes (streamObj .Stream );};
 
-// HasDataAfterEOF checks if there is some data after EOF marker.
-func (_bbcc ParserMetadata )HasDataAfterEOF ()bool {return _bbcc ._ggfd };func _eebe (_beed *PdfObjectDictionary ,_gfdeb ...string )[]int {_eaaf :=map[string ]struct{}{};for _ ,_eeee :=range _gfdeb {_eaaf [_eeee ]=struct{}{};};_cdacb :=map[int ]struct{}{};
-var _aafb []int ;var _cafgb func (_fcbc PdfObject );_cafgb =func (_gceeg PdfObject ){switch _ecff :=_gceeg .(type ){case *PdfObjectReference :_cgcb :=int (_ecff .ObjectNumber );if _ ,_egafg :=_cdacb [_cgcb ];!_egafg {_cdacb [_cgcb ]=struct{}{};_aafb =append (_aafb ,_cgcb );
-};case *PdfObjectArray :for _ ,_agbd :=range _ecff .Elements (){_cafgb (_agbd );};case *PdfObjectDictionary :for _ ,_fgfg :=range _ecff .Keys (){_cafgb (_ecff .Get (_fgfg ));};};};for _ ,_gcgd :=range _beed .Keys (){if _ ,_agad :=_eaaf [string (_gcgd )];
-_agad {continue ;};_cafgb (_beed .Get (_gcgd ));};return _aafb ;};func _ccbef (_addec []byte ,_eddag ,_ddaaf ,_baee ,_ggffd int )([]byte ,error ){if _ggffd < 1{return _addec [:0],nil ;};if len (_addec )%_ggffd !=0{return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u006f\u0077 \u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0028\u0025\u0064/\u0025\u0064\u0029",len (_addec ),_ggffd );
-};if _ggffd > len (_addec ){return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};for _feaac :=0;_feaac < len (_addec );_feaac +=_ggffd {_dcdbb :=_addec [_feaac :_feaac +_ggffd ];switch _ddaaf {case 8:for _ecea :=_eddag ;
-_ecea < _ggffd ;_ecea ++{_dcdbb [_ecea ]+=_dcdbb [_ecea -_eddag ];};case 16:for _cegf :=2*_eddag ;_cegf +1< _ggffd ;_cegf +=2{_ccdgc :=_g .BigEndian .Uint16 (_dcdbb [_cegf :])+_g .BigEndian .Uint16 (_dcdbb [_cegf -2*_eddag :]);_g .BigEndian .PutUint16 (_dcdbb [_cegf :],_ccdgc );
-};default:_edge :=byte (1)<<_ddaaf -1;_befff :=func (_gdga int )(int ,int ){_fcfc :=_gdga *_ddaaf ;return _fcfc /8,8-_ddaaf -_fcfc %8};for _debe :=_eddag ;_debe < _baee *_eddag ;_debe ++{_faadd ,_bccc :=_befff (_debe );_cbfc ,_fedgg :=_befff (_debe -_eddag );
-_eggbf :=(_dcdbb [_faadd ]>>_bccc +_dcdbb [_cbfc ]>>_fedgg )&_edge ;_dcdbb [_faadd ]=_dcdbb [_faadd ]&^(_edge <<_bccc )|_eggbf <<_bccc ;};};};return _addec ,nil ;};
+// CheckAccessRightsWithCertificate reports whether the certificate can open a
+// public-key encrypted document and the permissions its recipient entry
+// grants, without authenticating the parser. An unencrypted document grants
+// full permissions; a document using the standard security handler returns
+// ErrPasswordRequired.
+func (_fdeag *PdfParser )CheckAccessRightsWithCertificate (cert *_ce .Certificate ,key _ef .PrivateKey )(bool ,_fde .Permissions ,error ){if _fdeag ._ebeg ==nil {return true ,_fde .PermOwner ,nil ;};return _fdeag ._ebeg .checkAccessRightsCertificate (cert ,key );
+};func _fabfa (_fbee []byte ,_dbaa ,_fbfc ,_cdddb ,_ccgge int )([]byte ,error ){if _ccgge < 1{return _fbee [:0],nil ;};if len (_fbee )%_ccgge !=0{return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u006f\u0077 \u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0028\u0025\u0064/\u0025\u0064\u0029",len (_fbee ),_ccgge );
+};if _ccgge > len (_fbee ){return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};for _beaab :=0;_beaab < len (_fbee );_beaab +=_ccgge {_cebef :=_fbee [_beaab :_beaab +_ccgge ];switch _fbfc {case 8:for _bacac :=_dbaa ;
+_bacac < _ccgge ;_bacac ++{_cebef [_bacac ]+=_cebef [_bacac -_dbaa ];};case 16:for _dbbg :=2*_dbaa ;_dbbg +1< _ccgge ;_dbbg +=2{_fgfga :=_egg .BigEndian .Uint16 (_cebef [_dbbg :])+_egg .BigEndian .Uint16 (_cebef [_dbbg -2*_dbaa :]);_egg .BigEndian .PutUint16 (_cebef [_dbbg :],_fgfga );
+};default:_fgafa :=byte (1)<<_fbfc -1;_fcfed :=func (_defef int )(int ,int ){_decbge :=_defef *_fbfc ;return _decbge /8,8-_fbfc -_decbge %8};for _egaf :=_dbaa ;_egaf < _cdddb *_dbaa ;_egaf ++{_ebbgf ,_cecba :=_fcfed (_egaf );_bbfda ,_gbgdb :=_fcfed (_egaf -_dbaa );
+_aaca :=(_cebef [_ebbgf ]>>_cecba +_cebef [_bbfda ]>>_gbgdb )&_fgafa ;_cebef [_ebbgf ]=_cebef [_ebbgf ]&^(_fgafa <<_cecba )|_aaca <<_cecba ;};};};return _fbee ,nil ;};
 
 // ResolveReference resolves reference if `o` is a *PdfObjectReference and returns the object referenced to.
 // Otherwise returns back `o`.
-func ResolveReference (obj PdfObject )PdfObject {if _cade ,_gdaga :=obj .(*PdfObjectReference );_gdaga {return _cade .Resolve ();};return obj ;};
+func ResolveReference (obj PdfObject )PdfObject {if _cggcg ,_gbdaf :=obj .(*PdfObjectReference );_gbdaf {return _cggcg .Resolve ();};return obj ;};
 
-// PdfIndirectObject represents the primitive PDF indirect object.
-type PdfIndirectObject struct{PdfObjectReference ;PdfObject ;};
+// Write outputs the object as it is to be written to file.
+func (_adcgd *PdfObjectStream )Write ()[]byte {return _cb (func (_faffd *_ea .Buffer ){_faffd .WriteString (_da .FormatInt (_adcgd .ObjectNumber ,10));_faffd .WriteString ("\u0020\u0030\u0020\u0052");});};
 
-// GetPreviousRevision returns an io.SectionReader covering the previous
-// revision of the document, ending at the boundary RevisionEndOffsets reports
-// for it (past its %%EOF marker and the end-of-line sequence following it).
-// The concrete *io.SectionReader satisfies both io.ReadSeeker and io.ReaderAt
-// so it can be fed directly into NewParser / NewPdfReader.
-// If the revision boundaries cannot be located, an error wrapping
-// ErrRevisionBoundaryNotFound is returned.
-func (_efeaf *PdfParser )GetPreviousRevision ()(*_gd .SectionReader ,error ){_beeb ,_ffed :=_efeaf .sectioningRevisionEnds ();if _ffed !=nil {return nil ,_ffed ;};return _gd .NewSectionReader (_efeaf ._eacag ,0,_beeb [_efeaf ._ebeeb -1]),nil ;};func (_egcf decodeLimits )readAll (_cbce string ,_bdda _gd .Reader )([]byte ,error ){_afda :=_egcf .remaining ();
-_gcae :=AcquireBytes (_eae )[:0];var _fef error ;for {if len (_gcae )==cap (_gcae ){if int64 (len (_gcae ))>=_afda {var _ffeef bool ;if _ffeef ,_fef =_egeg (_bdda );_ffeef {ReleaseBytes (_gcae );return nil ,_egcf .exceeded (_cbce ,_afda );};break ;};_egef :=AcquireBytes (int (min (2*int64 (cap (_gcae )),_afda ,_bc .MaxInt )))[:len (_gcae )];
-copy (_egef ,_gcae );ReleaseBytes (_gcae );_gcae =_egef ;};var _gaed int ;_gaed ,_fef =_bdda .Read (_gcae [len (_gcae ):cap (_gcae )]);_gcae =_gcae [:len (_gcae )+_gaed ];if int64 (len (_gcae ))> _afda {ReleaseBytes (_gcae );return nil ,_egcf .exceeded (_cbce ,_afda );
-};if _fef !=nil {break ;};};if _fef ==_gd .EOF {_fef =nil ;};if len (_gcae )==0{ReleaseBytes (_gcae );return nil ,_fef ;};if len (_gcae )< _eb {_gega :=make ([]byte ,len (_gcae ));copy (_gega ,_gcae );ReleaseBytes (_gcae );return _gega ,_fef ;};if cap (_gcae )> _bfa &&cap (_gcae )-len (_gcae )> len (_gcae )/2{_adbe :=make ([]byte ,len (_gcae ));
-copy (_adbe ,_gcae );_gcae =_adbe ;};return _gcae ,_fef ;};
+// UpdateParams updates the parameter values of the encoder.
+func (_dacce *RunLengthEncoder )UpdateParams (params *PdfObjectDictionary ){};func (_gbdbc *PdfParser )parseNumber (_dfee *readerAtCursor )(PdfObject ,error ){return ParseNumber (_dfee .Underlying ());};
 
-// EncodeJBIG2Image encodes 'img' into jbig2 encoded bytes stream, using default encoder settings.
-func (_cccd *JBIG2Encoder )EncodeJBIG2Image (img *JBIG2Image )([]byte ,error ){const _bafcd ="c\u006f\u0072\u0065\u002eEn\u0063o\u0064\u0065\u004a\u0042\u0049G\u0032\u0049\u006d\u0061\u0067\u0065";if _egee :=_cccd .AddPageImage (img ,&_cccd .DefaultPageSettings );
-_egee !=nil {return nil ,_gf .Wrap (_egee ,_bafcd ,"");};return _cccd .Encode ();};func (_dfgba *PdfParser )markNeverDecryptRecipients (_ebfeg *PdfCrypt ,_fceba *PdfObjectDictionary ){_afcfb ,_fcgcb :=_dfgba .resolveNeverDecrypt (_ebfeg ,_fceba .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")).(*PdfObjectArray );
-if !_fcgcb {return ;};for _ ,_ffbea :=range _afcfb .Elements (){_dfgba .resolveNeverDecrypt (_ebfeg ,_ffbea );};};const (SeverityError Severity =iota ;SeverityWarning ;);var _abafg =_be .MustCompile ("\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u0028\u005c\u0064\u002b)\u005c\u0073\u002a\u0024");
-func (_fdcf *PdfParser )lastXrefSectionEnd ()int64 {if len (_fdcf ._fgba )==0{return 0;};return _fdcf ._fgba [len (_fdcf ._fgba )-1];};
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_ccfa *PdfObjectBool )Equals (other PdfObject )bool {if _ccfa ==nil {return other ==nil ;};return _caac (_ccfa ,other ,0,nil );};
 
-// NewParserWithOptsAt creates a parser with explicit size and options.
-func NewParserWithOptsAt (r _gd .ReaderAt ,size int64 ,opts ParserOpts )(*PdfParser ,error ){return _cfgce (r ,size ,&opts ,new (_fe .Int64 ));};
+// DecodeBytes returns the passed in slice of bytes.
+// The purpose of the method is to satisfy the StreamEncoder interface.
+func (_bcba *RawEncoder )DecodeBytes (encoded []byte )([]byte ,error ){return encoded ,nil };
 
-// HasNonConformantStream implements core.ParserMetadata.
-func (_ebbb ParserMetadata )HasNonConformantStream ()bool {return _ebbb ._eaee };func (_cfdf *PdfParser )parseXref (_fccfc *readerAtCursor ,_ededc *int64 )(*PdfObjectDictionary ,error ){_cfdf .skipSpaces (_fccfc );const _egebe =20;_ebad ,_ :=_fccfc .Peek (_egebe );
-for _ebgbb :=0;_ebgbb < 2;_ebgbb ++{if _ededc !=nil &&*_ededc ==0{*_ededc =_fccfc .GetFileOffset ();};if _aabcg .Match (_ebad ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078\u0072e\u0066\u0020\u0070\u006f\u0069\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0061\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u002e\u0020\u0050\u0072\u006f\u0062\u0061\u0062\u006c\u0079\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
-};_acg .Log .Debug ("\u0073t\u0061r\u0074\u0069\u006e\u0067\u0020w\u0069\u0074h\u0020\u0022\u0025\u0073\u0022",string (_ebad ));_caecf ,_edccb :=_cfdf .parseXrefStream (_fccfc ,nil );return _cfdf .recordXrefSectionEnd (_fccfc ,_caecf ,_edccb );};if _dagd .Match (_ebad ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0073e\u0063t\u0069\u006f\u006e\u0020\u0074\u0061\u0062l\u0065\u0021");
-};_cefe ,_cffcc :=_cfdf .parseXrefTable (_fccfc );return _cfdf .recordXrefSectionEnd (_fccfc ,_cefe ,_cffcc );};_bgafd :=_fccfc .GetFileOffset ();if _ededc !=nil &&*_ededc ==0{*_ededc =_bgafd ;};_fccfc .SetFileOffset (_bgafd -_egebe );defer _fccfc .SetFileOffset (_bgafd );
-_dggga ,_ :=_fccfc .Peek (_egebe );_ebad =append (_dggga ,_ebad ...);};_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006e\u0067\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u0078\u0072\u0065f\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u006fr\u0020\u0073\u0074\u0072\u0065\u0061\u006d.\u0020\u0052\u0065\u0070\u0061i\u0072\u0020\u0061\u0074\u0074e\u006d\u0070\u0074\u0065\u0064\u003a\u0020\u004c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0065\u0061\u0072\u006c\u0069\u0065\u0073\u0074\u0020x\u0072\u0065\u0066\u0020\u0066\u0072\u006f\u006d\u0020\u0062\u006f\u0074to\u006d\u002e");
-if _fcabg :=_cfdf .repairSeekXrefMarker (_fccfc );_fcabg !=nil {_acg .Log .Debug ("\u0052e\u0070a\u0069\u0072\u0020\u0066\u0061i\u006c\u0065d\u0020\u002d\u0020\u0025\u0076",_fcabg );return nil ,_fcabg ;};_acdge ,_eegb :=_cfdf .parseXrefTable (_fccfc );
-return _cfdf .recordXrefSectionEnd (_fccfc ,_acdge ,_eegb );};func _adee (_bgdgb bool ,_agef ,_ccbd ,_dafaa int64 )*LinearizationViolation {_gdebf :=!_bgdgb ||_agef <=0||(_ccbd > 0&&_agef < _ccbd )||(_dafaa > 0&&_agef >=_dafaa );if _gdebf {return &LinearizationViolation {Code :LinErrPrevChainBroken ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0066\u0069\u0072\u0073\u0074\u002d\u0078\u0072\u0065\u0066\u0020/\u0050\u0072\u0065\u0076\u0020\u0028\u0070\u0072\u0065s\u0065\u006e\u0074\u003d\u0025\u0076\u002c\u0020of\u0066\u0073\u0065\u0074\u003d\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0070\u006fi\u006e\u0074\u0020\u0070\u0061\u0073\u0074 \u0074\u0068\u0065\u0020\u0066i\u0072\u0073t\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063t\u0069\u006f\u006e\u0020i\u006e\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020b\u006f\u0064\u0079\u0020(\u002f\u0045\u0020\u0025\u0064\u002c \u0073\u0069\u007a\u0065\u0020\u0025\u0064\u0029",_bgdgb ,_agef ,_ccbd ,_dafaa )};
-};return nil ;};func (_bbefag *bitReader )skipBits (_ceba uint )error {for _ceba > 32{if _ ,_ddec :=_bbefag .readBits (32);_ddec !=nil {return _ddec ;};_ceba -=32;};_ ,_ebfc :=_bbefag .readBits (_ceba );return _ebfc ;};
+// SetImage sets the image base for given flate encoder.
+func (_befd *FlateEncoder )SetImage (img *_cd .ImageBase ){_befd ._edggd =img };type limitedDecoder interface{setDecodeLimits (decodeLimits )};const _aeba =500;func (_dfca *PdfParser )resolveNeverDecrypt (_fceb *PdfCrypt ,_cafbe PdfObject )PdfObject {for _gdggg :=0;
+_gdggg <=_cefac ;_gdggg ++{switch _fgdee :=_cafbe .(type ){case *PdfObjectReference :if _fgdee .ObjectNumber > 0{_fceb ._abbc [int (_fgdee .ObjectNumber )]=struct{}{};};_bdgbf ,_gcceg :=_dfca .LookupByReference (*_fgdee );if _gcceg !=nil {_agb .Log .Debug ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072y\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065s\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0077\u0068\u0069\u0063\u0068\u0020\u0063a\u006e\u006e\u006f\u0074\u0020\u0062e\u0020\u0072e\u0061\u0064:\u0020%\u0076",_fgdee .ObjectNumber ,_gcceg );
+return nil ;};_cafbe =_bdgbf ;case *PdfIndirectObject :_cafbe =_fgdee .PdfObject ;default:return _cafbe ;};};_agb .Log .Debug ("\u0045\u006e\u0063\u0072\u0079p\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0073\u0020\u006e\u0065\u0073\u0074\u0065\u0064\u0020\u0064\u0065\u0065\u0070\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0025d",_cefac );
+return nil ;};
 
-// MakeDecodeParams makes a new instance of an encoding dictionary based on the current encoder settings.
-func (_gbfgf *JBIG2Encoder )MakeDecodeParams ()PdfObject {return MakeDict ()};func (_aedd errorReader )Read ([]byte )(int ,error ){return 0,_aedd ._eccb };
+// TraceToDirectObject traces a PdfObject to a direct object.  For example direct objects contained
+// in indirect objects (can be double referenced even).
+func TraceToDirectObject (obj PdfObject )PdfObject {if _aegae ,_dbcaff :=obj .(*PdfObjectReference );_dbcaff {obj =_aegae .Resolve ();};_gbbc ,_accab :=obj .(*PdfIndirectObject );_cegga :=0;for _accab {obj =_gbbc .PdfObject ;_gbbc ,_accab =GetIndirect (obj );
+_cegga ++;if _cegga > _cefac {_agb .Log .Error ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0054\u0072\u0061\u0063\u0065\u0020\u0064\u0065p\u0074\u0068\u0020\u006c\u0065\u0076\u0065\u006c\u0020\u0062\u0065\u0079\u006fn\u0064\u0020\u0025\u0064\u0020\u002d\u0020\u006e\u006f\u0074\u0020\u0067oi\u006e\u0067\u0020\u0064\u0065\u0065\u0070\u0065\u0072\u0021",_cefac );
+return nil ;};};return obj ;};func (_age *PdfParser )resolveInternal (_dab PdfObject ,_dce map[int ]struct{})(PdfObject ,error ){_bfge ,_acgf :=_dab .(*PdfObjectReference );if !_acgf {return _dab ,nil ;};_ggd ,_ ,_cce :=_age .lookupByNumberWrapperInternal (int (_bfge .ObjectNumber ),true ,_dce );
+if _cce !=nil {return nil ,_cce ;};_cdcd ,_fdf :=_ggd .(*PdfIndirectObject );if !_fdf {return _ggd ,nil ;};_ggd =_cdcd .PdfObject ;_ ,_acgf =_ggd .(*PdfObjectReference );if _acgf {return _cdcd ,_dfc .New ("\u006d\u0075lt\u0069\u0020\u0064e\u0070\u0074\u0068\u0020tra\u0063e \u0070\u006f\u0069\u006e\u0074\u0065\u0072 t\u006f\u0020\u0070\u006f\u0069\u006e\u0074e\u0072");
+};return _ggd ,nil ;};
 
-// GetFilterName returns the name of the encoding filter.
-func (_gecca *JBIG2Encoder )GetFilterName ()string {return StreamEncodingFilterNameJBIG2 };func _baad (_eaff *PdfObjectStream ,_bdgb *PdfObjectDictionary ,_afbd *_ca .Scope )(*JBIG2Encoder ,error ){const _bedag ="\u006ee\u0077\u004a\u0042\u0049G\u0032\u0044\u0065\u0063\u006fd\u0065r\u0046r\u006f\u006d\u0053\u0074\u0072\u0065\u0061m";
-_beacd :=NewJBIG2Encoder ();_eeff :=_eaff .PdfObjectDictionary ;if _eeff ==nil {return _beacd ,nil ;};if _bdgb ==nil {_gbfcg :=_eeff .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");if _gbfcg !=nil {switch _gfde :=_gbfcg .(type ){case *PdfObjectDictionary :_bdgb =_gfde ;
-case *PdfObjectArray :if _gfde .Len ()==1{if _faad ,_ccgf :=GetDict (_gfde .Get (0));_ccgf {_bdgb =_faad ;};};default:_acg .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065P\u0061\u0072\u0061\u006d\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064i\u0063\u0074\u0069\u006f\u006e\u0061\u0072y\u0020\u0025\u0023\u0076",_gbfcg );
-return nil ,_gf .Errorf (_bedag ,"\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050a\u0072m\u0073\u0020\u0074\u0079\u0070\u0065\u003a \u0025\u0054",_gfde );};};};if _bdgb ==nil {return _beacd ,nil ;};_beacd .UpdateParams (_bdgb );
-_fdfca ,_ccff :=GetStream (_bdgb .Get ("\u004a\u0042\u0049G\u0032\u0047\u006c\u006f\u0062\u0061\u006c\u0073"));if !_ccff {return _beacd ,nil ;};_accb :=_fdfca .Stream ;var _edea error ;if _fdfca .PdfObjectDictionary !=nil &&!_ceaag (_fdfca ){_accb ,_edea =_afbd .Side (_fdfca );
-if _edea !=nil {_edea =_gf .Wrap (_edea ,_bedag ,"\u0064\u0065co\u0064\u0069\u006eg\u0020\u006a\u0062\u0069g2 \u0067lo\u0062\u0061\u006c\u0073\u0020\u0073\u0074re\u0061\u006d\u0020\u0066\u0061\u0069\u006ce\u0064");_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_edea );
-return nil ,_edea ;};};_beacd .Globals ,_edea =_df .DecodeGlobals (_accb );if _edea !=nil {_edea =_gf .Wrap (_edea ,_bedag ,"\u0063\u006f\u0072\u0072u\u0070\u0074\u0065\u0064\u0020\u006a\u0062\u0069\u0067\u0032 \u0065n\u0063\u006f\u0064\u0065\u0064\u0020\u0064a\u0074\u0061");
-_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_edea );return nil ,_edea ;};return _beacd ,nil ;};var _acd =[...]int {_eae ,_ce ,_cc ,_bfg ,_fdg ,_bfa };func (_cggd *PdfParser )parseName (_bcgdb *readerAtCursor )(PdfObjectName ,error ){_gegf :=_bbe ();
-defer _ee (_gegf );_dgdde :=false ;for {_ddebd ,_bcaa :=_bcgdb .Peek (1);if _bcaa ==_gd .EOF {break ;};if _bcaa !=nil {return PdfObjectName (_gegf .String ()),_bcaa ;};if !_dgdde {switch _ddebd [0]{case '/':_dgdde =true ;_bcgdb .ReadByte ();case '%':_cggd .readComment (_bcgdb );
-_cggd .skipSpaces (_bcgdb );default:_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020N\u0061\u006d\u0065\u0020\u0073\u0074\u0061\u0072\u0074\u0069\u006e\u0067\u0020w\u0069\u0074\u0068\u0020\u0025\u0073\u0020(\u0025\u0020\u0078\u0029",_ddebd ,_ddebd );
-return PdfObjectName (_gegf .String ()),_cf .Errorf ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u006ea\u006d\u0065:\u0020\u0028\u0025\u0063\u0029",_ddebd [0]);};}else {if IsWhiteSpace (_ddebd [0]){break ;}else if (_ddebd [0]=='/')||(_ddebd [0]=='[')||(_ddebd [0]=='(')||(_ddebd [0]==']')||(_ddebd [0]=='<')||(_ddebd [0]=='>'){break ;
-}else if _ddebd [0]=='#'{_dgag ,_gfcf :=_bcgdb .Peek (3);if _gfcf !=nil {return PdfObjectName (_gegf .String ()),_gfcf ;};var _ebdc [1]byte ;_ ,_gfcf =_eg .Decode (_ebdc [:],_dgag [1:3]);if _gfcf !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004fR\u003a\u0020\u0049\u006ev\u0061\u006c\u0069d\u0020\u0068\u0065\u0078\u0020\u0066o\u006c\u006co\u0077\u0069\u006e\u0067 \u0027\u0023\u0027\u002c \u0063\u006f\u006e\u0074\u0069n\u0075\u0069\u006e\u0067\u0020\u0075\u0073i\u006e\u0067\u0020\u006c\u0069t\u0065\u0072\u0061\u006c\u0020\u002d\u0020\u004f\u0075t\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062\u0065\u0020\u0069\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074");
-_gegf .WriteByte ('#');_bcgdb .Discard (1);continue ;};_bcgdb .Discard (3);_gegf .WriteByte (_ebdc [0]);}else {_abgbf ,_ :=_bcgdb .ReadByte ();_gegf .WriteByte (_abgbf );};};};return PdfObjectName (_gegf .String ()),nil ;};func (_egaf *PdfParser )parseHintStreamObject (_bfdde int64 )(*PdfObjectStream ,error ){_bbccc ,_cgbed :=_egaf .ParseIndirectObjectAt (_bfdde );
-if _cgbed !=nil {return nil ,_cgbed ;};if _ffgc ,_cageb :=_bbccc .(*PdfObjectStream );_cageb {return _ffgc ,nil ;};if _dccda ,_gbfgcf :=_bbccc .(*PdfIndirectObject );_gbfgcf {if _efbfg ,_decf :=_dccda .PdfObject .(*PdfObjectStream );_decf {return _efbfg ,nil ;
-};};return nil ,_cf .Errorf ("\u0068i\u006e\u0074 \u006f\u0062\u006ae\u0063\u0074\u0020\u0061\u0074\u0020\u006ff\u0066\u0073\u0065\u0074\u0020\u0025d\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028\u0025\u0054\u0029",_bfdde ,_bbccc );
+// ReadBytes reads until the first occurrence of delim.
+func (_abca *readerAtCursor )ReadBytes (delim byte )([]byte ,error ){return _abca ._beeccd .ReadBytes (delim );};
+
+// ToFloat64Array returns a slice of all elements in the array as a float64 slice.  An error is
+// returned if the array contains non-numeric objects (each element can be either PdfObjectInteger
+// or PdfObjectFloat).
+func (_ebfcb *PdfObjectArray )ToFloat64Array ()([]float64 ,error ){var _dadcb []float64 ;for _ ,_egafg :=range _ebfcb .Elements (){switch _gdfgc :=_egafg .(type ){case *PdfObjectInteger :_dadcb =append (_dadcb ,float64 (*_gdfgc ));case *PdfObjectFloat :_dadcb =append (_dadcb ,float64 (*_gdfgc ));
+default:return nil ,ErrTypeError ;};};return _dadcb ,nil ;};func _dgeag (_dfeee []byte ,_bdfb ,_bgda ,_ccfgb int )([]byte ,error ){_cdcdba ,_bbded ,_ ,_afcfe :=_ggdcb (_bdfb ,_bgda ,_ccfgb );if _afcfe !=nil {return nil ,_afcfe ;};if _cdcdba < 1||len (_dfeee )%_cdcdba !=0{return nil ,_dfc .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0072o\u0077\u0020l\u0065\u006e\u0067\u0074\u0068");
+};_fcfg :=make ([]byte ,0,len (_dfeee )/_cdcdba *(_cdcdba +1));for _gdfc :=0;_gdfc < len (_dfeee );_gdfc +=_cdcdba {_fabce :=_dfeee [_gdfc :_gdfc +_cdcdba ];_fcfg =append (_fcfg ,_eac );for _dcbf :=range _fabce {if _dcbf < _bbded {_fcfg =append (_fcfg ,_fabce [_dcbf ]);
+}else {_fcfg =append (_fcfg ,_fabce [_dcbf ]-_fabce [_dcbf -_bbded ]);};};};return _fcfg ,nil ;};func _dceec ()string {return _agb .Version };
+
+// Clear resets the dictionary to an empty state.
+func (_cfea *PdfObjectDictionary )Clear (){_cfea ._daacc .Lock ();defer _cfea ._daacc .Unlock ();_cfea ._cbcfa =[]PdfObjectName {};_cfea ._ffaf =map[PdfObjectName ]PdfObject {};};
+
+// MakeBool creates a PdfObjectBool from a bool value.
+func MakeBool (val bool )*PdfObjectBool {_bfgad :=PdfObjectBool (val );return &_bfgad };type cryptFilters map[string ]_fe .Filter ;
+
+// DecodeReader returns a reader that LZW-decodes from r. EarlyChange selects
+// which LZW variant (one-code-early vs postponed code-length increase),
+// matching DecodeBytes. The predictor is NOT applied — see FlateEncoder's
+// DecodeReader for rationale.
+func (_daebg *LZWEncoder )DecodeReader (r _eae .Reader )_eae .Reader {if _daebg .EarlyChange ==1{return _daebg ._fefd .reader (StreamEncodingFilterNameLZW ,_gf .NewReader (r ,_gf .MSB ,8));};return _daebg ._fefd .reader (StreamEncodingFilterNameLZW ,_fb .NewReader (r ,_fb .MSB ,8));
 };
 
-// EncodeBytes JPX encodes the passed in slice of bytes.
-func (_eagf *JPXEncoder )EncodeBytes (data []byte )([]byte ,error ){_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_eagf .GetFilterName ());
-return data ,ErrNoJPXDecode ;};var _fge =[]PdfObjectName {"\u0056","\u0052","\u004f","\u0055","\u0050"};func _gbfgc (_gebg []byte )*bitReader {return &bitReader {_eade :_gebg }};
+// DecodeStream decodes a LZW encoded stream and returns the result as a
+// slice of bytes.
+func (_bge *LZWEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u005a\u0057 \u0044\u0065\u0063\u006f\u0064\u0069\u006e\u0067");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0064",_bge .Predictor );
+};_ddag ,_egb :=_bge .DecodeBytes (streamObj .Stream );if _egb !=nil {return nil ,_egb ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0020\u0049\u004e\u003a\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (streamObj .Stream ),streamObj .Stream );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004f\u0055\u0054\u003a\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (_ddag ),_ddag );};if _bge .Predictor > 1{_edaf ,_gcdc :=_dega (_ddag ,_bge .Predictor ,_bge .Colors ,_bge .BitsPerComponent ,_bge .Columns );
+if _gcdc !=nil {ReleaseBytes (_ddag );return nil ,_gcdc ;};return _edaf ,nil ;};return _ddag ,nil ;};
 
-// PdfObjectString represents the primitive PDF string object.
-type PdfObjectString struct{_efcge string ;_gdbea bool ;_eaddb bool ;};
-
-// EncodeBytes encodes a bytes array and return the encoded value based on the encoder parameters.
-func (_efbb *RunLengthEncoder )EncodeBytes (data []byte )([]byte ,error ){_acea :=_e .NewReader (data );var _cdad []byte ;var _gefe []byte ;_bgea ,_gffb :=_acea .ReadByte ();if _gffb ==_gd .EOF {return []byte {},nil ;}else if _gffb !=nil {return nil ,_gffb ;
-};_dcbd :=1;for {_dfaf ,_fadf :=_acea .ReadByte ();if _fadf ==_gd .EOF {break ;}else if _fadf !=nil {return nil ,_fadf ;};if _dfaf ==_bgea {if len (_gefe )> 0{_gefe =_gefe [:len (_gefe )-1];if len (_gefe )> 0{_cdad =append (_cdad ,byte (len (_gefe )-1));
-_cdad =append (_cdad ,_gefe ...);};_dcbd =1;_gefe =[]byte {};};_dcbd ++;if _dcbd >=127{_cdad =append (_cdad ,byte (257-_dcbd ),_bgea );_dcbd =0;};}else {if _dcbd > 0{if _dcbd ==1{_gefe =[]byte {_bgea };}else {_cdad =append (_cdad ,byte (257-_dcbd ),_bgea );
-};_dcbd =0;};_gefe =append (_gefe ,_dfaf );if len (_gefe )>=127{_cdad =append (_cdad ,byte (len (_gefe )-1));_cdad =append (_cdad ,_gefe ...);_gefe =[]byte {};};};_bgea =_dfaf ;};if len (_gefe )> 0{_cdad =append (_cdad ,byte (len (_gefe )-1));_cdad =append (_cdad ,_gefe ...);
-}else if _dcbd > 0{_cdad =append (_cdad ,byte (257-_dcbd ),_bgea );};_cdad =append (_cdad ,128);return _cdad ,nil ;};
+// UnpooledBytes returns buf, or a copy of it when ReleaseBytes would take
+// buf's capacity into the pool. ReleaseBytes never pools the result, so it can
+// be shared by values whose owners may each release it.
+func UnpooledBytes (buf []byte )[]byte {if !_gge (cap (buf )){return buf ;};_fgfe :=len (buf );for _gge (_fgfe ){_fgfe ++;};_ebf :=make ([]byte ,len (buf ),_fgfe );copy (_ebf ,buf );return _ebf ;};func (_afe *PdfCrypt )makeKey (_bdd string ,_adgb ,_ggdgg uint32 ,_fce []byte )([]byte ,error ){_aba ,_ccca :=_afe ._eeee [_bdd ];
+if !_ccca {return nil ,_ba .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_bdd );};return _aba .MakeKey (_adgb ,_ggdgg ,_fce );};var _ac =[len (_ga )]_bbb .Pool {{New :func ()any {_fgg :=make ([]byte ,_af );
+return &_fgg }},{New :func ()any {_fc :=make ([]byte ,_gc );return &_fc }},{New :func ()any {_feb :=make ([]byte ,_geg );return &_feb }},{New :func ()any {_cba :=make ([]byte ,_bcf );return &_cba }},{New :func ()any {_cae :=make ([]byte ,_bda );return &_cae }},{New :func ()any {_aeg :=make ([]byte ,_cfe );
+return &_aeg }}};
 
 // MakeStreamDict make a new instance of an encoding dictionary for a stream object.
-func (_gce *ASCII85Encoder )MakeStreamDict ()*PdfObjectDictionary {_feba :=MakeDict ();_feba .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_gce .GetFilterName ()));return _feba ;};
+func (_bfde *ASCII85Encoder )MakeStreamDict ()*PdfObjectDictionary {_fage :=MakeDict ();_fage .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_bfde .GetFilterName ()));return _fage ;};func _cabg (_gdddc _eae .Reader )byteReader {if _bfcb ,_eddc :=_gdddc .(byteReader );
+_eddc {return _bfcb ;};return _c .NewReader (_gdddc );};func (_bfee *PdfParser )skipSpaces (_gada *readerAtCursor )(int ,error ){_eeaf :=0;for {_beeaf ,_cfbfe :=_gada .ReadByte ();if _cfbfe !=nil {return 0,_cfbfe ;};if IsWhiteSpace (_beeaf ){_eeaf ++;}else {_gada .UnreadByte ();
+break ;};};return _eeaf ,nil ;};
+
+// FlateEncoder represents Flate encoding.
+type FlateEncoder struct{Predictor int ;BitsPerComponent int ;
+
+// For predictors
+Columns int ;Rows int ;Colors int ;_edggd *_cd .ImageBase ;_bcfb decodeLimits ;};func (_cccd *bitReader )skipToNextByte (){_cccd ._decbg -=_cccd ._decbg %8;if _cccd ._decbg ==0{_cccd ._feca =0;};};
+
+// MakeName creates a PdfObjectName from a string.
+func MakeName (s string )*PdfObjectName {_gdac :=PdfObjectName (s );return &_gdac };func _feec (_bdf StreamEncoder ,_fbfd *PdfParser ,_abeb *_cef .Scope ){if _bdf ==nil {return ;};_fdfc :=_cagf (_fbfd );if _abeb !=nil {_fdfc ._cfce =_abeb .Used ();_fdfc ._gfad =_abeb .Limit ();
+};_gfbd (_bdf ,_fdfc );};func _ffdbe (_eaec PdfObject ,_efaa map[PdfObject ]struct{})error {_eeaeb :=[]PdfObject {_eaec };for len (_eeaeb )> 0{_adgc :=_eeaeb [len (_eeaeb )-1];_eeaeb =_eeaeb [:len (_eeaeb )-1];if _ ,_ccgcc :=_efaa [_adgc ];_ccgcc {continue ;
+};_efaa [_adgc ]=struct{}{};switch _fegc :=_adgc .(type ){case *PdfObjectReference :_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020T\u0072\u0061\u0063\u0069\u006e\u0067\u0020\u0061\u0020r\u0065\u0066\u0065r\u0065n\u0063\u0065\u0021");return _dfc .New ("\u0065r\u0072\u006f\u0072\u0020t\u0072\u0061\u0063\u0069\u006eg\u0020a\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063e");
+case *PdfIndirectObject :_eeaeb =append (_eeaeb ,_fegc .PdfObject );case *PdfObjectStream :_eeaeb =append (_eeaeb ,_fegc .PdfObjectDictionary );case *PdfObjectDictionary :_cdfd :=_fegc .Keys ();for _dfgge :=len (_cdfd )-1;_dfgge >=0;_dfgge --{_egfdg :=_fegc .Get (_cdfd [_dfgge ]);
+if _degd ,_ffgf :=_egfdg .(*PdfObjectReference );_ffgf {_egfdg =_degd .Resolve ();_fegc .Set (_cdfd [_dfgge ],_egfdg );};_eeaeb =append (_eeaeb ,_egfdg );};case *PdfObjectArray :_edfac :=_fegc .Elements ();for _gcaab :=len (_edfac )-1;_gcaab >=0;_gcaab --{_afede :=_edfac [_gcaab ];
+if _ecdc ,_fbfaa :=_afede .(*PdfObjectReference );_fbfaa {_afede =_ecdc .Resolve ();_fegc .Set (_gcaab ,_afede );};_eeaeb =append (_eeaeb ,_afede );};};};return nil ;};
+
+// MakeArray creates an PdfObjectArray from a list of PdfObjects.
+func MakeArray (objects ...PdfObject )*PdfObjectArray {return &PdfObjectArray {_bacbb :objects }};
+
+// EncodeJBIG2Image encodes 'img' into jbig2 encoded bytes stream, using default encoder settings.
+func (_degcg *JBIG2Encoder )EncodeJBIG2Image (img *JBIG2Image )([]byte ,error ){const _bgca ="c\u006f\u0072\u0065\u002eEn\u0063o\u0064\u0065\u004a\u0042\u0049G\u0032\u0049\u006d\u0061\u0067\u0065";if _aada :=_degcg .AddPageImage (img ,&_degcg .DefaultPageSettings );
+_aada !=nil {return nil ,_eaf .Wrap (_aada ,_bgca ,"");};return _degcg .Encode ();};func _dbedb (_bfgc *PdfObjectStream ,_ddcde *_cef .Scope )(_agceb StreamEncoder ,_cdab bool ,_dbcd error ){_cgacb :=TraceToDirectObject (_bfgc .Get ("\u0046\u0069\u006c\u0074\u0065\u0072"));
+if _cgacb ==nil {return NewRawEncoder (),false ,nil ;};if _ ,_ceacc :=_cgacb .(*PdfObjectNull );_ceacc {return NewRawEncoder (),false ,nil ;};_bgfcd ,_bdcbc :=_cgacb .(*PdfObjectName );if !_bdcbc {_gdag ,_edbcc :=_cgacb .(*PdfObjectArray );if !_edbcc {return nil ,false ,_ba .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006f\u0072 \u0041\u0072\u0072\u0061\u0079\u0020\u006fb\u006a\u0065\u0063\u0074");
+};if _gdag .Len ()==0{return NewRawEncoder (),false ,nil ;};if _gdag .Len ()!=1{_ddcc ,_fbecf :=_fdac (_bfgc );if _fbecf !=nil {_agb .Log .Error ("\u0046\u0061\u0069\u006c\u0065\u0064 \u0063\u0072\u0065\u0061\u0074\u0069\u006e\u0067\u0020\u006d\u0075\u006c\u0074i\u0020\u0065\u006e\u0063\u006f\u0064\u0065r\u003a\u0020\u0025\u0076",_fbecf );
+return nil ,false ,_fbecf ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004d\u0075\u006c\u0074\u0069\u0020\u0065\u006e\u0063:\u0020\u0025\u0073\u000a",_ddcc );};return _ddcc ,false ,nil ;};_cgacb =_gdag .Get (0);_bgfcd ,_edbcc =_cgacb .(*PdfObjectName );
+if !_edbcc {return nil ,false ,_ba .Errorf ("\u0066\u0069l\u0074\u0065\u0072\u0020a\u0072\u0072a\u0079\u0020\u006d\u0065\u006d\u0062\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006fb\u006a\u0065\u0063\u0074");};};if _geefa ,_bebb :=_bbdca .Load (_bgfcd .String ());
+_bebb {return _geefa .(StreamEncoder ),true ,nil ;};switch *_bgfcd {case StreamEncodingFilterNameFlate :_agceb ,_dbcd =_bbf (_bfgc ,nil );case StreamEncodingFilterNameLZW :_agceb ,_dbcd =_adf (_bfgc ,nil );case StreamEncodingFilterNameDCT :_agceb ,_dbcd =_acdg (_bfgc ,nil );
+case StreamEncodingFilterNameRunLength :_agceb ,_dbcd =_cabb (_bfgc ,nil );case StreamEncodingFilterNameASCIIHex :_agceb =NewASCIIHexEncoder ();case StreamEncodingFilterNameASCII85 ,"\u0041\u0038\u0035":_agceb =NewASCII85Encoder ();case StreamEncodingFilterNameCCITTFax :_agceb ,_dbcd =_gabea (_bfgc ,nil );
+case StreamEncodingFilterNameJBIG2 :_agceb ,_dbcd =_acecc (_bfgc ,nil ,_ddcde );case StreamEncodingFilterNameJPX :_agceb =NewJPXEncoder ();default:_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006e\u0063o\u0064\u0069\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006fd\u0021");
+return nil ,false ,_ba .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006e\u0063o\u0064i\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006f\u0064\u0020\u0028\u0025\u0073\u0029",*_bgfcd );};if _dbcd !=nil {return nil ,false ,_dbcd ;
+};_gfbd (_agceb ,_cccaf (_bfgc ));return _agceb ,false ,nil ;};
+
+// Size returns the effective byte length of the PDF document. Offsets used
+// with ReadBytesAt are relative to the same coordinate space: when garbage
+// bytes precede the %PDF header, the parser reads through an offset-adjusted
+// source and Size reflects the effective extent rather than the raw source
+// length. Note that a signature ByteRange written by an external tool against
+// the raw (prefixed) bytes is shifted relative to this space — such
+// signatures fail digest verification for the same reason.
+func (_fbfbg *PdfParser )Size ()int64 {return _fbfbg ._bddd };func _cefd (_aff *_fde .StdEncryptDict ,_fggf *PdfObjectDictionary ){_fggf .Set ("\u0052",MakeInteger (int64 (_aff .R )));_fggf .Set ("\u0050",MakeInteger (int64 (int32 (_aff .P ))));_fggf .Set ("\u004f",MakeStringFromBytes (_aff .O ));
+_fggf .Set ("\u0055",MakeStringFromBytes (_aff .U ));if _aff .R >=5{_fggf .Set ("\u004f\u0045",MakeStringFromBytes (_aff .OE ));_fggf .Set ("\u0055\u0045",MakeStringFromBytes (_aff .UE ));_fggf .Set ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061",MakeBool (_aff .EncryptMetadata ));
+if _aff .R > 5{_fggf .Set ("\u0050\u0065\u0072m\u0073",MakeStringFromBytes (_aff .Perms ));};};};
+
+// PdfObjectInteger represents the primitive PDF integer numerical object.
+type PdfObjectInteger int64 ;func _ecbg (_fgbd any )*PdfParser {switch _acef :=_fgbd .(type ){case *PdfObjectStream :if _acef !=nil {return _acef .GetParser ();};case *PdfIndirectObject :if _acef !=nil {return _acef .GetParser ();};};return nil ;};
+
+// HintRange is a (file offset, length) pair from the linearization
+// dictionary's /H array describing where the hint stream(s) live.
+type HintRange struct{Offset int64 ;Length int64 ;};
+
+// Buffered returns the number of bytes currently in the buffer.
+func (_gbgda *readerAtCursor )Buffered ()int {return _gbgda ._beeccd .Buffered ()};func (_befc *ASCIIHexEncoder )setDecodeLimits (_eebd decodeLimits ){_befc ._cbaf =_eebd };func (_cgaa *PdfObjectDictionary )setWithLock (_dfeed PdfObjectName ,_ebgbe PdfObject ,_dbga bool ){if _dbga {_cgaa ._daacc .Lock ();
+defer _cgaa ._daacc .Unlock ();};_ ,_bbae :=_cgaa ._ffaf [_dfeed ];if !_bbae {_cgaa ._cbcfa =append (_cgaa ._cbcfa ,_dfeed );};_cgaa ._ffaf [_dfeed ]=_ebgbe ;};type bitReader struct{_babae []byte ;_dddd int ;_feca uint64 ;_decbg uint ;};func (_fbgb *asciiHexReader )nextDigit ()(byte ,bool ){for {_bbed ,_aacf :=_fbgb ._dfcfg .ReadByte ();
+if _aacf !=nil {if _aacf ==_eae .EOF {_aacf =_eae .ErrUnexpectedEOF ;};_fbgb ._bdfaf =_aacf ;return 0,false ;};if _bbed =='>'{_fbgb ._bdfaf =_eae .EOF ;return 0,false ;};if IsWhiteSpace (_bbed ){continue ;};if (_bbed >='0'&&_bbed <='9')||(_bbed >='a'&&_bbed <='f')||(_bbed >='A'&&_bbed <='F'){return _bbed ,true ;
+};_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0061\u0073\u0063\u0069\u0069 \u0068\u0065\u0078\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072 \u0028\u0025\u0063\u0029",_bbed );_fbgb ._bdfaf =_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0073\u0063\u0069\u0069\u0020\u0068e\u0078 \u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0020\u0028\u0025\u0063\u0029",_bbed );
+return 0,false ;};};const (StreamEncodingFilterNameFlate ="F\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameLZW ="\u004cZ\u0057\u0044\u0065\u0063\u006f\u0064e";StreamEncodingFilterNameDCT ="\u0044C\u0054\u0044\u0065\u0063\u006f\u0064e";
+StreamEncodingFilterNameRunLength ="\u0052u\u006eL\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameASCIIHex ="\u0041\u0053\u0043\u0049\u0049\u0048\u0065\u0078\u0044e\u0063\u006f\u0064\u0065";StreamEncodingFilterNameASCII85 ="\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0044\u0065\u0063\u006f\u0064\u0065";
+StreamEncodingFilterNameCCITTFax ="\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0044e\u0063\u006f\u0064\u0065";StreamEncodingFilterNameJBIG2 ="J\u0042\u0049\u0047\u0032\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameJPX ="\u004aP\u0058\u0044\u0065\u0063\u006f\u0064e";
+StreamEncodingFilterNameRaw ="\u0052\u0061\u0077";);
+
+// IsEncrypted checks if the document is encrypted. A bool flag is returned indicating the result.
+// First time when called, will check if the Encrypt dictionary is accessible through the trailer dictionary.
+// If encrypted, prepares a crypt datastructure which can be used to authenticate and decrypt the document.
+// On failure, an error is returned.
+func (_fadad *PdfParser )IsEncrypted ()(bool ,error ){if _fadad ._ebeg !=nil {return true ,nil ;}else if _fadad ._dfgg ==nil {return false ,nil ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0043\u0068\u0065c\u006b\u0069\u006e\u0067 \u0065\u006e\u0063\u0072\u0079\u0070\u0074i\u006f\u006e\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0021");
+};_cdffe :=_fadad ._dfgg .Get ("\u0045n\u0063\u0072\u0079\u0070\u0074");if _cdffe ==nil {return false ,nil ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u0073\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u0021");
+};var (_dgcff *PdfObjectDictionary ;);switch _cagcc :=_cdffe .(type ){case *PdfObjectDictionary :_dgcff =_cagcc ;case *PdfObjectReference :if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0030\u003a\u0020\u004c\u006f\u006f\u006b\u0020\u0075\u0070\u0020\u0072e\u0066\u0020\u0025\u0071",_cagcc );
+};_dfdec ,_fgdf :=_fadad .LookupByReference (*_cagcc );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0031\u003a\u0020%\u0071",_dfdec );};if _fgdf !=nil {return false ,_fgdf ;};_acaba ,_ceacf :=_dfdec .(*PdfIndirectObject );if !_ceacf {_agb .Log .Debug ("E\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006eo\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0064\u0069\u0072ec\u0074\u0020\u006fb\u006ae\u0063\u0074");
+return false ,_dfc .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_gceag ,_ceacf :=_acaba .PdfObject .(*PdfObjectDictionary );_fadad ._cgde =_acaba ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0032\u003a\u0020%\u0071",_gceag );
+};if !_ceacf {return false ,_dfc .New ("\u0074\u0072a\u0069\u006c\u0065\u0072 \u0045\u006ec\u0072\u0079\u0070\u0074\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u006e\u006f\u006e\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_dgcff =_gceag ;
+case *PdfObjectNull :_agb .Log .Debug ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074 \u0069\u0073\u0020a\u0020\u006e\u0075l\u006c\u0020o\u0062\u006a\u0065\u0063\u0074\u002e \u0046il\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u002e");
+return false ,nil ;default:return false ,_ba .Errorf ("u\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0079\u0070\u0065: \u0025\u0054",_cagcc );};_dedgg ,_fgfc :=PdfCryptNewDecrypt (_fadad ,_dgcff ,_fadad ._dfgg );if _fgfc !=nil {return false ,_fgfc ;
+};for _ ,_eabgg :=range []string {"\u0045n\u0063\u0072\u0079\u0070\u0074"}{_agdb :=_fadad ._dfgg .Get (PdfObjectName (_eabgg ));if _agdb ==nil {continue ;};switch _dffde :=_agdb .(type ){case *PdfObjectReference :_dedgg ._abbc [int (_dffde .ObjectNumber )]=struct{}{};
+case *PdfIndirectObject :_dedgg ._afc [_dffde ]=true ;_dedgg ._abbc [int (_dffde .ObjectNumber )]=struct{}{};};};_fadad .markNeverDecrypt (_dedgg ,_dgcff );_fadad ._ebeg =_dedgg ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0043\u0072\u0079\u0070\u0074\u0065\u0072\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0025\u0062",_dedgg );
+};return true ,nil ;};
+
+// GetFilterName returns the names of the underlying encoding filters,
+// separated by spaces.
+// Note: This is just a string, should not be used in /Filter dictionary entry. Use GetFilterArray for that.
+// TODO(v4): Refactor to GetFilter() which can be used for /Filter (either Name or Array), this can be
+// renamed to String() as a pretty string to use in debugging etc.
+func (_aeec *MultiEncoder )GetFilterName ()string {_fdgd :="";for _dagf ,_egee :=range _aeec ._cdee {_fdgd +=_egee .GetFilterName ();if _dagf < len (_aeec ._cdee )-1{_fdgd +="\u0020";};};return _fdgd ;};
+
+// EncodeBytes encodes data into ASCII85 encoded format.
+func (_fdfa *ASCII85Encoder )EncodeBytes (data []byte )([]byte ,error ){var _cbbe _ea .Buffer ;for _cfdb :=0;_cfdb < len (data );_cfdb +=4{_cefg :=data [_cfdb ];_gdfgb :=1;_geea :=byte (0);if _cfdb +1< len (data ){_geea =data [_cfdb +1];_gdfgb ++;};_effc :=byte (0);
+if _cfdb +2< len (data ){_effc =data [_cfdb +2];_gdfgb ++;};_ddaf :=byte (0);if _cfdb +3< len (data ){_ddaf =data [_cfdb +3];_gdfgb ++;};_ccbef :=(uint32 (_cefg )<<24)|(uint32 (_geea )<<16)|(uint32 (_effc )<<8)|uint32 (_ddaf );if _ccbef ==0{_cbbe .WriteByte ('z');
+}else {_bcgce :=_fdfa .base256Tobase85 (_ccbef );for _ ,_ebg :=range _bcgce [:_gdfgb +1]{_cbbe .WriteByte (_ebg +'!');};};};_cbbe .WriteString ("\u007e\u003e");return _cbbe .Bytes (),nil ;};func (_ggcgeb *PdfObjectStreams )Direct ()PdfObject {return _ggcgeb };
+
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_adbf *ASCIIHexEncoder )MakeStreamDict ()*PdfObjectDictionary {_gbec :=MakeDict ();_gbec .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_adbf .GetFilterName ()));return _gbec ;};func (_fdcffc *PdfParser )doRepairRebuildXrefsTopDown ()(*XrefTable ,error ){_abbac :=_fdcffc .newCursor (0);
+_gfda :=20;_cgag :=make ([]byte ,_gfda );_bgfca :=XrefTable {};_bgfca .ObjectMap =make (map[int ]XrefObject );for {_bgaeg ,_dgbga :=_abbac .ReadByte ();if _dgbga !=nil {if _dgbga ==_eae .EOF {break ;}else {return nil ,_dgbga ;};};if _bgaeg =='j'&&_cgag [_gfda -1]=='b'&&_cgag [_gfda -2]=='o'&&IsWhiteSpace (_cgag [_gfda -3]){_fggfc :=_gfda -4;
+for IsWhiteSpace (_cgag [_fggfc ])&&_fggfc > 0{_fggfc --;};if _fggfc ==0||!IsDecimalDigit (_cgag [_fggfc ]){continue ;};for IsDecimalDigit (_cgag [_fggfc ])&&_fggfc > 0{_fggfc --;};if _fggfc ==0||!IsWhiteSpace (_cgag [_fggfc ]){continue ;};for IsWhiteSpace (_cgag [_fggfc ])&&_fggfc > 0{_fggfc --;
+};if _fggfc ==0||!IsDecimalDigit (_cgag [_fggfc ]){continue ;};for IsDecimalDigit (_cgag [_fggfc ])&&_fggfc > 0{_fggfc --;};if _fggfc ==0{continue ;};_agdeg :=_abbac .GetFileOffset ()-int64 (_gfda -_fggfc );_fbbfd :=append (_cgag [_fggfc +1:],_bgaeg );
+_gfgge ,_faadf ,_begb :=_abfe (string (_fbbfd ));if _begb !=nil {_agb .Log .Debug ("\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u006e\u0075\u006d\u0062\u0065r\u003a\u0020\u0025\u0076",_begb );
+return nil ,_begb ;};if _dbdd ,_fbbde :=_bgfca .ObjectMap [_gfgge ];!_fbbde ||_dbdd .Generation <=_faadf {_eegfd :=XrefObject {};_eegfd .XType =XrefTypeTableEntry ;_eegfd .ObjectNumber =_gfgge ;_eegfd .Generation =_faadf ;_eegfd .Offset =_agdeg ;_bgfca .ObjectMap [_gfgge ]=_eegfd ;
+};};_cgag =append (_cgag [1:_gfda ],_bgaeg );};return &_bgfca ,nil ;};
+
+// Inspect analyzes the document object structure. Returns a map of object types (by name) with the instance count
+// as value.
+func (_ecdb *PdfParser )Inspect ()(map[string ]int ,error ){return _ecdb .inspect ()};
+
+// Write outputs the object as it is to be written to file.
+func (_gedca *PdfObjectName )Write ()[]byte {return _cb (func (_faceb *_ea .Buffer ){if len (*_gedca )> 127{_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a \u004e\u0061\u006d\u0065\u0020t\u006fo\u0020l\u006f\u006e\u0067\u0020\u0028\u0025\u0073)",*_gedca );
+};_faceb .WriteString ("\u002f");for _baaab :=0;_baaab < len (*_gedca );_baaab ++{_ceage :=(*_gedca )[_baaab ];if !IsPrintable (_ceage )||_ceage =='#'||IsDelimiter (_ceage ){_ba .Fprintf (_faceb ,"\u0023\u0025\u002e2\u0078",_ceage );}else {_faceb .WriteByte (_ceage );
+};};});};
+
+// WriteBits writes the low n bits of v into the buffer, MSB-first.
+// Caller is responsible for ensuring v fits in n bits.
+func (_eecbd *BitWriter )WriteBits (v uint32 ,n uint ){if n ==0{return ;};_eecbd ._ccag =(_eecbd ._ccag <<n )|uint64 (v &((1<<n )-1));_eecbd ._abcg +=n ;for _eecbd ._abcg >=8{_eecbd ._abcg -=8;_eecbd ._aceff =append (_eecbd ._aceff ,byte ((_eecbd ._ccag >>_eecbd ._abcg )&0xFF));
+_eecbd ._ccag &=(1<<_eecbd ._abcg )-1;};};
+
+// Underlying returns the inner *bufio.Reader so helpers that take a raw
+// *bufio.Reader (ParseNumber) keep working without copying bytes. Bytes
+// consumed through it are accounted for by GetFileOffset.
+func (_dbaae *readerAtCursor )Underlying ()*_c .Reader {return _dbaae ._beeccd };
+
+// Set sets the PdfObject at index i of the streams. An error is returned if the index is outside bounds.
+func (_geeag *PdfObjectStreams )Set (i int ,obj PdfObject )error {if i < 0||i >=len (_geeag ._aecgf ){return _dfc .New ("\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u0062o\u0075\u006e\u0064\u0073");};_geeag ._aecgf [i ]=obj ;return nil ;};var _ga =[...]int {_af ,_gc ,_geg ,_bcf ,_bda ,_cfe };
+func (_ceaee *PdfParser )trailerTailOffset (_fffea ,_bgfef int64 )(int64 ,bool ){if _bgfef <=_fffea {return 0,false ;};_ddda :=_bbagd (_ceaee ._fgfg ,_bgfef ,_fffea );_ceaee .skipSpaces (_ddda );if _bcaed ,_ :=_ddda .Peek (6);string (_bcaed )=="\u0065\u006e\u0064\u006f\u0062\u006a"{_ddda .Discard (6);
+};if _beca :=_ceaee .skipComments (_ddda );_beca !=nil {return 0,false ;};if _cdagb ,_abgdb :=_ddda .Peek (9);_abgdb !=nil ||string (_cdagb )!="\u0073t\u0061\u0072\u0074\u0078\u0072\u0065f"{return 0,false ;};_ddda .Discard (9);if _badf ,_bcfff :=_ceaee .skipSpaces (_ddda );
+_bcfff !=nil ||_badf ==0{return 0,false ;};var _dbbef []byte ;for {_aafd ,_abdda :=_ddda .ReadByte ();if _abdda !=nil {break ;};if _aafd < '0'||_aafd > '9'{_ddda .UnreadByte ();break ;};if len (_dbbef )==19{return 0,false ;};_dbbef =append (_dbbef ,_aafd );
+};_ggeda ,_bcbbg :=_da .ParseInt (string (_dbbef ),10,64);if _bcbbg !=nil {return 0,false ;};for {_debg ,_adgec :=_ddda .ReadByte ();if _adgec !=nil {return _ggeda ,true ;};if !IsWhiteSpace (_debg ){return 0,false ;};};};func (_gee *PdfCrypt )authenticateCertificate (_gfaf *_ce .Certificate ,_acc _ef .PrivateKey )(bool ,error ){_cea ,_fbfe ,_ ,_gcg :=_gee .unwrapRecipient (_gfaf ,_acc );
+if _gcg !=nil {return false ,_gcg ;};_bcb :=_gee ._gga ;_gee ._fedb =_fde .PubSecFileKey (_cea ,_bcb .Recipients ,_gee ._cacf .V ,_gee .pubSecKeyBits (),_bcb .EncryptMetadata );_gee ._gfa =_fde .PubSecPermissions (_fbfe );_gee ._cec =true ;return true ,nil ;
+};func _cagf (_baba *PdfParser )decodeLimits {if _baba ==nil {return decodeLimits {};};_gbbf :=decodeLimits {_bgb :_baba ._fafe };if _baba .Opts !=nil {_gbbf ._cege =_baba .Opts .MaxDecodedStreamSize ;_gbbf ._becd =_baba .Opts .MaxDecodedTotalSize ;};return _gbbf ;
+};
+
+// GetDict returns the *PdfObjectDictionary represented by the PdfObject directly or indirectly within an indirect
+// object. On type mismatch the found bool flag is false and a nil pointer is returned.
+func GetDict (obj PdfObject )(_ebfgd *PdfObjectDictionary ,_aeaad bool ){_ebfgd ,_aeaad =TraceToDirectObject (obj ).(*PdfObjectDictionary );return _ebfgd ,_aeaad ;};func (_cbb *PdfParser )lookupByNumber (_egea int ,_gce bool ,_aegf map[int ]struct{})(PdfObject ,bool ,error ){_gce =_gce &&!_cbb ._fbegb ;
+if _gcfc ,_fed :=_cbb .LoadCachedObject (_egea );_fed {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u0063a\u0063\u0068\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0025\u0064",_egea );
+};return _gcfc ,false ,nil ;};_gb :=_cbb .currentXrefs ();_gda ,_eeb :=_gb .ObjectMap [_egea ];if !_eeb &&_gce {if _ ,_dge :=_cbb ._aecgb [_egea ];_dge {if _fbca :=_cbb .rebuildXrefTableTopDown ();_fbca !=nil {return nil ,false ,_fbca ;};return _cbb .lookupByNumber (_egea ,false ,_aegf );
+};};if !_eeb {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0055\u006e\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u006c\u006f\u0063\u0061t\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u006e\u0020\u0078\u0072\u0065\u0066\u0073\u0021 \u002d\u0020\u0052\u0065\u0074u\u0072\u006e\u0069\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
+};var _cgd PdfObjectNull ;return &_cgd ,false ,nil ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("L\u006fo\u006b\u0075\u0070\u0020\u006f\u0062\u006a\u0020n\u0075\u006d\u0062\u0065r \u0025\u0064",_egea );};switch _gda .XType {case XrefTypeTableEntry :if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078r\u0065f\u006f\u0062\u006a\u0020\u006fb\u006a\u0020n\u0075\u006d\u0020\u0025\u0064",_gda .ObjectNumber );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078\u0072\u0065\u0066\u006f\u0062\u006a\u0020\u0067e\u006e\u0020\u0025\u0064",_gda .Generation );};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078\u0072\u0065\u0066\u006f\u0062\u006a\u0020\u006f\u0066\u0066\u0073e\u0074\u0020\u0025\u0064",_gda .Offset );
+};_fab :=_cbb .newCursor (_gda .Offset );_afbd ,_ebfe :=_cbb .parseIndirectObject (_fab ,_aegf );if _ebfe !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0046\u0061\u0069\u006ce\u0064\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0073\u0029",_ebfe );
+if _gce &&!_dfc .Is (_ebfe ,_cega )&&!_dfc .Is (_ebfe ,_bebf ){_agb .Log .Debug ("\u0041\u0074t\u0065\u006d\u0070\u0074i\u006e\u0067 \u0074\u006f\u0020\u0072\u0065\u0070\u0061\u0069r\u0020\u0078\u0072\u0065\u0066\u0073\u0020\u0028\u0074\u006f\u0070\u0020d\u006f\u0077\u006e\u0029");
+if _fcg :=_cbb .rebuildXrefTableTopDown ();_fcg !=nil {return nil ,false ,_fcg ;};if _cbb .currentXrefs ()==_gb {return nil ,false ,_ebfe ;};return _cbb .lookupByNumber (_egea ,false ,_aegf );};return nil ,false ,_ebfe ;};if _gce {_bec ,_ ,_ :=_aeeg (_afbd );
+if int (_bec )!=_egea {_agb .Log .Debug ("\u0049n\u0076\u0061\u006c\u0069d\u0020\u0078\u0072\u0065\u0066s\u003a \u0052e\u0062\u0075\u0069\u006c\u0064\u0069\u006eg");_cde :=_cbb .rebuildXrefTable (_aegf );if _cde !=nil {return nil ,false ,_cde ;};return _cbb .lookupByNumber (_egea ,false ,_aegf );
+};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006f\u0062\u006a");};_cbb .StoreCachedObject (_egea ,_afbd );return _afbd ,false ,nil ;case XrefTypeObjectStream :if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078r\u0065\u0066\u0020\u0066\u0072\u006f\u006d\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0021");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u003e\u004c\u006f\u0061\u0064\u0020\u0076\u0069\u0061\u0020\u004f\u0053\u0021");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d \u0061\u0076\u0061\u0069\u006c\u0061b\u006c\u0065\u0020\u0069\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020%\u0064\u002f\u0025\u0064",_gda .OsObjNumber ,_gda .OsObjIndex );
+};if _gda .OsObjNumber ==_egea {_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0043i\u0072\u0063\u0075\u006c\u0061\u0072\u0020\u0072\u0065f\u0065\u0072\u0065n\u0063e\u0021\u003f\u0021");return nil ,true ,_dfc .New ("\u0078\u0072\u0065f \u0063\u0069\u0072\u0063\u0075\u006c\u0061\u0072\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065");
+};if _ ,_eab :=_cbb .currentXrefs ().ObjectMap [_gda .OsObjNumber ];_eab {_edf ,_ffeg :=_cbb .lookupObjectViaOS (_gda .OsObjNumber ,_egea ,_aegf );if _ffeg !=nil {_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0052\u0065\u0074\u0075\u0072\u006e\u0069n\u0067\u0020\u0045\u0052\u0052\u0020\u0028\u0025\u0073\u0029",_ffeg );
+return nil ,true ,_ffeg ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u003c\u004c\u006f\u0061\u0064\u0065\u0064\u0020\u0076i\u0061\u0020\u004f\u0053");};_cbb .StoreCachedObject (_egea ,_edf );if _cbb ._ebeg !=nil {_cbb ._ebeg ._afc [_edf ]=true ;
+};return _edf ,true ,nil ;};_agb .Log .Debug ("\u003f\u003f\u0020\u0042\u0065\u006c\u006f\u006eg\u0073\u0020\u0074o \u0061\u0020\u006e\u006f\u006e\u002dc\u0072\u006f\u0073\u0073\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u002e.\u002e\u0021");
+return nil ,true ,_dfc .New ("\u006f\u0073\u0020\u0062\u0065\u006c\u006fn\u0067\u0073\u0020t\u006f\u0020\u0061\u0020n\u006f\u006e\u0020\u0063\u0072\u006f\u0073\u0073\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
+};return nil ,false ,_dfc .New ("\u0075\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0078\u0072\u0065\u0066 \u0074\u0079\u0070\u0065");};const _adfe =32;func _ecf (_cfbc XrefTable ){_agb .Log .Debug ("\u003dX\u003d\u0058\u003d\u0058\u003d");_agb .Log .Debug ("X\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u003a");
+_fdc :=0;for _ ,_efcd :=range _cfbc .ObjectMap {_agb .Log .Debug ("i\u002b\u0031\u003a\u0020\u0025\u0064 \u0028\u006f\u0062\u006a\u0020\u006eu\u006d\u003a\u0020\u0025\u0064\u0020\u0067e\u006e\u003a\u0020\u0025\u0064\u0029\u0020\u002d\u003e\u0020%\u0064",_fdc +1,_efcd .ObjectNumber ,_efcd .Generation ,_efcd .Offset );
+_fdc ++;};};
+
+// PageOffsetEntry is a per-page record in the Page Offset Hint Table
+// (ISO 32000-2 Annex F.4.4 item 12 onward). All values are deltas added to the
+// "Least…" baselines from the table header.
+type PageOffsetEntry struct{ObjectCountDelta uint32 ;PageLengthDelta uint32 ;NumSharedObjects uint32 ;SharedObjectIdentifiers []uint32 ;SharedObjectNumerators []uint32 ;ContentStreamOffsetDelta uint32 ;ContentStreamLengthDelta uint32 ;};const _ggbde =32<<(^uint (0)>>63);
+
+
+// PdfCryptNewDecrypt makes the document crypt handler based on the encryption dictionary
+// and trailer dictionary. Returns an error on failure to process.
+func PdfCryptNewDecrypt (parser *PdfParser ,ed ,trailer *PdfObjectDictionary )(*PdfCrypt ,error ){_dae :=&PdfCrypt {_cec :false ,_afc :make (map[PdfObject ]bool ),_cdbe :make (map[PdfObject ]bool ),_abbc :make (map[int ]struct{}),_fbdd :parser };_ceg ,_cbe :=ed .Get ("\u0046\u0069\u006c\u0074\u0065\u0072").(*PdfObjectName );
+if !_cbe {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0043\u0072\u0079\u0070\u0074 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0079 \u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0046i\u006c\u0074\u0065\u0072\u0020\u0066\u0069\u0065\u006c\u0064\u0021");
+return _dae ,_dfc .New ("r\u0065\u0071\u0075\u0069\u0072\u0065d\u0020\u0063\u0072\u0079\u0070\u0074 \u0066\u0069\u0065\u006c\u0064\u0020\u0046i\u006c\u0074\u0065\u0072\u0020\u006d\u0069\u0073\u0073\u0069n\u0067");};switch *_ceg {case "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064",_gbb :default:_agb .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020(%\u0073\u0029",*_ceg );
+return _dae ,_dfc .New ("\u0075n\u0073u\u0070\u0070\u006f\u0072\u0074e\u0064\u0020F\u0069\u006c\u0074\u0065\u0072");};_dae ._cacf .Filter =string (*_ceg );_cfd :=_dae ._cacf .Filter ==_gbb ;if _ecfg ,_gcc :=GetName (ed .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));
+_gcc {_dae ._cacf .SubFilter =string (*_ecfg );}else if _dfgd ,_bfae :=GetString (ed .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));_bfae {_dae ._cacf .SubFilter =_dfgd .Str ();};if _dae ._cacf .SubFilter !=""{_agb .Log .Debug ("\u0055s\u0069n\u0067\u0020\u0073\u0075\u0062f\u0069\u006ct\u0065\u0072\u0020\u0025\u0073",_dae ._cacf .SubFilter );
+};if L ,_fffg :=ed .Get ("\u004c\u0065\u006e\u0067\u0074\u0068").(*PdfObjectInteger );_fffg {if (*L %8)!=0{_agb .Log .Debug ("\u0045\u0052\u0052O\u0052\u0020\u0049\u006ev\u0061\u006c\u0069\u0064\u0020\u0065\u006ec\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u006c\u0065\u006e\u0067\u0074\u0068");
+return _dae ,_dfc .New ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0065\u006e\u0063\u0072y\u0070t\u0069o\u006e\u0020\u006c\u0065\u006e\u0067\u0074h");};_dae ._cacf .Length =int (*L );}else {_dae ._cacf .Length =40;};_dae ._cacf .V =0;if _aaf ,_edfc :=ed .Get ("\u0056").(*PdfObjectInteger );
+_edfc {V :=int (*_aaf );_dae ._cacf .V =V ;if V >=1&&V <=2{_dae ._eeee =_cca (_dae ._cacf .Length );}else if V >=4&&V <=5{if _bcg :=_dae .loadCryptFilters (ed );_bcg !=nil {return _dae ,_bcg ;};}else {_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065n\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0061lg\u006f\u0020\u0056 \u003d \u0025\u0064",V );
+return _dae ,_dfc .New ("u\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0061\u006cg\u006f\u0072\u0069\u0074\u0068\u006d");};};if _cfd {_eed ,_acd :=_ded (_dae ,ed );if _acd !=nil {return _dae ,_acd ;};_dae ._gga =_eed ;}else {if _ceb :=_daf (&_dae ._gdb ,ed );
+_ceb !=nil {return _dae ,_ceb ;};};_abd :="";if _egd ,_acad :=trailer .Get ("\u0049\u0044").(*PdfObjectArray );_acad &&_egd .Len ()>=1{_fbde ,_bfb :=GetString (_egd .Get (0));if !_bfb {return _dae ,_dfc .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0074r\u0061\u0069l\u0065\u0072\u0020\u0049\u0044");
+};_abd =_fbde .Str ();}else {_agb .Log .Debug ("\u0054\u0072ai\u006c\u0065\u0072 \u0049\u0044\u0020\u0061rra\u0079 m\u0069\u0073\u0073\u0069\u006e\u0067\u0020or\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0021");};_dae ._ccg =_abd ;return _dae ,nil ;};
+const (DefaultJPEGQuality =75;);
+
+// DecodeReader returns r unchanged.
+func (_edgd *RawEncoder )DecodeReader (r _eae .Reader )_eae .Reader {return r };
+
+// GenericHintTable is the common shape of the optional hint tables that all
+// share the same four-field header: outline (F.4.7), article thread (F.4.8),
+// named destination (F.4.9), interactive form (F.4.10), information dict
+// (F.4.11), logical structure (F.4.12), page label (F.4.13), rendition
+// (F.4.14) and embedded file stream (F.4.15). The v1 reader records the
+// location header for each; per-entry decoding is producer-specific and not
+// retained. If one of these tables ever needs fields beyond the common four,
+// promote it back to a dedicated type.
+type GenericHintTable struct{FirstObjNum uint32 ;FirstOffset uint32 ;NumObjects uint32 ;GroupLength uint32 ;};
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_bbdg *PdfObjectDictionary )Equals (other PdfObject )bool {if _bbdg ==nil {return other ==nil ;};return _caac (_bbdg ,other ,0,nil );};func (_beae decodeLimits )check (_cgea string ,_edbdd int64 )error {if _gefce :=_beae .remaining ();_edbdd > _gefce {return _beae .exceeded (_cgea ,_gefce );
+};return nil ;};func (_agebc *PdfParser )rebuildXrefTableTopDown ()error {_efead ,_cbdda :=_agebc .repairRebuildXrefsTopDown ();if _cbdda !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0072\u0065\u0062\u0075\u0069l\u0064\u0020\u0072\u0065\u0070a\u0069\u0072 \u0028\u0025\u0073\u0029",_cbdda );
+return _cbdda ;};if _agebc .currentXrefs ()==_agebc ._gegc .Load (){return nil ;};_fdcff :=XrefTable {ObjectMap :make (map[int ]XrefObject ,len (_efead .ObjectMap ))};for _dggc ,_gcfcc :=range _efead .ObjectMap {_fdcff .ObjectMap [_dggc ]=_gcfcc ;};for _caae ,_debbb :=range _agebc .currentXrefs ().ObjectMap {if _debbb .XType !=XrefTypeObjectStream {continue ;
+};_bggff ,_acade :=_efead .ObjectMap [_debbb .OsObjNumber ];if !_acade {continue ;};if _afcba ,_bfegd :=_fdcff .ObjectMap [_caae ];!_bfegd ||_bggff .Offset > _afcba .Offset {_fdcff .ObjectMap [_caae ]=_debbb ;};};if _abfb :=_agebc .currentXrefs ();_eg .Equal (_fdcff .ObjectMap ,_abfb .ObjectMap ){_agb .Log .Debug ("\u0052\u0065p\u0061\u0069\u0072\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0075\u006e\u0063\u0068\u0061ng\u0065\u0064");
+_agebc ._gegc .Store (_abfb );return nil ;};_fdcff ._ffd =_agebc .currentXrefs ()._ffd ;_agebc .setXrefs (_fdcff );_agebc ._gegc .Store (_agebc .currentXrefs ());_agebc .clearObjCache ();_agb .Log .Debug ("\u0052e\u0070\u0061\u0069\u0072e\u0064\u0020\u0078\u0072\u0065f\u0020t\u0061b\u006c\u0065\u0020\u0062\u0075\u0069\u006ct");
+return nil ;};const _fcf =_af /4;func (_fgbb *FlateEncoder )postDecodePredict (_cdf []byte )([]byte ,error ){if _fgbb .Predictor <=1{return _cdf ,nil ;};_cff ,_afg :=_dega (_cdf ,_fgbb .Predictor ,_fgbb .Colors ,_fgbb .BitsPerComponent ,_fgbb .Columns );
+if _afg !=nil {ReleaseBytes (_cdf );return nil ,_afg ;};return _cff ,nil ;};func (_ecagb *PdfObjectInteger )Direct ()PdfObject {return _ecagb };func (_cdg *PdfCrypt )takeLazyEncrypter (_eabe *PdfObjectStream )(_bf .EncryptFunc ,bool ){_egeb ,_dedd :=_cdg ._bacd [_eabe ];
+if _dedd {delete (_cdg ._bacd ,_eabe );};return _egeb ,_dedd ;};
+
+// NewParserWithOptsAt creates a parser with explicit size and options.
+func NewParserWithOptsAt (r _eae .ReaderAt ,size int64 ,opts ParserOpts )(*PdfParser ,error ){return _cged (r ,size ,&opts ,new (_ff .Int64 ));};var _dfbf =[]string {"\u0050\u0061\u0072\u0065\u006e\u0074","\u0054\u0068\u0075m\u0062","\u0042"};
+
+// String returns a string describing `streams`.
+func (_bbca *PdfObjectStreams )String ()string {return _ba .Sprintf ("\u004f\u0062j\u0065\u0063\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0025\u0064",_bbca .ObjectNumber );};type recursiveLookupError struct{_bdg int };
+
+// Clear resets the array to an empty state.
+func (_gffge *PdfObjectArray )Clear (){_gffge ._bacbb =[]PdfObject {}};func (_bgd *PdfCrypt )metadataEncrypted ()bool {if _bgd .isPubSec (){return _bgd ._cacf .V < 4||_bgd ._gga .EncryptMetadata ;};return _bgd ._gdb .R < 4||_bgd ._gdb .EncryptMetadata ;
+};
+
+// Write outputs the object as it is to be written to file.
+func (_gaba *PdfObjectReference )Write ()[]byte {return _cb (func (_ffdcf *_ea .Buffer ){_ffdcf .WriteString (_da .FormatInt (_gaba .ObjectNumber ,10));_ffdcf .WriteString ("\u0020");_ffdcf .WriteString (_da .FormatInt (_gaba .GenerationNumber ,10));_ffdcf .WriteString ("\u0020\u0052");
+});};func (_egbe *PdfParser )getNumbersOfUpdatedObjects (_deggf *PdfParser )([]int ,map[int ]struct{},error ){if _deggf ==nil {return nil ,nil ,_dfc .New ("\u0070\u0072e\u0076\u0069\u006f\u0075\u0073\u0020\u0070\u0061\u0072\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020nu\u006c\u006c");
+};_abcd :=_deggf ._bddd ;_baff :=_egbe .currentXrefs ().ObjectMap ;_begcc :=_deggf .currentXrefs ().ObjectMap ;_bcfa :=func (_acfcc int )bool {_egfgd ,_agbb :=_begcc [_acfcc ];return !_agbb ||_egfgd !=_baff [_acfcc ]};_ecgff :=make ([]int ,0);_gbgb :=make (map[int ]interface{});
+_abdca :=make (map[int ]int64 );for _ddffce ,_abgf :=range _baff {if _abgf .Offset ==0{if _abgf .OsObjNumber !=0{if _egfbe ,_bfdaed :=_baff [_abgf .OsObjNumber ];_bfdaed {_gbgb [_abgf .OsObjNumber ]=struct{}{};_abdca [_ddffce ]=_egfbe .Offset ;}else {return nil ,nil ,_dfc .New ("u\u006ed\u0065\u0066\u0069\u006e\u0065\u0064\u0020\u0078r\u0065\u0066\u0020\u0074ab\u006c\u0065");
+};};}else {_abdca [_ddffce ]=_abgf .Offset ;};};_eefa :=make (map[int ]struct{});for _bgac :=range _begcc {if _egbe .freedSince (_bgac ,_abcd ){_eefa [_bgac ]=struct{}{};_ecgff =append (_ecgff ,_bgac );};};for _bbfee ,_fdbe :=range _abdca {if _ ,_deaeb :=_gbgb [_bbfee ];
+_deaeb {continue ;};if _ ,_gcccc :=_eefa [_bbfee ];_gcccc {continue ;};_beegb :=_baff [_bbfee ].OsObjNumber ;if _fdbe >=_abcd ||_bcfa (_bbfee )||_beegb !=0&&_bcfa (_beegb ){_ecgff =append (_ecgff ,_bbfee );};};return _ecgff ,_eefa ,nil ;};
+
+// EncodeBytes returns the passed in slice of bytes.
+// The purpose of the method is to satisfy the StreamEncoder interface.
+func (_geff *RawEncoder )EncodeBytes (data []byte )([]byte ,error ){return data ,nil };
+
+// Bytes returns the PdfObjectString content as a []byte array.
+func (_ggcd *PdfObjectString )Bytes ()[]byte {return []byte (_ggcd ._dbgb )};
+
+// Len returns the number of elements in the streams.
+func (_ffffg *PdfObjectStreams )Len ()int {if _ffffg ==nil {return 0;};return len (_ffffg ._aecgf );};func (_bbfg *PdfParser )validateLinearization ()([]LinearizationViolation ,error ){if !_bbfg .IsLinearized (){return []LinearizationViolation {{Code :LinErrNotLinearized ,Severity :SeverityError ,Message :"P\u0044\u0046\u0020\u0069s \u006eo\u0074\u0020\u006c\u0069\u006ee\u0061\u0072\u0069\u007a\u0065\u0064"}},nil ;
+};var _aagfba []LinearizationViolation ;_edbac :=_bbfg .LinearizationInfo ();if _cabf :=_bedgf (_bbfg ._gbdg );_cabf !=nil {_aagfba =append (_aagfba ,*_cabf );};if _edbac !=nil &&_edbac .FileLength !=_bbfg ._bddd {_aagfba =append (_aagfba ,LinearizationViolation {Code :LinErrFileLengthMismatch ,Severity :SeverityError ,Message :_ba .Sprintf ("\u002fL\u0020\u0028%\u0064\u0029\u0020\u0064o\u0065\u0073\u0020n\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020ac\u0074\u0075\u0061l\u0020\u0066i\u006c\u0065\u0020\u0073\u0069\u007ae\u0020\u0028%\u0064\u0029",_edbac .FileLength ,_bbfg ._bddd )});
+};if _bbfg ._acdc !=nil {if _dcbd :=_beg (_bbfg ._acdc );_dcbd !=nil {_aagfba =append (_aagfba ,*_dcbd );};};if _edbac !=nil {if _agccb :=_fccb (_edbac .EndOfFirstPage ,_bbfg ._gbdg ,_edbac .MainXrefOffset ,_bbfg ._bddd );_agccb !=nil {_aagfba =append (_aagfba ,*_agccb );
+};if _dfbbd :=_fagfc (_edbac .MainXrefOffset ,_edbac .EndOfFirstPage ,_bbfg ._bddd );_dfbbd !=nil {_aagfba =append (_aagfba ,*_dfbbd );};};if _edbac !=nil {_aagfba =append (_aagfba ,_bbfg .validateFirstPageAndCount (_edbac )...);_aagfba =append (_aagfba ,_bbfg .validateFirstPageSelfContained (_edbac )...);
+};if _edbac !=nil {if len (_edbac .HintOffsets )> 0&&_edbac .HintTables ==nil {_ =_bbfg .parseHintStreamIfPresent ();};_aagfba =append (_aagfba ,_dddb (_edbac ,_bbfg ._bddd )...);};if _edbac !=nil {if _cgecg :=_dbge (_bbfg .GetXrefOffset (),_bbfg ._gbdg ,_edbac .EndOfFirstPage );
+_cgecg !=nil {_aagfba =append (_aagfba ,*_cgecg );};if _bgad :=_bbfg .checkFirstXrefPrevChain (_edbac );_bgad !=nil {_aagfba =append (_aagfba ,*_bgad );};};if _bgbae :=_bbfg .checkLinearizedTrailerID ();_bgbae !=nil {_aagfba =append (_aagfba ,*_bgbae );
+};if _bbfg .GetRevisionNumber ()> 0{_aagfba =append (_aagfba ,LinearizationViolation {Code :LinErrUpdateBreaksLinearization ,Severity :SeverityWarning ,Message :"\u0069\u006e\u0063\u0072\u0065\u006d\u0065\u006e\u0074\u0061\u006c\u0020\u0075\u0070\u0064\u0061\u0074\u0065\u0020p\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u006c\u0069\u006ee\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003b\u0020\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e \u0069\u0073\u0020\u0073\u0074a\u006c\u0065"});
+};return _aagfba ,nil ;};func _acdg (_cbfce *PdfObjectStream ,_edbc *MultiEncoder )(*DCTEncoder ,error ){_fcab :=NewDCTEncoder ();_efcg :=_cbfce .PdfObjectDictionary ;if _efcg ==nil {return _fcab ,nil ;};var _feece _eae .Reader =_ea .NewReader (_cbfce .Stream );
+if _edbc !=nil {_feece =_edbc .DecodeReader (_feece );if _deda ,_ddbb :=_feece .(_eae .Closer );_ddbb {defer _deda .Close ();};};_aedf ,_dgce :=_aa .DecodeConfig (_feece );if _dgce !=nil {_agb .Log .Debug ("\u0045\u0072\u0072or\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0073",_dgce );
+return nil ,_dgce ;};switch _aedf .ColorModel {case _ab .RGBAModel :_fcab .BitsPerComponent =8;_fcab .ColorComponents =3;_fcab .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};case _ab .RGBA64Model :_fcab .BitsPerComponent =16;_fcab .ColorComponents =3;_fcab .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};
+case _ab .GrayModel :_fcab .BitsPerComponent =8;_fcab .ColorComponents =1;_fcab .Decode =[]float64 {0.0,1.0};case _ab .Gray16Model :_fcab .BitsPerComponent =16;_fcab .ColorComponents =1;_fcab .Decode =[]float64 {0.0,1.0};case _ab .CMYKModel :_fcab .BitsPerComponent =8;
+_fcab .ColorComponents =4;_fcab .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0};case _ab .YCbCrModel :_fcab .BitsPerComponent =8;_fcab .ColorComponents =3;_fcab .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};default:return nil ,_dfc .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u006d\u006f\u0064\u0065\u006c");
+};_fcab .Width =_aedf .Width ;_fcab .Height =_aedf .Height ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044\u0043T\u0020\u0045\u006ec\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076",_fcab );};_fcab .Quality =DefaultJPEGQuality ;
+_cegf ,_cbde :=GetArray (_efcg .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));if _cbde {_adgd ,_eada :=_cegf .ToFloat64Array ();if _eada !=nil {return _fcab ,_eada ;};_fcab .Decode =_adgd ;};return _fcab ,nil ;};func (_gbcf *PdfParser )noteFreeEntry (_gcgaf int ){if _gbcf ._ecdad !=nil &&_gcgaf !=0{_gbcf ._ecdad [_gcgaf ]=struct{}{};
+};};
+
+// EncryptInfo contains an information generated by the document encrypter.
+type EncryptInfo struct{Version ;
+
+// Encrypt is an encryption dictionary that contains all necessary parameters.
+// It should be stored in all copies of the document trailer.
+Encrypt *PdfObjectDictionary ;
+
+// ID0 and ID1 are IDs used in the trailer. Older algorithms such as RC4 uses them for encryption.
+ID0 ,ID1 string ;};
+
+// String returns a string describing `d`.
+func (_bbefd *PdfObjectDictionary )String ()string {_bbefd ._daacc .RLock ();defer _bbefd ._daacc .RUnlock ();var _gacfa _ae .Builder ;_gacfa .WriteString ("\u0044\u0069\u0063t\u0028");for _ ,_eedbd :=range _bbefd ._cbcfa {_gebcf :=_bbefd ._ffaf [_eedbd ];
+_gacfa .WriteString ("\u0022"+_eedbd .String ()+"\u0022\u003a\u0020");_gacfa .WriteString (_gebcf .String ());_gacfa .WriteString ("\u002c\u0020");};_gacfa .WriteString ("\u0029");return _gacfa .String ();};
+
+// UpdateParams updates the parameter values of the encoder.
+func (_facag *CCITTFaxEncoder )UpdateParams (params *PdfObjectDictionary ){if _ffdb ,_fccf :=GetNumberAsInt64 (params .Get ("\u004b"));_fccf ==nil {_facag .K =int (_ffdb );};if _dcef ,_efga :=GetNumberAsInt64 (params .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073"));
+_efga ==nil {_facag .Columns =int (_dcef );}else if _dcef ,_efga =GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));_efga ==nil {_facag .Columns =int (_dcef );};if _aaegb ,_dcac :=GetNumberAsInt64 (params .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));
+_dcac ==nil {_facag .BlackIs1 =_aaegb > 0;}else {if _cfgg ,_efee :=GetBoolVal (params .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));_efee {_facag .BlackIs1 =_cfgg ;}else {if _beef ,_eegd :=GetArray (params .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));
+_eegd {_ecaef ,_dabd :=_beef .ToIntegerArray ();if _dabd ==nil {_facag .BlackIs1 =_ecaef [0]==1&&_ecaef [1]==0;};};};};if _acdf ,_adada :=GetNumberAsInt64 (params .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));
+_adada ==nil {_facag .EncodedByteAlign =_acdf > 0;}else {if _dcca ,_ddafe :=GetBoolVal (params .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));_ddafe {_facag .EncodedByteAlign =_dcca ;};};if _ggaeb ,_bbdf :=GetNumberAsInt64 (params .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));
+_bbdf ==nil {_facag .EndOfLine =_ggaeb > 0;}else {if _deeb ,_faff :=GetBoolVal (params .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));_faff {_facag .EndOfLine =_deeb ;};};if _cgba ,_bdfae :=GetNumberAsInt64 (params .Get ("\u0052\u006f\u0077\u0073"));
+_bdfae ==nil {_facag .Rows =int (_cgba );}else if _cgba ,_bdfae =GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));_bdfae ==nil {_facag .Rows =int (_cgba );};if _aec ,_fegf :=GetNumberAsInt64 (params .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));
+_fegf ==nil {_facag .EndOfBlock =_aec > 0;}else {if _ggcge ,_gbc :=GetBoolVal (params .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));_gbc {_facag .EndOfBlock =_ggcge ;};};if _cbdc ,_decb :=GetNumberAsInt64 (params .Get ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072"));
+_decb !=nil {_facag .DamagedRowsBeforeError =int (_cbdc );};};
+
+// FirstXrefTrailer returns the trailer dictionary of the first xref table
+// in a linearized file (the one immediately after the linearization
+// parameter dictionary). Returns nil if the file is not linearized, and an
+// error if the first xref cannot be located or parsed.
+//
+// This is needed by PDF/A validators that must compare the /ID entry of
+// the first xref's trailer against the main xref's trailer (ISO 19005-1
+// rule 6.1.3-4).
+func (_fegab *PdfParser )FirstXrefTrailer ()(*PdfObjectDictionary ,error ){if !_fegab ._cace {return nil ,nil ;};_fegab ._cfda .Do (func (){_fegab ._fcad ,_fegab ._ffcc =_fegab .parseFirstXrefTrailer ()});return _fegab ._fcad ,_fegab ._ffcc ;};
+
+// Encode encodes previously prepare jbig2 document and stores it as the byte slice.
+func (_efde *JBIG2Encoder )Encode ()(_cdfg []byte ,_ggdcc error ){const _aabg ="J\u0042I\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u002e\u0045\u006eco\u0064\u0065";if _efde ._ddfeg ==nil {return nil ,_eaf .Errorf (_aabg ,"\u0064\u006f\u0063u\u006d\u0065\u006e\u0074 \u0069\u006e\u0070\u0075\u0074\u0020\u0064a\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006e\u0065\u0064");
+};_efde ._ddfeg .FullHeaders =_efde .DefaultPageSettings .FileMode ;_cdfg ,_ggdcc =_efde ._ddfeg .Encode ();if _ggdcc !=nil {return nil ,_eaf .Wrap (_ggdcc ,_aabg ,"");};return _cdfg ,nil ;};
+
+// Decoded returns the PDFDocEncoding, UTF-16BE or UTF-8 decoded string
+// contents. UTF-16BE or UTF-8 is applied when the string starts with the
+// respective byte order mark (see IsUTF16BE and IsUTF8), otherwise decoding
+// of PDFDocEncoding is performed.
+func (_gfdg *PdfObjectString )Decoded ()string {if _gfdg ==nil {return "";};if _gfdg .IsUTF16BE (){return _cg .UTF16ToString ([]byte (_gfdg ._dbgb [2:]));};if _gfdg .IsUTF8 (){return _gfdg ._dbgb [3:];};return _cg .PDFDocEncodingToString ([]byte (_gfdg ._dbgb ));
+};
+
+// EncodeBytes LZW-encodes data with EarlyChange 0 (compress/lzw).
+// Predictors and EarlyChange 1 are not supported for encoding and
+// return an error. NewLZWEncoder defaults to EarlyChange 1, so set
+// EarlyChange to 0 before encoding.
+func (_ega *LZWEncoder )EncodeBytes (data []byte )([]byte ,error ){if _ega .Predictor !=1{return nil ,_ba .Errorf ("\u004c\u005aW \u0050\u0072\u0065d\u0069\u0063\u0074\u006fr =\u00201 \u006f\u006e\u006c\u0079\u0020\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u0079e\u0074");
+};if _ega .EarlyChange ==1{return nil ,_ba .Errorf ("\u004c\u005a\u0057\u0020\u0045\u0061\u0072\u006c\u0079\u0020\u0043\u0068\u0061n\u0067\u0065\u0020\u003d\u0020\u0030 \u006f\u006e\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0079\u0065\u0074");
+};var _ggbe _ea .Buffer ;_defdf :=_fb .NewWriter (&_ggbe ,_fb .MSB ,8);_defdf .Write (data );_defdf .Close ();return _ggbe .Bytes (),nil ;};
+
+// DecodeStream decodes a DCT encoded stream and returns the result as a
+// slice of bytes.
+func (_defc *DCTEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _defc .DecodeBytes (streamObj .Stream );};
+
+// Validate validates the page settings for the JBIG2 encoder.
+func (_efda JBIG2EncoderSettings )Validate ()error {const _dcegg ="\u0076a\u006ci\u0064\u0061\u0074\u0065\u0045\u006e\u0063\u006f\u0064\u0065\u0072";if _efda .Threshold < 0||_efda .Threshold > 1.0{return _eaf .Errorf (_dcegg ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0074\u0068\u0072\u0065\u0073\u0068\u006f\u006c\u0064\u0020\u0076a\u006c\u0075\u0065\u003a\u0020\u0027\u0025\u0076\u0027 \u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0069\u006e\u0020\u0072\u0061n\u0067\u0065\u0020\u005b\u0030\u002e0\u002c\u0020\u0031.\u0030\u005d",_efda .Threshold );
+};if _efda .ResolutionX < 0{return _eaf .Errorf (_dcegg ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0078\u0020\u0072\u0065\u0073\u006f\u006c\u0075\u0074\u0069\u006fn\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065 \u006f\u0072\u0020\u007a\u0065\u0072o\u0020\u0076\u0061l\u0075\u0065",_efda .ResolutionX );
+};if _efda .ResolutionY < 0{return _eaf .Errorf (_dcegg ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0079\u0020\u0072\u0065\u0073\u006f\u006c\u0075\u0074\u0069\u006fn\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075s\u0074\u0020\u0062\u0065\u0020\u0070\u006f\u0073\u0069\u0074\u0069\u0076\u0065 \u006f\u0072\u0020\u007a\u0065\u0072o\u0020\u0076\u0061l\u0075\u0065",_efda .ResolutionY );
+};if _efda .DefaultPixelValue !=0&&_efda .DefaultPixelValue !=1{return _eaf .Errorf (_dcegg ,"de\u0066\u0061u\u006c\u0074\u0020\u0070\u0069\u0078\u0065\u006c\u0020v\u0061\u006c\u0075\u0065\u003a\u0020\u0027\u0025\u0064\u0027\u0020\u006d\u0075\u0073\u0074\u0020\u0062\u0065\u0020\u0061\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0066o\u0072 \u0074\u0068\u0065\u0020\u0062\u0069\u0074\u003a \u007b0\u002c\u0031}",_efda .DefaultPixelValue );
+};if _efda .Compression !=JB2Generic {return _eaf .Errorf (_dcegg ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065d\u0020\u0063\u006fm\u0070\u0072\u0065\u0073s\u0069\u006f\u006e\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
+};return nil ;};func _egega (_ebdgd ,_cccac ,_adcgdf int )error {if _cccac < 0||_cccac > _ebdgd {return _dfc .New ("s\u006c\u0069\u0063\u0065\u0020\u0069n\u0064\u0065\u0078\u0020\u0061\u0020\u006f\u0075\u0074 \u006f\u0066\u0020b\u006fu\u006e\u0064\u0073");
+};if _adcgdf < _cccac {return _dfc .New ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0073\u006c\u0069\u0063e\u0020i\u006ed\u0065\u0078\u0020\u0062\u0020\u003c\u0020a");};if _adcgdf > _ebdgd {return _dfc .New ("s\u006c\u0069\u0063\u0065\u0020\u0069n\u0064\u0065\u0078\u0020\u0062\u0020\u006f\u0075\u0074 \u006f\u0066\u0020b\u006fu\u006e\u0064\u0073");
+};return nil ;};
+
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_eagb *JBIG2Encoder )MakeStreamDict ()*PdfObjectDictionary {_bbdb :=MakeDict ();_bbdb .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_eagb .GetFilterName ()));return _bbdb ;};const (_af =16<<10;_gc =64<<10;_geg =256<<10;_bcf =1<<20;_bda =4<<20;
+_cfe =16<<20;);
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_cbgc *PdfObjectArray )Equals (other PdfObject )bool {if _cbgc ==nil {return other ==nil ;};return _caac (_cbgc ,other ,0,nil );};
+
+// GetStringBytes is like GetStringVal except that it returns the string as a []byte.
+// It is for convenience.
+func GetStringBytes (obj PdfObject )(_aecb []byte ,_egcbe bool ){_feae ,_egcbe :=TraceToDirectObject (obj ).(*PdfObjectString );if _egcbe {return _feae .Bytes (),true ;};return ;};func _beg (_edbae *PdfObjectDictionary )*LinearizationViolation {_bgbf :=_edbae .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064");
+if _bgbf ==nil {return nil ;};if _ ,_gggfg :=GetNumberAsFloat (_bgbf );_gggfg !=nil {return &LinearizationViolation {Code :LinErrInvalidVersion ,Severity :SeverityWarning ,Message :_ba .Sprintf ("\u002f\u004ci\u006e\u0065\u0061\u0072i\u007a\u0065d\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069s\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065r\u003a\u0020\u0025\u0073",_bgbf .String ())};
+};return nil ;};
+
+// Encrypt an object with specified key. For numbered objects,
+// the key argument is not used and a new one is generated based
+// on the object and generation number.
+// Traverses through all the subobjects (recursive).
+//
+// Does not look up references..  That should be done prior to calling.
+func (_aebe *PdfCrypt )Encrypt (obj PdfObject ,parentObjNum ,parentGenNum int64 )error {if _aebe .isEncrypted (obj ){return nil ;};switch _cbaa :=obj .(type ){case *PdfIndirectObject :_aebe ._cdbe [_cbaa ]=true ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006e\u0067 \u0069\u006e\u0064\u0069\u0072\u0065\u0063t\u0020\u0025\u0064\u0020\u0025\u0064\u0020\u006f\u0062\u006a\u0021",_cbaa .ObjectNumber ,_cbaa .GenerationNumber );
+};_baef :=_cbaa .ObjectNumber ;_ebdd :=_cbaa .GenerationNumber ;_dbgc :=_aebe .Encrypt (_cbaa .PdfObject ,_baef ,_ebdd );if _dbgc !=nil {return _dbgc ;};return nil ;case *PdfObjectStream :_aebe ._cdbe [_cbaa ]=true ;_gcbcb :=_cbaa .PdfObjectDictionary ;
+if _gdaf ,_bace :=_gcbcb .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );_bace &&*_gdaf =="\u0058\u0052\u0065\u0066"{return nil ;};_dabe :=_cbaa .ObjectNumber ;_cafc :=_cbaa .GenerationNumber ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045n\u0063\u0072\u0079\u0070t\u0069\u006e\u0067\u0020\u0073t\u0072e\u0061m\u0020\u0025\u0064\u0020\u0025\u0064\u0020!",_dabe ,_cafc );
+};_gefc :=_bfa ;_abg :=false ;if _aebe ._cacf .V >=4{_gefc ,_abg =_aebe .streamCryptFilter (_gcbcb ,TraceToDirectObject );if _gefc =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{if _cbaa .Lazy {_aebe .setLazyEncrypter (_cbaa ,nil );};return nil ;
+};};_cebf :=_aebe .Encrypt (_cbaa .PdfObjectDictionary ,_dabe ,_cafc );if _cebf !=nil {return _cebf ;};if !_abg &&_aebe .isPlaintextMetadata (_cbaa ,true ){if _cbaa .Lazy {_aebe .setLazyEncrypter (_cbaa ,nil );};return nil ;};_afbg ,_cebf :=_aebe .makeKey (_gefc ,uint32 (_dabe ),uint32 (_cafc ),_aebe ._fedb );
+if _cebf !=nil {return _cebf ;};if _cbaa .Lazy {return _aebe .encryptLazyStream (_cbaa ,_gefc ,_afbg );};_cbaa .Stream ,_cebf =_aebe .encryptBytes (_cbaa .Stream ,_gefc ,_afbg );if _cebf !=nil {return _cebf ;};_gcbcb .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_cbaa .Stream ))));
+return nil ;case *PdfObjectString :if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045n\u0063r\u0079\u0070\u0074\u0069\u006eg\u0020\u0073t\u0072\u0069\u006e\u0067\u0021");};_bfdg :=_bfa ;if _aebe ._cacf .V >=4{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_aebe ._ffde );
+};if _aebe ._ffde =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;};_bfdg =_aebe ._ffde ;};_bga ,_aad :=_aebe .makeKey (_bfdg ,uint32 (parentObjNum ),uint32 (parentGenNum ),_aebe ._fedb );if _aad !=nil {return _aad ;};_gabb :=_cbaa .Str ();
+_egddd :=make ([]byte ,len (_gabb ));for _bdgb :=0;_bdgb < len (_gabb );_bdgb ++{_egddd [_bdgb ]=_gabb [_bdgb ];};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045n\u0063\u0072\u0079\u0070\u0074\u0020\u0073\u0074\u0072\u0069\u006eg\u003a\u0020\u0025\u0073\u0020\u003a\u0020\u0025\u0020\u0078",_egddd ,_egddd );
+};_egddd ,_aad =_aebe .encryptBytes (_egddd ,_bfdg ,_bga );if _aad !=nil {return _aad ;};_cbaa ._dbgb =string (_egddd );return nil ;case *PdfObjectArray :for _ ,_faab :=range _cbaa .Elements (){_eggb :=_aebe .Encrypt (_faab ,parentObjNum ,parentGenNum );
+if _eggb !=nil {return _eggb ;};};return nil ;case *PdfObjectDictionary :return _aebe .encryptDict (_cbaa ,_ceab (_cbaa ),parentObjNum ,parentGenNum );case signatureDict :return _aebe .encryptDict (_cbaa .SignatureDictionary (),true ,parentObjNum ,parentGenNum );
+};return nil ;};func _fccb (_eeffb ,_fcbf ,_fcdcg ,_ggbaf int64 )*LinearizationViolation {if _eeffb <=_fcbf ||_eeffb >=_ggbaf ||(_fcdcg > 0&&_eeffb >=_fcdcg ){return &LinearizationViolation {Code :LinErrFirstPageEndOffset ,Severity :SeverityError ,Message :_ba .Sprintf ("\u002f\u0045\u0020\u0028\u0025\u0064\u0029 \u0069\u0073\u0020\u0069\u006e\u0063\u006f\u006e\u0073\u0069\u0073\u0074\u0065\u006et\u0020w\u0069\u0074\u0068\u0020\u0074\u0068e\u0020\u0066\u0069\u006c\u0065\u0020\u006ca\u0079\u006f\u0075\u0074\u0020\u0028\u006c\u0069\u006e\u0020\u0064\u0069\u0063\u0074\u0020\u0065\u006e\u0064\u0073\u0020\u0025\u0064\u002c \u002f\u0054\u0020\u0025\u0064\u002c\u0020\u0073\u0069\u007a\u0065\u0020\u0025d\u0029",_eeffb ,_fcbf ,_fcdcg ,_ggbaf )};
+};return nil ;};
+
+// IsFloatDigit checks if a character can be a part of a float number string.
+func IsFloatDigit (c byte )bool {return ('0'<=c &&c <='9')||c =='.'};func (_dc *PdfParser )lookupObjectViaOS (_ggc int ,_bbbb int ,_de map[int ]struct{})(PdfObject ,error ){var _aca objectStream ;var _cdc bool ;_dc ._dcgf .Lock ();_aca ,_cdc =_dc ._bcae [_ggc ];
+_dc ._dcgf .Unlock ();if !_cdc {_gde ,_ ,_fge :=_dc .lookupByNumberWrapperInternal (_ggc ,true ,_de );if _fge !=nil {_agb .Log .Debug ("\u004d\u0069ss\u0069\u006e\u0067 \u006f\u0062\u006a\u0065ct \u0073tr\u0065\u0061\u006d\u0020\u0077\u0069\u0074h \u006e\u0075\u006d\u0062\u0065\u0072\u0020%\u0064",_ggc );
+return nil ,_fge ;};_bfd ,_dd :=_gde .(*PdfObjectStream );if !_dd {return nil ,_dfc .New ("i\u006e\u0076\u0061\u006cid\u0020o\u0062\u006a\u0065\u0063\u0074 \u0073\u0074\u0072\u0065\u0061\u006d");};if _dc ._ebeg !=nil &&!_dc ._ebeg .isDecrypted (_bfd ){return nil ,_dfc .New ("\u006e\u0065\u0065\u0064\u0020\u0074\u006f\u0020\u0064\u0065\u0063r\u0079\u0070\u0074\u0020\u0074\u0068\u0065\u0020\u0073\u0074r\u0065\u0061\u006d");
+};_afb :=_bfd .PdfObjectDictionary ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0073o\u0020\u0064\u003a\u0020\u0025\u0073\n",_afb .String ());};_ad ,_dd :=_afb .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );if !_dd {_agb .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0061\u006c\u0077\u0061\u0079\u0073\u0020\u0068\u0061\u0076\u0065\u0020\u0061\u0020\u0054\u0079\u0070\u0065");
+return nil ,_dfc .New ("\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020T\u0079\u0070\u0065");};if _ae .ToLower (string (*_ad ))!="\u006f\u0062\u006a\u0073\u0074\u006d"{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u0074\u0079\u0070\u0065\u0020s\u0068\u0061\u006c\u006c\u0020\u0061\u006c\u0077\u0061\u0079\u0073 \u0062\u0065\u0020\u004f\u0062\u006a\u0053\u0074\u006d\u0020\u0021");
+return nil ,_dfc .New ("\u006f\u0062\u006a\u0065c\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0074y\u0070e\u0020\u0021\u003d\u0020\u004f\u0062\u006aS\u0074\u006d");};N ,_dd :=_afb .Get ("\u004e").(*PdfObjectInteger );if !_dd {return nil ,_dfc .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u004e\u0020i\u006e\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};_eeg ,_dd :=_afb .Get ("\u0046\u0069\u0072s\u0074").(*PdfObjectInteger );if !_dd {return nil ,_dfc .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u0046\u0069\u0072\u0073\u0074\u0020i\u006e \u0073t\u0072e\u0061\u006d\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066 \u006f\u0062\u006a\u0065\u0063\u0074\u0073\u003a\u0020\u0025\u0064",_ad ,*N );};
+_dag ,_fge :=DecodeStream (_bfd );if _fge !=nil {return nil ,_fge ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("D\u0065\u0063\u006f\u0064\u0065\u0064\u003a\u0020\u0025\u0073",_dag );};_cab :=_bbagd (_ea .NewReader (_dag ),int64 (len (_dag )),0);
+if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050a\u0072s\u0069\u006e\u0067\u0020\u006ff\u0066\u0073e\u0074\u0020\u006d\u0061\u0070");};_bac :=map[int ]int64 {};for _ecb :=0;_ecb < int (*N );_ecb ++{_dc .skipSpaces (_cab );_ebfc ,_abb :=_dc .parseNumber (_cab );
+if _abb !=nil {return nil ,_abb ;};_aab ,_afbe :=_ebfc .(*PdfObjectInteger );if !_afbe {return nil ,_dfc .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073t\u0072e\u0061m\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062\u006c\u0065");
+};_dc .skipSpaces (_cab );_ebfc ,_abb =_dc .parseNumber (_cab );if _abb !=nil {return nil ,_abb ;};_aae ,_afbe :=_ebfc .(*PdfObjectInteger );if !_afbe {return nil ,_dfc .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073t\u0072e\u0061m\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062\u006c\u0065");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u006f\u0062j\u0020\u0025\u0064 \u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0025\u0064",*_aab ,*_aae );};_bac [int (*_aab )]=int64 (*_eeg +*_aae );};_aca =objectStream {N :int (*N ),_eba :_dag ,_bad :_bac };
+_dc ._dcgf .Lock ();_dc ._bcae [_ggc ]=_aca ;_dc ._dcgf .Unlock ();};_acg :=_aca ._bad [_bbbb ];if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0041\u0043\u0054\u0055AL\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u003d\u0020%\u0064",_bbbb ,_acg );
+};_be :=_bbagd (_ea .NewReader (_aca ._eba ),int64 (len (_aca ._eba )),_acg );_edd ,_ :=_be .Peek (100);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004f\u0042\u004a\u0020\u0070\u0065\u0065\u006b\u0020\u0022\u0025\u0073\u0022",string (_edd ));
+};_ebbe ,_egc :=_dc .parseObject (_be ,0);if _egc !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0046\u0061\u0069\u006c \u0074\u006f\u0020\u0072\u0065\u0061\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0028\u0025\u0073\u0029",_egc );
+return nil ,_egc ;};if _ebbe ==nil {return nil ,_dfc .New ("o\u0062\u006a\u0065\u0063t \u0063a\u006e\u006e\u006f\u0074\u0020b\u0065\u0020\u006e\u0075\u006c\u006c");};_bef :=PdfIndirectObject {};_bef .ObjectNumber =int64 (_bbbb );_bef .PdfObject =_ebbe ;
+_bef ._bgcg =_dc ;return &_bef ,nil ;};
+
+// DecodeGlobals decodes 'encoded' byte stream and returns their Globally defined segments ('Globals').
+func (_cggga *JBIG2Encoder )DecodeGlobals (encoded []byte )(_fbc .Globals ,error ){return _fbc .DecodeGlobals (encoded );};
+
+// Write outputs the object as it is to be written to file.
+func (_cefdd *PdfIndirectObject )Write ()[]byte {return _cb (func (_bgdac *_ea .Buffer ){_bgdac .WriteString (_da .FormatInt (_cefdd .ObjectNumber ,10));_bgdac .WriteString ("\u0020\u0030\u0020\u0052");});};func (_cdgb *PdfParser )lastXrefSectionEnd ()int64 {if len (_cdgb ._edbad )==0{return 0;
+};return _cdgb ._edbad [len (_cdgb ._edbad )-1];};func (_bcfc *FlateEncoder )setDecodeLimits (_gea decodeLimits ){_bcfc ._bcfb =_gea };
+
+// EncodeBytes encodes a bytes array and return the encoded value based on the encoder parameters.
+func (_febd *FlateEncoder )EncodeBytes (data []byte )([]byte ,error ){if _febd .Predictor !=1&&_febd .Predictor !=11{_agb .Log .Debug ("E\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0046\u006c\u0061\u0074\u0065\u0045\u006e\u0063\u006f\u0064\u0065r\u0020P\u0072\u0065\u0064\u0069c\u0074\u006fr\u0020\u003d\u0020\u0031\u002c\u0020\u0031\u0031\u0020\u006f\u006e\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064");
+return nil ,ErrUnsupportedEncodingParameters ;};if _febd .Predictor ==11{_ccea ,_gecag :=_dgeag (data ,_febd .Colors ,_febd .BitsPerComponent ,_febd .Columns );if _gecag !=nil {_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0050\u004e\u0047\u0020\u0070\u0072e\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0076",_gecag );
+return nil ,_gecag ;};data =_ccea ;};var _acbd _ea .Buffer ;_ggdc :=_ag .NewWriter (&_acbd );_ggdc .Write (data );_ggdc .Close ();return _acbd .Bytes (),nil ;};var _fdaf =_b .MustCompile ("\u0025\u0025\u0045\u004f\u0046\u003f");
+
+// Write outputs the object as it is to be written to file.
+func (_fbecg *PdfObjectDictionary )Write ()[]byte {_fbecg ._daacc .RLock ();defer _fbecg ._daacc .RUnlock ();var _eggdc _ea .Buffer ;_eggdc .WriteString ("\u003c\u003c");for _ ,_bbaaa :=range _fbecg ._cbcfa {_fbcag :=_fbecg ._ffaf [_bbaaa ];_eggdc .Write (_bbaaa .Write ());
+_eggdc .WriteString ("\u0020");_eggdc .Write (_fbcag .Write ());};_eggdc .WriteString ("\u003e\u003e");return _eggdc .Bytes ();};func _bedgf (_febda int64 )*LinearizationViolation {if _febda <=0||_febda > _affga {return &LinearizationViolation {Code :LinErrParamDictNotFirstObject ,Severity :SeverityError ,Message :_ba .Sprintf ("\u006c\u0069n\u0065\u0061\u0072i\u007a\u0061\u0074\u0069\u006fn\u0020\u0070\u0061\u0072\u0061me\u0074\u0065\u0072\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0064\u006f\u0065s\u0020n\u006f\u0074\u0020\u0066\u0069\u0074 wi\u0074\u0068\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072st\u0020%\u0064\u0020\u0062\u0079t\u0065s\u0020(\u0065\u006ed\u0073\u0020at\u0020\u0025\u0064\u0029",_affga ,_febda )};
+};return nil ;};
+
+// PdfObjectStream represents the primitive PDF Object stream.
+type PdfObjectStream struct{PdfObjectReference ;*PdfObjectDictionary ;Stream []byte ;
+
+// A lazy stream keeps its data in TempFile and leaves Stream nil.
+Lazy bool ;TempFile string ;};
+
+// GetReaderAt returns the source the parser reads the document through. For
+// a parser returned by GetPreviousRevisionParser it is the section of the
+// parent document holding that revision.
+func (_cagdf *PdfParser )GetReaderAt ()_eae .ReaderAt {return _cagdf ._fgfg };func _fbcc (_eadaa _cd .Image )*JBIG2Image {_cacfe :=_eadaa .Base ();return &JBIG2Image {Data :_cacfe .Data ,Width :_cacfe .Width ,Height :_cacfe .Height ,HasPadding :true };
+};
+
+// HintTables holds the decoded hint stream tables from a linearized PDF.
+// The Page Offset and Shared Object tables are mandatory; the rest are
+// optional and may be nil if the producer did not emit them.
+type HintTables struct{PageOffset *PageOffsetHintTable ;SharedObject *SharedObjectHintTable ;Thumbnail *ThumbnailHintTable ;OutlineHierarchy *GenericHintTable ;ArticleThread *GenericHintTable ;NamedDestination *GenericHintTable ;InteractiveForm *GenericHintTable ;
+InformationDict *GenericHintTable ;LogicalStructure *GenericHintTable ;PageLabel *GenericHintTable ;Rendition *GenericHintTable ;EmbeddedFile *GenericHintTable ;};
+
+// ParserMetadata gets the pdf parser metadata.
+func (_ecce *PdfParser )ParserMetadata ()(ParserMetadata ,error ){if !_ecce ._debfe {return ParserMetadata {},_ba .Errorf ("\u0070\u0061\u0072\u0073\u0065r\u0020\u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0072\u006be\u0064\u0020\u0066\u006f\u0072\u0020\u0067\u0065\u0074\u0074\u0069\u006e\u0067\u0020\u0064\u0065\u0074\u0061\u0069\u006c\u0065\u0064\u0020\u006d\u0065\u0074\u0061\u0064\u0061\u0074a");
+};return _ecce ._gcbca ,nil ;};
+
+// Append appends PdfObject(s) to the array.
+func (_cegd *PdfObjectArray )Append (objects ...PdfObject ){if _cegd ==nil {_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0020\u002d\u0020\u0041\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0061\u0070p\u0065\u006e\u0064\u0020\u0074\u006f\u0020\u0061\u0020\u006e\u0069\u006c\u0020a\u0072\u0072\u0061\u0079");
+return ;};_cegd ._bacbb =append (_cegd ._bacbb ,objects ...);};func _ccbf (_ggdef ,_cagc ,_eaed uint8 )uint8 {_ecfdc :=int (_eaed );_bgfd :=int (_cagc )-_ecfdc ;_faeee :=int (_ggdef )-_ecfdc ;_ecfdc =_cdgd (_bgfd +_faeee );_bgfd =_cdgd (_bgfd );_faeee =_cdgd (_faeee );
+if _bgfd <=_faeee &&_bgfd <=_ecfdc {return _ggdef ;}else if _faeee <=_ecfdc {return _cagc ;};return _eaed ;};var _gecac =_b .MustCompile ("\u0025P\u0044F\u002d\u0028\u005c\u0064\u0029\u005c\u002e\u0028\u005c\u0064\u0029");
+
+// HasNonConformantStream implements core.ParserMetadata.
+func (_gfcg ParserMetadata )HasNonConformantStream ()bool {return _gfcg ._fddc };
+
+// GetPrefixParser returns a parser over the first `end` bytes of the
+// document, with the parser's options and sharing its decoded byte budget.
+func (_dfbag *PdfParser )GetPrefixParser (end int64 )(*PdfParser ,error ){if end <=0||end > _dfbag ._bddd {return nil ,_dfc .New ("\u0070\u0072\u0065fi\u0078\u0020\u0065\u006e\u0064\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072\u0061\u006e\u0067\u0065");
+};return _dfbag .newRevisionParser (_eae .NewSectionReader (_dfbag ._fgfg ,0,end ));};const _affga =1024;func (_cfcc *PdfCrypt )encryptDict (_fdcf *PdfObjectDictionary ,_gaed bool ,_aega ,_gcef int64 )error {for _ ,_fgeg :=range _fdcf .Keys (){_cdca :=_fdcf .Get (_fgeg );
+if _gaed &&string (_fgeg )=="\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"{continue ;};if string (_fgeg )!="\u0050\u0061\u0072\u0065\u006e\u0074"&&string (_fgeg )!="\u0050\u0072\u0065\u0076"&&string (_fgeg )!="\u004c\u0061\u0073\u0074"{_gdc :=_cfcc .Encrypt (_cdca ,_aega ,_gcef );
+if _gdc !=nil {return _gdc ;};};};return nil ;};
+
+// EqualObjects returns true if `obj1` and `obj2` have the same contents.
+// It performs a deep recursive comparison, dereferencing indirect objects and
+// comparing stream data. Circular references are detected and handled safely.
+//
+// NOTE: It is a good idea to flatten obj1 and obj2 with FlattenObject before calling this function
+// so that contents, rather than references, can be compared.
+func EqualObjects (obj1 ,obj2 PdfObject )bool {return _caac (obj1 ,obj2 ,0,nil )};
+
+// Keys returns the list of keys in the dictionary.
+// If `d` is nil returns a nil slice.
+func (_aedc *PdfObjectDictionary )Keys ()[]PdfObjectName {if _aedc ==nil {return nil ;};_aedc ._daacc .RLock ();defer _aedc ._daacc .RUnlock ();_affgd :=make ([]PdfObjectName ,len (_aedc ._cbcfa ));copy (_affgd ,_aedc ._cbcfa );return _affgd ;};
+
+// PdfCryptNewEncryptPubSec makes the document crypt handler for the public-key
+// security handler (/Filter /Adobe.PubSec), encrypting with cf for the given
+// recipient certificates, which all receive perm and must carry RSA public
+// keys. cf must be a crypt filter (AESV2 for V4, AESV3 for V5); the output
+// uses SubFilter adbe.pkcs7.s5, the layout that carries /Recipients in the
+// crypt filter dictionary.
+func PdfCryptNewEncryptPubSec (cf _fe .Filter ,recipients []*_ce .Certificate ,perm _fde .Permissions )(*PdfCrypt ,*EncryptInfo ,error ){if cf ==nil {return nil ,nil ,_dfc .New ("\u0063r\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020i\u0073\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064");
+};V ,_ :=cf .HandlerVersion ();if V < 4{return nil ,nil ,_ba .Errorf ("\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069o\u006e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0063\u0072\u0079p\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0028\u0041\u0045\u0053\u0056\u0032\u0020\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033)\u002c\u0020\u006e\u006f\u0074 \u0025\u0073",cf .Name ());
+};_bcdb :=&PdfCrypt {_cdbe :make (map[PdfObject ]bool ),_eeee :cryptFilters {_dga :cf },_fcfb :_dga ,_ffde :_dga ,_dee :_dga };var _ecg Version ;_abdg :=cf .PDFVersion ();_ecg .Major ,_ecg .Minor =_abdg [0],_abdg [1];_bcdb ._cacf .Filter =_gbb ;_bcdb ._cacf .V =V ;
+_bcdb ._cacf .Length =cf .KeyLength ()*8;_bdcg :=make ([]byte ,_fde .PubSecSeedLength );if _ ,_fggfa :=_bb .Read (_bdcg );_fggfa !=nil {return nil ,nil ,_ba .Errorf ("\u0067\u0065\u006e\u0065ra\u0074\u0069\u006e\u0067\u0020\u0073\u0065\u0065\u0064\u003a\u0020\u0025\u0077",_fggfa );
+};_fggef :=_fde .PubSecPermissionBytes (perm );_eade ,_deddd :=_fde .PubSecWrap (_bdcg ,_fggef ,recipients );if _deddd !=nil {return nil ,nil ,_deddd ;};_cgc :=&_fde .PubSecEncryptDict {SubFilter :_fde .PubSecSubFilterS5 ,Recipients :_eade ,EncryptMetadata :true };
+_bcdb ._gga =_cgc ;_bcdb ._fedb =_fde .PubSecFileKey (_bdcg ,_eade ,V ,_bcdb ._cacf .Length ,_cgc .EncryptMetadata );_bcdb ._gfa =_fde .PubSecPermissions (_fggef );_bcdb ._cec =true ;_agf ,_ceac :=_cfdg ();_bcdb ._ccg =_agf ;_bcbf ,_deddd :=_bcdb .encodeEncryptPubSec ();
+if _deddd !=nil {return nil ,nil ,_deddd ;};return _bcdb ,&EncryptInfo {Version :_ecg ,Encrypt :_bcbf ,ID0 :_agf ,ID1 :_ceac },nil ;};
+
+// DecodeBytes decodes a slice of Flate encoded bytes and returns the result.
+func (_cdag *FlateEncoder )DecodeBytes (encoded []byte )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0046\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065\u0020b\u0079\u0074\u0065\u0073");};if len (encoded )==0{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0046\u006c\u0061\u0074\u0065 e\u006ec\u006f\u0064\u0065\u0064\u0020\u0062\u0075\u0066\u0066\u0065\u0072\u002e \u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0062y\u0074\u0065\u0020\u0073\u006c\u0069\u0063\u0065\u002e");
+return []byte {},nil ;};_gaef :=_ea .NewReader (encoded );_gcec ,_ceba :=_gaec (_gaef );if _ceba !=nil {_agb .Log .Debug ("\u0044e\u0063o\u0064\u0069\u006e\u0067\u0020e\u0072\u0072o\u0072\u0020\u0025\u0076\u000a",_ceba );_agb .Log .Debug ("\u0053t\u0072e\u0061\u006d\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (encoded ),encoded );
+return nil ,_ceba ;};_fcee ,_ceba :=_cdag ._bcfb .readAll (StreamEncodingFilterNameFlate ,_gcec );_faaf .Put (_gcec );if _dfc .Is (_ceba ,ErrDecodedSizeLimitExceeded ){return nil ,_ceba ;};_cdag ._bcfb .charge (int64 (len (_fcee )));return _fcee ,nil ;
+};func (_cdacd *PdfParser )recoverStreamLength (_cbbef int64 )(int64 ,bool ){_dffd :=_cdacd .currentXrefs ();if _ecdd ,_eaaa :=_cdacd ._fgbab .Load (_cbbef );_eaaa &&_ecdd .(*XrefTable )==_dffd {return 0,false ;};if len (_dffd ._dfcf )==0{return 0,false ;
+};_adaf ,_faeg ,_dbgcg :=_cdacd .findEndstream (_cbbef );if !_faeg &&_dbgcg ==nil {_cdacd ._fgbab .Store (_cbbef ,_dffd );};return _adaf ,_faeg ;};func _ge (_aee *_ea .Buffer ){if _aee .Cap ()> _cfe {return ;};_aee .Reset ();_ebb .Put (_aee );};func (_bbde *bitReader )skipBits (_fdeb uint )error {for _fdeb > 32{if _ ,_afeg :=_bbde .readBits (32);
+_afeg !=nil {return _afeg ;};_fdeb -=32;};_ ,_fdaae :=_bbde .readBits (_fdeb );return _fdaae ;};const _cefac =10;
+
+// GetNumberAsFloat returns the contents of `obj` as a float if it is an integer or float, or an
+// error if it isn't.
+func GetNumberAsFloat (obj PdfObject )(float64 ,error ){switch _egfd :=obj .(type ){case *PdfObjectFloat :return float64 (*_egfd ),nil ;case *PdfObjectInteger :return float64 (*_egfd ),nil ;case *PdfObjectReference :_cfdc :=TraceToDirectObject (obj );return GetNumberAsFloat (_cfdc );
+case *PdfIndirectObject :return GetNumberAsFloat (_egfd .PdfObject );};return 0,ErrNotANumber ;};
+
+// Len returns the number of elements in the array.
+func (_adff *PdfObjectArray )Len ()int {if _adff ==nil {return 0;};return len (_adff ._bacbb );};func (_fabd *PdfObjectFloat )Direct ()PdfObject {return _fabd };func (_gcae *PdfCrypt )checkAccessRights (_deca []byte )(bool ,_fde .Permissions ,error ){if _gcae .isPubSec (){return false ,0,ErrCertificateRequired ;
+};_bggc :=_gcae .securityHandler ();_fabf ,_gae ,_edg :=_bggc .Authenticate (&_gcae ._gdb ,_deca );if _edg !=nil {return false ,0,_edg ;}else if len (_fabf )==0{return false ,0,nil ;};return true ,_gae ,nil ;};func (_ccfg *PdfParser )objectFileOffset (_ebgc int )(int64 ,bool ){_eeed ,_acae :=_ccfg .currentXrefs ().ObjectMap [_ebgc ];
+if !_acae ||_eeed .XType !=XrefTypeTableEntry {return 0,false ;};return _eeed .Offset ,true ;};var ErrPasswordRequired =_dfc .New ("\u0064o\u0063\u0075\u006de\u006e\u0074\u0020i\u0073 e\u006e\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0077\u0069\u0074\u0068\u0020\u0074\u0068\u0065\u0020\u0073\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0020\u0073\u0065\u0063\u0075\u0072\u0069\u0074\u0079\u0020ha\u006ed\u006c\u0065\u0072\u003b\u0020\u0061 \u0070\u0061\u0073\u0073\u0077o\u0072\u0064\u0020\u0069\u0073\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0064");
+
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_bffd *FlateEncoder )MakeDecodeParams ()PdfObject {if _bffd .Predictor > 1{_ggedg :=MakeDict ();_ggedg .Set ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr",MakeInteger (int64 (_bffd .Predictor )));if _bffd .BitsPerComponent !=8{_ggedg .Set ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074",MakeInteger (int64 (_bffd .BitsPerComponent )));
+};if _bffd .Columns !=1{_ggedg .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_bffd .Columns )));};if _bffd .Colors !=1{_ggedg .Set ("\u0043\u006f\u006c\u006f\u0072\u0073",MakeInteger (int64 (_bffd .Colors )));};return _ggedg ;};return nil ;
+};type streamLengthErr struct{_cebc *XrefTable ;_cdce error ;};func (_gedb *PdfObjectStream )Direct ()PdfObject {return _gedb };type limitedDecodeReader struct{_gfada _eae .Reader ;_fdg decodeLimits ;_dcfg int64 ;_aaeb int64 ;_baad string ;_egdf error ;
+};
+
+// PdfObjectBool represents the primitive PDF boolean object.
+type PdfObjectBool bool ;
+
+// ParseDict reads and parses a PDF dictionary object enclosed with '<<' and
+// '>>' at the start of the source (offset 0). Convenience wrapper for
+// ParseDictAt(0), intended for parsers built from a buffer where the dict
+// is the entire content (e.g. NewParserFromString-based tests). Callers that
+// need to parse at a different offset must use ParseDictAt(offset); the
+// parser no longer carries an internal cursor for SetFileOffset-then-ParseDict
+// patterns to work against.
+func (_bdgef *PdfParser )ParseDict ()(*PdfObjectDictionary ,error ){return _bdgef .ParseDictAt (0)};
+
+// SetFileOffset repositions the cursor and reinitialises the buffer.
+func (_gfcdb *readerAtCursor )SetFileOffset (offset int64 ){if offset < 0{offset =0;};_gfcdb .reset (offset );};
+
+// EncodeBytes JPX encodes the passed in slice of bytes.
+func (_agaa *JPXEncoder )EncodeBytes (data []byte )([]byte ,error ){_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_agaa .GetFilterName ());
+return data ,ErrNoJPXDecode ;};func (_afaa *PdfParser )parsePdfVersion ()(int ,int ,error ){_affba :=_afaa .newCursor (0);var _febfbe int64 =20;_fcdfd :=make ([]byte ,_febfbe );_affba .Read (_fcdfd );var _eecf error ;var _gaff ,_abafd int ;if _efad :=_gecac .FindStringSubmatch (string (_fcdfd ));
+len (_efad )< 3{if _gaff ,_abafd ,_eecf =_afaa .seekPdfVersionTopDown (_affba );_eecf !=nil {_agb .Log .Debug ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0072\u0065\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u002d\u0020\u0075n\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066\u0069nd\u0020\u0076\u0065r\u0073i\u006f\u006e");
+return 0,0,_eecf ;};_bdffe :=_affba .GetFileOffset ()-8;if _bdffe > 0{_afaa ._fgfg =_daae (_afaa ._fgfg ,_bdffe );_afaa ._bddd -=_bdffe ;};}else {if _gaff ,_eecf =_da .Atoi (_efad [1]);_eecf !=nil {return 0,0,_eecf ;};if _abafd ,_eecf =_da .Atoi (_efad [2]);
+_eecf !=nil {return 0,0,_eecf ;};};_agb .Log .Debug ("\u0050\u0064\u0066\u0020\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020%\u0064\u002e\u0025\u0064",_gaff ,_abafd );return _gaff ,_abafd ,nil ;};func (_adecf *PdfParser )parseXref (_cgbfe *readerAtCursor ,_fbae *int64 )(*PdfObjectDictionary ,error ){_adecf .skipSpaces (_cgbfe );
+const _bfcc =20;_fada ,_ :=_cgbfe .Peek (_bfcc );for _bgcae :=0;_bgcae < 2;_bgcae ++{if _fbae !=nil &&*_fbae ==0{*_fbae =_cgbfe .GetFileOffset ();};if _gaaa .Match (_fada ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078\u0072e\u0066\u0020\u0070\u006f\u0069\u006e\u0074\u0073\u0020\u0074\u006f\u0020\u0061\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u002e\u0020\u0050\u0072\u006f\u0062\u0061\u0062\u006c\u0079\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
+};_agb .Log .Debug ("\u0073t\u0061r\u0074\u0069\u006e\u0067\u0020w\u0069\u0074h\u0020\u0022\u0025\u0073\u0022",string (_fada ));_geeda ,_ecced :=_adecf .parseXrefStream (_cgbfe ,nil );return _adecf .recordXrefSectionEnd (_cgbfe ,_geeda ,_ecced );};if _aggb .Match (_fada ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0053\u0074\u0061\u006ed\u0061\u0072\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0073e\u0063t\u0069\u006f\u006e\u0020\u0074\u0061\u0062l\u0065\u0021");
+};_faadc ,_abgce :=_adecf .parseXrefTable (_cgbfe );return _adecf .recordXrefSectionEnd (_cgbfe ,_faadc ,_abgce );};_afcfg :=_cgbfe .GetFileOffset ();if _fbae !=nil &&*_fbae ==0{*_fbae =_afcfg ;};_cgbfe .SetFileOffset (_afcfg -_bfcc );defer _cgbfe .SetFileOffset (_afcfg );
+_ageb ,_ :=_cgbfe .Peek (_bfcc );_fada =append (_ageb ,_fada ...);};_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006e\u0067\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u0078\u0072\u0065f\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u006fr\u0020\u0073\u0074\u0072\u0065\u0061\u006d.\u0020\u0052\u0065\u0070\u0061i\u0072\u0020\u0061\u0074\u0074e\u006d\u0070\u0074\u0065\u0064\u003a\u0020\u004c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0065\u0061\u0072\u006c\u0069\u0065\u0073\u0074\u0020x\u0072\u0065\u0066\u0020\u0066\u0072\u006f\u006d\u0020\u0062\u006f\u0074to\u006d\u002e");
+if _bdfdd :=_adecf .repairSeekXrefMarker (_cgbfe );_bdfdd !=nil {_agb .Log .Debug ("\u0052e\u0070a\u0069\u0072\u0020\u0066\u0061i\u006c\u0065d\u0020\u002d\u0020\u0025\u0076",_bdfdd );return nil ,_bdfdd ;};_ffea ,_dcdc :=_adecf .parseXrefTable (_cgbfe );
+return _adecf .recordXrefSectionEnd (_cgbfe ,_ffea ,_dcdc );};
+
+// Decrypt attempts to decrypt the PDF file with a specified password.  Also tries to
+// decrypt with an empty password.  Returns true if successful, false otherwise.
+// An error is returned when there is a problem with decrypting.
+//
+// Decrypt must not run concurrently with object lookups: on success it
+// clears the object cache, and a lookup in flight during authentication
+// could re-populate it with a still-encrypted object.
+//
+// With ParserOpts.AutoRepairXrefTable, the deferred xref table health check
+// runs on the first successful authentication. If the table then cannot be
+// rebuilt, the password is reported as accepted and an error is returned.
+func (_gdba *PdfParser )Decrypt (password []byte )(bool ,error ){if _gdba ._ebeg ==nil {return false ,_dfc .New ("\u0063\u0068\u0065\u0063k \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u0069\u0072s\u0074");};_dfed ,_ccae :=_gdba ._ebeg .authenticate (password );
+if _ccae !=nil {return false ,_ccae ;};if !_dfed {_dfed ,_ccae =_gdba ._ebeg .authenticate ([]byte (""));};if _dfed {if _agdab :=_gdba .afterAuthentication ();_agdab !=nil {return true ,_agdab ;};};return _dfed ,_ccae ;};const (_ecd =0;_eac =1;_cddg =2;
+_gbbb =3;_ggag =4;);
+
+// DecodeStream decodes a multi-encoded stream by passing it through the
+// DecodeStream method of the underlying encoders.
+func (_ebe *MultiEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _ebe .DecodeBytes (streamObj .Stream );};func _caac (_acedc ,_gbbcd PdfObject ,_ebce int ,_eaggf map[indirectPair ]bool )bool {if _ebce > _cefac {_agb .Log .Error ("\u0054\u0072ac\u0065\u0020\u0064e\u0070\u0074\u0068\u0020lev\u0065l \u0062\u0065\u0079\u006f\u006e\u0064\u0020%d\u0020\u002d\u0020\u0065\u0072\u0072\u006fr\u0021",_cefac );
+return false ;};if _acedc ==nil &&_gbbcd ==nil {return true ;}else if _acedc ==nil ||_gbbcd ==nil {return false ;};if _a .TypeOf (_acedc )!=_a .TypeOf (_gbbcd ){return false ;};switch _gaaac :=_acedc .(type ){case *PdfObjectNull :return true ;case *PdfObjectReference :_fbgfa :=_gbbcd .(*PdfObjectReference );
+return _gaaac .ObjectNumber ==_fbgfa .ObjectNumber &&_gaaac .GenerationNumber ==_fbgfa .GenerationNumber ;case *PdfObjectName :return *_gaaac ==*(_gbbcd .(*PdfObjectName ));case *PdfObjectString :return *_gaaac ==*(_gbbcd .(*PdfObjectString ));case *PdfObjectInteger :return *_gaaac ==*(_gbbcd .(*PdfObjectInteger ));
+case *PdfObjectBool :return *_gaaac ==*(_gbbcd .(*PdfObjectBool ));case *PdfObjectFloat :return *_gaaac ==*(_gbbcd .(*PdfObjectFloat ));case *PdfIndirectObject :if _eaggf ==nil {_eaggf =map[indirectPair ]bool {};};_fedf :=_gbbcd .(*PdfIndirectObject );
+_dgaca :=indirectPair {_gaaac ,_fedf };if _eaggf [_dgaca ]{return true ;};_eaggf [_dgaca ]=true ;return _caac (TraceToDirectObject (_acedc ),TraceToDirectObject (_gbbcd ),_ebce +1,_eaggf );case *PdfObjectArray :_bbda :=_gbbcd .(*PdfObjectArray );if len ((*_gaaac )._bacbb )!=len ((*_bbda )._bacbb ){return false ;
+};for _fbaca ,_eacdd :=range (*_gaaac )._bacbb {if !_caac (_eacdd ,(*_bbda )._bacbb [_fbaca ],_ebce +1,_eaggf ){return false ;};};return true ;case *PdfObjectDictionary :_dcbbc :=_gbbcd .(*PdfObjectDictionary );_ebbcf :=_gaaac .Keys ();_dafea :=_dcbbc .Keys ();
+if len (_ebbcf )!=len (_dafea ){return false ;};for _ ,_fefce :=range _ebbcf {_aadeb :=_gaaac .Get (_fefce );_ceec :=_dcbbc .Get (_fefce );if _ceec ==nil ||!_caac (_aadeb ,_ceec ,_ebce +1,_eaggf ){return false ;};};return true ;case *PdfObjectStream :_affeb :=_gbbcd .(*PdfObjectStream );
+if !_ea .Equal (_gaaac .Stream ,_affeb .Stream ){return false ;};return _caac (_gaaac .PdfObjectDictionary ,_affeb .PdfObjectDictionary ,_ebce +1,_eaggf );case *PdfObjectStreams :_dcea :=_gbbcd .(*PdfObjectStreams );if len (_gaaac ._aecgf )!=len (_dcea ._aecgf ){return false ;
+};for _fbcdd ,_acffd :=range _gaaac ._aecgf {if !_caac (_acffd ,_dcea ._aecgf [_fbcdd ],_ebce +1,_eaggf ){return false ;};};return true ;default:_agb .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",_acedc );
+};return false ;};type readerAtCursor struct{_agfg _eae .ReaderAt ;_ceefd int64 ;_bafc int64 ;_bbabe *_eae .SectionReader ;_beeccd *_c .Reader ;};
+
+// LinearizationInfo returns the populated LinearizationInfo for a linearized
+// PDF, or nil for a non-linearized one. The returned value is shared state —
+// callers should not mutate it.
+func (_fgbe *PdfParser )LinearizationInfo ()*LinearizationInfo {return _fgbe ._edcbd };func (_bfeb *PdfCrypt )encryptBytes (_bfc []byte ,_cfad string ,_ebcf []byte )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0062\u0079\u0074\u0065\u0073");
+};_cfbca ,_dfbb :=_bfeb ._eeee [_cfad ];if !_dfbb {return nil ,_ba .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_cfad );};return _cfbca .EncryptBytes (_bfc ,_ebcf );
+};
+
+// DecodeBytes decodes a slice of JPX encoded bytes and returns the result.
+func (_fbeg *JPXEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_fbeg .GetFilterName ());
+return encoded ,ErrNoJPXDecode ;};
+
+// MakeInteger creates a PdfObjectInteger from an int64.
+func MakeInteger (val int64 )*PdfObjectInteger {_ccfc :=PdfObjectInteger (val );return &_ccfc };func _faad (_bacb _eae .ReaderAt ,_bbef int64 ,_gaga *_ff .Int64 )(_edad *PdfParser ,_ddff error ){_edad =&PdfParser {_fafe :_gaga ,_fgfg :_bacb ,_bddd :_bbef ,_debfe :true ,_gfea :make (map[*PdfParser ]*PdfParser )};
+if _ddff =_edad .parseDetailedHeader ();_ddff !=nil {return nil ,_ddff ;};if _edad ._dfgg ,_ddff =_edad .loadXrefs ();_ddff !=nil {_agb .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020F\u0061\u0069\u006c\u0065d t\u006f l\u006f\u0061\u0064\u0020\u0078\u0072\u0065f \u0074\u0061\u0062\u006c\u0065\u0021\u0020%\u0073",_ddff );
+return nil ,_ddff ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("T\u0072\u0061\u0069\u006c\u0065\u0072\u003a\u0020\u0025\u0073",_edad ._dfgg );};if len (_edad .currentXrefs ().ObjectMap )==0{return nil ,_ba .Errorf ("\u0065\u006d\u0070\u0074\u0079\u0020\u0058\u0052\u0045\u0046\u0020t\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0049\u006e\u0076a\u006c\u0069\u0064");
+};_dgaa ,_ddff :=_edad .parseLinearizedDictionary ();if _ddff !=nil {return nil ,_ddff ;};if _dgaa !=nil {_ccbc ,_ddeb :=_edad .checkLinearizedInformation (_dgaa );if _ddeb !=nil {return nil ,_ddeb ;};if _ccbc {_edad ._cace =true ;_edad ._acdc =_dgaa ;
+_edad ._edcbd =_edad .buildLinearizationInfo (_dgaa );};};_edad ._faea =len (_edad ._eagd );if _edad ._cace &&_edad ._faea !=0{_edad ._faea --;};_edad ._gdgg =make ([]*PdfParser ,_edad ._faea );return _edad ,nil ;};func (_deea *JBIG2Image )toBitmap ()(_gfgab *_ee .Bitmap ,_egba error ){const _gebc ="\u004a\u0042\u0049\u00472I\u006d\u0061\u0067\u0065\u002e\u0074\u006f\u0042\u0069\u0074\u006d\u0061\u0070";
+if _deea .Data ==nil {return nil ,_eaf .Error (_gebc ,"\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006ee\u0064");};if _deea .Width ==0||_deea .Height ==0{return nil ,_eaf .Error (_gebc ,"\u0069\u006d\u0061\u0067\u0065\u0020h\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u0077\u0069\u0064\u0074h\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064");
+};if _deea .HasPadding {_gfgab ,_egba =_ee .NewWithData (_deea .Width ,_deea .Height ,_deea .Data );}else {_gfgab ,_egba =_ee .NewWithUnpaddedData (_deea .Width ,_deea .Height ,_deea .Data );};if _egba !=nil {return nil ,_eaf .Wrap (_egba ,_gebc ,"");};
+return _gfgab ,nil ;};
+
+// NewParserAt creates a parser with an explicit document size. Use this when
+// the source's byte length cannot be auto-detected from its type — e.g. a
+// custom io.ReaderAt that doesn't implement Size/Seek/Stat.
+func NewParserAt (r _eae .ReaderAt ,size int64 )(*PdfParser ,error ){return _cged (r ,size ,nil ,new (_ff .Int64 ));};func (_efbe *PdfCrypt )unwrapRecipient (_fdd *_ce .Certificate ,_eddfa _ef .PrivateKey )([]byte ,[4]byte ,int ,error ){if !_efbe .isPubSec (){return nil ,[4]byte {},-1,ErrPasswordRequired ;
+};return _fde .PubSecUnwrap (_efbe ._gga .Recipients ,_fdd ,_eddfa );};
+
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_bgbbg *PdfObjectName )Equals (other PdfObject )bool {if _bgbbg ==nil {return other ==nil ;};return _caac (_bgbbg ,other ,0,nil );};
+
+// IsWhiteSpace checks if byte represents a white space character.
+func IsWhiteSpace (ch byte )bool {if (ch ==0x00)||(ch ==0x09)||(ch ==0x0A)||(ch ==0x0C)||(ch ==0x0D)||(ch ==0x20){return true ;};return false ;};func (_dffc *PdfParser )sectioningRevisionEnds ()([]int64 ,error ){if _dffc ._faea ==0{return nil ,_dfc .New ("\u0074\u0068\u0069\u0073 i\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0072\u0065\u0076\u0069\u0073\u0069o\u006e");
+};_bfeff ,_cfadff ,_acbe :=_dffc .revisionEndOffsets ();if _acbe !=nil {if _dfc .Is (_acbe ,_gfgb ){return nil ,_ba .Errorf ("\u0025\u0077\u003a\u0020\u006e\u006f\u0020\u0025\u0025\u0025%\u0045\u004f\u0046\u0020\u006d\u0061\u0072k\u0065\u0072\u0073\u0020\u006c\u006f\u0063\u0061\u0074\u0065\u0064",ErrRevisionBoundaryNotFound );
+};return nil ,_acbe ;};_bfdae :=_dffc ._faea +1;if len (_bfeff )!=_bfdae {return nil ,_ba .Errorf ("\u0025\u0077\u003a\u0020\u006co\u0063\u0061\u0074\u0065\u0064\u0020\u0025\u0064\u0020\u006f\u0066\u0020\u0025d\u0020\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e\u0020\u0065\u006e\u0064\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0073",ErrRevisionBoundaryNotFound ,len (_bfeff ),_bfdae );
+};if !_cfadff {return nil ,_ba .Errorf ("\u0025\u0077\u003a\u0020\u0025\u0025\u0025\u0025\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0073\u0020c\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020r\u0065\u0063\u006f\u006e\u0063\u0069\u006c\u0065\u0064\u0020\u0077\u0069\u0074h\u0020\u0025\u0064\u0020\u0072\u0065v\u0069\u0073\u0069o\u006e\u0073",ErrRevisionBoundaryNotFound ,_bfdae );
+};return _bfeff ,nil ;};
+
+// Direct returns the direct object this object represents. For leaf and container
+// objects this is the object itself.
+func (_gfaad *PdfObjectBool )Direct ()PdfObject {return _gfaad };func (_ebcc *PdfParser )skipComments (_acgac *readerAtCursor )error {if _ ,_dedc :=_ebcc .skipSpaces (_acgac );_dedc !=nil {return _dedc ;};_bdccg :=true ;for {_egdddf ,_debc :=_acgac .Peek (1);
+if _debc !=nil {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_debc .Error ());return _debc ;};if _bdccg &&_egdddf [0]!='%'{return nil ;};_bdccg =false ;if (_egdddf [0]!='\r')&&(_egdddf [0]!='\n'){_acgac .ReadByte ();}else {break ;
+};};return _ebcc .skipComments (_acgac );};
+
+// CCITTFaxEncoder implements Group3 and Group4 facsimile (fax) encoder/decoder.
+type CCITTFaxEncoder struct{K int ;EndOfLine bool ;EncodedByteAlign bool ;Columns int ;Rows int ;EndOfBlock bool ;BlackIs1 bool ;DamagedRowsBeforeError int ;_fcga decodeLimits ;};func (_ddgbc *limitedDecodeReader )Read (p []byte )(int ,error ){if _ddgbc ._egdf !=nil {return 0,_ddgbc ._egdf ;
+};if _dcaa :=_ddgbc ._fdg .clampToTotal (_ddgbc ._dcfg -_ddgbc ._aaeb );_dcaa < _ca .MaxInt64 &&int64 (len (p ))> _dcaa +1{p =p [:_dcaa +1];};_ffgg ,_caga :=_ddgbc ._gfada .Read (p );_gbea :=_ddgbc ._fdg .clampToTotal (_ddgbc ._dcfg -_ddgbc ._aaeb );if int64 (_ffgg )> _gbea {_ffgg =int (_gbea );
+_ddgbc ._egdf =_ddgbc ._fdg .exceeded (_ddgbc ._baad ,_ddgbc ._aaeb +_gbea );_caga =_ddgbc ._egdf ;};_ddgbc ._aaeb +=int64 (_ffgg );_ddgbc ._fdg .charge (int64 (_ffgg ));return _ffgg ,_caga ;};var _fbdde =_b .MustCompile ("\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u0028\u005c\u0064\u002b)\u005c\u0073\u002a\u0024");
+
+
+// Write outputs the object as it is to be written to file.
+func (_deafa *PdfObjectNull )Write ()[]byte {return []byte ("\u006e\u0075\u006c\u006c")};
+
+// GetInt returns the *PdfObjectBool object that is represented by a PdfObject either directly or indirectly
+// within an indirect object. The bool flag indicates whether a match was found.
+func GetInt (obj PdfObject )(_eadge *PdfObjectInteger ,_fgcg bool ){_eadge ,_fgcg =TraceToDirectObject (obj ).(*PdfObjectInteger );return _eadge ,_fgcg ;};
+
+// RawEncoder implements Raw encoder/decoder (no encoding, pass through)
+type RawEncoder struct{};func (_ebca *PdfCrypt )setLazyEncrypter (_agag *PdfObjectStream ,_cbbb _bf .EncryptFunc ){if _ebca ._bacd ==nil {_ebca ._bacd =map[*PdfObjectStream ]_bf .EncryptFunc {};};_ebca ._bacd [_agag ]=_cbbb ;};const JB2ImageAutoThreshold =-1.0;
+func (_bdbd *PdfParser )parseNull (_fgad *readerAtCursor )(PdfObjectNull ,error ){_ ,_cbff :=_fgad .Discard (4);return PdfObjectNull {},_cbff ;};func _ceab (_bcfe *PdfObjectDictionary )bool {_egdda ,_ffcb :=GetName (_bcfe .Get ("\u0054\u0079\u0070\u0065"));
+return _ffcb &&(*_egdda =="\u0053\u0069\u0067"||*_egdda =="\u0044\u006f\u0063T\u0069\u006d\u0065\u0053\u0074\u0061\u006d\u0070");};func _fgf (_gcf int )int {if _gcf < _fcf {return -1;};for _cbd ,_gg :=range _ga {if _gcf <=_gg {return _cbd ;};};return -1;
+};
+
+// Append appends PdfObject(s) to the streams.
+func (_abdab *PdfObjectStreams )Append (objects ...PdfObject ){if _abdab ==nil {_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0020-\u0020\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0074\u006f\u0020\u0061p\u0070\u0065\u006e\u0064\u0020\u0074\u006f\u0020\u0061\u0020\u006e\u0069\u006c\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0073");
+return ;};_abdab ._aecgf =append (_abdab ._aecgf ,objects ...);};
+
+// String returns the PDF version as a string. Implements interface fmt.Stringer.
+func (_ebac Version )String ()string {return _ba .Sprintf ("\u00250\u0064\u002e\u0025\u0030\u0064",_ebac .Major ,_ebac .Minor );};type decodeLimits struct{_cege int64 ;_becd int64 ;_bgb *_ff .Int64 ;_gfad int64 ;_cfce *_ff .Int64 ;};func (_eebg *PdfParser )recordXrefSectionEnd (_dcacb *readerAtCursor ,_cdae *PdfObjectDictionary ,_gdde error )(*PdfObjectDictionary ,error ){if _gdde ==nil {_eebg ._edbad =append (_eebg ._edbad ,_dcacb .GetFileOffset ());
+};return _cdae ,_gdde ;};
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_ceee *CCITTFaxEncoder )MakeDecodeParams ()PdfObject {_adadd :=MakeDict ();_adadd .Set ("\u004b",MakeInteger (int64 (_ceee .K )));_adadd .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_ceee .Columns )));if _ceee .BlackIs1 {_adadd .Set ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031",MakeBool (_ceee .BlackIs1 ));
+};if _ceee .EncodedByteAlign {_adadd .Set ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e",MakeBool (_ceee .EncodedByteAlign ));};if _ceee .EndOfLine &&_ceee .K >=0{_adadd .Set ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee",MakeBool (_ceee .EndOfLine ));
+};if _ceee .Rows !=0&&!_ceee .EndOfBlock {_adadd .Set ("\u0052\u006f\u0077\u0073",MakeInteger (int64 (_ceee .Rows )));};if !_ceee .EndOfBlock {_adadd .Set ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b",MakeBool (_ceee .EndOfBlock ));};
+if _ceee .DamagedRowsBeforeError !=0{_adadd .Set ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072",MakeInteger (int64 (_ceee .DamagedRowsBeforeError )));};return _adadd ;};func _ggdcb (_facf ,_cede ,_ebff int )(_becdf ,_aggdg ,_ebaab int ,_gdgb error ){if _bacdf :=_aafb (_ebff ,_facf );
+_bacdf !=nil {return 0,0,0,_bacdf ;};if _cede ==0{_cede =8;};switch _cede {case 1,2,4,8,16:default:return 0,0,0,_ba .Errorf ("\u0025\u0077\u003a\u0020\u0070\u0072e\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0042\u0069\u0074\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065n\u0074\u0020\u0025\u0064",ErrRangeError ,_cede );
+};_dedcb :=int64 (_ebff )*int64 (_facf )*int64 (_cede );if _dedcb > _ca .MaxInt32 {return 0,0,0,_ba .Errorf ("\u0025\u0077\u003a\u0020p\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0072o\u0077 \u006f\u0066\u0020\u0025\u0064\u0020\u0062i\u0074\u0073",ErrRangeError ,_dedcb );
+};return int ((_dedcb +7)/8),max (1,(_facf *_cede +7)/8),_cede ,nil ;};func _cbad (_cfgd *PdfObjectStream )bool {switch _gcdf :=TraceToDirectObject (_cfgd .Get ("\u0046\u0069\u006c\u0074\u0065\u0072")).(type ){case *PdfObjectName :return _gcdf .String ()==StreamEncodingFilterNameJBIG2 ;
+case *PdfObjectArray :for _ ,_cedg :=range _gcdf .Elements (){if _ccab ,_cbcb :=GetName (_cedg );_cbcb &&_ccab .String ()==StreamEncodingFilterNameJBIG2 {return true ;};};};return false ;};
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_cecfe *DCTEncoder )MakeDecodeParams ()PdfObject {return nil };
+
+// MakeHexString creates an PdfObjectString from a string intended for output as a hexadecimal string.
+func MakeHexString (s string )*PdfObjectString {_bdace :=PdfObjectString {_dbgb :s ,_ebecd :true };return &_bdace ;};
+
+// Str returns the string value of the PdfObjectString. Defined in addition to String() function to clarify that
+// this function returns the underlying string directly, whereas the String function technically could include
+// debug info.
+func (_cbaaa *PdfObjectString )Str ()string {return _cbaaa ._dbgb };
+
+// String returns a descriptive information string about the encryption method used.
+func (_agc *PdfCrypt )String ()string {if _agc ==nil {return "";};_dafc :=_agc ._cacf .Filter +"\u0020\u002d\u0020";if _agc .isPubSec (){_dafc +=_ba .Sprintf ("%\u0073\u0020\u0028\u0025d \u0072e\u0063\u0069\u0070\u0069\u0065n\u0074\u0073\u0029\u0020\u002d\u0020",_agc ._gga .SubFilter ,len (_agc ._gga .Recipients ));
+};if _agc ._cacf .V ==0{_dafc +="\u0055\u006e\u0064\u006fcu\u006d\u0065\u006e\u0074\u0065\u0064\u0020\u0061\u006c\u0067\u006f\u0072\u0069\u0074h\u006d";}else if _agc ._cacf .V ==1{_dafc +="\u0052\u0043\u0034:\u0020\u0034\u0030\u0020\u0062\u0069\u0074\u0073";
+}else if _agc ._cacf .V ==2{_dafc +=_ba .Sprintf ("\u0052\u0043\u0034:\u0020\u0025\u0064\u0020\u0062\u0069\u0074\u0073",_agc ._cacf .Length );}else if _agc ._cacf .V ==3{_dafc +="U\u006e\u0070\u0075\u0062li\u0073h\u0065\u0064\u0020\u0061\u006cg\u006f\u0072\u0069\u0074\u0068\u006d";
+}else if _agc ._cacf .V >=4{_dafc +=_ba .Sprintf ("\u0053\u0074r\u0065\u0061\u006d\u0020f\u0069\u006ct\u0065\u0072\u003a\u0020\u0025\u0073\u0020\u002d \u0053\u0074\u0072\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0074\u0065r\u003a\u0020\u0025\u0073",_agc ._fcfb ,_agc ._ffde );
+_dafc +="\u003b\u0020C\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0073\u003a";for _cefc ,_cefa :=range _agc ._eeee {_dafc +=_ba .Sprintf ("\u0020\u002d\u0020\u0025\u0073\u003a\u0020\u0025\u0073 \u0028\u0025\u0064\u0029",_cefc ,_cefa .Name (),_cefa .KeyLength ());
+};};_gbg :=_agc .GetAccessPermissions ();_dafc +=_ba .Sprintf ("\u0020\u002d\u0020\u0025\u0023\u0076",_gbg );return _dafc ;};
+
+// DecodeReader returns a reader that Flate-decodes (zlib) from r. Reading
+// past the decoded size limit fails with ErrDecodedSizeLimitExceeded. The
+// predictor configured on enc is NOT applied here — DecodeReader parities
+// DecodeBytes, which is also raw zlib decompression. Callers that need
+// predictor application must continue to use DecodeStream.
+//
+// A fresh zlib reader is allocated per call rather than reusing
+// zlibReaderPool: the returned reader's lifetime is unbounded and the pool
+// requires explicit return-on-close that an io.Reader cannot express.
+//
+// An empty input stream yields an empty payload (zero bytes, io.EOF),
+// matching DecodeBytes.
+func (_fggcf *FlateEncoder )DecodeReader (r _eae .Reader )_eae .Reader {if r ==nil {return errorReader {_baag :_dfc .New ("\u0046\u006c\u0061\u0074eD\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u006e\u0069\u006c\u0020\u0069\u006e\u0070u\u0074")};};_dgedf :=_c .NewReader (r );
+if _ ,_adecc :=_dgedf .Peek (1);_adecc !=nil {if _adecc ==_eae .EOF {return emptyReader {};};return errorReader {_baag :_adecc };};_ccgd ,_cffd :=_ag .NewReader (_dgedf );if _cffd !=nil {return errorReader {_baag :_cffd };};return _fggcf ._bcfb .reader (StreamEncodingFilterNameFlate ,_ccgd );
+};func (_eaag *PdfParser )markNeverDecryptRecipients (_cfdgge *PdfCrypt ,_degg *PdfObjectDictionary ){_eced ,_gaac :=_eaag .resolveNeverDecrypt (_cfdgge ,_degg .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")).(*PdfObjectArray );if !_gaac {return ;
+};for _ ,_eeacd :=range _eced .Elements (){_eaag .resolveNeverDecrypt (_cfdgge ,_eeacd );};};
+
+// ParseDictAt reads and parses a PDF dictionary object enclosed with '<<' and '>>'
+// starting at the given offset.
+func (_debca *PdfParser )ParseDictAt (offset int64 )(*PdfObjectDictionary ,error ){return _debca .parseDict (_debca .newCursor (offset ),0);};func (_dfadb *PdfParser )newRevisionParser (_egcec *_eae .SectionReader )(*PdfParser ,error ){if _dfadb ._debfe {_bgaed ,_bdggg :=_faad (_egcec ,_egcec .Size (),_dfadb ._fafe );
+if _bdggg !=nil {return nil ,_bdggg ;};_bgaed .Opts =_dfadb .Opts ;return _bgaed ,nil ;};var _dcdcc *ParserOpts ;if _dfadb .Opts !=nil {_ggfb :=*_dfadb .Opts ;_dcdcc =&_ggfb ;};return _cged (_egcec ,_egcec .Size (),_dcdcc ,_dfadb ._fafe );};
+
+// ToIntegerArray returns a slice of all array elements as an int slice. An error is returned if the
+// array non-integer objects. Each element can only be PdfObjectInteger.
+func (_bgfaa *PdfObjectArray )ToIntegerArray ()([]int ,error ){var _fdabe []int ;for _ ,_ccfdd :=range _bgfaa .Elements (){if _debeb ,_efdec :=_ccfdd .(*PdfObjectInteger );_efdec {_fdabe =append (_fdabe ,int (*_debeb ));}else {return nil ,ErrTypeError ;
+};};return _fdabe ,nil ;};func (_ccdf *PdfParser )noteHeaderEntry (_bgga int ,_bfac int64 ,_gdcb int ){if _ccdf ._aecgb ==nil ||_bgga ==0{return ;};if _ ,_eabaa :=_ccdf ._aecgb [_bgga ];!_eabaa {_ccdf ._aecgb [_bgga ]=headerEntry {_agaaa :_bfac ,_bade :_gdcb ,_ccce :_ccdf .currentXrefs ()._ffd [_bgga ]};
+};};
+
+// PdfObjectReference represents the primitive PDF reference object.
+type PdfObjectReference struct{_bgcg *PdfParser ;ObjectNumber int64 ;GenerationNumber int64 ;};
+
+// IsPrintable checks if a character is printable.
+// Regular characters that are outside the range EXCLAMATION MARK(21h)
+// (!) to TILDE (7Eh) (~) should be written using the hexadecimal notation.
+func IsPrintable (c byte )bool {return 0x21<=c &&c <=0x7E};
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_dbea *LZWEncoder )MakeDecodeParams ()PdfObject {if _dbea .Predictor > 1{_aged :=MakeDict ();_aged .Set ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr",MakeInteger (int64 (_dbea .Predictor )));if _dbea .BitsPerComponent !=8{_aged .Set ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074",MakeInteger (int64 (_dbea .BitsPerComponent )));
+};if _dbea .Columns !=1{_aged .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_dbea .Columns )));};if _dbea .Colors !=1{_aged .Set ("\u0043\u006f\u006c\u006f\u0072\u0073",MakeInteger (int64 (_dbea .Colors )));};return _aged ;};return nil ;
+};const _gacgc =65535;func (_dbbe *PdfParser )initParser ()error {_bebac ,_efagb ,_deaff :=_dbbe .parsePdfVersion ();if _deaff !=nil {_agb .Log .Error ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0076e\u0072\u0073\u0069o\u006e:\u0020\u0025\u0076",_deaff );
+return _deaff ;};_dbbe ._gdeg .Major =_bebac ;_dbbe ._gdeg .Minor =_efagb ;if _dbbe ._dfgg ,_deaff =_dbbe .loadXrefs ();_deaff !=nil {_agb .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020F\u0061\u0069\u006c\u0065d t\u006f l\u006f\u0061\u0064\u0020\u0078\u0072\u0065f \u0074\u0061\u0062\u006c\u0065\u0021\u0020%\u0073",_deaff );
+return _deaff ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("T\u0072\u0061\u0069\u006c\u0065\u0072\u003a\u0020\u0025\u0073",_dbbe ._dfgg );};_acce ,_deaff :=_dbbe .parseLinearizedDictionary ();if _deaff !=nil {return _deaff ;};var _eeea bool ;
+if _acce !=nil {_dbbe ._cace ,_deaff =_dbbe .checkLinearizedInformation (_acce );if _deaff !=nil {return _deaff ;};_eeea =_dbbe ._cace ;if _dbbe ._cace &&_dbbe ._cgdc > 0{if _acagd ,_fecca :=_dbbe .LookupByNumber (_dbbe ._cgdc );_fecca ==nil {if _dcecg ,_fdddg :=GetDict (_acagd );
+!_fdddg ||_dcecg .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064")==nil {_dbbe ._cace =false ;};};};if _dbbe ._cace {_dbbe ._acdc =_acce ;_dbbe ._edcbd =_dbbe .buildLinearizationInfo (_acce );if _dbfa :=_dbbe .parseHintStreamIfPresent ();
+_dbfa !=nil {_agb .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065c\u006f\u0064\u0065\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076\u0020\u0028\u0063\u006f\u006e\u0074\u0069n\u0075\u0069\u006e\u0067\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0068i\u006e\u0074\u0020t\u0061\u0062\u006c\u0065\u0073\u0029",_dbfa );
+};};};if len (_dbbe .currentXrefs ().ObjectMap )==0{return _ba .Errorf ("\u0065\u006d\u0070\u0074\u0079\u0020\u0058\u0052\u0045\u0046\u0020t\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0049\u006e\u0076a\u006c\u0069\u0064");};_dbbe ._faea =len (_dbbe ._eagd );
+if _eeea &&_dbbe ._faea !=0{_dbbe ._faea --;};_dbbe ._gdgg =make ([]*PdfParser ,_dbbe ._faea );return nil ;};
+
+// Write outputs the object as it is to be written to file.
+func (_ccfda *PdfObjectBool )Write ()[]byte {if *_ccfda {return []byte ("\u0074\u0072\u0075\u0065");};return []byte ("\u0066\u0061\u006cs\u0065");};
+
+// ResolveReferencesDeep traverses through object `o` and everything it references, looking up and replacing
+// references with indirect objects.
+// Optionally a map of already deep-resolved objects can be provided via `traversed`. The `traversed` map
+// is updated while traversing the objects to avoid traversing same objects multiple times.
+func ResolveReferencesDeep (o PdfObject ,traversed map[PdfObject ]struct{})error {if traversed ==nil {traversed =map[PdfObject ]struct{}{};};return _ffdbe (o ,traversed );};
+
+// UpdateParams updates the parameter values of the encoder.
+// Implements StreamEncoder interface.
+func (_agcc *JBIG2Encoder )UpdateParams (params *PdfObjectDictionary ){_abac ,_agdf :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));if _agdf ==nil {_agcc .BitsPerComponent =int (_abac );
+};_gaf ,_agdf :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _agdf ==nil {_agcc .Width =int (_gaf );};_fdgb ,_agdf :=GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));if _agdf ==nil {_agcc .Height =int (_fdgb );
+};_abda ,_agdf :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));if _agdf ==nil {_agcc .ColorComponents =int (_abda );};};func _fagfc (_adbe ,_eecda ,_dded int64 )*LinearizationViolation {if _adbe <=0||_adbe >=_dded ||_adbe <=_eecda {return &LinearizationViolation {Code :LinErrXRefOffsetMismatch ,Severity :SeverityError ,Message :_ba .Sprintf ("\u002f\u0054\u0020\u0028\u0025\u0064\u0029 \u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0070\u006f\u0069\u006e\u0074 \u0070a\u0073\u0074\u0020\u0074\u0068\u0065 \u0066\u0069\u0072\u0073\u0074\u002d\u0070a\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006f\u006e\u0020\u0028\u002f\u0045\u0020\u0025\u0064\u0029\u0020\u0077\u0069\u0074\u0068i\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020\u0028\u0025d\u0029",_adbe ,_eecda ,_dded )};
+};return nil ;};
+
+// FlattenObject returns the contents of `obj`. In other words, `obj` with indirect objects replaced
+// by their values.
+// The replacements are made recursively to a depth of traceMaxDepth.
+// NOTE: Dicts are sorted to make objects with same contents have the same PDF object strings.
+func FlattenObject (obj PdfObject )PdfObject {return _gdcce (obj ,0)};var _cega =_dfc .New ("\u0061\u0072\u0072\u0061\u0079s\u0020\u0061\u006e\u0064\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0069\u0065\u0073\u0020\u006e\u0065\u0073\u0074\u0065\u0064\u0020\u0074\u006f\u006f\u0020\u0064\u0065\u0065\u0070\u006c\u0079");
+var _gfcdg =map[byte ][]byte {'\n':[]byte ("\u005c\u006e"),'\r':[]byte ("\u005c\u0072"),'\t':[]byte ("\u005c\u0074"),'\b':[]byte ("\u005c\u0062"),'\f':[]byte ("\u005c\u0066"),'(':[]byte ("\u005c\u0028"),')':[]byte ("\u005c\u0029"),'\\':[]byte ("\u005c\u005c")};
+
 
 // ParserOpts defines configuration options for Parser.
 // These options allow setting customization flags to control parsing behaviors.
@@ -595,592 +1922,147 @@ MaxDecodedTotalSize int64 ;
 // they exist. The limit starts over for every page.
 // 0 or a negative value selects DefaultMaxDecodedPageSize; the limit cannot be turned off.
 // Decoding past the limit fails with ErrDecodedSizeLimitExceeded.
-MaxDecodedPageSize int64 ;};type runLengthReader struct{_ceddg byteReader ;_bagf error ;_gfcgb [128]byte ;_abgc int ;_ffad int ;};
+MaxDecodedPageSize int64 ;};func (_egaba *PdfParser )freedSince (_bafb int ,_bcdbg int64 )bool {_dgfeg :=_egaba .currentXrefs ();if _gddb ,_afee :=_dgfeg ._ffd [_bafb ];_afee &&_gddb > _bcdbg {return true ;};_eacd ,_baddc :=_dgfeg .ObjectMap [_bafb ];if !_baddc ||_eacd .XType !=XrefTypeObjectStream {return false ;
+};_efcb ,_baddc :=_dgfeg ._ffd [_eacd .OsObjNumber ];return _baddc &&_efcb > _bcdbg ;};func (_bdaa decodeLimits )charge (_gfc int64 ){if _gfc <=0{return ;};if _bdaa ._bgb !=nil {_bdaa ._bgb .Add (_gfc );};if _bdaa ._cfce !=nil {_bdaa ._cfce .Add (_gfc );
+};};
 
-// Len returns the number of complete bytes plus 1 for a partial byte.
-func (_dabe *BitWriter )Len ()int {if _dabe ._dbef ==0{return len (_dabe ._cabd );};return len (_dabe ._cabd )+1;};
+// HasOddLengthHexStrings checks if the document has odd length hexadecimal strings.
+func (_ceaf ParserMetadata )HasOddLengthHexStrings ()bool {return _ceaf ._fabeb };
 
-// ParseIndirectObject parses an indirect object at the start of the source
-// (offset 0). Returns the indirect object (*PdfIndirectObject) or the stream
-// object (*PdfObjectStream). Convenience wrapper for ParseIndirectObjectAt(0),
-// intended for parsers built from a buffer containing a single object. To
-// parse at a non-zero offset use ParseIndirectObjectAt(offset); to walk many
-// objects sequentially use ParseIndirectObjectsSequential. The parser no
-// longer carries an internal cursor, so SetFileOffset-then-ParseIndirectObject
-// patterns must be rewritten in offset-explicit form.
-func (_gccdge *PdfParser )ParseIndirectObject ()(PdfObject ,error ){return _gccdge .ParseIndirectObjectAt (0);};
+// GetFilterName returns the name of the encoding filter.
+func (_cgdbg *LZWEncoder )GetFilterName ()string {return StreamEncodingFilterNameLZW };
 
-// GetString returns the *PdfObjectString represented by the PdfObject directly or indirectly within an indirect
-// object. On type mismatch the found bool flag is false and a nil pointer is returned.
-func GetString (obj PdfObject )(_bfdce *PdfObjectString ,_gcab bool ){_bfdce ,_gcab =TraceToDirectObject (obj ).(*PdfObjectString );return _bfdce ,_gcab ;};
-
-// String returns a descriptive information string about the encryption method used.
-func (_fee *PdfCrypt )String ()string {if _fee ==nil {return "";};_bdg :=_fee ._gbf .Filter +"\u0020\u002d\u0020";if _fee .isPubSec (){_bdg +=_cf .Sprintf ("%\u0073\u0020\u0028\u0025d \u0072e\u0063\u0069\u0070\u0069\u0065n\u0074\u0073\u0029\u0020\u002d\u0020",_fee ._bbb .SubFilter ,len (_fee ._bbb .Recipients ));
-};if _fee ._gbf .V ==0{_bdg +="\u0055\u006e\u0064\u006fcu\u006d\u0065\u006e\u0074\u0065\u0064\u0020\u0061\u006c\u0067\u006f\u0072\u0069\u0074h\u006d";}else if _fee ._gbf .V ==1{_bdg +="\u0052\u0043\u0034:\u0020\u0034\u0030\u0020\u0062\u0069\u0074\u0073";
-}else if _fee ._gbf .V ==2{_bdg +=_cf .Sprintf ("\u0052\u0043\u0034:\u0020\u0025\u0064\u0020\u0062\u0069\u0074\u0073",_fee ._gbf .Length );}else if _fee ._gbf .V ==3{_bdg +="U\u006e\u0070\u0075\u0062li\u0073h\u0065\u0064\u0020\u0061\u006cg\u006f\u0072\u0069\u0074\u0068\u006d";
-}else if _fee ._gbf .V >=4{_bdg +=_cf .Sprintf ("\u0053\u0074r\u0065\u0061\u006d\u0020f\u0069\u006ct\u0065\u0072\u003a\u0020\u0025\u0073\u0020\u002d \u0053\u0074\u0072\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0074\u0065r\u003a\u0020\u0025\u0073",_fee ._gfe ,_fee ._geda );
-_bdg +="\u003b\u0020C\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0073\u003a";for _cag ,_ead :=range _fee ._bfdf {_bdg +=_cf .Sprintf ("\u0020\u002d\u0020\u0025\u0073\u003a\u0020\u0025\u0073 \u0028\u0025\u0064\u0029",_cag ,_ead .Name (),_ead .KeyLength ());
-};};_gbfa :=_fee .GetAccessPermissions ();_bdg +=_cf .Sprintf ("\u0020\u002d\u0020\u0025\u0023\u0076",_gbfa );return _bdg ;};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_gcga *FlateEncoder )UpdateParams (params *PdfObjectDictionary ){_fddg ,_dfga :=GetNumberAsInt64 (params .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr"));if _dfga ==nil {_gcga .Predictor =int (_fddg );};_gfb ,_dfga :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));
-if _dfga ==nil {_gcga .BitsPerComponent =int (_gfb );};_ggbf ,_dfga :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _dfga ==nil {_gcga .Columns =int (_ggbf );};_ecef ,_dfga :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));
-if _dfga ==nil {_gcga .Colors =int (_ecef );};};func (_efcd *PdfParser )buildLinearizationInfo (_beeee *PdfObjectDictionary )*LinearizationInfo {_gfee :=&LinearizationInfo {FileLength :_efcd ._ccdg };if _baged ,_bbed :=GetNumberAsInt64 (_beeee .Get ("\u004f"));
-_bbed ==nil {_gfee .FirstPageObjNum =_baged ;};if _bdbg ,_efec :=GetNumberAsInt64 (_beeee .Get ("\u0045"));_efec ==nil {_gfee .EndOfFirstPage =_bdbg ;};if _eafd ,_fbcca :=GetNumberAsInt64 (_beeee .Get ("\u004e"));_fbcca ==nil {if _eafd > 0&&_eafd <=_gcffb {_gfee .NumPages =int (_eafd );
-};};if _gaceb ,_adeb :=GetNumberAsInt64 (_beeee .Get ("\u0054"));_adeb ==nil {_gfee .MainXrefOffset =_gaceb ;};if _egedb ,_eabef :=GetNumberAsInt64 (_beeee .Get ("\u0050"));_eabef ==nil {_gfee .FirstPageNum =int (_egedb );};if _gdeg ,_gfbd :=GetArray (_beeee .Get ("\u0048"));
-_gfbd {_gfee .HintOffsets =_gfbag (_gdeg );};return _gfee ;};
-
-// RunLengthEncoder represents Run length encoding.
-type RunLengthEncoder struct{_daab decodeLimits };func (_ggfc *PdfParser )noteDefinedEntry (_fegdg int )bool {if _ggfc ._bcfa ==nil {return false ;};_ggfc ._bcfa [_fegdg ]=struct{}{};return true ;};type readerAtCursor struct{_abcce _gd .ReaderAt ;_ceaeb int64 ;
-_befac int64 ;_agff *_gd .SectionReader ;_geef *_fc .Reader ;};
-
-// RGBToGrayscale converts RGB color values to grayscale using the standard luminance formula.
-//
-// Parameters r, g, b are expected to be integers in the range [0, 255].
-//
-// The coefficient used in the formula to convert RGB values to grayscale.
-// This formula is based on the luminance perception of the human eye,
-// which is more sensitive to green light and less sensitive to blue light.
-// The full formula is:  [ gray = 0.299 * R + 0.587 * G + 0.114 * B ]
-//
-// This implementation uses integer arithmetic for better performance by using
-// scaled coefficients: 299, 587, 114 (scaled by 1000).
-func RGBToGrayscale (r ,g ,b int )int {_cded :=299*r +587*g +114*b ;return _cded /1000};func _agd (_bfc int )int {if _bfc < _eb {return -1;};for _ged ,_gge :=range _acd {if _bfc <=_gge {return _ged ;};};return -1;};
-
-// String returns a string representation of `name`.
-func (_cacce *PdfObjectName )String ()string {return string (*_cacce )};func (_aegc decodeLimits )charge (_cdbg int64 ){if _cdbg <=0{return ;};if _aegc ._gbbd !=nil {_aegc ._gbbd .Add (_cdbg );};if _aegc ._gecf !=nil {_aegc ._gecf .Add (_cdbg );};};
-
-// MakeDict creates and returns an empty PdfObjectDictionary.
-func MakeDict ()*PdfObjectDictionary {_gbgb :=&PdfObjectDictionary {};_gbgb ._gbdcd =map[PdfObjectName ]PdfObject {};_gbgb ._gdagd =[]PdfObjectName {};return _gbgb ;};
-
-// ToInt64Slice returns a slice of all array elements as an int64 slice. An error is returned if the
-// array non-integer objects. Each element can only be PdfObjectInteger.
-func (_fcddad *PdfObjectArray )ToInt64Slice ()([]int64 ,error ){var _fbba []int64 ;for _ ,_eaced :=range _fcddad .Elements (){if _cafd ,_dfbaa :=_eaced .(*PdfObjectInteger );_dfbaa {_fbba =append (_fbba ,int64 (*_cafd ));}else {return nil ,ErrTypeError ;
-};};return _fbba ,nil ;};type bitReader struct{_eade []byte ;_dbcg int ;_gaddf uint64 ;_agbgf uint ;};
-
-// DecodeBytes decodes a slice of LZW encoded bytes and returns the result.
-func (_gbgd *LZWEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_ddfg :=_e .NewReader (encoded );var _eebf _gd .ReadCloser ;if _gbgd .EarlyChange ==1{_eebf =_bdc .NewReader (_ddfg ,_bdc .MSB ,8);}else {_eebf =_ab .NewReader (_ddfg ,_ab .MSB ,8);
-};defer _eebf .Close ();_aeda ,_gefg :=_gbgd ._dfcg .readAll (StreamEncodingFilterNameLZW ,_eebf );if _gefg !=nil {if _gefg !=_gd .ErrUnexpectedEOF ||len (_aeda )==0{ReleaseBytes (_aeda );return nil ,_gefg ;};_acg .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u004c\u005a\u0057\u0020\u0064\u0065\u0063\u006f\u0064i\u006e\u0067\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0025\u0076\u002e \u004f\u0075\u0074\u0070\u0075\u0074\u0020\u006d\u0061\u0079\u0020\u0062e \u0069\u006e\u0063\u006f\u0072\u0072\u0065\u0063\u0074\u002e",_gefg );
-};_gbgd ._dfcg .charge (int64 (len (_aeda )));return _aeda ,nil ;};const (StreamEncodingFilterNameFlate ="F\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameLZW ="\u004cZ\u0057\u0044\u0065\u0063\u006f\u0064e";StreamEncodingFilterNameDCT ="\u0044C\u0054\u0044\u0065\u0063\u006f\u0064e";
-StreamEncodingFilterNameRunLength ="\u0052u\u006eL\u0065\u006e\u0067\u0074\u0068\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameASCIIHex ="\u0041\u0053\u0043\u0049\u0049\u0048\u0065\u0078\u0044e\u0063\u006f\u0064\u0065";StreamEncodingFilterNameASCII85 ="\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0044\u0065\u0063\u006f\u0064\u0065";
-StreamEncodingFilterNameCCITTFax ="\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0044e\u0063\u006f\u0064\u0065";StreamEncodingFilterNameJBIG2 ="J\u0042\u0049\u0047\u0032\u0044\u0065\u0063\u006f\u0064\u0065";StreamEncodingFilterNameJPX ="\u004aP\u0058\u0044\u0065\u0063\u006f\u0064e";
-StreamEncodingFilterNameRaw ="\u0052\u0061\u0077";);
-
-// DecodeStream decodes a JPX encoded stream and returns the result as a
-// slice of bytes.
-func (_abbbd *JPXEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_abbbd .GetFilterName ());
-return streamObj .Stream ,ErrNoJPXDecode ;};
-
-// PdfVersion returns version of the PDF file.
-func (_cabg *PdfParser )PdfVersion ()Version {return _cabg ._ddgbc };
+// DecodeReader returns a reader that ASCIIHex-decodes from r. Whitespace is
+// skipped, pairs of hex digits become one output byte, and decoding stops
+// at the '>' EOD marker. An odd trailing digit before '>' is padded with
+// '0' to match DecodeBytes. An input that ends without '>' surfaces as
+// io.ErrUnexpectedEOF, matching DecodeBytes' error return for that case.
+func (_agfff *ASCIIHexEncoder )DecodeReader (r _eae .Reader )_eae .Reader {return _agfff ._cbaf .reader (StreamEncodingFilterNameASCIIHex ,&asciiHexReader {_dfcfg :_cabg (r )});};const (SeverityError Severity =iota ;SeverityWarning ;);
 
 // MakeDecodeParams makes a new instance of an encoding dictionary based on
 // the current encoder settings.
-func (_dge *DCTEncoder )MakeDecodeParams ()PdfObject {return nil };
+func (_faadg *MultiEncoder )MakeDecodeParams ()PdfObject {if len (_faadg ._cdee )==0{return nil ;};if len (_faadg ._cdee )==1{return _faadg ._cdee [0].MakeDecodeParams ();};_defg :=MakeArray ();_aaffg :=true ;for _ ,_cdad :=range _faadg ._cdee {_afcda :=_cdad .MakeDecodeParams ();
+if _afcda ==nil {_defg .Append (MakeNull ());}else {_aaffg =false ;_defg .Append (_afcda );};};if _aaffg {return nil ;};return _defg ;};
 
-// NewBitWriter returns an empty MSB-first bit writer.
-func NewBitWriter ()*BitWriter {return &BitWriter {}};func _bdbb (_bgdcc ,_gbba ,_fdae int )(_bbfaa ,_debgb ,_ggcg int ,_ebedg error ){if _aafad :=_ccaf (_fdae ,_bgdcc );_aafad !=nil {return 0,0,0,_aafad ;};if _gbba ==0{_gbba =8;};switch _gbba {case 1,2,4,8,16:default:return 0,0,0,_cf .Errorf ("\u0025\u0077\u003a\u0020\u0070\u0072e\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0042\u0069\u0074\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065n\u0074\u0020\u0025\u0064",ErrRangeError ,_gbba );
-};_aageg :=int64 (_fdae )*int64 (_bgdcc )*int64 (_gbba );if _aageg > _bc .MaxInt32 {return 0,0,0,_cf .Errorf ("\u0025\u0077\u003a\u0020p\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0072o\u0077 \u006f\u0066\u0020\u0025\u0064\u0020\u0062i\u0074\u0073",ErrRangeError ,_aageg );
-};return int ((_aageg +7)/8),max (1,(_bgdcc *_gbba +7)/8),_gbba ,nil ;};
+// HeaderCommentBytes gets the header comment bytes.
+func (_edff ParserMetadata )HeaderCommentBytes ()[4]byte {return _edff ._aeda };func (_dgad decodeLimits )remaining ()int64 {return _dgad .clampToTotal (_dgad .streamLimit ())};
 
-// PdfObjectArray represents the primitive PDF array object.
-type PdfObjectArray struct{_ddgde []PdfObject };func (_fgbf *PdfParser )xrefStreamObjects (_bfca *PdfObjectInteger )map[int ]struct{}{_baab :=&PdfParser {_eacag :_fgbf ._eacag ,_gfcd :_fgbf ._gfcd ,Opts :_fgbf .Opts ,_ecbdb :_fgbf ._ecbdb };_baab ._faea .Store (&XrefTable {ObjectMap :_fgbf .currentXrefs ().ObjectMap });
-_baab ._gfdgc =make (objectStreams );_baab ._bcfa =map[int ]struct{}{};_baab ._affc =true ;if _ ,_dbdbb :=_baab .parseXrefStream (_baab .newCursor (0),_bfca );_dbdbb !=nil {return nil ;};return _baab ._bcfa ;};func (_dggc *FlateEncoder )postDecodePredict (_gaeb []byte )([]byte ,error ){if _dggc .Predictor <=1{return _gaeb ,nil ;
-};_ffbb ,_gaff :=_aefeg (_gaeb ,_dggc .Predictor ,_dggc .Colors ,_dggc .BitsPerComponent ,_dggc .Columns );if _gaff !=nil {ReleaseBytes (_gaeb );return nil ,_gaff ;};return _ffbb ,nil ;};
+// String returns a string describing `ref`.
+func (_adga *PdfObjectReference )String ()string {return _ba .Sprintf ("\u0052\u0065\u0066\u0028\u0025\u0064\u0020\u0025\u0064\u0029",_adga .ObjectNumber ,_adga .GenerationNumber );};
 
-// Remove removes an element specified by key.
-func (_efagc *PdfObjectDictionary )Remove (key PdfObjectName ){_efagc ._bgcag .Lock ();defer _efagc ._bgcag .Unlock ();_gebaf :=-1;for _eadeb ,_cafdg :=range _efagc ._gdagd {if _cafdg ==key {_gebaf =_eadeb ;break ;};};if _gebaf >=0{_efagc ._gdagd =append (_efagc ._gdagd [:_gebaf ],_efagc ._gdagd [_gebaf +1:]...);
-delete (_efagc ._gbdcd ,key );};};
+// String returns the state of the bool as "true" or "false".
+func (_dcad *PdfObjectBool )String ()string {if *_dcad {return "\u0074\u0072\u0075\u0065";};return "\u0066\u0061\u006cs\u0065";};
 
-// NewParserWithOpts creates a parser with the given options. The source's
-// byte length is auto-detected. For exotic io.ReaderAt sources that can't be
-// auto-sized, use NewParserWithOptsAt.
-func NewParserWithOpts (r _gd .ReaderAt ,opts ParserOpts )(*PdfParser ,error ){_cgcd ,_caddb :=SizeOfReaderAt (r );if _caddb !=nil {return nil ,_caddb ;};return NewParserWithOptsAt (r ,_cgcd ,opts );};
+// DecodeBytes decodes a slice of JBIG2 encoded bytes and returns the results.
+func (_accad *JBIG2Encoder )DecodeBytes (encoded []byte )([]byte ,error ){if _ged ,_cdfb :=_gggec (encoded ,_accad .Globals );_cdfb {if _cedb :=_accad ._ebfg .check (StreamEncodingFilterNameJBIG2 ,_ged );_cedb !=nil {return nil ,_cedb ;};};_adab ,_ddd :=_fbc .DecodeBytes (encoded ,_fba .Parameters {Charge :_accad .chargeSymbols },_accad .Globals );
+if _ddd !=nil {return nil ,_ddd ;};if _ddef :=_accad ._ebfg .check (StreamEncodingFilterNameJBIG2 ,int64 (len (_adab )));_ddef !=nil {return nil ,_ddef ;};_accad ._ebfg .charge (int64 (len (_adab )));return _adab ,nil ;};
 
-// Underlying returns the inner *bufio.Reader so helpers that take a raw
-// *bufio.Reader (ParseNumber) keep working without copying bytes. Bytes
-// consumed through it are accounted for by GetFileOffset.
-func (_feaeg *readerAtCursor )Underlying ()*_fc .Reader {return _feaeg ._geef };
+// UpdateParams updates the parameter values of the encoder.
+func (_cbce *ASCII85Encoder )UpdateParams (params *PdfObjectDictionary ){};
 
-// GetXrefType returns the type of the first xref object (table or stream).
-func (_bcbc *PdfParser )GetXrefType ()*xrefType {return _bcbc ._eaag };func (_dfgaaa *PdfParser )repairSeekXrefMarker (_cgec *readerAtCursor )error {_ebabb :=_dfgaaa ._gfcd ;_geefa :=_be .MustCompile ("\u005cs\u0078\u0072\u0065\u0066\u005c\u0073*");var _bcbfb int64 ;
-var _beebe int64 =1000;for _bcbfb < _ebabb {if _ebabb <=(_beebe +_bcbfb ){_beebe =_ebabb -_bcbfb ;};_cgec .SetFileOffset (_ebabb -_bcbfb -_beebe );_cfead :=make ([]byte ,_beebe );_cgec .Read (_cfead );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u006f\u006fki\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0078\u0072\u0065\u0066\u0020\u003a\u0020\u0022\u0025\u0073\u0022",string (_cfead ));
-};_gddg :=_geefa .FindAllStringIndex (string (_cfead ),-1);if _gddg !=nil {_ddgdef :=_gddg [len (_gddg )-1];if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_gddg );};_cgec .SetFileOffset (_ebabb -_bcbfb -_beebe +int64 (_ddgdef [0]));
-for {_bdaaa ,_bgcbf :=_cgec .Peek (1);if _bgcbf !=nil {return _bgcbf ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0042\u003a\u0020\u0025\u0064\u0020\u0025\u0063",_bdaaa [0],_bdaaa [0]);};if !IsWhiteSpace (_bdaaa [0]){break ;};
-_cgec .Discard (1);};return nil ;};_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006eg\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0021\u0020\u002d\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020s\u0065e\u006b\u0069\u006e\u0067");
-_bcbfb +=_beebe ;};_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u0074a\u0062\u006c\u0065\u0020\u006d\u0061r\u006b\u0065\u0072\u0020\u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064\u002e");
-return _ef .New ("\u0078r\u0065f\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0020");};
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_fcca *JPXEncoder )MakeDecodeParams ()PdfObject {return nil };
+
+// PdfObjectDictionary represents the primitive PDF dictionary/map object.
+type PdfObjectDictionary struct{_ffaf map[PdfObjectName ]PdfObject ;_cbcfa []PdfObjectName ;_daacc _bbb .RWMutex ;_aegffb *PdfParser ;};func _decdc (_fdfb PdfObject )(*float64 ,error ){switch _cecge :=_fdfb .(type ){case *PdfObjectFloat :_cbec :=float64 (*_cecge );
+return &_cbec ,nil ;case *PdfObjectInteger :_ebaae :=float64 (*_cecge );return &_ebaae ,nil ;case *PdfObjectNull :return nil ,nil ;};return nil ,ErrNotANumber ;};func (_agfag *PdfParser )currentXrefs ()*XrefTable {if _affd :=_agfag ._effbe .Load ();_affd !=nil {return _affd ;
+};_dcgc :=&XrefTable {ObjectMap :map[int ]XrefObject {}};if _agfag ._effbe .CompareAndSwap (nil ,_dcgc ){return _dcgc ;};return _agfag ._effbe .Load ();};func (_addd *PdfParser )parseDict (_fffbf *readerAtCursor ,_fagfa int )(*PdfObjectDictionary ,error ){if _fagfa >=_aeba {return nil ,_cega ;
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0050\u0044\u0046\u0020D\u0069\u0063\u0074\u0021");};_gdadc :=MakeDict ();_gdadc ._aegffb =_addd ;_gabeaf ,_ :=_fffbf .ReadByte ();if _gabeaf !='<'{return nil ,_dfc .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");
+};_gabeaf ,_ =_fffbf .ReadByte ();if _gabeaf !='<'{return nil ,_dfc .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");};var _eefb PdfObjectName ;var _ffec *PdfObjectName ;var _caec PdfObject ;for {_addd .skipSpaces (_fffbf );
+_addd .skipComments (_fffbf );_gfed ,_aeefd :=_fffbf .Peek (2);if _aeefd !=nil {return nil ,_aeefd ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("D\u0069c\u0074\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_gfed ),string (_gfed ));
+};if (_gfed [0]=='>')&&(_gfed [1]=='>'){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u004f\u0046\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_fffbf .ReadByte ();_fffbf .ReadByte ();break ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050a\u0072s\u0065\u0020\u0074\u0068\u0065\u0020\u006e\u0061\u006d\u0065\u0021");
+};var _gaaf PdfObjectName ;if _ffec !=nil &&_gfed [0]!='/'{if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0044i\u0063\u0074i\u006f\u006e\u0061\u0072y\u0020\u006b\u0065y\u0020\u002f\u0025\u0073\u0020\u0068\u0061\u0073\u0020no\u0020\u0076\u0061l\u0075\u0065,\u0020\u0064\u0072\u006f\u0070\u0070i\u006e\u0067 \u0069\u0074",_eefb );
+};if _caec !=nil {_gdadc .Set (_eefb ,_caec );}else {_gdadc .Remove (_eefb );};_gaaf =*_ffec ;}else {_gaaf ,_aeefd =_addd .parseName (_fffbf );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004be\u0079\u003a\u0020\u0025\u0073",_gaaf );
+};if _aeefd !=nil {_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0052e\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006ea\u006d\u0065\u0020e\u0072r\u0020\u0025\u0073",_aeefd );return nil ,_aeefd ;};};_ffec =nil ;if len (_gaaf )> 4&&_gaaf [len (_gaaf )-4:]=="\u006e\u0075\u006c\u006c"{_gcaed :=_gaaf [0:len (_gaaf )-4];
+_agb .Log .Debug ("\u0054\u0061\u006b\u0069n\u0067\u0020\u0063\u0061\u0072\u0065\u0020\u006f\u0066\u0020n\u0075l\u006c\u0020\u0062\u0075\u0067\u0020\u0028%\u0073\u0029",_gaaf );_agb .Log .Debug ("\u004e\u0065\u0077\u0020ke\u0079\u0020\u0022\u0025\u0073\u0022\u0020\u003d\u0020\u006e\u0075\u006c\u006c",_gcaed );
+_addd .skipSpaces (_fffbf );_fbbge ,_ :=_fffbf .Peek (1);if _fbbge [0]=='/'{_gdadc .Set (_gcaed ,MakeNull ());continue ;};};_addd .skipSpaces (_fffbf );if _fdfcf ,_ :=_fffbf .Peek (2);len (_fdfcf )==2&&_fdfcf [0]=='>'&&_fdfcf [1]=='>'{if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0044i\u0063\u0074i\u006f\u006e\u0061\u0072y\u0020\u006b\u0065y\u0020\u002f\u0025\u0073\u0020\u0068\u0061\u0073\u0020no\u0020\u0076\u0061l\u0075\u0065,\u0020\u0064\u0072\u006f\u0070\u0070i\u006e\u0067 \u0069\u0074",_gaaf );
+};continue ;};_aebae ,_aeefd :=_addd .parseObject (_fffbf ,_fagfa +1);if _aeefd !=nil {return nil ,_aeefd ;};if _aagb ,_fdfd :=_aebae .(*PdfObjectName );_fdfd {_ffec =_aagb ;_caec =_gdadc .Get (_gaaf );};_gdadc .Set (_gaaf ,_aebae );_eefb =_gaaf ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0064\u0069\u0063\u0074\u005b\u0025\u0073\u005d\u0020\u003d\u0020\u0025\u0073",_gaaf ,_aebae .String ());
+};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0072\u0065\u0074\u0075rn\u0069\u006e\u0067\u0020\u0050\u0044\u0046\u0020\u0044\u0069\u0063\u0074\u0021");};return _gdadc ,nil ;};
+
+// PdfParser parses a PDF file and provides access to the object structure of the PDF.
+type PdfParser struct{_gdeg Version ;_fgfg _eae .ReaderAt ;_bddd int64 ;_effbe _ff .Pointer [XrefTable ];_dbfb int64 ;_deadg *xrefType ;_bcae objectStreams ;_dfgg *PdfObjectDictionary ;_ebeg *PdfCrypt ;_cgde *PdfIndirectObject ;_dedb _bbb .Once ;_gbcd repairResult ;
+_gegc _ff .Pointer [XrefTable ];_geec bool ;_ecdad map[int ]struct{};_aecgb map[int ]headerEntry ;_dadbd map[int ]struct{};_fbegb bool ;_gaggc _bbb .Map ;_edcfc _cf .Group ;_gdfe _bbb .Map ;_fgbab _bbb .Map ;_dcgf _bbb .Mutex ;_gcbca ParserMetadata ;_debfe bool ;
+_eagd []int64 ;_faea int ;_gdebe int64 ;_edbad []int64 ;_cace bool ;_gefbc int64 ;_acdc *PdfObjectDictionary ;_edcbd *LinearizationInfo ;_cgdc int ;_cfda _bbb .Once ;_fcad *PdfObjectDictionary ;_ffcc error ;_gbdg int64 ;_gfea map[*PdfParser ]*PdfParser ;
+_dfeb _bbb .Once ;_faeec []int64 ;_dcafe error ;_gbde bool ;_gdgg []*PdfParser ;
+
+// Opts holds different parsing options.
+Opts *ParserOpts ;_fafe *_ff .Int64 ;};
+
+// IsTextWriteDirectionLTR returns `true` if string write direction Left To Right.
+// detect string write direction using golang.org/x/text/unicode/bidi library.
+func IsTextWriteDirectionLTR (str string )bool {_aded :=func (_ccdb rune )bool {return _ccdb =='\u000A'};_baffe :=_ae .TrimFunc (str ,_aded );_dcfea :=_aea .Paragraph {};_ ,_daef :=_dcfea .SetString (_baffe );if _daef !=nil {return true ;};_gdaec ,_daef :=_dcfea .Order ();
+if _daef !=nil {return true ;};if _gdaec .NumRuns ()< 1{return true ;};return _dcfea .IsLeftToRight ();};var _gaaa =_b .MustCompile ("\u0028\u005c\u0064\u002b)\\\u0073\u002b\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u006f\u0062\u006a");
+
+// DefaultMaxDecodedPageSize returns the per-page decoded size limit set by
+// SetDefaultMaxDecodedPageSize.
+func DefaultMaxDecodedPageSize ()int64 {return _cef .DefaultPageLimit ()};
+
+// MakeDictMap creates a PdfObjectDictionary initialized from a map of keys to values.
+func MakeDictMap (objmap map[string ]PdfObject )*PdfObjectDictionary {_acggee :=MakeDict ();return _acggee .Update (objmap );};
+
+// DecodeStream decodes a JPX encoded stream and returns the result as a
+// slice of bytes.
+func (_eddg *JPXEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_eddg .GetFilterName ());
+return streamObj .Stream ,ErrNoJPXDecode ;};func (_ccagf *PdfObjectArray )Direct ()PdfObject {return _ccagf };var _dbgee =_b .MustCompile ("\u005e\\\u0073\u002a\u005b\u002d]\u002a\u0028\u005c\u0064\u002b)\u005cs\u002b(\u005c\u0064\u002b\u0029\u005c\u0073\u002bR");
+
+
+// UpdateParams updates the parameter values of the encoder.
+func (_fefb *LZWEncoder )UpdateParams (params *PdfObjectDictionary ){_cdcbb ,_bcca :=GetNumberAsInt64 (params .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr"));if _bcca ==nil {_fefb .Predictor =int (_cdcbb );};_cbgb ,_bcca :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));
+if _bcca ==nil {_fefb .BitsPerComponent =int (_cbgb );};_ffbd ,_bcca :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _bcca ==nil {_fefb .Columns =int (_ffbd );};_aefa ,_bcca :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));
+if _bcca ==nil {_fefb .Colors =int (_aefa );};_acfg ,_bcca :=GetNumberAsInt64 (params .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065"));if _bcca ==nil {_fefb .EarlyChange =int (_acfg );};};
+
+// GetAsFloat64Slice returns the array as []float64 slice.
+// Returns an error if not entirely numeric (only PdfObjectIntegers, PdfObjectFloats).
+func (_daag *PdfObjectArray )GetAsFloat64Slice ()([]float64 ,error ){var _cabbc []float64 ;for _ ,_ageed :=range _daag .Elements (){_bggdbg ,_cegbb :=GetNumberAsFloat (TraceToDirectObject (_ageed ));if _cegbb !=nil {return nil ,_ba .Errorf ("\u0061\u0072\u0072\u0061\u0079\u0020\u0065\u006c\u0065\u006d\u0065n\u0074\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0075m\u0062\u0065\u0072");
+};_cabbc =append (_cabbc ,_bggdbg );};return _cabbc ,nil ;};
+
+// MakeDecodeParams makes a new instance of an encoding dictionary based on
+// the current encoder settings.
+func (_ggba *RawEncoder )MakeDecodeParams ()PdfObject {return nil };
+
+// GetParser returns the parser for lazy-loading or compare references.
+func (_edafe *PdfObjectReference )GetParser ()*PdfParser {return _edafe ._bgcg };
+
+// Update updates multiple keys and returns the dictionary back so can be used in a chained fashion.
+// New keys are added in sorted order, so the output does not depend on map iteration.
+func (_aabf *PdfObjectDictionary )Update (objmap map[string ]PdfObject )*PdfObjectDictionary {_aabf ._daacc .Lock ();defer _aabf ._daacc .Unlock ();if len (objmap )==1{for _ggbf ,_eccfc :=range objmap {_aabf .setWithLock (PdfObjectName (_ggbf ),_eccfc ,false );
+};return _aabf ;};for _ ,_faeed :=range _df .Sorted (_eg .Keys (objmap )){_aabf .setWithLock (PdfObjectName (_faeed ),objmap [_faeed ],false );};return _aabf ;};
+
+// GetAccessPermissions returns the PDF access permissions as an AccessPermissions object.
+// For a public-key encrypted document they are the permissions granted to the
+// authenticated recipient, and zero before authentication.
+func (_dege *PdfCrypt )GetAccessPermissions ()_fde .Permissions {if _dege .isPubSec (){return _dege ._gfa ;};return _dege ._gdb .P ;};func _aeeg (_ggf PdfObject )(int64 ,int64 ,error ){if _gged ,_cge :=_ggf .(*PdfIndirectObject );_cge {return _gged .ObjectNumber ,_gged .GenerationNumber ,nil ;
+};if _gabe ,_bfgb :=_ggf .(*PdfObjectStream );_bfgb {return _gabe .ObjectNumber ,_gabe .GenerationNumber ,nil ;};return 0,0,_dfc .New ("\u006e\u006ft\u0020\u0061\u006e\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u002f\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0062je\u0063\u0074");
+};
+
+// GetStream returns the *PdfObjectStream represented by the PdfObject. On type mismatch the found bool flag is
+// false and a nil pointer is returned.
+func GetStream (obj PdfObject )(_dddg *PdfObjectStream ,_fecg bool ){obj =ResolveReference (obj );_dddg ,_fecg =obj .(*PdfObjectStream );return _dddg ,_fecg ;};
+
+// GetEncryptObj returns the PdfIndirectObject which has information about the PDFs encryption details.
+func (_eadafg *PdfParser )GetEncryptObj ()*PdfIndirectObject {return _eadafg ._cgde };
+
+// Resolve resolves the reference and returns the indirect or stream object.
+// If the reference cannot be resolved, a *PdfObjectNull object is returned.
+func (_bggdd *PdfObjectReference )Resolve ()PdfObject {if _bggdd ._bgcg ==nil {return MakeNull ();};_fgac ,_ ,_ggbbd :=_bggdd ._bgcg .resolveReference (_bggdd );if _ggbbd !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0072\u0065\u0073\u006f\u006cv\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065r\u0065n\u0063\u0065\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006a\u0065\u0063\u0074",_ggbbd );
+return MakeNull ();};if _fgac ==nil {_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0072\u0065\u0073ol\u0076\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065:\u0020\u006ei\u006c\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u002d\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u0061\u0020nu\u006c\u006c\u0020o\u0062\u006a\u0065\u0063\u0074");
+return MakeNull ();};return _fgac ;};func _gaec (_bffc _eae .Reader )(_eae .ReadCloser ,error ){_eaac :=_faaf .Get ().(_eae .ReadCloser );if _cdcb :=_eaac .(_ag .Resetter ).Reset (_bffc ,nil );_cdcb !=nil {_faaf .Put (_eaac );return nil ,_cdcb ;};return _eaac ,nil ;
+};func _gggec (_aaebf []byte ,_cccc _fbc .Globals )(int64 ,bool ){_baca ,_bcecg :=_ec .DecodeDocument (_dfg .NewReader (_aaebf ),_cccc .ToDocumentGlobals ());if _bcecg !=nil ||len (_baca .Pages )==0{return 0,false ;};_cfadf :=-1;for _bggfc :=range _baca .Pages {if _cfadf < 0||_bggfc < _cfadf {_cfadf =_bggfc ;
+};};for _ ,_ecda :=range _baca .Pages [_cfadf ].Segments {if _ecda .Type !=_fd .TPageInformation {continue ;};_abbaf ,_agcef :=_ecda .GetSegmentData ();if _agcef !=nil {return 0,false ;};_edba ,_abee :=_abbaf .(*_fd .PageInformationSegment );if !_abee ||_edba .PageBMWidth <=0||_edba .PageBMHeight <=0{return 0,false ;
+};return (int64 (_edba .PageBMWidth )+7)/8*int64 (_edba .PageBMHeight ),true ;};return 0,false ;};
 
 // NewJPXEncoder returns a new instance of JPXEncoder.
 func NewJPXEncoder ()*JPXEncoder {return &JPXEncoder {}};
 
-// GetReaderAt returns the source the parser reads the document through. For
-// a parser returned by GetPreviousRevisionParser it is the section of the
-// parent document holding that revision.
-func (_feaee *PdfParser )GetReaderAt ()_gd .ReaderAt {return _feaee ._eacag };
-
-// DecodeReader returns r unchanged.
-func (_gfdgg *RawEncoder )DecodeReader (r _gd .Reader )_gd .Reader {return r };
-
-// PdfCryptNewDecrypt makes the document crypt handler based on the encryption dictionary
-// and trailer dictionary. Returns an error on failure to process.
-func PdfCryptNewDecrypt (parser *PdfParser ,ed ,trailer *PdfObjectDictionary )(*PdfCrypt ,error ){_bdef :=&PdfCrypt {_cae :false ,_egaa :make (map[PdfObject ]bool ),_agb :make (map[PdfObject ]bool ),_aggb :make (map[int ]struct{}),_dfae :parser };_gbd ,_fed :=ed .Get ("\u0046\u0069\u006c\u0074\u0065\u0072").(*PdfObjectName );
-if !_fed {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0043\u0072\u0079\u0070\u0074 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0079 \u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u0046i\u006c\u0074\u0065\u0072\u0020\u0066\u0069\u0065\u006c\u0064\u0021");
-return _bdef ,_ef .New ("r\u0065\u0071\u0075\u0069\u0072\u0065d\u0020\u0063\u0072\u0079\u0070\u0074 \u0066\u0069\u0065\u006c\u0064\u0020\u0046i\u006c\u0074\u0065\u0072\u0020\u006d\u0069\u0073\u0073\u0069n\u0067");};switch *_gbd {case "\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064",_bea :default:_acg .Log .Debug ("\u0045\u0052R\u004f\u0052\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020(%\u0073\u0029",*_gbd );
-return _bdef ,_ef .New ("\u0075n\u0073u\u0070\u0070\u006f\u0072\u0074e\u0064\u0020F\u0069\u006c\u0074\u0065\u0072");};_bdef ._gbf .Filter =string (*_gbd );_aff :=_bdef ._gbf .Filter ==_bea ;if _afag ,_gac :=GetName (ed .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));
-_gac {_bdef ._gbf .SubFilter =string (*_afag );}else if _beef ,_gacc :=GetString (ed .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));_gacc {_bdef ._gbf .SubFilter =_beef .Str ();};if _bdef ._gbf .SubFilter !=""{_acg .Log .Debug ("\u0055s\u0069n\u0067\u0020\u0073\u0075\u0062f\u0069\u006ct\u0065\u0072\u0020\u0025\u0073",_bdef ._gbf .SubFilter );
-};if L ,_eadd :=ed .Get ("\u004c\u0065\u006e\u0067\u0074\u0068").(*PdfObjectInteger );_eadd {if (*L %8)!=0{_acg .Log .Debug ("\u0045\u0052\u0052O\u0052\u0020\u0049\u006ev\u0061\u006c\u0069\u0064\u0020\u0065\u006ec\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u006c\u0065\u006e\u0067\u0074\u0068");
-return _bdef ,_ef .New ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0065\u006e\u0063\u0072y\u0070t\u0069o\u006e\u0020\u006c\u0065\u006e\u0067\u0074h");};_bdef ._gbf .Length =int (*L );}else {_bdef ._gbf .Length =40;};_bdef ._gbf .V =0;if _fcab ,_fbee :=ed .Get ("\u0056").(*PdfObjectInteger );
-_fbee {V :=int (*_fcab );_bdef ._gbf .V =V ;if V >=1&&V <=2{_bdef ._bfdf =_faa (_bdef ._gbf .Length );}else if V >=4&&V <=5{if _dgcg :=_bdef .loadCryptFilters (ed );_dgcg !=nil {return _bdef ,_dgcg ;};}else {_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065n\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0061lg\u006f\u0020\u0056 \u003d \u0025\u0064",V );
-return _bdef ,_ef .New ("u\u006e\u0073\u0075\u0070po\u0072t\u0065\u0064\u0020\u0061\u006cg\u006f\u0072\u0069\u0074\u0068\u006d");};};if _aff {_cbg ,_effc :=_gebf (_bdef ,ed );if _effc !=nil {return _bdef ,_effc ;};_bdef ._bbb =_cbg ;}else {if _feee :=_adb (&_bdef ._da ,ed );
-_feee !=nil {return _bdef ,_feee ;};};_gea :="";if _aeg ,_gdg :=trailer .Get ("\u0049\u0044").(*PdfObjectArray );_gdg &&_aeg .Len ()>=1{_afc ,_fcfe :=GetString (_aeg .Get (0));if !_fcfe {return _bdef ,_ef .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0074r\u0061\u0069l\u0065\u0072\u0020\u0049\u0044");
-};_gea =_afc .Str ();}else {_acg .Log .Debug ("\u0054\u0072ai\u006c\u0065\u0072 \u0049\u0044\u0020\u0061rra\u0079 m\u0069\u0073\u0073\u0069\u006e\u0067\u0020or\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0021");};_bdef ._afbc =_gea ;return _bdef ,nil ;
-};var _efga =[]string {"\u0050\u0061\u0072\u0065\u006e\u0074","\u0054\u0068\u0075m\u0062","\u0042"};func (_eddb *PdfParser )skipComments (_cagdd *readerAtCursor )error {if _ ,_cbad :=_eddb .skipSpaces (_cagdd );_cbad !=nil {return _cbad ;};_eedc :=true ;
-for {_aacff ,_gdbd :=_cagdd .Peek (1);if _gdbd !=nil {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_gdbd .Error ());return _gdbd ;};if _eedc &&_aacff [0]!='%'{return nil ;};_eedc =false ;if (_aacff [0]!='\r')&&(_aacff [0]!='\n'){_cagdd .ReadByte ();
-}else {break ;};};return _eddb .skipComments (_cagdd );};
-
-// EncryptInfo contains an information generated by the document encrypter.
-type EncryptInfo struct{Version ;
-
-// Encrypt is an encryption dictionary that contains all necessary parameters.
-// It should be stored in all copies of the document trailer.
-Encrypt *PdfObjectDictionary ;
-
-// ID0 and ID1 are IDs used in the trailer. Older algorithms such as RC4 uses them for encryption.
-ID0 ,ID1 string ;};const _fbec ="\u0053\u0074\u0064C\u0046";
-
-// CheckAccessRightsWithCertificate reports whether the certificate can open a
-// public-key encrypted document and the permissions its recipient entry
-// grants, without authenticating the parser. An unencrypted document grants
-// full permissions; a document using the standard security handler returns
-// ErrPasswordRequired.
-func (_cebbad *PdfParser )CheckAccessRightsWithCertificate (cert *_bd .Certificate ,key _fcf .PrivateKey )(bool ,_bce .Permissions ,error ){if _cebbad ._fdbae ==nil {return true ,_bce .PermOwner ,nil ;};return _cebbad ._fdbae .checkAccessRightsCertificate (cert ,key );
-};
-
-// ASCIIHexEncoder implements ASCII hex encoder/decoder.
-type ASCIIHexEncoder struct{_caedd decodeLimits };
-
-// DecodeReader returns a reader that Flate-decodes (zlib) from r. Reading
-// past the decoded size limit fails with ErrDecodedSizeLimitExceeded. The
-// predictor configured on enc is NOT applied here — DecodeReader parities
-// DecodeBytes, which is also raw zlib decompression. Callers that need
-// predictor application must continue to use DecodeStream.
-//
-// A fresh zlib reader is allocated per call rather than reusing
-// zlibReaderPool: the returned reader's lifetime is unbounded and the pool
-// requires explicit return-on-close that an io.Reader cannot express.
-//
-// An empty input stream yields an empty payload (zero bytes, io.EOF),
-// matching DecodeBytes.
-func (_ebeea *FlateEncoder )DecodeReader (r _gd .Reader )_gd .Reader {if r ==nil {return errorReader {_eccb :_ef .New ("\u0046\u006c\u0061\u0074eD\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u006e\u0069\u006c\u0020\u0069\u006e\u0070u\u0074")};};_ddgg :=_fc .NewReader (r );
-if _ ,_edfd :=_ddgg .Peek (1);_edfd !=nil {if _edfd ==_gd .EOF {return emptyReader {};};return errorReader {_eccb :_edfd };};_ccbe ,_badaf :=_af .NewReader (_ddgg );if _badaf !=nil {return errorReader {_eccb :_badaf };};return _ebeea ._bgaa .reader (StreamEncodingFilterNameFlate ,_ccbe );
-};func (_aac decodeLimits )check (_cdaa string ,_eefc int64 )error {if _cacd :=_aac .remaining ();_eefc > _cacd {return _aac .exceeded (_cdaa ,_cacd );};return nil ;};var _aabca =_ef .New ("\u0045\u004f\u0046\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");
-var _gdgd =_ef .New ("\u0068\u0069\u006et \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0073\u0068\u006f\u0072\u0074\u0020\u0072\u0065\u0061\u0064");func (_cge *runLengthReader )Read (p []byte )(int ,error ){_fggc :=0;for _fggc < len (p ){if _cge ._ffad < _cge ._abgc {_cdfee :=copy (p [_fggc :],_cge ._gfcgb [_cge ._ffad :_cge ._abgc ]);
-_fggc +=_cdfee ;_cge ._ffad +=_cdfee ;continue ;};if _cge ._bagf !=nil {if _fggc > 0{return _fggc ,nil ;};return 0,_cge ._bagf ;};_cge ._bagf =_cge .fillRun ();};return _fggc ,nil ;};func _ccbc ()(_ecf ,_gedcg string ){_ffee :=_cbf .Sum ([]byte (_cb .Now ().Format (_cb .RFC850 )));
-_ecf =string (_ffee [:]);_bfeb :=make ([]byte ,100);_fg .Read (_bfeb );_ffee =_cbf .Sum (_bfeb );_gedcg =string (_ffee [:]);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052\u0061\u006e\u0064\u006f\u006d\u0020\u0062\u003a\u0020\u0025\u0020\u0078",_bfeb );
-_acg .Log .Trace ("\u0047\u0065\u006e\u0020\u0049\u0064\u0020\u0030\u003a\u0020\u0025\u0020\u0078",_ecf );};return _ecf ,_gedcg ;};func (_ebda decodeLimits )streamLimit ()int64 {if _ebda ._bfgd <=0{return DefaultMaxDecodedStreamSize ();};return _ebda ._bfgd ;
-};func _afba (_fde PdfObject )(int64 ,int64 ,error ){if _cff ,_caf :=_fde .(*PdfIndirectObject );_caf {return _cff .ObjectNumber ,_cff .GenerationNumber ,nil ;};if _cbe ,_bgc :=_fde .(*PdfObjectStream );_bgc {return _cbe .ObjectNumber ,_cbe .GenerationNumber ,nil ;
-};return 0,0,_ef .New ("\u006e\u006ft\u0020\u0061\u006e\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u002f\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0062je\u0063\u0074");};
-
-// GetFloatVal returns the float64 value represented by the PdfObject directly or indirectly if contained within an
-// indirect object. On type mismatch the found bool flag returned is false and a nil pointer is returned.
-func GetFloatVal (obj PdfObject )(_fgefa float64 ,_cgde bool ){_febe ,_cgde :=TraceToDirectObject (obj ).(*PdfObjectFloat );if _cgde {return float64 (*_febe ),true ;};return 0,false ;};
-
-// Peek returns the next n bytes without advancing the cursor.
-func (_dgceg *readerAtCursor )Peek (n int )([]byte ,error ){return _dgceg ._geef .Peek (n )};
-
-// FlateEncoder represents Flate encoding.
-type FlateEncoder struct{Predictor int ;BitsPerComponent int ;
-
-// For predictors
-Columns int ;Rows int ;Colors int ;_eccc *_dde .ImageBase ;_bgaa decodeLimits ;};
-
-// ParserMetadata is the parser based metadata information about document.
-// The data here could be used on document verification.
-type ParserMetadata struct{_cfdce int ;_gdcf bool ;_egcfa [4]byte ;_ggfd bool ;_ede bool ;_gda bool ;_eaee bool ;_gfce bool ;_caa bool ;};func _ee (_eee *_e .Buffer ){if _eee .Cap ()> _bfa {return ;};_eee .Reset ();_bf .Put (_eee );};func (_dfgd *PdfParser )parseObject (_bbdc *readerAtCursor ,_edgd int )(PdfObject ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052e\u0061d\u0020\u0064\u0069\u0072\u0065c\u0074\u0020o\u0062\u006a\u0065\u0063\u0074");
-};_dfgd .skipSpaces (_bbdc );for {_gggdc ,_dfgdb :=_bbdc .Peek (2);if _dfgdb !=nil {if _dfgdb !=_gd .EOF ||len (_gggdc )==0{return nil ,_dfgdb ;};if len (_gggdc )==1{_gggdc =append (_gggdc ,' ');};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050e\u0065k\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u003a\u0020\u0025\u0073",string (_gggdc ));
-};if _gggdc [0]=='/'{_egga ,_fbgf :=_dfgd .parseName (_bbdc );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u004ea\u006d\u0065\u003a\u0020\u0027\u0025\u0073\u0027",_egga );};return &_egga ,_fbgf ;}else if _gggdc [0]=='('{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d>\u0053\u0074\u0072\u0069\u006e\u0067!");
-};_fegfa ,_bffd :=_dfgd .parseString (_bbdc );return _fegfa ,_bffd ;}else if _gggdc [0]=='['{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u0041\u0072\u0072\u0061\u0079\u0021");};_cbca ,_ddgga :=_dfgd .parseArray (_bbdc ,_edgd );
-return _cbca ,_ddgga ;}else if (_gggdc [0]=='<')&&(_gggdc [1]=='<'){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d>\u0044\u0069\u0063\u0074\u0021");};_degd ,_feebc :=_dfgd .parseDict (_bbdc ,_edgd );return _degd ,_feebc ;}else if _gggdc [0]=='<'{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u0048\u0065\u0078\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0021");
-};_aebce ,_fgega :=_dfgd .parseHexString (_bbdc );return _aebce ,_fgega ;}else if _gggdc [0]=='%'{_dfgd .readComment (_bbdc );_dfgd .skipSpaces (_bbdc );}else {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003eN\u0075\u006d\u0062e\u0072\u0020\u006f\u0072\u0020\u0072\u0065\u0066\u003f");
-};_gggdc ,_ =_bbdc .Peek (15);_fafaa :=string (_gggdc );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050\u0065\u0065k\u0020\u0073\u0074\u0072\u003a\u0020\u0025\u0073",_fafaa );};if (len (_fafaa )> 3)&&(_fafaa [:4]=="\u006e\u0075\u006c\u006c"){_gddd ,_cecbb :=_dfgd .parseNull (_bbdc );
-return &_gddd ,_cecbb ;}else if (len (_fafaa )> 4)&&(_fafaa [:5]=="\u0066\u0061\u006cs\u0065"){_cbed ,_bdgf :=_dfgd .parseBool (_bbdc );return &_cbed ,_bdgf ;}else if (len (_fafaa )> 3)&&(_fafaa [:4]=="\u0074\u0072\u0075\u0065"){_ebecg ,_fccbc :=_dfgd .parseBool (_bbdc );
-return &_ebecg ,_fccbc ;};_egba :=_cgda .FindStringSubmatchIndex (_fafaa );if len (_egba )>=6{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u0020\u0021\u0052\u0065\u0066\u003a\u0020\u0027\u0025\u0073\u0027",_fafaa [:_egba [1]]);
-};_aaadc ,_ :=_ea .Atoi (_fafaa [_egba [2]:_egba [3]]);_agdga ,_ :=_ea .Atoi (_fafaa [_egba [4]:_egba [5]]);_bbdc .Discard (_egba [1]);_edcd :=PdfObjectReference {ObjectNumber :int64 (_aaadc ),GenerationNumber :int64 (_agdga ),_gfeb :_dfgd };return &_edcd ,nil ;
-};_dagg :=_gdgdc .FindStringSubmatch (_fafaa );if len (_dagg )> 1{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u0020\u004e\u0075\u006d\u0062\u0065\u0072\u0021");};_fcad ,_dddea :=_dfgd .parseNumber (_bbdc );return _fcad ,_dddea ;
-};_dagg =_aebc .FindStringSubmatch (_fafaa );if len (_dagg )> 1{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u003e\u0020\u0045xp\u006f\u006e\u0065\u006e\u0074\u0069\u0061\u006c\u0020\u004e\u0075\u006d\u0062\u0065r\u0021");};
-if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0025\u0020\u0073",_dagg );};_gcaa ,_ggac :=_dfgd .parseNumber (_bbdc );return _gcaa ,_ggac ;};_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020U\u006e\u006b\u006e\u006f\u0077n\u0020(\u0070e\u0065\u006b\u0020\u0022\u0025\u0073\u0022)",_fafaa );
-return nil ,_ef .New ("\u006f\u0062\u006a\u0065\u0063t\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0065\u0072\u0072\u006fr\u0020\u002d\u0020\u0075\u006e\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0070\u0061\u0074\u0074\u0065\u0072\u006e");
-};};};func (_gcaga *asciiHexReader )Read (p []byte )(int ,error ){_ebce :=0;for _ebce < len (p ){if _gcaga ._agec !=nil {if _ebce > 0{return _ebce ,nil ;};return 0,_gcaga ._agec ;};_cfdd ,_bdca :=_gcaga .nextDigit ();if !_bdca {continue ;};_gedg ,_bdca :=_gcaga .nextDigit ();
-if !_bdca {if _gcaga ._agec ==_gd .EOF {p [_ebce ]=_baddb (_cfdd )<<4;_ebce ++;};continue ;};p [_ebce ]=_baddb (_cfdd )<<4|_baddb (_gedg );_ebce ++;};return _ebce ,nil ;};
-
-// SizeOfReaderAt auto-detects the byte length of an io.ReaderAt source by
-// type-asserting for the common ways a source carries its size:
-//   - interface{ Size() int64 } — *bytes.Reader, *io.SectionReader
-//   - interface{ Stat() (os.FileInfo, error) } — *os.File
-//   - io.Seeker — fallback for other seekable sources
-//
-// Stat is checked before Seek because *os.File satisfies both, and Stat is
-// side-effect-free whereas Seek mutates the file position.
-//
-// Returns an error if the source supports none of these. Callers with such
-// sources should use the explicit-size constructor (e.g. model.NewPdfReaderAt)
-// and pass the size from their own knowledge.
-func SizeOfReaderAt (r _gd .ReaderAt )(int64 ,error ){if r ==nil {return 0,_ef .New ("\u0063\u006f\u0072e\u002e\u0053\u0069\u007ae\u004f\u0066\u0052\u0065\u0061\u0064\u0065r\u0041\u0074\u003a\u0020\u006e\u0069\u006c\u0020\u0073\u006f\u0075\u0072\u0063\u0065");
-};if _adad ,_cebba :=r .(interface{Size ()int64 ;});_cebba {return _adad .Size (),nil ;};if _afgda ,_beae :=r .(interface{Stat ()(_dee .FileInfo ,error );});_beae {_baccb ,_gbbce :=_afgda .Stat ();if _gbbce !=nil {return 0,_gbbce ;};return _baccb .Size (),nil ;
-};if _bacb ,_abba :=r .(_gd .Seeker );_abba {_efaf ,_bfff :=_bacb .Seek (0,_gd .SeekEnd );if _bfff !=nil {return 0,_bfff ;};if _ ,_gabde :=_bacb .Seek (0,_gd .SeekStart );_gabde !=nil {return 0,_gabde ;};return _efaf ,nil ;};return 0,_ef .New ("\u0063\u006f\u0072\u0065\u002e\u0053\u0069\u007a\u0065O\u0066\u0052e\u0061\u0064\u0065\u0072\u0041\u0074:\u0020\u0073\u006f\u0075\u0072\u0063\u0065\u0020d\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u0073u\u0070\u0070\u006f\u0072\u0074\u0020\u0053\u0069\u007a\u0065\u0028)\u002c\u0020\u0053\u0074a\u0074\u0028)\u002c \u006f\u0072\u0020\u0053\u0065\u0065\u006b(\u0029;\u0020\u0075\u0073\u0065\u0020\u0074\u0068\u0065\u0020\u0065\u0078\u0070\u006c\u0069\u0063\u0069\u0074-\u0073i\u007a\u0065\u0020\u0063\u006f\u006e\u0073\u0074\u0072\u0075\u0063\u0074\u006fr");
-};type byteReader interface{_gd .Reader ;_gd .ByteReader ;};
-
-// EqualObjects returns true if `obj1` and `obj2` have the same contents.
-// It performs a deep recursive comparison, dereferencing indirect objects and
-// comparing stream data. Circular references are detected and handled safely.
-//
-// NOTE: It is a good idea to flatten obj1 and obj2 with FlattenObject before calling this function
-// so that contents, rather than references, can be compared.
-func EqualObjects (obj1 ,obj2 PdfObject )bool {return _agbbe (obj1 ,obj2 ,0,nil )};
-
-// ToGoImage converts the JBIG2Image to the golang image.Image.
-func (_babbe *JBIG2Image )ToGoImage ()(_d .Image ,error ){const _fabbf ="J\u0042I\u0047\u0032\u0049\u006d\u0061\u0067\u0065\u002eT\u006f\u0047\u006f\u0049ma\u0067\u0065";if _babbe .Data ==nil {return nil ,_gf .Error (_fabbf ,"\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006ee\u0064");
-};if _babbe .Width ==0||_babbe .Height ==0{return nil ,_gf .Error (_fabbf ,"\u0069\u006d\u0061\u0067\u0065\u0020h\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u0077\u0069\u0064\u0074h\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064");
-};_abec ,_gdcdf :=_dde .NewImage (_babbe .Width ,_babbe .Height ,1,1,_babbe .Data ,nil ,nil );if _gdcdf !=nil {return nil ,_gdcdf ;};return _abec ,nil ;};
-
-// DecodeReader returns a reader that decodes the chain of sub-encoders in
-// forward (decode) order: r → encoders[0].DecodeReader → ... → output.
-//
-// The first sub-encoder that does NOT implement StreamingDecoder (typically
-// DCT, JPX, CCITTFax, JBIG2) terminates the streaming portion: the upstream
-// reader is drained into memory and the remaining encoders run via their
-// DecodeBytes. The end-to-end output is therefore identical to DecodeBytes,
-// but only the portion of the chain up to (and not including) the first
-// non-streaming encoder runs without full materialization.
-func (_bcgd *MultiEncoder )DecodeReader (r _gd .Reader )_gd .Reader {_abfg :=r ;for _dbgf ,_gegbg :=range _bcgd ._cffge {_caca ,_bgec :=_gegbg .(StreamingDecoder );if !_bgec {return &multiFallbackReader {_cgca :_abfg ,_aeac :_bcgd ._cffge [_dbgf :]};};
-_abfg =_caca .DecodeReader (_abfg );};return _abfg ;};const (_gcffb =1<<20;_cbfda =1<<20;_ceee =1<<16;);
-
-// RevisionEndOffsets returns the exclusive end offset of each revision of the
-// document, in ascending order: element i is the offset just past revision
-// i's %%EOF marker plus at most one immediately following end-of-line
-// sequence. The last element is the end of the final revision, which equals
-// Size() unless trailing bytes follow the final %%EOF marker.
-//
-// The list is best-effort on damaged files: revision ends are located by
-// scanning for physical %%EOF markers, so when the markers cannot be fully
-// reconciled with the xref-derived revision count (see GetRevisionNumber) the
-// result may hold fewer entries than there are revisions. The scan runs once
-// per parser and is cached.
-func (_ggeg *PdfParser )RevisionEndOffsets ()([]int64 ,error ){_bcgg ,_ ,_eeea :=_ggeg .revisionEndOffsets ();if _eeea !=nil {return nil ,_eeea ;};_eebca :=make ([]int64 ,len (_bcgg ));copy (_eebca ,_bcgg );return _eebca ,nil ;};
-
-// DefaultMaxDecodedStreamSize returns the per-stream decoded size limit set by
-// SetDefaultMaxDecodedStreamSize.
-func DefaultMaxDecodedStreamSize ()int64 {return _dfgc .Load ()};func (_cccb *PdfCrypt )makeKey (_fbbe string ,_gaf ,_ecgbc uint32 ,_fff []byte )([]byte ,error ){_beee ,_cdef :=_cccb ._bfdf [_fbbe ];if !_cdef {return nil ,_cf .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_fbbe );
-};return _beee .MakeKey (_gaf ,_ecgbc ,_fff );};
-
-// ResolveReferencesDeep traverses through object `o` and everything it references, looking up and replacing
-// references with indirect objects.
-// Optionally a map of already deep-resolved objects can be provided via `traversed`. The `traversed` map
-// is updated while traversing the objects to avoid traversing same objects multiple times.
-func ResolveReferencesDeep (o PdfObject ,traversed map[PdfObject ]struct{})error {if traversed ==nil {traversed =map[PdfObject ]struct{}{};};return _dfgbc (o ,traversed );};
-
-// DecodeBytes decodes byte array with ASCII85. 5 ASCII characters -> 4 raw binary bytes
-func (_baeb *ASCII85Encoder )DecodeBytes (encoded []byte )([]byte ,error ){var _gfeg []byte ;_dfab :=_baeb ._acbb .remaining ();if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0020\u0044e\u0063\u006f\u0064\u0065");
-};_adgf :=0;_bacca :=false ;for _adgf < len (encoded )&&!_bacca {_eccee :=[5]byte {0,0,0,0,0};_ccgg :=0;_cggg :=0;_fege :=4;for _cggg < 5+_ccgg {if _adgf +_cggg ==len (encoded ){break ;};_eaeac :=encoded [_adgf +_cggg ];if IsWhiteSpace (_eaeac ){_ccgg ++;
-_cggg ++;continue ;}else if _eaeac =='~'&&_adgf +_cggg +1< len (encoded )&&encoded [_adgf +_cggg +1]=='>'{_fege =(_cggg -_ccgg )-1;if _fege < 0{_fege =0;};_bacca =true ;break ;}else if _eaeac >='!'&&_eaeac <='u'{_eaeac -='!';}else if _eaeac =='z'&&_cggg -_ccgg ==0{_fege =4;
-_cggg ++;break ;}else {_acg .Log .Error ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u002c\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020co\u0064\u0065");return nil ,_ef .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
-};_eccee [_cggg -_ccgg ]=_eaeac ;_cggg ++;};_adgf +=_cggg ;for _fffg :=_fege +1;_fffg < 5;_fffg ++{_eccee [_fffg ]=84;};_ggaf :=uint32 (_eccee [0])*85*85*85*85+uint32 (_eccee [1])*85*85*85+uint32 (_eccee [2])*85*85+uint32 (_eccee [3])*85+uint32 (_eccee [4]);
-_fedb :=[]byte {byte ((_ggaf >>24)&0xff),byte ((_ggaf >>16)&0xff),byte ((_ggaf >>8)&0xff),byte (_ggaf &0xff)};if int64 (len (_gfeg )+_fege )> _dfab {return nil ,_baeb ._acbb .exceeded (StreamEncodingFilterNameASCII85 ,_dfab );};_gfeg =append (_gfeg ,_fedb [:_fege ]...);
-};_baeb ._acbb .charge (int64 (len (_gfeg )));if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("A\u0053\u0043\u0049\u004985\u002c \u0065\u006e\u0063\u006f\u0064e\u0064\u003a\u0020\u0025\u0020\u0058",encoded );};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("A\u0053\u0043\u0049\u004985\u002c \u0064\u0065\u0063\u006f\u0064e\u0064\u003a\u0020\u0025\u0020\u0058",_gfeg );
-};return _gfeg ,nil ;};
-
-// EncodeBytes encodes a bytes array and return the encoded value based on the encoder parameters.
-func (_dag *FlateEncoder )EncodeBytes (data []byte )([]byte ,error ){if _dag .Predictor !=1&&_dag .Predictor !=11{_acg .Log .Debug ("E\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0065\u0072\u0072\u006f\u0072\u003a\u0020\u0046\u006c\u0061\u0074\u0065\u0045\u006e\u0063\u006f\u0064\u0065r\u0020P\u0072\u0065\u0064\u0069c\u0074\u006fr\u0020\u003d\u0020\u0031\u002c\u0020\u0031\u0031\u0020\u006f\u006e\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064");
-return nil ,ErrUnsupportedEncodingParameters ;};if _dag .Predictor ==11{_cfaf ,_cgg :=_gccb (data ,_dag .Colors ,_dag .BitsPerComponent ,_dag .Columns );if _cgg !=nil {_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0050\u004e\u0047\u0020\u0070\u0072e\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0076",_cgg );
-return nil ,_cgg ;};data =_cfaf ;};var _eega _e .Buffer ;_ebge :=_af .NewWriter (&_eega );_ebge .Write (data );_ebge .Close ();return _eega .Bytes (),nil ;};
-
-// GetRevision returns PdfParser for the specific version of the Pdf document.
-func (_adac *PdfParser )GetRevision (revisionNumber int )(*PdfParser ,error ){_feccc :=_adac ._ebeeb ;if _feccc ==revisionNumber {return _adac ,nil ;};if revisionNumber < 0||_feccc < revisionNumber {return nil ,_ef .New ("\u0075\u006e\u0064\u0065\u0066\u0069\u006e\u0065\u0064\u0020\u0072\u0065\u0076\u0069\u0073i\u006fn\u004e\u0075\u006d\u0062\u0065\u0072\u0020\u0076\u0065\u0072\u0073\u0069\u006f\u006e");
-};if _adac ._bfdac [revisionNumber ]!=nil {return _adac ._bfdac [revisionNumber ],nil ;};_fagcf :=_adac ;for ;_feccc > revisionNumber ;_feccc --{_caecb ,_gdff :=_fagcf .GetPreviousRevisionParser ();if _gdff !=nil {return nil ,_gdff ;};_adac ._bfdac [_feccc -1]=_caecb ;
-_adac ._addbf [_fagcf ]=_caecb ;_fagcf =_caecb ;};return _fagcf ,nil ;};
-
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_dfbc *PdfIndirectObject )Equals (other PdfObject )bool {if _dfbc ==nil {return other ==nil ;};return _agbbe (_dfbc ,other ,0,nil );};
-
-// HasOddLengthHexStrings checks if the document has odd length hexadecimal strings.
-func (_ebae ParserMetadata )HasOddLengthHexStrings ()bool {return _ebae ._ede };
-
-// SetIfNotNil sets the dictionary's key -> val mapping entry -IF- val is not nil.
-// Note that we take care to perform a type switch.  Otherwise if we would supply a nil value
-// of another type, e.g. (PdfObjectArray*)(nil), then it would not be a PdfObject(nil) and thus
-// would get set.
-func (_ceccd *PdfObjectDictionary )SetIfNotNil (key PdfObjectName ,val PdfObject ){if val !=nil {switch _fbde :=val .(type ){case *PdfObjectName :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectDictionary :if _fbde !=nil {_ceccd .Set (key ,val );
-};case *PdfObjectStream :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectString :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectNull :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectInteger :if _fbde !=nil {_ceccd .Set (key ,val );
-};case *PdfObjectArray :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectBool :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectFloat :if _fbde !=nil {_ceccd .Set (key ,val );};case *PdfObjectReference :if _fbde !=nil {_ceccd .Set (key ,val );
-};case *PdfIndirectObject :if _fbde !=nil {_ceccd .Set (key ,val );};default:_acg .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",val );
-};};};
-
-// EncodeBytes encodes the passed in slice of bytes by passing it through the
-// EncodeBytes method of the underlying encoders.
-func (_afde *MultiEncoder )EncodeBytes (data []byte )([]byte ,error ){_daee :=data ;var _ggfbf error ;for _ggff :=len (_afde ._cffge )-1;_ggff >=0;_ggff --{_dgea :=_afde ._cffge [_ggff ];_daee ,_ggfbf =_dgea .EncodeBytes (_daee );if _ggfbf !=nil {return nil ,_ggfbf ;
-};};return _daee ,nil ;};
-
-// Append appends PdfObject(s) to the array.
-func (_cgaca *PdfObjectArray )Append (objects ...PdfObject ){if _cgaca ==nil {_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0020\u002d\u0020\u0041\u0074\u0074\u0065\u006d\u0070t\u0020\u0074\u006f\u0020\u0061\u0070p\u0065\u006e\u0064\u0020\u0074\u006f\u0020\u0061\u0020\u006e\u0069\u006c\u0020a\u0072\u0072\u0061\u0079");
-return ;};_cgaca ._ddgde =append (_cgaca ._ddgde ,objects ...);};
-
-// GetTrailer returns the PDFs trailer dictionary. The trailer dictionary is typically the starting point for a PDF,
-// referencing other key objects that are important in the document structure.
-func (_beaee *PdfParser )GetTrailer ()*PdfObjectDictionary {return _beaee ._dcag };
-
-// GoImageToJBIG2 creates a binary image on the base of 'i' golang image.Image.
-// If the image is not a black/white image then the function converts provided input into
-// JBIG2Image with 1bpp. For non grayscale images the function performs the conversion to the grayscale temp image.
-// Then it checks the value of the gray image value if it's within bounds of the black white threshold.
-// This 'bwThreshold' value should be in range (0.0, 1.0). The threshold checks if the grayscale pixel (uint) value
-// is greater or smaller than 'bwThreshold' * 255. Pixels inside the range will be white, and the others will be black.
-// If the 'bwThreshold' is equal to -1.0 - JB2ImageAutoThreshold then it's value would be set on the base of
-// it's histogram using Triangle method. For more information go to:
-//
-//	https://www.mathworks.com/matlabcentral/fileexchange/28047-gray-image-thresholding-using-the-triangle-method
-func GoImageToJBIG2 (i _d .Image ,bwThreshold float64 )(*JBIG2Image ,error ){const _edeg ="\u0047\u006f\u0049\u006d\u0061\u0067\u0065\u0054\u006fJ\u0042\u0049\u0047\u0032";if i ==nil {return nil ,_gf .Error (_edeg ,"i\u006d\u0061\u0067\u0065 '\u0069'\u0020\u006e\u006f\u0074\u0020d\u0065\u0066\u0069\u006e\u0065\u0064");
-};var (_fbgb uint8 ;_daddd _dde .Image ;_gbgg error ;);if bwThreshold ==JB2ImageAutoThreshold {_daddd ,_gbgg =_dde .MonochromeConverter .Convert (i );}else if bwThreshold > 1.0||bwThreshold < 0.0{return nil ,_gf .Error (_edeg ,"p\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0074h\u0072\u0065\u0073\u0068\u006f\u006c\u0064 i\u0073\u0020\u006e\u006ft\u0020\u0069\u006e\u0020\u0061\u0020\u0072\u0061\u006ege\u0020\u007b0\u002e\u0030\u002c\u0020\u0031\u002e\u0030\u007d");
-}else {_fbgb =uint8 (255*bwThreshold );_daddd ,_gbgg =_dde .MonochromeThresholdConverter (_fbgb ).Convert (i );};if _gbgg !=nil {return nil ,_gbgg ;};return _ebagd (_daddd ),nil ;};
-
-// IsEncrypted checks if the document is encrypted. A bool flag is returned indicating the result.
-// First time when called, will check if the Encrypt dictionary is accessible through the trailer dictionary.
-// If encrypted, prepares a crypt datastructure which can be used to authenticate and decrypt the document.
-// On failure, an error is returned.
-func (_cega *PdfParser )IsEncrypted ()(bool ,error ){if _cega ._fdbae !=nil {return true ,nil ;}else if _cega ._dcag ==nil {return false ,nil ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0043\u0068\u0065c\u006b\u0069\u006e\u0067 \u0065\u006e\u0063\u0072\u0079\u0070\u0074i\u006f\u006e\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0021");
-};_ababe :=_cega ._dcag .Get ("\u0045n\u0063\u0072\u0079\u0070\u0074");if _ababe ==nil {return false ,nil ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u0073\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u0021");
-};var (_afddb *PdfObjectDictionary ;);switch _agcbc :=_ababe .(type ){case *PdfObjectDictionary :_afddb =_agcbc ;case *PdfObjectReference :if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0030\u003a\u0020\u004c\u006f\u006f\u006b\u0020\u0075\u0070\u0020\u0072e\u0066\u0020\u0025\u0071",_agcbc );
-};_aeca ,_ebbd :=_cega .LookupByReference (*_agcbc );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0031\u003a\u0020%\u0071",_aeca );};if _ebbd !=nil {return false ,_ebbd ;};_dacg ,_gcgee :=_aeca .(*PdfIndirectObject );if !_gcgee {_acg .Log .Debug ("E\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006eo\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0064\u0069\u0072ec\u0074\u0020\u006fb\u006ae\u0063\u0074");
-return false ,_ef .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");};_afgag ,_gcgee :=_dacg .PdfObject .(*PdfObjectDictionary );_cega ._bbbe =_dacg ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0032\u003a\u0020%\u0071",_afgag );
-};if !_gcgee {return false ,_ef .New ("\u0074\u0072a\u0069\u006c\u0065\u0072 \u0045\u006ec\u0072\u0079\u0070\u0074\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u006e\u006f\u006e\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_afddb =_afgag ;
-case *PdfObjectNull :_acg .Log .Debug ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074 \u0069\u0073\u0020a\u0020\u006e\u0075l\u006c\u0020o\u0062\u006a\u0065\u0063\u0074\u002e \u0046il\u0065\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065\u0064\u002e");
-return false ,nil ;default:return false ,_cf .Errorf ("u\u006es\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0074\u0079\u0070\u0065: \u0025\u0054",_agcbc );};_edef ,_egddb :=PdfCryptNewDecrypt (_cega ,_afddb ,_cega ._dcag );if _egddb !=nil {return false ,_egddb ;
-};for _ ,_cgdcg :=range []string {"\u0045n\u0063\u0072\u0079\u0070\u0074"}{_cgbc :=_cega ._dcag .Get (PdfObjectName (_cgdcg ));if _cgbc ==nil {continue ;};switch _edcefb :=_cgbc .(type ){case *PdfObjectReference :_edef ._aggb [int (_edcefb .ObjectNumber )]=struct{}{};
-case *PdfIndirectObject :_edef ._egaa [_edcefb ]=true ;_edef ._aggb [int (_edcefb .ObjectNumber )]=struct{}{};};};_cega .markNeverDecrypt (_edef ,_afddb );_cega ._fdbae =_edef ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0043\u0072\u0079\u0070\u0074\u0065\u0072\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0025\u0062",_edef );
-};return true ,nil ;};func (_beecbc *PdfParser )afterAuthentication ()error {_beecbc .clearObjCache ();var _fage error ;if _beecbc ._adefb {_beecbc ._adefb =false ;_fage =_beecbc .checkAndRepairXrefTable (_beecbc ._dcag );};if _beecbc ._bbbe !=nil {_beecbc .StoreCachedObject (int (_beecbc ._bbbe .ObjectNumber ),_beecbc ._bbbe );
-};if !_beecbc ._fdbae .metadataEncrypted ()&&_beecbc ._dcag !=nil {if _ ,_fabaa :=_beecbc .Resolve (_beecbc ._dcag .Get ("\u0052\u006f\u006f\u0074"));_fabaa !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0072\u0065\u0073\u006f\u006c\u0076\u0069\u006eg\u0020t\u0068\u0065\u0020\u0063\u0061\u0074\u0061\u006c\u006f\u0067\u003a\u0020\u0025\u0076",_fabaa );
-_beecbc ._fdbae ._edf =_beecbc .cachedCatalogMetadata ;}else {_beecbc ._fdbae ._bad =_beecbc .cachedCatalogMetadata ();};};return _fage ;};func _ebab (_eaca uint ,_cadb ,_aaae float64 )float64 {_cgfe :=_bg .RoundFloat ((float64 (_eaca )/255.0),6);_dcfbc :=_bg .RoundFloat ((_aaae -_cadb )*_cgfe ,6);
-return _bg .RoundFloat ((_cadb +_dcfbc )*255.0,6);};func (_cgcf *PdfCrypt )encodeEncryptPubSec ()(*PdfObjectDictionary ,error ){_aabf :=_cgcf ._bbb ;_efgef :=_cgcf .newEncryptDict ();_efgef .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_bea ));
-_efgef .Set ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r",MakeName (_aabf .SubFilter ));if _dgccc :=_cgcf .saveCryptFilters (_efgef );_dgccc !=nil {return nil ,_dgccc ;};_fecf ,_fcag :=GetDict (_efgef .Get ("\u0043\u0046"));if !_fcag {return nil ,_ef .New ("\u0065\u006ec\u0072\u0079\u0070\u0074i\u006f\u006e \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0079\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020\u0043\u0046\u0020e\u006e\u0074\u0072\u0079");
-};_fffag ,_fcag :=GetDict (_fecf .Get (_caed ));if !_fcag {return nil ,_cf .Errorf ("\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0025\u0073\u0020\u006d\u0069s\u0073\u0069\u006e\u0067\u0020\u0066\u0072o\u006d\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079",_caed );
-};_fffag .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_cgcf ._gbf .Length )));_cagb :=MakeArray ();for _ ,_bbcb :=range _aabf .Recipients {_cagb .Append (MakeHexString (string (_bbcb )));};_fffag .Set ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073",_cagb );
-_fffag .Set ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061",MakeBool (_aabf .EncryptMetadata ));return _efgef ,nil ;};
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-// Has the Filter set and the DecodeParms.
-func (_agdca *LZWEncoder )MakeStreamDict ()*PdfObjectDictionary {_agdd :=MakeDict ();_agdd .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_agdca .GetFilterName ()));_bdeb :=_agdca .MakeDecodeParams ();if _bdeb !=nil {_agdd .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_bdeb );
-};_agdd .Set ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065",MakeInteger (int64 (_agdca .EarlyChange )));return _agdd ;};
-
-// GetFilterName returns the name of the encoding filter.
-func (_bfad *DCTEncoder )GetFilterName ()string {return StreamEncodingFilterNameDCT };
-
-// SetDefaultMaxDecodedPageSize sets the maximum number of bytes one page may
-// decode to together, as ParserOpts.MaxDecodedPageSize lists, when no
-// ParserOpts.MaxDecodedPageSize applies. That covers pages whose content was
-// not read by a parser, such as content set in memory or passed to
-// extractor.NewFromContents, and parsers whose options leave the limit at 0.
-// A value <= 0 restores the built-in default of 1 GiB.
-// Decoding past the limit fails with ErrDecodedSizeLimitExceeded.
-// The default is shared by the whole process: it applies to every parser and
-// page, including those of other callers.
-func SetDefaultMaxDecodedPageSize (n int64 ){_ca .SetDefaultPageLimit (n )};func _cdac (_bgac *PdfObjectDictionary )bool {_cdd ,_fecg :=GetName (_bgac .Get ("\u0054\u0079\u0070\u0065"));return _fecg &&(*_cdd =="\u0053\u0069\u0067"||*_cdd =="\u0044\u006f\u0063T\u0069\u006d\u0065\u0053\u0074\u0061\u006d\u0070");
-};func (_adbac *PdfParser )initParser ()error {_gabdb ,_gdcfc ,_ecaae :=_adbac .parsePdfVersion ();if _ecaae !=nil {_acg .Log .Error ("U\u006e\u0061\u0062\u006c\u0065\u0020t\u006f\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u0076e\u0072\u0073\u0069o\u006e:\u0020\u0025\u0076",_ecaae );
-return _ecaae ;};_adbac ._ddgbc .Major =_gabdb ;_adbac ._ddgbc .Minor =_gdcfc ;if _adbac ._dcag ,_ecaae =_adbac .loadXrefs ();_ecaae !=nil {_acg .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020F\u0061\u0069\u006c\u0065d t\u006f l\u006f\u0061\u0064\u0020\u0078\u0072\u0065f \u0074\u0061\u0062\u006c\u0065\u0021\u0020%\u0073",_ecaae );
-return _ecaae ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("T\u0072\u0061\u0069\u006c\u0065\u0072\u003a\u0020\u0025\u0073",_adbac ._dcag );};_debd ,_ecaae :=_adbac .parseLinearizedDictionary ();if _ecaae !=nil {return _ecaae ;};
-var _cgfb bool ;if _debd !=nil {_adbac ._gedf ,_ecaae =_adbac .checkLinearizedInformation (_debd );if _ecaae !=nil {return _ecaae ;};_cgfb =_adbac ._gedf ;if _adbac ._gedf &&_adbac ._geabf > 0{if _ebeecb ,_cbge :=_adbac .LookupByNumber (_adbac ._geabf );
-_cbge ==nil {if _gcbd ,_efdf :=GetDict (_ebeecb );!_efdf ||_gcbd .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064")==nil {_adbac ._gedf =false ;};};};if _adbac ._gedf {_adbac ._dcagc =_debd ;_adbac ._badc =_adbac .buildLinearizationInfo (_debd );
-if _acec :=_adbac .parseHintStreamIfPresent ();_acec !=nil {_acg .Log .Debug ("\u0057\u0041\u0052\u004e\u003a\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065c\u006f\u0064\u0065\u0020\u0066\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076\u0020\u0028\u0063\u006f\u006e\u0074\u0069n\u0075\u0069\u006e\u0067\u0020\u0077\u0069\u0074\u0068\u006f\u0075\u0074\u0020\u0068i\u006e\u0074\u0020t\u0061\u0062\u006c\u0065\u0073\u0029",_acec );
-};};};if len (_adbac .currentXrefs ().ObjectMap )==0{return _cf .Errorf ("\u0065\u006d\u0070\u0074\u0079\u0020\u0058\u0052\u0045\u0046\u0020t\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0049\u006e\u0076a\u006c\u0069\u0064");};_adbac ._ebeeb =len (_adbac ._accbd );
-if _cgfb &&_adbac ._ebeeb !=0{_adbac ._ebeeb --;};_adbac ._bfdac =make ([]*PdfParser ,_adbac ._ebeeb );return nil ;};
-
-// PageOffsetHintTable is the mandatory page offset hint table
-// (ISO 32000-1 Annex F, Table F.3).
-//
-// The header carries baseline values, and PerPage[i] carries the per-page
-// deltas (object count, byte length, shared-object usage, etc.) for page i.
-// Page 0 corresponds to the first page in the document (which is laid out at
-// the start of the file in a linearized PDF).
-//
-// Field order in the bit stream matches the spec items 1..13:
-//
-//  1. least objects in a page
-//  2. first page's page object offset
-//  3. bits per (max-min) object-count delta
-//  4. least page length
-//  5. bits per (max-min) page-length delta
-//  6. least content-stream offset
-//  7. bits per (max-min) content-stream-offset delta
-//  8. least content-stream length
-//  9. bits per (max-min) content-stream-length delta
-//  10. bits per max shared object references count
-//  11. bits per max shared object identifier
-//  12. bits per fractional position numerator
-//  13. shared denominator
-//
-// The first page's object NUMBER is not in this table; it is in /O of the
-// linearization dictionary.
-type PageOffsetHintTable struct{LeastObjectsInPage uint32 ;FirstPageOffset uint32 ;BitsPerObjectCountDelta uint16 ;LeastPageLength uint32 ;BitsPerPageLengthDelta uint16 ;LeastContentStreamOffset uint32 ;BitsPerContentStreamOffsetDelta uint16 ;LeastContentStreamLength uint32 ;
-BitsPerContentStreamLengthDelta uint16 ;
-
-// BitsPerNumSharedObjects is the bit width of each page's
-// NumSharedObjects count (spec item 10: "bits needed to represent the
-// greatest number of shared object references"). It is a count width, not
-// a delta.
-BitsPerNumSharedObjects uint16 ;BitsPerSharedIdentifier uint16 ;BitsPerSharedNumerator uint16 ;SharedDenominator uint16 ;PerPage []PageOffsetEntry ;};func (_gbddg *PdfParser )parseArray (_fefaf *readerAtCursor ,_bgdad int )(*PdfObjectArray ,error ){if _bgdad >=_ecceef {return nil ,_dfcbd ;
-};_cgbafd :=MakeArray ();_fefaf .ReadByte ();for {_gbddg .skipSpaces (_fefaf );_bfaeg ,_afecd :=_fefaf .Peek (1);if _afecd !=nil {return _cgbafd ,_afecd ;};if _bfaeg [0]==']'{_fefaf .ReadByte ();break ;};_aecc ,_afecd :=_gbddg .parseObject (_fefaf ,_bgdad +1);
-if _afecd !=nil {return _cgbafd ,_afecd ;};_cgbafd .Append (_aecc );};return _cgbafd ,nil ;};
-
-// Decoded returns the PDFDocEncoding or UTF-16BE decoded string contents.
-// UTF-16BE is applied when the string starts with the byte order mark (see
-// IsUTF16BE), otherwise decoding of PDFDocEncoding is performed.
-func (_dbbf *PdfObjectString )Decoded ()string {if _dbbf ==nil {return "";};if _dbbf .IsUTF16BE (){return _eac .UTF16ToString ([]byte (_dbbf ._efcge [2:]));};return _eac .PDFDocEncodingToString ([]byte (_dbbf ._efcge ));};func (_fddgd *PdfParser )parseDict (_gdfa *readerAtCursor ,_egbab int )(*PdfObjectDictionary ,error ){if _egbab >=_ecceef {return nil ,_dfcbd ;
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052\u0065\u0061\u0064\u0069\u006e\u0067\u0020\u0050\u0044\u0046\u0020D\u0069\u0063\u0074\u0021");};_degfc :=MakeDict ();_degfc ._aefa =_fddgd ;_cdcc ,_ :=_gdfa .ReadByte ();if _cdcc !='<'{return nil ,_ef .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");
-};_cdcc ,_ =_gdfa .ReadByte ();if _cdcc !='<'{return nil ,_ef .New ("\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074");};var _gcdda PdfObjectName ;var _fedab *PdfObjectName ;var _egeba PdfObject ;for {_fddgd .skipSpaces (_gdfa );_fddgd .skipComments (_gdfa );
-_dafca ,_fgbge :=_gdfa .Peek (2);if _fgbge !=nil {return nil ,_fgbge ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("D\u0069c\u0074\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_dafca ),string (_dafca ));
-};if (_dafca [0]=='>')&&(_dafca [1]=='>'){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u004f\u0046\u0020\u0064\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079");};_gdfa .ReadByte ();_gdfa .ReadByte ();break ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050a\u0072s\u0065\u0020\u0074\u0068\u0065\u0020\u006e\u0061\u006d\u0065\u0021");
-};var _bggde PdfObjectName ;if _fedab !=nil &&_dafca [0]!='/'{if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0044i\u0063\u0074i\u006f\u006e\u0061\u0072y\u0020\u006b\u0065y\u0020\u002f\u0025\u0073\u0020\u0068\u0061\u0073\u0020no\u0020\u0076\u0061l\u0075\u0065,\u0020\u0064\u0072\u006f\u0070\u0070i\u006e\u0067 \u0069\u0074",_gcdda );
-};if _egeba !=nil {_degfc .Set (_gcdda ,_egeba );}else {_degfc .Remove (_gcdda );};_bggde =*_fedab ;}else {_bggde ,_fgbge =_fddgd .parseName (_gdfa );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004be\u0079\u003a\u0020\u0025\u0073",_bggde );
-};if _fgbge !=nil {_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0052e\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006ea\u006d\u0065\u0020e\u0072r\u0020\u0025\u0073",_fgbge );return nil ,_fgbge ;};};_fedab =nil ;if len (_bggde )> 4&&_bggde [len (_bggde )-4:]=="\u006e\u0075\u006c\u006c"{_eadee :=_bggde [0:len (_bggde )-4];
-_acg .Log .Debug ("\u0054\u0061\u006b\u0069n\u0067\u0020\u0063\u0061\u0072\u0065\u0020\u006f\u0066\u0020n\u0075l\u006c\u0020\u0062\u0075\u0067\u0020\u0028%\u0073\u0029",_bggde );_acg .Log .Debug ("\u004e\u0065\u0077\u0020ke\u0079\u0020\u0022\u0025\u0073\u0022\u0020\u003d\u0020\u006e\u0075\u006c\u006c",_eadee );
-_fddgd .skipSpaces (_gdfa );_ggfae ,_ :=_gdfa .Peek (1);if _ggfae [0]=='/'{_degfc .Set (_eadee ,MakeNull ());continue ;};};_fddgd .skipSpaces (_gdfa );if _bgfa ,_ :=_gdfa .Peek (2);len (_bgfa )==2&&_bgfa [0]=='>'&&_bgfa [1]=='>'{if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0044i\u0063\u0074i\u006f\u006e\u0061\u0072y\u0020\u006b\u0065y\u0020\u002f\u0025\u0073\u0020\u0068\u0061\u0073\u0020no\u0020\u0076\u0061l\u0075\u0065,\u0020\u0064\u0072\u006f\u0070\u0070i\u006e\u0067 \u0069\u0074",_bggde );
-};continue ;};_bdgcf ,_fgbge :=_fddgd .parseObject (_gdfa ,_egbab +1);if _fgbge !=nil {return nil ,_fgbge ;};if _bgdgg ,_ggbc :=_bdgcf .(*PdfObjectName );_ggbc {_fedab =_bgdgg ;_egeba =_degfc .Get (_bggde );};_degfc .Set (_bggde ,_bdgcf );_gcdda =_bggde ;
-if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0064\u0069\u0063\u0074\u005b\u0025\u0073\u005d\u0020\u003d\u0020\u0025\u0073",_bggde ,_bdgcf .String ());};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0072\u0065\u0074\u0075rn\u0069\u006e\u0067\u0020\u0050\u0044\u0046\u0020\u0044\u0069\u0063\u0074\u0021");
-};return _degfc ,nil ;};const (DefaultJPEGQuality =75;);
-
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_becbf *PdfObjectName )Equals (other PdfObject )bool {if _becbf ==nil {return other ==nil ;};return _agbbe (_becbf ,other ,0,nil );};
-
-// DecodeReader returns a reader that RunLength-decodes from r. A length byte
-// in [0,127] introduces length+1 literal bytes; a length byte in [129,255]
-// repeats the next byte 257-length times; a length byte of 128 marks EOD.
-func (_begc *RunLengthEncoder )DecodeReader (r _gd .Reader )_gd .Reader {return _begc ._daab .reader (StreamEncodingFilterNameRunLength ,&runLengthReader {_ceddg :_baffb (r )});};
-
-// Resolve resolves the reference and returns the indirect or stream object.
-// If the reference cannot be resolved, a *PdfObjectNull object is returned.
-func (_gcca *PdfObjectReference )Resolve ()PdfObject {if _gcca ._gfeb ==nil {return MakeNull ();};_febg ,_ ,_cddgf :=_gcca ._gfeb .resolveReference (_gcca );if _cddgf !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0072\u0065\u0073\u006f\u006cv\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065r\u0065n\u0063\u0065\u003a\u0020\u0025\u0076\u0020\u002d\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006a\u0065\u0063\u0074",_cddgf );
-return MakeNull ();};if _febg ==nil {_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0072\u0065\u0073ol\u0076\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065:\u0020\u006ei\u006c\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u002d\u0020\u0072\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067 \u0061\u0020nu\u006c\u006c\u0020o\u0062\u006a\u0065\u0063\u0074");
-return MakeNull ();};return _febg ;};
-
-// NewParserAt creates a parser with an explicit document size. Use this when
-// the source's byte length cannot be auto-detected from its type — e.g. a
-// custom io.ReaderAt that doesn't implement Size/Seek/Stat.
-func NewParserAt (r _gd .ReaderAt ,size int64 )(*PdfParser ,error ){return _cfgce (r ,size ,nil ,new (_fe .Int64 ));};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_dgbf *RunLengthEncoder )UpdateParams (params *PdfObjectDictionary ){};func (_edddf *PdfParser )parsePdfVersion ()(int ,int ,error ){_acce :=_edddf .newCursor (0);var _gedda int64 =20;_dcec :=make ([]byte ,_gedda );_acce .Read (_dcec );var _gaae error ;
-var _adce ,_bdfbe int ;if _cbfgca :=_adeg .FindStringSubmatch (string (_dcec ));len (_cbfgca )< 3{if _adce ,_bdfbe ,_gaae =_edddf .seekPdfVersionTopDown (_acce );_gaae !=nil {_acg .Log .Debug ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0072\u0065\u0063\u006f\u0076\u0065\u0072\u0079\u0020\u002d\u0020\u0075n\u0061\u0062\u006c\u0065\u0020\u0074\u006f\u0020\u0066\u0069nd\u0020\u0076\u0065r\u0073i\u006f\u006e");
-return 0,0,_gaae ;};_cadd :=_acce .GetFileOffset ()-8;if _cadd > 0{_edddf ._eacag =_befdb (_edddf ._eacag ,_cadd );_edddf ._gfcd -=_cadd ;};}else {if _adce ,_gaae =_ea .Atoi (_cbfgca [1]);_gaae !=nil {return 0,0,_gaae ;};if _bdfbe ,_gaae =_ea .Atoi (_cbfgca [2]);
-_gaae !=nil {return 0,0,_gaae ;};};_acg .Log .Debug ("\u0050\u0064\u0066\u0020\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020%\u0064\u002e\u0025\u0064",_adce ,_bdfbe );return _adce ,_bdfbe ,nil ;};func (_ffb decodeLimits )exceeded (_ddbf string ,_cdda int64 )error {return _cf .Errorf ("%\u0077\u003a\u0020\u0025\u0073\u0020o\u0075\u0074\u0070\u0075\u0074\u0020\u006f\u0076\u0065r\u0020\u0025\u0064 \u0062y\u0074\u0065\u0073",ErrDecodedSizeLimitExceeded ,_ddbf ,_cdda );
-};func (_abbc *PdfParser )cachedCatalogMetadata ()PdfObject {if _abbc ._dcag ==nil {return nil ;};_eadb :=_abbc ._dcag .Get ("\u0052\u006f\u006f\u0074");if _cfffe ,_acbc :=_eadb .(*PdfObjectReference );_acbc {_cfffd ,_ccad :=_abbc .LoadCachedObject (int (_cfffe .ObjectNumber ));
-if !_ccad {return nil ;};_eadb =_cfffd ;};_cbaaa ,_gaea :=GetDict (_eadb );if !_gaea {return nil ;};return _cbaaa .Get ("\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061");};var _efa =[len (_acd )]_afa .Pool {{New :func ()any {_bbg :=make ([]byte ,_eae );
-return &_bbg }},{New :func ()any {_fce :=make ([]byte ,_ce );return &_fce }},{New :func ()any {_ae :=make ([]byte ,_cc );return &_ae }},{New :func ()any {_acc :=make ([]byte ,_bfg );return &_acc }},{New :func ()any {_ege :=make ([]byte ,_fdg );return &_ege }},{New :func ()any {_beb :=make ([]byte ,_bfa );
-return &_beb }}};type ascii85Reader struct{_ddcaa byteReader ;_dcbe error ;_geba [4]byte ;_fbgbd int ;_dcfd int ;};func (_edegc *PdfParser )parseIndirectObject (_afdda *readerAtCursor ,_fdgb map[int ]struct{})(PdfObject ,error ){_faeac :=PdfIndirectObject {};
-_faeac ._gfeb =_edegc ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002dR\u0065a\u0064\u0020\u0069\u006e\u0064i\u0072\u0065c\u0074\u0020\u006f\u0062\u006a");};_ecee ,_gadc :=_afdda .Peek (20);if _gadc !=nil {if _gadc !=_gd .EOF {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020r\u0065a\u0064\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a");
-return &_faeac ,_gadc ;};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0028\u0069\u006edi\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0020\u0070\u0065\u0065\u006b\u0020\u0022\u0025\u0073\u0022",string (_ecee ));};_gbddb :=_aabcg .FindStringSubmatchIndex (string (_ecee ));
-if len (_gbddb )< 6{if _gadc ==_gd .EOF {return nil ,_gadc ;};_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0061\u0062l\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0028\u0025\u0073\u0029",string (_ecee ));
-return &_faeac ,_ef .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
-};_afdda .Discard (_gbddb [0]);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("O\u0066\u0066\u0073\u0065\u0074\u0073\u0020\u0025\u0020\u0064",_gbddb );};_acace :=_gbddb [1]-_gbddb [0];_aacd :=make ([]byte ,_acace );_ ,_gadc =_afdda .ReadAtLeast (_aacd ,_acace );
-if _gadc !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0075\u006e\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u0072\u0065\u0061\u0064\u0020-\u0020\u0025\u0073",_gadc );return nil ,_gadc ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0074\u0065\u0078t\u006c\u0069\u006e\u0065\u003a\u0020\u0025\u0073",_aacd );
-};_bbcg :=_aabcg .FindStringSubmatch (string (_aacd ));if len (_bbcg )< 3{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0061\u0062l\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0028\u0025\u0073\u0029",string (_aacd ));
-return &_faeac ,_ef .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
-};_bcfaf ,_ :=_ea .Atoi (_bbcg [1]);_adgea ,_ :=_ea .Atoi (_bbcg [2]);_faeac .ObjectNumber =int64 (_bcfaf );_faeac .GenerationNumber =int64 (_adgea );for {_caaf ,_dbgcg :=_afdda .Peek (2);if _dbgcg !=nil {return &_faeac ,_dbgcg ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("I\u006ed\u002e\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_caaf ),string (_caaf ));
-};if IsWhiteSpace (_caaf [0]){_edegc .skipSpaces (_afdda );}else if _caaf [0]=='%'{_edegc .skipComments (_afdda );}else if (_caaf [0]=='<')&&(_caaf [1]=='<'){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0043\u0061\u006c\u006c\u0020\u0070\u0061\u0072\u0073e\u0044\u0069\u0063\u0074");
-};_faeac .PdfObject ,_dbgcg =_edegc .parseDict (_afdda ,0);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u004f\u0046\u0020Ca\u006c\u006c\u0020\u0070\u0061\u0072\u0073\u0065\u0044\u0069\u0063\u0074\u003a\u0020%\u0076",_dbgcg );
-};if _dbgcg !=nil {return &_faeac ,_dbgcg ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050\u0061\u0072\u0073\u0065\u0064\u0020\u0064\u0069\u0063t\u0069\u006f\u006e\u0061\u0072\u0079\u002e.\u002e\u0020\u0066\u0069\u006e\u0069\u0073\u0068\u0065\u0064\u002e");
-};}else if (_caaf [0]=='/')||(_caaf [0]=='(')||(_caaf [0]=='[')||(_caaf [0]=='<'){_faeac .PdfObject ,_dbgcg =_edegc .parseObject (_afdda ,0);if _dbgcg !=nil {return &_faeac ,_dbgcg ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("P\u0061\u0072\u0073\u0065\u0064\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u002e\u002e\u002e \u0066\u0069\u006ei\u0073h\u0065\u0064\u002e");
-};}else if _caaf [0]==']'{_acg .Log .Debug ("\u0057\u0041\u0052\u004e\u0049N\u0047\u003a\u0020\u0027\u005d\u0027 \u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0020\u006eo\u0074\u0020\u0062\u0065i\u006e\u0067\u0020\u0075\u0073\u0065d\u0020\u0061\u0073\u0020\u0061\u006e\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0065\u006e\u0064\u0069n\u0067\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u002e\u0020\u0053\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
-_afdda .Discard (1);}else {if _caaf [0]=='e'{_fbbec ,_dbfc :=_edegc .readTextLine (_afdda );if _dbfc !=nil {return nil ,_dbfc ;};if len (_fbbec )>=6&&_fbbec [0:6]=="\u0065\u006e\u0064\u006f\u0062\u006a"{break ;};}else if _caaf [0]=='s'{_caaf ,_ =_afdda .Peek (10);
-if string (_caaf [:6])=="\u0073\u0074\u0072\u0065\u0061\u006d"{_bbfgd :=6;if len (_caaf )> 6{if IsWhiteSpace (_caaf [_bbfgd ])&&_caaf [_bbfgd ]!='\r'&&_caaf [_bbfgd ]!='\n'{_acg .Log .Debug ("\u004e\u006fn\u002d\u0063\u006f\u006e\u0066\u006f\u0072\u006d\u0061\u006e\u0074\u0020\u0050\u0044\u0046\u0020\u006e\u006f\u0074 \u0065\u006e\u0064\u0069\u006e\u0067 \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0069\u006e\u0065\u0020\u0070\u0072o\u0070\u0065r\u006c\u0079\u0020\u0077i\u0074\u0068\u0020\u0045\u004fL\u0020\u006d\u0061\u0072\u006b\u0065\u0072");
-_edegc ._gaab ._eaee =true ;_bbfgd ++;};switch _caaf [_bbfgd ]{case '\r':_bbfgd ++;if _caaf [_bbfgd ]=='\n'{_bbfgd ++;};case '\n':_bbfgd ++;default:_edegc ._gaab ._eaee =true ;};};_afdda .Discard (_bbfgd );_gebfc ,_agea :=_faeac .PdfObject .(*PdfObjectDictionary );
-if !_agea {return nil ,_ef .New ("\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006di\u0073s\u0069\u006e\u0067\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0069c\u0074\u0020\u0025\u0073",_gebfc );
-};_bebac ,_cbbc :=_edegc .traceStreamLength (_gebfc .Get ("\u004c\u0065\u006e\u0067\u0074\u0068"),_fdgb );if _cbbc !=nil {_acg .Log .Debug ("\u0046\u0061\u0069l\u0020\u0074\u006f\u0020t\u0072\u0061\u0063\u0065\u0020\u0073\u0074r\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u003a\u0020\u0025\u0076",_cbbc );
-return nil ,_cbbc ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074h\u003f\u0020\u0025\u0073",_bebac );};_deaab ,_cabc :=_bebac .(*PdfObjectInteger );if !_cabc {return nil ,_ef .New ("\u0073\u0074re\u0061\u006d\u0020l\u0065\u006e\u0067\u0074h n\u0065ed\u0073\u0020\u0074\u006f\u0020\u0062\u0065 a\u006e\u0020\u0069\u006e\u0074\u0065\u0067e\u0072");
-};_abgcd :=*_deaab ;if _abgcd < 0{return nil ,_ef .New ("\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006e\u0065\u0065\u0064\u0073\u0020\u0074\u006f \u0062e\u0020\u006c\u006f\u006e\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0030");};_daegc :=_afdda .GetFileOffset ();
-_ddfbg :=_edegc .xrefNextObjectOffset (_daegc );if _daegc +int64 (_abgcd )> _ddfbg &&_ddfbg > _daegc {_acg .Log .Debug ("E\u0078\u0070\u0065\u0063te\u0064 \u0065\u006e\u0064\u0069\u006eg\u0020\u0061\u0074\u0020\u0025\u0064",_daegc +int64 (_abgcd ));_acg .Log .Debug ("\u004e\u0065\u0078\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073\u0074\u0061\u0072\u0074\u0069\u006e\u0067\u0020\u0061t\u0020\u0025\u0064",_ddfbg );
-_bbeece :=_ddfbg -_daegc -17;if _bbeece < 0{return nil ,_ef .New ("\u0069n\u0076\u0061l\u0069\u0064\u0020\u0073t\u0072\u0065\u0061m\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u002c\u0020go\u0069\u006e\u0067 \u0070\u0061s\u0074\u0020\u0062\u006f\u0075\u006ed\u0061\u0072i\u0065\u0073");
-};_acg .Log .Debug ("\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0061\u0020l\u0065\u006e\u0067\u0074\u0068\u0020c\u006f\u0072\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020%\u0064\u002e\u002e\u002e",_bbeece );
-_abgcd =PdfObjectInteger (_bbeece );_gebfc .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (_bbeece ));};if int64 (_abgcd )> _edegc ._gfcd {_acg .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0053t\u0072\u0065\u0061\u006d\u0020l\u0065\u006e\u0067\u0074\u0068\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0066\u0069\u006c\u0065\u0020\u0073\u0069\u007a\u0065");
-return nil ,_ef .New ("\u0069n\u0076\u0061l\u0069\u0064\u0020\u0073t\u0072\u0065\u0061m\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u002c\u0020la\u0072\u0067\u0065r\u0020\u0074h\u0061\u006e\u0020\u0066\u0069\u006ce\u0020\u0073i\u007a\u0065");};_bgbeb :=make ([]byte ,_abgcd );
-_ ,_cbbc =_afdda .ReadAtLeast (_bgbeb ,int (_abgcd ));if _cbbc !=nil {_acg .Log .Debug ("E\u0052\u0052\u004f\u0052 s\u0074r\u0065\u0061\u006d\u0020\u0028%\u0064\u0029\u003a\u0020\u0025\u0058",len (_bgbeb ),_bgbeb );_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_cbbc );
-return nil ,_cbbc ;};_eddc :=PdfObjectStream {};_eddc .Stream =_bgbeb ;_eddc .PdfObjectDictionary =_faeac .PdfObject .(*PdfObjectDictionary );_eddc .ObjectNumber =_faeac .ObjectNumber ;_eddc .GenerationNumber =_faeac .GenerationNumber ;_eddc .PdfObjectReference ._gfeb =_edegc ;
-_edegc .skipSpaces (_afdda );_afdda .Discard (9);_edegc .skipSpaces (_afdda );return &_eddc ,nil ;};};if _faeac .PdfObject !=nil &&_caaf [0]>='0'&&_caaf [0]<='9'{_eecfe :=_caaf ;if len (_caaf )< 20{_eecfe ,_ =_afdda .Peek (20);};if _aabcg .Match (_eecfe ){_acg .Log .Debug ("WA\u0052\u004eI\u004e\u0047\u003a\u0020\u004d\u0069\u0073\u0073\u0069n\u0067\u0020\u0065\u006e\u0064\u006f\u0062\u006a\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u002c\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020\u006e\u0065w\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074a\u0072t\u0069\u006eg");
-break ;};};_faeac .PdfObject ,_dbgcg =_edegc .parseObject (_afdda ,0);if _faeac .PdfObject ==nil {_acg .Log .Debug ("\u0049N\u0043\u004f\u004dP\u0041\u0054\u0049B\u0049LI\u0054\u0059\u003a\u0020\u0049\u006e\u0064i\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0069\u006e\u0067\u0020\u0061n \u006fb\u006a\u0065\u0063\u0074\u0020\u002d \u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006ae\u0063\u0074");
-_faeac .PdfObject =MakeNull ();};return &_faeac ,_dbgcg ;};};if _faeac .PdfObject ==nil {_acg .Log .Debug ("\u0049N\u0043\u004f\u004dP\u0041\u0054\u0049B\u0049LI\u0054\u0059\u003a\u0020\u0049\u006e\u0064i\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0069\u006e\u0067\u0020\u0061n \u006fb\u006a\u0065\u0063\u0074\u0020\u002d \u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006ae\u0063\u0074");
-_faeac .PdfObject =MakeNull ();};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052\u0065\u0074\u0075rn\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0021");};return &_faeac ,nil ;};func (_dbcda *PdfObjectDictionary )Direct ()PdfObject {return _dbcda };
-func (_bgcd *PdfParser )seekToEOFMarker (_dgacb *readerAtCursor ,_gabe int64 )error {var _ebfbc int64 ;var _cddba int64 =2048;for _ebfbc < _gabe -4{if _gabe <=(_cddba +_ebfbc ){_cddba =_gabe -_ebfbc ;};_dgacb .SetFileOffset (_gabe -_ebfbc -_cddba );_cdgdg :=make ([]byte ,_cddba );
-_dgacb .Read (_cdgdg );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u006f\u006f\u006bi\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0045\u004f\u0046 \u006da\u0072\u006b\u0065\u0072\u003a\u0020\u0022%\u0073\u0022",string (_cdgdg ));
-};_agaf :=_gdca .FindAllStringIndex (string (_cdgdg ),-1);if _agaf !=nil {_edddg :=_agaf [len (_agaf )-1];if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_agaf );};_deae :=_gabe -_ebfbc -_cddba +int64 (_edddg [0]);
-_dgacb .SetFileOffset (_deae );return nil ;};_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006eg\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0021\u0020\u002d\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020s\u0065e\u006b\u0069\u006e\u0067");
-_ebfbc +=_cddba -4;};_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006be\u0072 \u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u002e");return _aabca ;};
-
-// GetUpdatedObjects returns pdf objects which were updated from the specific version (from prevParser).
-// An object in use in that version that an xref section past its end frees,
-// directly or with the object stream holding it, maps to a *PdfObjectNull,
-// rather than to an indirect object.
-func (_ggaa *PdfParser )GetUpdatedObjects (prevParser *PdfParser )(map[int64 ]PdfObject ,error ){if prevParser ==nil {return nil ,_ef .New ("\u0070\u0072e\u0076\u0069\u006f\u0075\u0073\u0020\u0070\u0061\u0072\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020nu\u006c\u006c");
-};_dbfeg ,_cafcgd ,_bggc :=_ggaa .getNumbersOfUpdatedObjects (prevParser );if _bggc !=nil {return nil ,_bggc ;};_fecb :=make (map[int64 ]PdfObject );for _ ,_eced :=range _dbfeg {if _ ,_ebfcc :=_cafcgd [_eced ];_ebfcc {_fecb [int64 (_eced )]=MakeNull ();
-continue ;};if _abgea ,_dadcd :=_ggaa .LookupByNumber (_eced );_dadcd ==nil {_fecb [int64 (_eced )]=_abgea ;}else {return nil ,_dadcd ;};};return _fecb ,nil ;};type objectStreams map[int ]objectStream ;
-
-// MakeLazy moves the stream data into a temporary file to reduce memory usage,
-// e.g. when creating a PDF with many images.
-//
-// A lazy stream is single-use: the temporary file is removed once a Write
-// that serializes it succeeds, after which writing the stream again returns
-// an error. A failed write leaves the stream intact so the document can be
-// written again, with the same PdfWriter unless that write copied the
-// objects (optimizer, append mode, linearization) or encrypted them, in
-// which case the writer requires a new PdfWriter. When writing encrypted,
-// the ciphertext is held in memory until the stream is written.
-func (_degeb *PdfObjectStream )MakeLazy ()error {if _degeb .Lazy {return nil ;};_bbbb ,_cbdgg :=_dee .CreateTemp ("","\u0078o\u0062\u006a\u0065\u0063\u0074");if _cbdgg !=nil {return _cbdgg ;};defer _bbbb .Close ();_ ,_cbdgg =_bbbb .Write (_degeb .Stream );
-if _cbdgg !=nil {return _cbdgg ;};_degeb .Lazy =true ;_degeb .Stream =nil ;_degeb .TempFile =_bbbb .Name ();return nil ;};func (_feg *recursiveLookupError )Error ()string {return "\u0072\u0065\u0063\u0075\u0072\u0073\u0069\u0076\u0065\u0020\u006c\u006f\u006f\u006b\u0075p\u0020a\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0062\u006c\u006f\u0063\u006b\u0065\u0064";
-};
-
-// Elements returns a slice of the PdfObject elements in the array.
-func (_eeba *PdfObjectArray )Elements ()[]PdfObject {if _eeba ==nil {return nil ;};return _eeba ._ddgde ;};
-
-// EncodeStream encodes the stream data using the encoded specified by the stream's dictionary.
-func EncodeStream (streamObj *PdfObjectStream )error {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};_cfbfe ,_cgegca :=NewEncoderFromStream (streamObj );
-if _cgegca !=nil {_acg .Log .Debug ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006fd\u0069\u006e\u0067\u0020\u0066\u0061\u0069\u006c\u0065\u0064:\u0020\u0025\u0076",_cgegca );return _cgegca ;};if _cddada ,_cacccc :=_cfbfe .(*LZWEncoder );
-_cacccc {_cddada .EarlyChange =0;streamObj .Set ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065",MakeInteger (0));};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076\u000a",_cfbfe );
-};_dbcf ,_cgegca :=_cfbfe .EncodeBytes (streamObj .Stream );if _cgegca !=nil {_acg .Log .Debug ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0066\u0061\u0069\u006c\u0065\u0064:\u0020\u0025\u0076",_cgegca );
-return _cgegca ;};streamObj .Stream =_dbcf ;streamObj .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_dbcf ))));return nil ;};func _eccca (_fedgb []byte ,_aagd *PdfObjectDictionary ,_bagae int )(*HintTables ,error ){if _aagd ==nil {return nil ,_ef .New ("\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};_bdbe :=&HintTables {};_dcfa :=_gbfgc (_fedgb );_fdage ,_gbff :=_dffbb (_dcfa ,_bagae );if _gbff !=nil {return nil ,_cf .Errorf ("\u0070\u0061\u0067\u0065\u0020\u006f\u0066\u0066\u0073\u0065\u0074 \u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062\u006c\u0065:\u0020\u0025\u0077",_gbff );
-};_bdbe .PageOffset =_fdage ;_eafee ,_eacbd :=_fgec (_aagd ,"\u0053");if !_eacbd {return _bdbe ,_ef .New ("\u0068\u0069\u006e\u0074\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073i\u006e\u0067\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064\u0020\u002f\u0053 \u006ff\u0066\u0073\u0065\u0074");
-};if _acgfa :=_dcfa .seek (_eafee );_acgfa !=nil {return _bdbe ,_cf .Errorf ("\u0073\u0065\u0065k\u0020\u0074\u006f\u0020s\u0068\u0061\u0072\u0065\u0064\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u0074\u0061\u0062\u006c\u0065\u003a\u0020\u0025\u0077",_acgfa );
-};_ddgb ,_gbff :=_aggd (_dcfa );if _gbff !=nil {return _bdbe ,_cf .Errorf ("\u0073\u0068\u0061\u0072e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0068i\u006et\u0020\u0074\u0061\u0062\u006c\u0065\u003a \u0025\u0077",_gbff );};_bdbe .SharedObject =_ddgb ;
-_abbab :=[]struct{_gegd string ;_gcdg func (*HintTables ,*GenericHintTable );}{{"\u004f",func (_dgbb *HintTables ,_gee *GenericHintTable ){_dgbb .OutlineHierarchy =_gee }},{"\u0041",func (_dcad *HintTables ,_edff *GenericHintTable ){_dcad .ArticleThread =_edff }},{"\u0045",func (_gacbf *HintTables ,_cbaag *GenericHintTable ){_gacbf .NamedDestination =_cbaag }},{"\u0056",func (_dffa *HintTables ,_cbdg *GenericHintTable ){_dffa .InteractiveForm =_cbdg }},{"\u0049",func (_defc *HintTables ,_gedaa *GenericHintTable ){_defc .InformationDict =_gedaa }},{"\u0043",func (_ggad *HintTables ,_abef *GenericHintTable ){_ggad .LogicalStructure =_abef }},{"\u004c",func (_gdad *HintTables ,_ddda *GenericHintTable ){_gdad .PageLabel =_ddda }},{"\u0052",func (_dbca *HintTables ,_daed *GenericHintTable ){_dbca .Rendition =_daed }},{"\u0042",func (_efda *HintTables ,_bcbf *GenericHintTable ){_efda .EmbeddedFile =_bcbf }}};
-for _ ,_dagf :=range _abbab {_gagbd ,_cce :=_fgec (_aagd ,PdfObjectName (_dagf ._gegd ));if !_cce {continue ;};if _ecbd :=_dcfa .seek (_gagbd );_ecbd !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0057A\u0052\u004e:\u0020\u006f\u0070t\u0069\u006f\u006e\u0061\u006c\u0020\u0068i\u006e\u0074\u0020\u0074\u0061\u0062l\u0065\u0020\u002f\u0025\u0073\u0020\u0073\u0065\u0065\u006b\u0020f\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_dagf ._gegd ,_ecbd );
-};continue ;};_fede ,_fcdg :=_dcfa .readBits (32);_dfce ,_babad :=_dcfa .readBits (32);_beacc ,_decab :=_dcfa .readBits (32);_ebabd ,_dedd :=_dcfa .readBits (32);if _fcdg !=nil ||_babad !=nil ||_decab !=nil ||_dedd !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0057\u0041R\u004e\u003a\u0020\u006f\u0070\u0074\u0069\u006f\u006e\u0061\u006c\u0020\u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u002f\u0025\u0073\u0020\u0068\u0065\u0061\u0064\u0065\u0072\u0020\u0074\u0072\u0075\u006e\u0063\u0061\u0074\u0065\u0064",_dagf ._gegd );
-};continue ;};_dagf ._gcdg (_bdbe ,&GenericHintTable {FirstObjNum :_fede ,FirstOffset :_dfce ,NumObjects :_beacc ,GroupLength :_ebabd });};if _ebeg ,_dgad :=_fgec (_aagd ,"\u0054");_dgad {if _gade :=_dcfa .seek (_ebeg );_gade ==nil {if _dgcaa ,_fdgc :=_ebfa (_dcfa );
-_fdgc ==nil {_bdbe .Thumbnail =_dgcaa ;};};};return _bdbe ,nil ;};func (_cdgc *PdfParser )newCursor (_ebgd int64 )*readerAtCursor {return _bbegc (_cdgc ._eacag ,_cdgc ._gfcd ,_ebgd );};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_efbf *MultiEncoder )UpdateParams (params *PdfObjectDictionary ){for _ ,_eaae :=range _efbf ._cffge {_eaae .UpdateParams (params );};};
-
-// BuildHintStreamObject wraps the encoded hint table bytes in a stream
-// indirect object suitable for emission. The stream is Flate-encoded and
-// carries the required /S key in its dictionary so the reader can locate
-// the Shared Object Hint Table.
-func BuildHintStreamObject (objNum int64 ,payload []byte ,sOffset int64 )([]byte ,error ){_gfcaa ,_afcab :=MakeStream (payload ,NewFlateEncoder ());if _afcab !=nil {return nil ,_cf .Errorf ("\u0068\u0069\u006e\u0074 s\u0074\u0072\u0065\u0061\u006d\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u003a\u0020%\u0077",_afcab );
-};_gfcaa .ObjectNumber =objNum ;_gfcaa .Set ("\u0053",MakeInteger (sOffset ));var _fefa _e .Buffer ;_cf .Fprintf (&_fefa ,"\u0025d\u0020\u0030\u0020\u006f\u0062\u006a\n",objNum );_fefa .Write (_gfcaa .PdfObjectDictionary .Write ());_fefa .WriteString ("\u000a\u0073\u0074\u0072\u0065\u0061\u006d\u000a");
-_fefa .Write (_gfcaa .Stream );_fefa .WriteString ("\u000ae\u006ed\u0073\u0074\u0072\u0065\u0061m\u000a\u0065n\u0064\u006f\u0062\u006a\u000a");return _fefa .Bytes (),nil ;};
-
-// ParserMetadata gets the pdf parser metadata.
-func (_cafg *PdfParser )ParserMetadata ()(ParserMetadata ,error ){if !_cafg ._accf {return ParserMetadata {},_cf .Errorf ("\u0070\u0061\u0072\u0073\u0065r\u0020\u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0072\u006be\u0064\u0020\u0066\u006f\u0072\u0020\u0067\u0065\u0074\u0074\u0069\u006e\u0067\u0020\u0064\u0065\u0074\u0061\u0069\u006c\u0065\u0064\u0020\u006d\u0065\u0074\u0061\u0064\u0061\u0074a");
-};return _cafg ._gaab ,nil ;};
-
-// SetDefaultMaxDecodedStreamSize sets the maximum number of bytes a single
-// stream, or a single filter stage of a filter chain, may decode to when no
-// ParserOpts.MaxDecodedStreamSize applies. That covers streams created in
-// memory and streams read by a parser whose options leave the limit at 0.
-// A value <= 0 restores the built-in default of 256 MiB.
-// Decoding past the limit fails with ErrDecodedSizeLimitExceeded.
-// The default is shared by the whole process: it applies to every parser and
-// stream, including those of other callers.
-func SetDefaultMaxDecodedStreamSize (n int64 ){if n <=0{n =_fac ;};_dfgc .Store (n );};func (_dfdae *PdfObjectName )Direct ()PdfObject {return _dfdae };
-
-// MakeInteger creates a PdfObjectInteger from an int64.
-func MakeInteger (val int64 )*PdfObjectInteger {_fgbea :=PdfObjectInteger (val );return &_fgbea };
+// NewRunLengthEncoder makes a new run length encoder
+func NewRunLengthEncoder ()*RunLengthEncoder {return &RunLengthEncoder {}};func _gbdeg (_cddb error ,_fefbc int ,_fcafd map[int ]struct{})bool {var _ecfe *recursiveLookupError ;if _dfc .As (_cddb ,&_ecfe ){_ ,_baedba :=_fcafd [_ecfe ._bdg ];return _baedba &&_ecfe ._bdg !=_fefbc ;
+};if _dfc .Is (_cddb ,_bebf ){return len (_fcafd )> 1;};return false ;};func (_fcdg *PdfParser )clearObjCache (){_fcdg ._gaggc .Clear ();_fcdg ._gdfe .Clear ();_fcdg ._fgbab .Clear ();_fcdg ._dcgf .Lock ();_fcdg ._bcae =make (objectStreams );_fcdg ._dcgf .Unlock ();
+};type asciiHexReader struct{_dfcfg byteReader ;_bdfaf error ;};func (_cgff *runLengthReader )Read (p []byte )(int ,error ){_bffgab :=0;for _bffgab < len (p ){if _cgff ._aeafa < _cgff ._fbge {_aacd :=copy (p [_bffgab :],_cgff ._ggfd [_cgff ._aeafa :_cgff ._fbge ]);
+_bffgab +=_aacd ;_cgff ._aeafa +=_aacd ;continue ;};if _cgff ._aagf !=nil {if _bffgab > 0{return _bffgab ,nil ;};return 0,_cgff ._aagf ;};_cgff ._aagf =_cgff .fillRun ();};return _bffgab ,nil ;};func _cb (_eee func (*_ea .Buffer ))[]byte {_eec :=_ccb ();
+defer _ge (_eec );_eee (_eec );_bc :=_eec .Bytes ();_aeaf :=make ([]byte ,len (_bc ));copy (_aeaf ,_bc );return _aeaf ;};func _eggf (_fef *PdfParser )int64 {if _fef !=nil &&_fef .Opts !=nil &&_fef .Opts .MaxDecodedPageSize > 0{return _fef .Opts .MaxDecodedPageSize ;
+};return DefaultMaxDecodedPageSize ();};func (_daeea *offsetReaderAt )ReadAt (p []byte ,off int64 )(int ,error ){if off < 0{return 0,_dfc .New ("\u006f\u0066\u0066\u0073\u0065\u0074\u0052\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u002e\u0052\u0065\u0061\u0064\u0041\u0074\u003a\u0020\u006ee\u0067\u0061\u0074\u0069\u0076e\u0020\u006ff\u0066\u0073\u0065\u0074");
+};return _daeea ._fafgc .ReadAt (p ,off +_daeea ._eabd );};func _cccaf (_fabb *PdfObjectStream )decodeLimits {if _fabb ==nil {return decodeLimits {};};return _cagf (_fabb .GetParser ());};
 
 // ValidateLinearizationTrailerID runs only the linearization /ID consistency
 // check (first-xref trailer vs main trailer), without the full Annex F battery
@@ -1188,117 +2070,115 @@ func MakeInteger (val int64 )*PdfObjectInteger {_fgbea :=PdfObjectInteger (val )
 // linearized or the /ID values match. Intended for callers — such as the PDF/A
 // verifier — that only need the /ID rule and want to avoid the O(pages) cost of
 // the full validator.
-func (_cfaag *PdfParser )ValidateLinearizationTrailerID ()*LinearizationViolation {if !_cfaag .IsLinearized (){return nil ;};return _cfaag .checkLinearizedTrailerID ();};func _fdac (_gcgfd _gd .ReaderAt ,_cafc int64 ,_gga *_fe .Int64 )(_acgf *PdfParser ,_ffgb error ){_acgf =&PdfParser {_ecbdb :_gga ,_eacag :_gcgfd ,_gfcd :_cafc ,_accf :true ,_addbf :make (map[*PdfParser ]*PdfParser )};
-if _ffgb =_acgf .parseDetailedHeader ();_ffgb !=nil {return nil ,_ffgb ;};if _acgf ._dcag ,_ffgb =_acgf .loadXrefs ();_ffgb !=nil {_acg .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020F\u0061\u0069\u006c\u0065d t\u006f l\u006f\u0061\u0064\u0020\u0078\u0072\u0065f \u0074\u0061\u0062\u006c\u0065\u0021\u0020%\u0073",_ffgb );
-return nil ,_ffgb ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("T\u0072\u0061\u0069\u006c\u0065\u0072\u003a\u0020\u0025\u0073",_acgf ._dcag );};if len (_acgf .currentXrefs ().ObjectMap )==0{return nil ,_cf .Errorf ("\u0065\u006d\u0070\u0074\u0079\u0020\u0058\u0052\u0045\u0046\u0020t\u0061\u0062\u006c\u0065\u0020\u002d\u0020\u0049\u006e\u0076a\u006c\u0069\u0064");
-};_dgd ,_ffgb :=_acgf .parseLinearizedDictionary ();if _ffgb !=nil {return nil ,_ffgb ;};if _dgd !=nil {_egcgf ,_daaf :=_acgf .checkLinearizedInformation (_dgd );if _daaf !=nil {return nil ,_daaf ;};if _egcgf {_acgf ._gedf =true ;_acgf ._dcagc =_dgd ;_acgf ._badc =_acgf .buildLinearizationInfo (_dgd );
-};};_acgf ._ebeeb =len (_acgf ._accbd );if _acgf ._gedf &&_acgf ._ebeeb !=0{_acgf ._ebeeb --;};_acgf ._bfdac =make ([]*PdfParser ,_acgf ._ebeeb );return _acgf ,nil ;};func _add (_feec StreamEncoder ,_dffg *PdfParser ,_acae *_ca .Scope ){if _feec ==nil {return ;
-};_gbbc :=_dbd (_dffg );if _acae !=nil {_gbbc ._gecf =_acae .Used ();_gbbc ._ccba =_acae .Limit ();};_cfed (_feec ,_gbbc );};func (_abgeb *PdfParser )resolveReference (_cfaba *PdfObjectReference )(PdfObject ,bool ,error ){if _ebefda ,_begf :=_abgeb .LoadCachedObject (int (_cfaba .ObjectNumber ));
-_begf {return _ebefda ,true ,nil ;};_aaefe ,_gdgb :=_abgeb .LookupByReference (*_cfaba );if _gdgb !=nil {return nil ,false ,_gdgb ;};_abgeb .StoreCachedObject (int (_cfaba .ObjectNumber ),_aaefe );return _aaefe ,false ,nil ;};
+func (_cagg *PdfParser )ValidateLinearizationTrailerID ()*LinearizationViolation {if !_cagg .IsLinearized (){return nil ;};return _cagg .checkLinearizedTrailerID ();};
 
-// UnreadByte unreads the last byte read.
-func (_eaage *readerAtCursor )UnreadByte ()error {return _eaage ._geef .UnreadByte ()};var _aebc =_be .MustCompile ("\u005e\u005b\\\u002b\u002d\u002e\u005d*\u0028\u005b0\u002d\u0039\u002e\u005d\u002b\u0029\u005b\u0065E\u005d\u005b\u005c\u002b\u002d\u002e\u005d\u002a\u0028\u005b\u0030\u002d9\u002e\u005d\u002b\u0029");
-func _ceaag (_ddeb *PdfObjectStream )bool {switch _gcgaf :=TraceToDirectObject (_ddeb .Get ("\u0046\u0069\u006c\u0074\u0065\u0072")).(type ){case *PdfObjectName :return _gcgaf .String ()==StreamEncodingFilterNameJBIG2 ;case *PdfObjectArray :for _ ,_afca :=range _gcgaf .Elements (){if _bacfb ,_baag :=GetName (_afca );
-_baag &&_bacfb .String ()==StreamEncodingFilterNameJBIG2 {return true ;};};};return false ;};func (_bbdf *PdfParser )resolveNeverDecrypt (_caefg *PdfCrypt ,_ccbca PdfObject )PdfObject {for _dcbc :=0;_dcbc <=_adeaac ;_dcbc ++{switch _deab :=_ccbca .(type ){case *PdfObjectReference :if _deab .ObjectNumber > 0{_caefg ._aggb [int (_deab .ObjectNumber )]=struct{}{};
-};_bbbgd ,_dafgg :=_bbdf .LookupByReference (*_deab );if _dafgg !=nil {_acg .Log .Debug ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072y\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065s\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0077\u0068\u0069\u0063\u0068\u0020\u0063a\u006e\u006e\u006f\u0074\u0020\u0062e\u0020\u0072e\u0061\u0064:\u0020%\u0076",_deab .ObjectNumber ,_dafgg );
-return nil ;};_ccbca =_bbbgd ;case *PdfIndirectObject :_ccbca =_deab .PdfObject ;default:return _ccbca ;};};_acg .Log .Debug ("\u0045\u006e\u0063\u0072\u0079p\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0073\u0020\u006e\u0065\u0073\u0074\u0065\u0064\u0020\u0064\u0065\u0065\u0070\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0025d",_adeaac );
-return nil ;};func (_cgbgb *PdfObjectInteger )String ()string {return _cf .Sprintf ("\u0025\u0064",*_cgbgb )};func (_faca *PdfObjectStream )Direct ()PdfObject {return _faca };
+// PdfCryptNewEncrypt makes the document crypt handler based on a specified crypt filter.
+func PdfCryptNewEncrypt (cf _fe .Filter ,userPass ,ownerPass []byte ,perm _fde .Permissions )(*PdfCrypt ,*EncryptInfo ,error ){perm =perm .Normalized ();if len (ownerPass )==0&&len (userPass )> 0{_agb .Log .Warning ("\u0045\u006d\u0070\u0074\u0079 \u006f\u0077\u006e\u0065r\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u003a\u0020\u0074\u0068\u0065\u0020\u0075\u0073\u0065\u0072\u0020\u0070a\u0073\u0073\u0077\u006f\u0072d \u0069\u0073\u0020\u0075\u0073e\u0064\u0020\u0061\u0073\u0020\u0074\u0068\u0065\u0020\u006f\u0077n\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064 \u0061\u006e\u0064\u0020\u0067\u0072\u0061\u006e\u0074s\u0020\u0066\u0075\u006c\u006c\u0020\u0070\u0065\u0072\u006d\u0069s\u0073\u0069\u006fn\u0073");
+ownerPass =userPass ;};_ddg :=&PdfCrypt {_cdbe :make (map[PdfObject ]bool ),_eeee :make (cryptFilters ),_gdb :_fde .StdEncryptDict {P :perm ,EncryptMetadata :true }};var _dcf Version ;if cf !=nil {_aef :=cf .PDFVersion ();_dcf .Major ,_dcf .Minor =_aef [0],_aef [1];
+V ,R :=cf .HandlerVersion ();_ddg ._cacf .V =V ;_ddg ._gdb .R =R ;_ddg ._cacf .Length =cf .KeyLength ()*8;};const (_aed =_bfa ;);_ddg ._eeee [_aed ]=cf ;if _ddg ._cacf .V >=4{_ddg ._fcfb =_aed ;_ddg ._ffde =_aed ;};_baee :=_ddg .newEncryptDict ();_gdec ,_gef :=_cfdg ();
+_ddg ._ccg =_gdec ;_db :=_ddg .generateParams (userPass ,ownerPass );if _db !=nil {return nil ,nil ,_db ;};_cefd (&_ddg ._gdb ,_baee );if _ddg ._cacf .V >=4{if _bbbc :=_ddg .saveCryptFilters (_baee );_bbbc !=nil {return nil ,nil ,_bbbc ;};};return _ddg ,&EncryptInfo {Version :_dcf ,Encrypt :_baee ,ID0 :_gdec ,ID1 :_gef },nil ;
+};
 
-// EncodeBytes DCT encodes the passed in slice of bytes.
-func (_eacfe *DCTEncoder )EncodeBytes (data []byte )([]byte ,error ){var _eaddf _d .Image ;if _eacfe .ColorComponents ==1&&_eacfe .BitsPerComponent ==8{_eaddf =&_d .Gray {Rect :_d .Rect (0,0,_eacfe .Width ,_eacfe .Height ),Pix :data ,Stride :_dde .BytesPerLine (_eacfe .Width ,_eacfe .BitsPerComponent ,_eacfe .ColorComponents )};
-}else {var _bfcb error ;_eaddf ,_bfcb =_dde .NewImage (_eacfe .Width ,_eacfe .Height ,_eacfe .BitsPerComponent ,_eacfe .ColorComponents ,data ,nil ,nil );if _bfcb !=nil {return nil ,_bfcb ;};};_ddbg :=_ag .Options {};_ddbg .Quality =_eacfe .Quality ;var _eadc _e .Buffer ;
-if _dgce :=_ag .Encode (&_eadc ,_eaddf ,&_ddbg );_dgce !=nil {return nil ,_dgce ;};return _eadc .Bytes (),nil ;};
+// GetFileOffset returns the file offset of the next byte to be consumed.
+// It is derived from the section reader's position (bytes pulled into the
+// buffer) minus the bytes still buffered, so it stays accurate regardless of
+// whether bytes were consumed through the cursor methods or directly via the
+// buffer returned by Underlying().
+func (_gfbegc *readerAtCursor )GetFileOffset ()int64 {_feggc ,_ :=_gfbegc ._bbabe .Seek (0,_eae .SeekCurrent );return _gfbegc ._bafc +_feggc -int64 (_gfbegc ._beeccd .Buffered ());};func (_gabdg *MultiEncoder )setDecodeLimits (_fgff decodeLimits ){for _ ,_ebdca :=range _gabdg ._cdee {_gfbd (_ebdca ,_fgff );
+};};
 
-// UpdateParams updates the parameter values of the encoder.
-func (_gbag *RawEncoder )UpdateParams (params *PdfObjectDictionary ){};
+// DecryptWithCertificate authenticates a document encrypted with a public-key
+// security handler (/Filter /Adobe.PubSec) using a recipient's certificate and
+// private key, and builds the document key. The key must be an
+// *rsa.PrivateKey: RSA key transport is the only recipient type supported.
+// It returns security.ErrNotRecipient when the certificate is not among the
+// recipients, security.ErrRecipientNotOpened when the recipient's entry does
+// not open with the key, and ErrPasswordRequired when the document uses the
+// standard security handler. The deferred xref health check behaves as for
+// Decrypt.
+func (_ebaf *PdfParser )DecryptWithCertificate (cert *_ce .Certificate ,key _ef .PrivateKey )(bool ,error ){if _ebaf ._ebeg ==nil {return false ,_dfc .New ("\u0063\u0068\u0065\u0063k \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u0069\u0072s\u0074");
+};_gdgae ,_beddd :=_ebaf ._ebeg .authenticateCertificate (cert ,key );if _beddd !=nil {return false ,_beddd ;};if _gdgae {if _gbfb :=_ebaf .afterAuthentication ();_gbfb !=nil {return true ,_gbfb ;};};return _gdgae ,nil ;};
 
-// FirstXrefTrailer returns the trailer dictionary of the first xref table
-// in a linearized file (the one immediately after the linearization
-// parameter dictionary). Returns nil if the file is not linearized, and an
-// error if the first xref cannot be located or parsed.
-//
-// This is needed by PDF/A validators that must compare the /ID entry of
-// the first xref's trailer against the main xref's trailer (ISO 19005-1
-// rule 6.1.3-4).
-func (_fbag *PdfParser )FirstXrefTrailer ()(*PdfObjectDictionary ,error ){if !_fbag ._gedf {return nil ,nil ;};_fbag ._afcc .Do (func (){_fbag ._acbd ,_fbag ._cddcb =_fbag .parseFirstXrefTrailer ()});return _fbag ._acbd ,_fbag ._cddcb ;};
+// DecodeReader returns a reader that ASCII85-decodes from r. Handles the
+// PDF/Adobe variant: 5-char groups, 'z' shortcut for four zero bytes, '~>'
+// EOD marker, whitespace skipped. The stdlib's encoding/ascii85 does not
+// recognize '~>' (it treats '~' as a corrupt byte), so this decoder is
+// hand-rolled to match DecodeBytes.
+func (_eefc *ASCII85Encoder )DecodeReader (r _eae .Reader )_eae .Reader {return _eefc ._cfab .reader (StreamEncodingFilterNameASCII85 ,&ascii85Reader {_gdgf :_cabg (r )});};func (_efge *PdfParser )seekToEOFMarker (_dgdb *readerAtCursor ,_dcff int64 )error {var _bfdb int64 ;
+var _ccgfde int64 =2048;for _bfdb < _dcff -4{if _dcff <=(_ccgfde +_bfdb ){_ccgfde =_dcff -_bfdb ;};_dgdb .SetFileOffset (_dcff -_bfdb -_ccgfde );_fbcba :=make ([]byte ,_ccgfde );_dgdb .Read (_fbcba );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004c\u006f\u006f\u006bi\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0045\u004f\u0046 \u006da\u0072\u006b\u0065\u0072\u003a\u0020\u0022%\u0073\u0022",string (_fbcba ));
+};_cbcd :=_fdaf .FindAllStringIndex (string (_fbcba ),-1);if _cbcd !=nil {_eaad :=_cbcd [len (_cbcd )-1];if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_cbcd );};_fbcd :=_dcff -_bfdb -_ccgfde +int64 (_eaad [0]);
+_dgdb .SetFileOffset (_fbcd );return nil ;};_agb .Log .Debug ("\u0057\u0061\u0072\u006e\u0069\u006eg\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0021\u0020\u002d\u0020\u0063\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020s\u0065e\u006b\u0069\u006e\u0067");
+_bfdb +=_ccgfde -4;};_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006be\u0072 \u0077\u0061\u0073\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u002e");return _gfgb ;};func (_gecgb *PdfParser )traceStreamLength (_aeca PdfObject ,_bbdea map[int ]struct{})(PdfObject ,error ){_gaee ,_abeg :=_aeca .(*PdfObjectReference );
+_becf :=_gecgb .currentXrefs ();if _abeg {if _ ,_afga :=_gecgb .LoadCachedObject (int (_gaee .ObjectNumber ));!_afga {if len (_bbdea )>=_adfe {return nil ,_bebf ;};if _faeaf ,_cbcf :=_gecgb ._gdfe .Load (_gaee .ObjectNumber );_cbcf &&_faeaf .(streamLengthErr )._cebc ==_becf {return nil ,_faeaf .(streamLengthErr )._cdce ;
+};};};_fbcecf ,_bgfdc :=_gecgb .resolveInternal (_aeca ,_bbdea );if _bgfdc !=nil {if _abeg &&!_gbdeg (_bgfdc ,-1,_bbdea ){_gecgb ._gdfe .Store (_gaee .ObjectNumber ,streamLengthErr {_cebc :_becf ,_cdce :_bgfdc });};return nil ,_bgfdc ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074h\u003f\u0020\u0025\u0073",_fbcecf );
+};return _fbcecf ,nil ;};
 
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_aggea *PdfObjectFloat )Equals (other PdfObject )bool {if _aggea ==nil {return other ==nil ;};return _agbbe (_aggea ,other ,0,nil );};func (_ecbgf *PdfParser )trailerHasEncrypt (_ebdad *PdfObjectDictionary )bool {if _ebdad ==nil {return false ;};
-switch _fadgg :=_ebdad .Get ("\u0045n\u0063\u0072\u0079\u0070\u0074").(type ){case *PdfObjectDictionary :return true ;case *PdfObjectReference :_aefec ,_abdff :=_ecbgf .LookupByReference (*_fadgg );if _abdff !=nil {return false ;};_cbdcc ,_bbeb :=_aefec .(*PdfIndirectObject );
-if !_bbeb {return false ;};_ ,_cccg :=_cbdcc .PdfObject .(*PdfObjectDictionary );return _cccg ;};return false ;};func (_abge *PdfParser )skipSpaces (_ecfa *readerAtCursor )(int ,error ){_fgbda :=0;for {_defgc ,_fdbea :=_ecfa .ReadByte ();if _fdbea !=nil {return 0,_fdbea ;
-};if IsWhiteSpace (_defgc ){_fgbda ++;}else {_ecfa .UnreadByte ();break ;};};return _fgbda ,nil ;};func (_cageg *PdfObjectFloat )Direct ()PdfObject {return _cageg };
+// GetFilterName returns the name of the encoding filter.
+func (_aeegb *RawEncoder )GetFilterName ()string {return StreamEncodingFilterNameRaw };
 
-// EncodePageOffsetHintTable encodes the mandatory page offset hint table
-// from header parameters and per-page entries. It writes to bw without
-// aligning at the end — caller aligns before encoding the next table.
-//
-// The encoding matches the read-side decoder in linearization_hint.go:
-// items 1..13 of the header followed by per-page entries that use the
-// header-declared bit widths.
-func EncodePageOffsetHintTable (bw *BitWriter ,t *PageOffsetHintTable )error {if t ==nil {return _cf .Errorf ("h\u0069\u006e\u0074\u0020\u0065\u006ec\u006f\u0064\u0065\u0072\u003a\u0020n\u0069\u006c\u0020\u0070\u0061\u0067\u0065 \u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062l\u0065");
-};bw .WriteBits (t .LeastObjectsInPage ,32);bw .WriteBits (t .FirstPageOffset ,32);bw .WriteBits (uint32 (t .BitsPerObjectCountDelta ),16);bw .WriteBits (t .LeastPageLength ,32);bw .WriteBits (uint32 (t .BitsPerPageLengthDelta ),16);bw .WriteBits (t .LeastContentStreamOffset ,32);
-bw .WriteBits (uint32 (t .BitsPerContentStreamOffsetDelta ),16);bw .WriteBits (t .LeastContentStreamLength ,32);bw .WriteBits (uint32 (t .BitsPerContentStreamLengthDelta ),16);bw .WriteBits (uint32 (t .BitsPerNumSharedObjects ),16);bw .WriteBits (uint32 (t .BitsPerSharedIdentifier ),16);
-bw .WriteBits (uint32 (t .BitsPerSharedNumerator ),16);bw .WriteBits (uint32 (t .SharedDenominator ),16);for _fegg ,_fbgd :=range t .PerPage {if uint32 (len (_fbgd .SharedObjectIdentifiers ))!=_fbgd .NumSharedObjects {return _cf .Errorf ("\u0068\u0069\u006e\u0074\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0070\u0061\u0067\u0065 %\u0064 \u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0073\u0068\u0061\u0072\u0065d\u0049\u0044\u0073\u0020\u0062\u0075\u0074\u0020\u004e\u0075\u006d\u0053\u0068\u0061\u0072\u0065\u0064O\u0062\u006a\u0065\u0063\u0074\u0073\u003d\u0025\u0064",_fegg ,len (_fbgd .SharedObjectIdentifiers ),_fbgd .NumSharedObjects );
-};if uint32 (len (_fbgd .SharedObjectNumerators ))!=_fbgd .NumSharedObjects {return _cf .Errorf ("\u0068i\u006e\u0074\u0020\u0065\u006e\u0063\u006fde\u0072\u003a\u0020\u0070\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0068\u0061\u0073 \u0025\u0064 \u0073\u0068\u0061r\u0065\u0064\u004e\u0075\u006d\u0073\u0020\u0062\u0075\u0074\u0020\u004e\u0075\u006d\u0053\u0068a\u0072\u0065dO\u0062\u006a\u0065c\u0074\u0073\u003d\u0025\u0064",_fegg ,len (_fbgd .SharedObjectNumerators ),_fbgd .NumSharedObjects );
-};};for _ ,_gbbg :=range t .PerPage {bw .WriteBits (_gbbg .ObjectCountDelta ,uint (t .BitsPerObjectCountDelta ));};bw .AlignByte ();for _ ,_eded :=range t .PerPage {bw .WriteBits (_eded .PageLengthDelta ,uint (t .BitsPerPageLengthDelta ));};bw .AlignByte ();
-for _ ,_bggf :=range t .PerPage {bw .WriteBits (_bggf .NumSharedObjects ,uint (t .BitsPerNumSharedObjects ));};bw .AlignByte ();for _ ,_bfcfd :=range t .PerPage {for _ ,_gdba :=range _bfcfd .SharedObjectIdentifiers {bw .WriteBits (_gdba ,uint (t .BitsPerSharedIdentifier ));
-};};bw .AlignByte ();for _ ,_cecbc :=range t .PerPage {for _ ,_baca :=range _cecbc .SharedObjectNumerators {bw .WriteBits (_baca ,uint (t .BitsPerSharedNumerator ));};};bw .AlignByte ();for _ ,_bbab :=range t .PerPage {bw .WriteBits (_bbab .ContentStreamOffsetDelta ,uint (t .BitsPerContentStreamOffsetDelta ));
-};bw .AlignByte ();for _ ,_dbaa :=range t .PerPage {bw .WriteBits (_dbaa .ContentStreamLengthDelta ,uint (t .BitsPerContentStreamLengthDelta ));};bw .AlignByte ();return nil ;};
-
-// NewCompliancePdfParserAt is the explicit-size form of NewCompliancePdfParser.
-func NewCompliancePdfParserAt (r _gd .ReaderAt ,size int64 )(_gged *PdfParser ,_aec error ){return _fdac (r ,size ,new (_fe .Int64 ));};func (_baef *PdfCrypt )isPubSec ()bool {return _baef ._bbb !=nil };func (_afabc *PdfParser )objectFileOffset (_fcgd int )(int64 ,bool ){_aedb ,_adggd :=_afabc .currentXrefs ().ObjectMap [_fcgd ];
-if !_adggd ||_aedb .XType !=XrefTypeTableEntry {return 0,false ;};return _aedb .Offset ,true ;};
+// IsUTF8 reports whether the string is UTF-8 encoded text (PDF 2.0), i.e.
+// starts with the byte order mark 0xEF 0xBB 0xBF followed by valid UTF-8.
+// A string with the mark followed by invalid UTF-8 is PDFDocEncoded.
+func (_ebgbb *PdfObjectString )IsUTF8 ()bool {return _ebgbb !=nil &&_ae .HasPrefix (_ebgbb ._dbgb ,"\ufeff")&&_f .ValidString (_ebgbb ._dbgb [3:]);};
 
 // MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
 // Has the Filter set and the DecodeParms.
-func (_bagb *FlateEncoder )MakeStreamDict ()*PdfObjectDictionary {_cca :=MakeDict ();_cca .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_bagb .GetFilterName ()));_cafcf :=_bagb .MakeDecodeParams ();if _cafcf !=nil {_cca .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_cafcf );
-};return _cca ;};
+func (_fceaf *LZWEncoder )MakeStreamDict ()*PdfObjectDictionary {_cebe :=MakeDict ();_cebe .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_fceaf .GetFilterName ()));_cfg :=_fceaf .MakeDecodeParams ();if _cfg !=nil {_cebe .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_cfg );
+};_cebe .Set ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065",MakeInteger (int64 (_fceaf .EarlyChange )));return _cebe ;};func (_baga *CCITTFaxEncoder )setDecodeLimits (_abf decodeLimits ){_baga ._fcga =_abf };
 
-// UpdateParams updates the parameter values of the encoder.
-// Implements StreamEncoder interface.
-func (_egeb *JBIG2Encoder )UpdateParams (params *PdfObjectDictionary ){_ecbbc ,_bcdc :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));if _bcdc ==nil {_egeb .BitsPerComponent =int (_ecbbc );
-};_gacfe ,_bcdc :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _bcdc ==nil {_egeb .Width =int (_gacfe );};_gaage ,_bcdc :=GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));if _bcdc ==nil {_egeb .Height =int (_gaage );
-};_gbcb ,_bcdc :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));if _bcdc ==nil {_egeb .ColorComponents =int (_gbcb );};};
+// DecodeReader returns a reader that RunLength-decodes from r. A length byte
+// in [0,127] introduces length+1 literal bytes; a length byte in [129,255]
+// repeats the next byte 257-length times; a length byte of 128 marks EOD.
+func (_bgcc *RunLengthEncoder )DecodeReader (r _eae .Reader )_eae .Reader {return _bgcc ._ccf .reader (StreamEncodingFilterNameRunLength ,&runLengthReader {_agdd :_cabg (r )});};func (_bebec decodeLimits )reader (_faabg string ,_faaa _eae .Reader )_eae .Reader {return &limitedDecodeReader {_gfada :_faaa ,_fdg :_bebec ,_dcfg :_bebec .streamLimit (),_baad :_faabg };
+};
 
-// MakeStream creates an PdfObjectStream with specified contents and encoding. If encoding is nil, then raw encoding
-// will be used (i.e. no encoding applied).
-func MakeStream (contents []byte ,encoder StreamEncoder )(*PdfObjectStream ,error ){_bfcg :=&PdfObjectStream {};if encoder ==nil {encoder =NewRawEncoder ();};_bfcg .PdfObjectDictionary =encoder .MakeStreamDict ();_abbbe ,_cbbfe :=encoder .EncodeBytes (contents );
-if _cbbfe !=nil {return nil ,_cbbfe ;};_bfcg .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_abbbe ))));_bfcg .Stream =_abbbe ;return _bfcg ,nil ;};func (_bcd *PdfParser )lookupByNumber (_bcf int ,_dfe bool ,_cfe map[int ]struct{})(PdfObject ,bool ,error ){_dfe =_dfe &&!_bcd ._affc ;
-if _bba ,_acgg :=_bcd .LoadCachedObject (_bcf );_acgg {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u0063a\u0063\u0068\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0025\u0064",_bcf );
-};return _bba ,false ,nil ;};_egad :=_bcd .currentXrefs ();_cga ,_fcc :=_egad .ObjectMap [_bcf ];if !_fcc {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0055\u006e\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u006c\u006f\u0063\u0061t\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u006e\u0020\u0078\u0072\u0065\u0066\u0073\u0021 \u002d\u0020\u0052\u0065\u0074u\u0072\u006e\u0069\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
-};var _cdb PdfObjectNull ;return &_cdb ,false ,nil ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("L\u006fo\u006b\u0075\u0070\u0020\u006f\u0062\u006a\u0020n\u0075\u006d\u0062\u0065r \u0025\u0064",_bcf );};switch _cga .XType {case XrefTypeTableEntry :if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078r\u0065f\u006f\u0062\u006a\u0020\u006fb\u006a\u0020n\u0075\u006d\u0020\u0025\u0064",_cga .ObjectNumber );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078\u0072\u0065\u0066\u006f\u0062\u006a\u0020\u0067e\u006e\u0020\u0025\u0064",_cga .Generation );};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078\u0072\u0065\u0066\u006f\u0062\u006a\u0020\u006f\u0066\u0066\u0073e\u0074\u0020\u0025\u0064",_cga .Offset );
-};_fga :=_bcd .newCursor (_cga .Offset );_bgf ,_bcb :=_bcd .parseIndirectObject (_fga ,_cfe );if _bcb !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0046\u0061\u0069\u006ce\u0064\u0020\u0072\u0065\u0061\u0064\u0069n\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0073\u0029",_bcb );
-if _dfe &&!_ef .Is (_bcb ,_dfcbd ){_acg .Log .Debug ("\u0041\u0074t\u0065\u006d\u0070\u0074i\u006e\u0067 \u0074\u006f\u0020\u0072\u0065\u0070\u0061\u0069r\u0020\u0078\u0072\u0065\u0066\u0073\u0020\u0028\u0074\u006f\u0070\u0020d\u006f\u0077\u006e\u0029");
-if _cffg :=_bcd .rebuildXrefTableTopDown ();_cffg !=nil {return nil ,false ,_cffg ;};if _bcd .currentXrefs ()==_egad {return nil ,false ,_bcb ;};return _bcd .lookupByNumber (_bcf ,false ,_cfe );};return nil ,false ,_bcb ;};if _dfe {_cgae ,_ ,_ :=_afba (_bgf );
-if int (_cgae )!=_bcf {_acg .Log .Debug ("\u0049n\u0076\u0061\u006c\u0069d\u0020\u0078\u0072\u0065\u0066s\u003a \u0052e\u0062\u0075\u0069\u006c\u0064\u0069\u006eg");_gff :=_bcd .rebuildXrefTable (_cfe );if _gff !=nil {return nil ,false ,_gff ;};return _bcd .lookupByNumber (_bcf ,false ,_cfe );
-};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u006f\u0062\u006a");};_bcd .StoreCachedObject (_bcf ,_bgf );return _bgf ,false ,nil ;case XrefTypeObjectStream :if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078r\u0065\u0066\u0020\u0066\u0072\u006f\u006d\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0021");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u003e\u004c\u006f\u0061\u0064\u0020\u0076\u0069\u0061\u0020\u004f\u0053\u0021");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d \u0061\u0076\u0061\u0069\u006c\u0061b\u006c\u0065\u0020\u0069\u006e\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020%\u0064\u002f\u0025\u0064",_cga .OsObjNumber ,_cga .OsObjIndex );
-};if _cga .OsObjNumber ==_bcf {_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0043i\u0072\u0063\u0075\u006c\u0061\u0072\u0020\u0072\u0065f\u0065\u0072\u0065n\u0063e\u0021\u003f\u0021");return nil ,true ,_ef .New ("\u0078\u0072\u0065f \u0063\u0069\u0072\u0063\u0075\u006c\u0061\u0072\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065");
-};if _ ,_gae :=_bcd .currentXrefs ().ObjectMap [_cga .OsObjNumber ];_gae {_cdf ,_dfg :=_bcd .lookupObjectViaOS (_cga .OsObjNumber ,_bcf ,_cfe );if _dfg !=nil {_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u0020\u0052\u0065\u0074\u0075\u0072\u006e\u0069n\u0067\u0020\u0045\u0052\u0052\u0020\u0028\u0025\u0073\u0029",_dfg );
-return nil ,true ,_dfg ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u003c\u004c\u006f\u0061\u0064\u0065\u0064\u0020\u0076i\u0061\u0020\u004f\u0053");};_bcd .StoreCachedObject (_bcf ,_cdf );if _bcd ._fdbae !=nil {_bcd ._fdbae ._egaa [_cdf ]=true ;
-};return _cdf ,true ,nil ;};_acg .Log .Debug ("\u003f\u003f\u0020\u0042\u0065\u006c\u006f\u006eg\u0073\u0020\u0074o \u0061\u0020\u006e\u006f\u006e\u002dc\u0072\u006f\u0073\u0073\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u002e.\u002e\u0021");
-return nil ,true ,_ef .New ("\u006f\u0073\u0020\u0062\u0065\u006c\u006fn\u0067\u0073\u0020t\u006f\u0020\u0061\u0020n\u006f\u006e\u0020\u0063\u0072\u006f\u0073\u0073\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074");
-};return nil ,false ,_ef .New ("\u0075\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0078\u0072\u0065\u0066 \u0074\u0079\u0070\u0065");};func (_cfg *asciiHexReader )nextDigit ()(byte ,bool ){for {_eada ,_bfgb :=_cfg ._gabg .ReadByte ();if _bfgb !=nil {if _bfgb ==_gd .EOF {_bfgb =_gd .ErrUnexpectedEOF ;
-};_cfg ._agec =_bfgb ;return 0,false ;};if _eada =='>'{_cfg ._agec =_gd .EOF ;return 0,false ;};if IsWhiteSpace (_eada ){continue ;};if (_eada >='0'&&_eada <='9')||(_eada >='a'&&_eada <='f')||(_eada >='A'&&_eada <='F'){return _eada ,true ;};_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0061\u0073\u0063\u0069\u0069 \u0068\u0065\u0078\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072 \u0028\u0025\u0063\u0029",_eada );
-_cfg ._agec =_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0073\u0063\u0069\u0069\u0020\u0068e\u0078 \u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0020\u0028\u0025\u0063\u0029",_eada );return 0,false ;};};func _gcac (_eecc *PdfObjectStream ,_bbeg *PdfObjectDictionary )(*CCITTFaxEncoder ,error ){_cdcd :=NewCCITTFaxEncoder ();
-_aegd :=_eecc .PdfObjectDictionary ;if _aegd ==nil {return _cdcd ,nil ;};if _bbeg ==nil {_gffc :=TraceToDirectObject (_aegd .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _gffc !=nil {switch _gdcga :=_gffc .(type ){case *PdfObjectDictionary :_bbeg =_gdcga ;
-case *PdfObjectArray :if _gdcga .Len ()==1{if _cbgdc ,_gfge :=GetDict (_gdcga .Get (0));_gfge {_bbeg =_cbgdc ;};};default:_acg .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074 \u0061 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0025\u0023\u0076",_gffc );
-return nil ,_ef .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _bbeg ==nil {_acg .Log .Error ("\u0044\u0065c\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065\u0064 %\u0023\u0076",_gffc );
-return nil ,_ef .New ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _agfbf ,_agcb :=GetNumberAsInt64 (_bbeg .Get ("\u004b"));_agcb ==nil {_cdcd .K =int (_agfbf );};if _cedd ,_acbef :=GetNumberAsInt64 (_bbeg .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073"));
-_acbef ==nil {_cdcd .Columns =int (_cedd );}else {_cdcd .Columns =1728;};if _eaeb ,_fbffa :=GetNumberAsInt64 (_bbeg .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));_fbffa ==nil {_cdcd .BlackIs1 =_eaeb > 0;}else {if _ecad ,_faee :=GetBoolVal (_bbeg .Get ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031"));
-_faee {_cdcd .BlackIs1 =_ecad ;}else {if _acee ,_fadde :=GetArray (_bbeg .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));_fadde {_cgaea ,_gdcde :=_acee .ToIntegerArray ();if _gdcde ==nil {_cdcd .BlackIs1 =_cgaea [0]==1&&_cgaea [1]==0;};};};};if _gacfb ,_agabd :=GetNumberAsInt64 (_bbeg .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));
-_agabd ==nil {_cdcd .EncodedByteAlign =_gacfb > 0;}else {if _ddfa ,_gbaf :=GetBoolVal (_bbeg .Get ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e"));_gbaf {_cdcd .EncodedByteAlign =_ddfa ;};};if _dbb ,_fade :=GetNumberAsInt64 (_bbeg .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));
-_fade ==nil {_cdcd .EndOfLine =_dbb > 0;}else {if _edbfa ,_dfgb :=GetBoolVal (_bbeg .Get ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee"));_dfgb {_cdcd .EndOfLine =_edbfa ;};};if _gcaeb ,_aedc :=GetNumberAsInt64 (_bbeg .Get ("\u0052\u006f\u0077\u0073"));
-_aedc ==nil {_cdcd .Rows =int (_gcaeb );};_cdcd .EndOfBlock =true ;if _cdfd ,_eegc :=GetNumberAsInt64 (_bbeg .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));_eegc ==nil {_cdcd .EndOfBlock =_cdfd > 0;}else {if _abaee ,_ebaec :=GetBoolVal (_bbeg .Get ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b"));
-_ebaec {_cdcd .EndOfBlock =_abaee ;};};if _bedd ,_cebd :=GetNumberAsInt64 (_bbeg .Get ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072"));_cebd !=nil {_cdcd .DamagedRowsBeforeError =int (_bedd );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_bbeg .String ());};return _cdcd ,nil ;};
+// GetNameVal returns the string value represented by the PdfObject directly or indirectly if
+// contained within an indirect object. On type mismatch the found bool flag returned is false and
+// an empty string is returned.
+func GetNameVal (obj PdfObject )(_feef string ,_cacb bool ){_gfafg ,_cacb :=TraceToDirectObject (obj ).(*PdfObjectName );if _cacb {return string (*_gfafg ),true ;};return ;};func (_agce *JBIG2Encoder )chargeSymbols (_bggf int64 )error {_daec :=_agce ._ebfg ;
+if _daec ._cfce ==nil {return nil ;};if _dfbab :=_daec ._gfad -_daec ._cfce .Load ();_bggf > _dfbab {return _daec .exceeded (StreamEncodingFilterNameJBIG2 +"\u0020\u0073\u0079\u006d\u0062\u006f\u006c\u0073",max (_dfbab ,0));};_daec ._cfce .Add (_bggf );
+return nil ;};
 
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_bdbeg *PdfObjectArray )Equals (other PdfObject )bool {if _bdbeg ==nil {return other ==nil ;};return _agbbe (_bdbeg ,other ,0,nil );};
+// DecodeBytes decodes the CCITTFax encoded image data.
+func (_bdff *CCITTFaxEncoder )DecodeBytes (encoded []byte )([]byte ,error ){if _bdff .Columns < 1||_bdff .Columns > _gacgc {return nil ,_ba .Errorf ("\u0025\u0077\u003a\u0020\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0020C\u006f\u006c\u0075\u006d\u006e\u0073 \u0025\u0064\u0020\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u005b\u0031,\u0020\u0025\u0064\u005d",ErrRangeError ,_bdff .Columns ,_gacgc );
+};if _bdff .Rows < 0{return nil ,_ba .Errorf ("\u0025\u0077\u003a\u0020\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0020\u0052\u006fw\u0073 \u0025\u0064\u0020\u0069\u0073\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065",ErrRangeError ,_bdff .Rows );
+};_abbg ,_eagg :=_ed .NewDecoder (encoded ,_ed .DecodeOptions {Columns :_bdff .Columns ,Rows :_bdff .Rows ,K :_bdff .K ,EncodedByteAligned :_bdff .EncodedByteAlign ,BlackIsOne :_bdff .BlackIs1 ,EndOfBlock :_bdff .EndOfBlock ,EndOfLine :_bdff .EndOfLine ,DamagedRowsBeforeError :_bdff .DamagedRowsBeforeError });
+if _eagg !=nil {return nil ,_eagg ;};_effcd ,_eagg :=_bdff ._fcga .readAll (StreamEncodingFilterNameCCITTFax ,_abbg );if _eagg !=nil {ReleaseBytes (_effcd );return nil ,_eagg ;};_bdff ._fcga .charge (int64 (len (_effcd )));return _effcd ,nil ;};func (_aagfe *PdfParser )setXrefs (_ffdd XrefTable ){_ffdd ._dfcf =_cgecgc (_ffdd .ObjectMap );
+_aagfe ._effbe .Store (&_ffdd );};
 
-// UpdateParams updates the parameter values of the encoder.
-func (_fegd *ASCIIHexEncoder )UpdateParams (params *PdfObjectDictionary ){};type errorReader struct{_eccb error };
+// Decrypt an object with specified key. For numbered objects,
+// the key argument is not used and a new one is generated based
+// on the object and generation number.
+// Traverses through all the subobjects (recursive).
+//
+// Does not look up references..  That should be done prior to calling.
+func (_ebc *PdfCrypt )Decrypt (obj PdfObject ,parentObjNum ,parentGenNum int64 )error {if _ebc .isDecrypted (obj ){return nil ;};switch _fec :=obj .(type ){case *PdfIndirectObject :_ebc ._afc [_fec ]=true ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044\u0065\u0063\u0072\u0079\u0070\u0074\u0069\u006e\u0067 \u0069\u006e\u0064\u0069\u0072\u0065\u0063t\u0020\u0025\u0064\u0020\u0025\u0064\u0020\u006f\u0062\u006a\u0021",_fec .ObjectNumber ,_fec .GenerationNumber );
+};_ffed :=_fec .ObjectNumber ;_egdd :=_fec .GenerationNumber ;_ccd :=_ebc .Decrypt (_fec .PdfObject ,_ffed ,_egdd );if _ccd !=nil {return _ccd ;};return nil ;case *PdfObjectStream :_ebc ._afc [_fec ]=true ;_baed :=_fec .PdfObjectDictionary ;if _ebc ._gdb .R !=5{if _bff ,_adcc :=_baed .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
+_adcc &&*_bff =="\u0058\u0052\u0065\u0066"{return nil ;};};_fddf :=_fec .ObjectNumber ;_bcbg :=_fec .GenerationNumber ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044e\u0063\u0072\u0079\u0070t\u0069\u006e\u0067\u0020\u0073t\u0072e\u0061m\u0020\u0025\u0064\u0020\u0025\u0064\u0020!",_fddf ,_bcbg );
+};_caf :=_bfa ;_dcbe :=false ;if _ebc ._cacf .V >=4{_caf ,_dcbe =_ebc .streamCryptFilter (_baed ,func (_febf PdfObject )PdfObject {return _ebc .resolveWhileDecrypting (_febf ,_fddf )});if _caf =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;
+};};_fccc :=_ebc .Decrypt (_baed ,_fddf ,_bcbg );if _fccc !=nil {return _fccc ;};if !_dcbe &&_ebc .isPlaintextMetadata (_fec ,false ){return nil ;};_fbcf ,_fccc :=_ebc .makeKey (_caf ,uint32 (_fddf ),uint32 (_bcbg ),_ebc ._fedb );if _fccc !=nil {return _fccc ;
+};_fec .Stream ,_fccc =_ebc .decryptBytes (_fec .Stream ,_caf ,_fbcf );if _fccc !=nil {return _fccc ;};_baed .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_fec .Stream ))));return nil ;case *PdfObjectString :if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044e\u0063r\u0079\u0070\u0074\u0069\u006eg\u0020\u0073t\u0072\u0069\u006e\u0067\u0021");
+};_acfd :=_bfa ;if _ebc ._cacf .V >=4{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_ebc ._ffde );};if _ebc ._ffde =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;
+};_acfd =_ebc ._ffde ;};_afbea ,_dbg :=_ebc .makeKey (_acfd ,uint32 (parentObjNum ),uint32 (parentGenNum ),_ebc ._fedb );if _dbg !=nil {return _dbg ;};_bgf :=_fec .Str ();_ggcg :=make ([]byte ,len (_bgf ));for _dea :=0;_dea < len (_bgf );_dea ++{_ggcg [_dea ]=_bgf [_dea ];
+};if len (_ggcg )> 0{if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044e\u0063\u0072\u0079\u0070\u0074\u0020\u0073\u0074\u0072\u0069\u006eg\u003a\u0020\u0025\u0073\u0020\u003a\u0020\u0025\u0020\u0078",_ggcg ,_ggcg );};_ggcg ,_dbg =_ebc .decryptBytes (_ggcg ,_acfd ,_afbea );
+if _dbg !=nil {return _dbg ;};};_fec ._dbgb =string (_ggcg );return nil ;case *PdfObjectArray :for _ ,_dac :=range _fec .Elements (){_ddgaa :=_ebc .Decrypt (_dac ,parentObjNum ,parentGenNum );if _ddgaa !=nil {return _ddgaa ;};};return nil ;case *PdfObjectDictionary :_bcea :=_ceab (_fec );
+for _ ,_gbaa :=range _fec .Keys (){_gcdad :=_fec .Get (_gbaa );if _bcea &&string (_gbaa )=="\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"{continue ;};if string (_gbaa )!="\u0050\u0061\u0072\u0065\u006e\u0074"&&string (_gbaa )!="\u0050\u0072\u0065\u0076"&&string (_gbaa )!="\u004c\u0061\u0073\u0074"{_dcfe :=_ebc .Decrypt (_gcdad ,parentObjNum ,parentGenNum );
+if _dcfe !=nil {return _dcfe ;};};};return nil ;};return nil ;};
+
+// PdfVersion returns version of the PDF file.
+func (_egbc *PdfParser )PdfVersion ()Version {return _egbc ._gdeg };
+
+// EncodeBytes encodes the image data using either Group3 or Group4 CCITT facsimile (fax) encoding.
+// `data` is expected to be 1 color component, 1 bit per component. It is also valid to provide 8 BPC, 1 CC image like
+// a standard go image Gray data.
+func (_fedg *CCITTFaxEncoder )EncodeBytes (data []byte )([]byte ,error ){var _aceb _cd .Gray ;switch len (data ){case _fedg .Rows *_fedg .Columns :_bged ,_ceef :=_cd .NewImage (_fedg .Columns ,_fedg .Rows ,8,1,data ,nil ,nil );if _ceef !=nil {return nil ,_ceef ;
+};_aceb =_bged .(_cd .Gray );case (_fedg .Columns *_fedg .Rows )+7>>3:_beab ,_dgff :=_cd .NewImage (_fedg .Columns ,_fedg .Rows ,1,1,data ,nil ,nil );if _dgff !=nil {return nil ,_dgff ;};_eege :=_beab .(*_cd .Monochrome );if _dgff =_eege .AddPadding ();
+_dgff !=nil {return nil ,_dgff ;};_aceb =_eege ;default:if len (data )< _cd .BytesPerLine (_fedg .Columns ,1,1)*_fedg .Rows {return nil ,_dfc .New ("p\u0072\u006f\u0076\u0069\u0064\u0065d\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020i\u006e\u0070\u0075t\u0020d\u0061\u0074\u0061");
+};_badb ,_faabb :=_cd .NewImage (_fedg .Columns ,_fedg .Rows ,1,1,data ,nil ,nil );if _faabb !=nil {return nil ,_faabb ;};_bfcg :=_badb .(*_cd .Monochrome );_aceb =_bfcg ;};_fcfd :=make ([][]byte ,_fedg .Rows );for _efd :=0;_efd < _fedg .Rows ;_efd ++{_bde :=make ([]byte ,_fedg .Columns );
+for _dbeac :=0;_dbeac < _fedg .Columns ;_dbeac ++{_edef :=_aceb .GrayAt (_dbeac ,_efd );_bde [_dbeac ]=_edef .Y >>7;};_fcfd [_efd ]=_bde ;};_cabdb :=&_ed .Encoder {K :_fedg .K ,Columns :_fedg .Columns ,EndOfLine :_fedg .EndOfLine ,EndOfBlock :_fedg .EndOfBlock ,BlackIs1 :_fedg .BlackIs1 ,DamagedRowsBeforeError :_fedg .DamagedRowsBeforeError ,Rows :_fedg .Rows ,EncodedByteAlign :_fedg .EncodedByteAlign };
+return _cabdb .Encode (_fcfd ),nil ;};func (_cfca decodeLimits )exceeded (_aadf string ,_ffgb int64 )error {return _ba .Errorf ("%\u0077\u003a\u0020\u0025\u0073\u0020o\u0075\u0074\u0070\u0075\u0074\u0020\u006f\u0076\u0065r\u0020\u0025\u0064 \u0062y\u0074\u0065\u0073",ErrDecodedSizeLimitExceeded ,_aadf ,_ffgb );
+};type xrefType int ;func (_ebgd *PdfParser )revisionEndOffsets ()([]int64 ,bool ,error ){_ebgd ._dfeb .Do (func (){_ebgd ._faeec ,_ebgd ._gbde ,_ebgd ._dcafe =_ebgd .computeRevisionEndOffsets ()});if _ebgd ._dcafe !=nil {return nil ,false ,_ebgd ._dcafe ;
+};return _ebgd ._faeec ,_ebgd ._gbde ,nil ;};
 
 // JBIG2Image is the image structure used by the jbig2 encoder. Its Data must be in a
 // 1 bit per component and 1 component per pixel (1bpp). In order to create binary image
@@ -1315,293 +2195,96 @@ Data []byte ;
 // 0 bits padding.
 HasPadding bool ;};
 
-// Read implements io.Reader.
-func (_gdegf *readerAtCursor )Read (p []byte )(int ,error ){return _gdegf ._geef .Read (p )};func (_ggfee *PdfParser )markNeverDecrypt (_cdbbd *PdfCrypt ,_gcbg *PdfObjectDictionary ){_ggfee .resolveNeverDecrypt (_cdbbd ,_gcbg .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));
-if _aaea ,_dece :=_ggfee .resolveNeverDecrypt (_cdbbd ,_gcbg .Get ("\u0043\u0046")).(*PdfObjectDictionary );_dece {for _ ,_afcde :=range _aaea .Keys (){if _eggac ,_fbaeb :=_ggfee .resolveNeverDecrypt (_cdbbd ,_aaea .Get (_afcde )).(*PdfObjectDictionary );
-_fbaeb {_ggfee .markNeverDecryptRecipients (_cdbbd ,_eggac );};};};_ggfee .markNeverDecryptRecipients (_cdbbd ,_gcbg );};func (_eaaff *PdfParser )inspect ()(map[string ]int ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0049\u004e\u0053P\u0045\u0043\u0054\u0020\u002d\u002d\u002d\u002d\u002d\u002d-\u002d\u002d\u002d");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("X\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u003a");};_deec :=map[string ]int {};_cadec :=0;_ggegb :=0;var _afdff []int ;for _cabge :=range _eaaff .currentXrefs ().ObjectMap {_afdff =append (_afdff ,_cabge );
-};_ff .Ints (_afdff );_geeeg :=0;for _ ,_aedba :=range _afdff {_ebgec :=_eaaff .currentXrefs ().ObjectMap [_aedba ];if _ebgec .ObjectNumber ==0{continue ;};_cadec ++;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u006f\u006f\u006bi\u006e\u0067\u0020\u0075\u0070\u0020\u006f\u0062\u006a\u0065c\u0074 \u006e\u0075\u006d\u0062\u0065\u0072\u003a \u0025\u0064",_ebgec .ObjectNumber );};_bebg ,_bdfbb :=_eaaff .LookupByNumber (_ebgec .ObjectNumber );
-if _bdfbb !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u0052\u0052\u004f\u0052\u003a \u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020\u006c\u006f\u006f\u006b\u0075p\u0020\u006f\u0062\u006a\u0020\u0025\u0064 \u0028\u0025\u0073\u0029",_ebgec .ObjectNumber ,_bdfbb );
-};_ggegb ++;continue ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u006fb\u006a\u003a\u0020\u0025\u0073",_bebg );};_ecadg ,_dbdee :=_bebg .(*PdfIndirectObject );if _dbdee {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049N\u0044 \u004f\u004f\u0042\u004a\u0020\u0025\u0064\u003a\u0020\u0025\u0073",_ebgec .ObjectNumber ,_ecadg );
-};_afeab ,_eegbf :=_ecadg .PdfObject .(*PdfObjectDictionary );if _eegbf {if _ebbdf ,_cfacd :=_afeab .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );_cfacd {_aabed :=string (*_ebbdf );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u002d\u002d\u003e\u0020\u004f\u0062\u006a\u0020\u0074\u0079\u0070e\u003a\u0020\u0025\u0073",_aabed );
-};_ ,_aegcb :=_deec [_aabed ];if _aegcb {_deec [_aabed ]++;}else {_deec [_aabed ]=1;};}else if _beecbb ,_abfeg :=_afeab .Get ("\u0053u\u0062\u0074\u0079\u0070\u0065").(*PdfObjectName );_abfeg {_fffed :=string (*_beecbb );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("-\u002d-\u003e\u0020\u004f\u0062\u006a\u0020\u0073\u0075b\u0074\u0079\u0070\u0065: \u0025\u0073",_fffed );
-};_ ,_bbgce :=_deec [_fffed ];if _bbgce {_deec [_fffed ]++;}else {_deec [_fffed ]=1;};};if _bdaaf ,_dceag :=_afeab .Get ("\u0053").(*PdfObjectName );_dceag &&*_bdaaf =="\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"{_ ,_ebfag :=_deec ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"];
-if _ebfag {_deec ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"]++;}else {_deec ["\u004a\u0061\u0076\u0061\u0053\u0063\u0072\u0069\u0070\u0074"]=1;};};};}else if _cafga ,_deadg :=_bebg .(*PdfObjectStream );_deadg {if _adged ,_ggffg :=_cafga .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
-_ggffg {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u002d\u003e\u0020\u0053\u0074\u0072\u0065\u0061\u006d\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0074\u0079\u0070\u0065:\u0020\u0025\u0073",*_adged );};_egfd :=string (*_adged );
-_deec [_egfd ]++;};}else {_dfdb ,_cegb :=_bebg .(*PdfObjectDictionary );if _cegb {_ceaaf ,_baafbf :=_dfdb .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );if _baafbf {_fcae :=string (*_ceaaf );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d-\u002d \u006f\u0062\u006a\u0020\u0074\u0079\u0070\u0065\u0020\u0025\u0073",_fcae );
-};_deec [_fcae ]++;};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044\u0049\u0052\u0045\u0043\u0054\u0020\u004f\u0042\u004a\u0020\u0025d\u003a\u0020\u0025\u0073",_ebgec .ObjectNumber ,_bebg );};};_geeeg ++;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0045\u004fF\u0020\u0049\u004e\u0053\u0050\u0045\u0043T\u0020\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u003d=\u003d\u003d\u003d\u003d\u003d");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004f\u0062j\u0065\u0063\u0074 \u0063\u006f\u0075\u006e\u0074\u003a\u0020\u0025\u0064",_cadec );
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0046\u0061\u0069\u006c\u0065\u0064\u0020\u006c\u006f\u006f\u006b\u0075p\u003a\u0020\u0025\u0064",_ggegb );};for _eebfg ,_accfc :=range _deec {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0025\u0073\u003a\u0020\u0025\u0064",_eebfg ,_accfc );
-};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u003d=\u003d\u003d\u003d\u003d\u003d");};if len (_eaaff .currentXrefs ().ObjectMap )< 1{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0054\u0068\u0069\u0073 \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074 \u0069s\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0028\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062l\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0021\u0029");
-return nil ,_cf .Errorf ("\u0069\u006ev\u0061\u006c\u0069\u0064 \u0064\u006fc\u0075\u006d\u0065\u006e\u0074\u0020\u0028\u0078r\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u006d\u0069\u0073s\u0069\u006e\u0067\u0029");};_dafbf ,_bgfb :=_deec ["\u0046\u006f\u006e\u0074"];
-if !_bgfb ||_dafbf < 2{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0054\u0068\u0069s \u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u0020i\u0073 \u0070r\u006fb\u0061\u0062\u006c\u0079\u0020\u0073\u0063\u0061\u006e\u006e\u0065\u0064\u0021");
-};}else {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0054\u0068\u0069\u0073\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074\u0020\u0069\u0073\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0066o\u0072\u0020\u0065\u0078\u0074r\u0061\u0063t\u0069\u006f\u006e\u0021");
-};};return _deec ,nil ;};func (_dec *DCTEncoder )setDecodeLimits (_gcgae decodeLimits ){_dec ._fgca =_gcgae };func _bfb (_aee *_bce .StdEncryptDict ,_cfaa *PdfObjectDictionary ){_cfaa .Set ("\u0052",MakeInteger (int64 (_aee .R )));_cfaa .Set ("\u0050",MakeInteger (int64 (int32 (_aee .P ))));
-_cfaa .Set ("\u004f",MakeStringFromBytes (_aee .O ));_cfaa .Set ("\u0055",MakeStringFromBytes (_aee .U ));if _aee .R >=5{_cfaa .Set ("\u004f\u0045",MakeStringFromBytes (_aee .OE ));_cfaa .Set ("\u0055\u0045",MakeStringFromBytes (_aee .UE ));_cfaa .Set ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061",MakeBool (_aee .EncryptMetadata ));
-if _aee .R > 5{_cfaa .Set ("\u0050\u0065\u0072m\u0073",MakeStringFromBytes (_aee .Perms ));};};};func (_afcg decodeLimits )reader (_cafb string ,_bgcb _gd .Reader )_gd .Reader {return &limitedDecodeReader {_cdbb :_bgcb ,_dac :_afcg ,_gcaf :_afcg .streamLimit (),_febd :_cafb };
-};func (_bfag *PdfParser )checkLinearizedTrailerID ()*LinearizationViolation {_gfbf ,_ebeec :=_bfag .FirstXrefTrailer ();if _ebeec !=nil ||_gfbf ==nil {return &LinearizationViolation {Code :LinErrTrailerReadFailure ,Severity :SeverityError ,Message :"\u0075\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020r\u0065\u0061\u0064 \u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020x\u0072\u0065\u0066\u0020\u0074ra\u0069\u006c\u0065\u0072\u0020\u0066\u006f\u0072\u0020\u002f\u0049\u0044\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0069\u0073\u006f\u006e"};
-};_acdfe :=_bfag .GetTrailer ();if _acdfe ==nil {return &LinearizationViolation {Code :LinErrTrailerReadFailure ,Severity :SeverityError ,Message :"\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u006d\u0061\u0069\u006e\u0020t\u0072\u0061\u0069\u006c\u0065\u0072 \u0066\u006f\u0072\u0020\u002f\u0049\u0044\u0020\u0063\u006f\u006d\u0070\u0061r\u0069\u0073\u006f\u006e"};
-};_cbae :=_gfbf .Get ("\u0049\u0044");_befaa :=_acdfe .Get ("\u0049\u0044");if _cbae ==nil ||_befaa ==nil {return &LinearizationViolation {Code :LinErrIDMismatch ,Severity :SeverityError ,Message :"\u002f\u0049\u0044\u0020\u006d\u0075\u0073\u0074\u0020b\u0065\u0020\u0070\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0069\u006e\u0020\u0062\u006f\u0074\u0068\u0020\u0074\u0068\u0065\u0020\u0066i\u0072\u0073t\u0020\u0078r\u0065\u0066\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072\u0020\u0061\u006ed \u0074\u0068\u0065\u0020\u006d\u0061\u0069\u006e\u0020t\u0072\u0061\u0069\u006c\u0065\u0072"};
-};if !_ddgea (_cbae ,_befaa ){return &LinearizationViolation {Code :LinErrIDMismatch ,Severity :SeverityError ,Message :"\u002f\u0049D\u0020\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0078\u0072\u0065\u0066\u0020t\u0072\u0061\u0069\u006c\u0065\u0072 \u0064\u0069\u0066\u0066\u0065\u0072\u0073\u0020\u0066\u0072\u006f\u006d\u0020\u002fI\u0044\u0020i\u006e\u0020\u0074\u0068e\u0020\u006d\u0061\u0069\u006e \u0074\u0072\u0061\u0069\u006c\u0065\u0072"};
-};return nil ;};
-
-// DecodeReader returns a reader that ASCIIHex-decodes from r. Whitespace is
-// skipped, pairs of hex digits become one output byte, and decoding stops
-// at the '>' EOD marker. An odd trailing digit before '>' is padded with
-// '0' to match DecodeBytes. An input that ends without '>' surfaces as
-// io.ErrUnexpectedEOF, matching DecodeBytes' error return for that case.
-func (_abdf *ASCIIHexEncoder )DecodeReader (r _gd .Reader )_gd .Reader {return _abdf ._caedd .reader (StreamEncodingFilterNameASCIIHex ,&asciiHexReader {_gabg :_baffb (r )});};
-
-// PdfParser parses a PDF file and provides access to the object structure of the PDF.
-type PdfParser struct{_ddgbc Version ;_eacag _gd .ReaderAt ;_gfcd int64 ;_faea _fe .Pointer [XrefTable ];_ecadd int64 ;_eaag *xrefType ;_gfdgc objectStreams ;_dcag *PdfObjectDictionary ;_fdbae *PdfCrypt ;_bbbe *PdfIndirectObject ;_ccae _afa .Once ;_aabe repairResult ;
-_fggce _fe .Pointer [XrefTable ];_adefb bool ;_dgcb map[int ]struct{};_bcfa map[int ]struct{};_affc bool ;_ggbad _afa .Map ;_bbaef _ac .Group ;_bgcc _afa .Map ;_fafad _afa .Mutex ;_gaab ParserMetadata ;_accf bool ;_accbd []int64 ;_ebeeb int ;_edabg int64 ;
-_fgba []int64 ;_gedf bool ;_ccdg int64 ;_dcagc *PdfObjectDictionary ;_badc *LinearizationInfo ;_geabf int ;_afcc _afa .Once ;_acbd *PdfObjectDictionary ;_cddcb error ;_gecd int64 ;_addbf map[*PdfParser ]*PdfParser ;_ecffe _afa .Once ;_beddb []int64 ;_fbea error ;
-_gdefd bool ;_bfdac []*PdfParser ;
-
-// Opts holds different parsing options.
-Opts *ParserOpts ;_ecbdb *_fe .Int64 ;};const _eb =_eae /4;type offsetReaderAt struct{_ebfba _gd .ReaderAt ;_bage int64 ;};
-
-// IsTextWriteDirectionLTR returns `true` if string write direction Left To Right.
-// detect string write direction using golang.org/x/text/unicode/bidi library.
-func IsTextWriteDirectionLTR (str string )bool {_ebcag :=func (_dccdg rune )bool {return _dccdg =='\u000A'};_accbc :=_bb .TrimFunc (str ,_ebcag );_fbafdg :=_bde .Paragraph {};_ ,_ebcae :=_fbafdg .SetString (_accbc );if _ebcae !=nil {return true ;};_gaefc ,_ebcae :=_fbafdg .Order ();
-if _ebcae !=nil {return true ;};if _gaefc .NumRuns ()< 1{return true ;};return _fbafdg .IsLeftToRight ();};var (ErrUnsupportedEncodingParameters =_ef .New ("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");
-ErrNoCCITTFaxDecode =_ef .New ("\u0043\u0043I\u0054\u0054\u0046\u0061\u0078\u0044\u0065\u0063\u006f\u0064\u0065\u0020\u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
-ErrNoJBIG2Decode =_ef .New ("\u004a\u0042\u0049\u0047\u0032\u0044\u0065c\u006f\u0064\u0065 \u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
-ErrNoJPXDecode =_ef .New ("\u004a\u0050\u0058\u0044\u0065c\u006f\u0064\u0065\u0020\u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020i\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
-ErrNoPdfVersion =_ef .New ("\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");ErrTypeError =_ef .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");ErrRangeError =_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");
-ErrNotSupported =_dd .New ("\u0066\u0065\u0061t\u0075\u0072\u0065\u0020n\u006f\u0074\u0020\u0063\u0075\u0072\u0072e\u006e\u0074\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064");ErrNotANumber =_ef .New ("\u006e\u006f\u0074 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072");
-ErrRevisionBoundaryNotFound =_ef .New ("r\u0065\u0076\u0069\u0073\u0069\u006fn\u0020\u0062\u006f\u0075\u006e\u0064\u0061\u0072\u0079 \u006e\u006f\u0074 \u0066o\u0075\u006e\u0064");ErrDecodedSizeLimitExceeded =_ca .ErrLimitExceeded ;);
-
-// Seek mirrors io.Seeker.
-func (_gbfbc *readerAtCursor )Seek (offset int64 ,whence int )(int64 ,error ){var _abfe int64 ;switch whence {case _gd .SeekStart :_abfe =offset ;case _gd .SeekCurrent :_abfe =_gbfbc .GetFileOffset ()+offset ;case _gd .SeekEnd :_abfe =_gbfbc ._ceaeb +offset ;
-default:return 0,_cf .Errorf ("\u0072\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u0043\u0075\u0072\u0073\u006f\u0072\u002e\u0053\u0065\u0065\u006b\u003a\u0020\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0077h\u0065\u006ec\u0065\u0020\u0025\u0064",whence );
-};if _abfe < 0{return 0,_ef .New ("\u0072\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u0043\u0075\u0072\u0073\u006f\u0072\u002e\u0053\u0065\u0065\u006b\u003a\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065\u0020p\u006f\u0073i\u0074\u0069\u006f\u006e");};
-_gbfbc .SetFileOffset (_abfe );return _abfe ,nil ;};
-
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_fbcb *MultiEncoder )MakeDecodeParams ()PdfObject {if len (_fbcb ._cffge )==0{return nil ;};if len (_fbcb ._cffge )==1{return _fbcb ._cffge [0].MakeDecodeParams ();};_gcgfdc :=MakeArray ();_eadce :=true ;for _ ,_acdba :=range _fbcb ._cffge {_dadf :=_acdba .MakeDecodeParams ();
-if _dadf ==nil {_gcgfdc .Append (MakeNull ());}else {_eadce =false ;_gcgfdc .Append (_dadf );};};if _eadce {return nil ;};return _gcgfdc ;};
-
-// MultiEncoder supports serial encoding.
-type MultiEncoder struct{_cffge []StreamEncoder };
-
-// Get returns the PdfObject corresponding to the specified key.
-// Returns a nil value if the key is not set.
-func (_gfebb *PdfObjectDictionary )Get (key PdfObjectName )PdfObject {_gfebb ._bgcag .RLock ();defer _gfebb ._bgcag .RUnlock ();_eeeb ,_bcba :=_gfebb ._gbdcd [key ];if !_bcba {return nil ;};return _eeeb ;};
-
-// GetFilterName returns the names of the underlying encoding filters,
-// separated by spaces.
-// Note: This is just a string, should not be used in /Filter dictionary entry. Use GetFilterArray for that.
-// TODO(v4): Refactor to GetFilter() which can be used for /Filter (either Name or Array), this can be
-// renamed to String() as a pretty string to use in debugging etc.
-func (_geaa *MultiEncoder )GetFilterName ()string {_dcafe :="";for _bcab ,_cfee :=range _geaa ._cffge {_dcafe +=_cfee .GetFilterName ();if _bcab < len (_geaa ._cffge )-1{_dcafe +="\u0020";};};return _dcafe ;};
-
-// DecodeBytes decodes a slice of JPX encoded bytes and returns the result.
-func (_gfcg *JPXEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a\u0020\u0041t\u0074\u0065\u006dpt\u0069\u006e\u0067\u0020\u0074\u006f \u0075\u0073\u0065\u0020\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067 \u0025\u0073",_gfcg .GetFilterName ());
-return encoded ,ErrNoJPXDecode ;};
-
-// NewRawEncoder returns a new instace of RawEncoder.
-func NewRawEncoder ()*RawEncoder {return &RawEncoder {}};var _cgda =_be .MustCompile ("\u005e\\\u0073\u002a\u005b\u002d]\u002a\u0028\u005c\u0064\u002b)\u005cs\u002b(\u005c\u0064\u002b\u0029\u005c\u0073\u002bR");func (_cbfb *PdfParser )computeRevisionEndOffsets ()([]int64 ,bool ,error ){_ddcc ,_aaba :=_cbfb .scanEOFMarkers ();
-if _aaba !=nil {return nil ,false ,_aaba ;};if len (_ddcc )==0{return nil ,false ,_aabca ;};_bbafe :=_cbfb ._ebeeb +1;_aaggc :=false ;if _gbafc ,_aagdc :=_cbfb .filterEOFMarkersByContext (_ddcc );len (_gbafc )>=_bbafe {_ddcc =_gbafc ;_aaggc =_aagdc ;};
-_bccbe :=make ([]int64 ,len (_ddcc ));for _bgfd ,_eegd :=range _ddcc {_bccbe [_bgfd ]=_eegd ._ddbba ;};if len (_bccbe )<=_bbafe {return _bccbe ,_aaggc &&len (_bccbe )==_bbafe ,nil ;};_ffaed :=append ([]int64 (nil ),_cbfb ._accbd ...);_ff .Slice (_ffaed ,func (_fbefd ,_edcde int )bool {return _ffaed [_fbefd ]< _ffaed [_edcde ]});
-if len (_ffaed )> _bbafe -1{_ffaed =_ffaed [len (_ffaed )-(_bbafe -1):];};_fcdda :=make ([]int64 ,0,_bbafe );_dagac :=0;for _ ,_ebdaf :=range _ffaed {for _dagac < len (_bccbe )&&_bccbe [_dagac ]<=_ebdaf {_dagac ++;};if _dagac >=len (_bccbe )-1{return _bccbe [len (_bccbe )-_bbafe :],false ,nil ;
-};_fcdda =append (_fcdda ,_bccbe [_dagac ]);_dagac ++;};return append (_fcdda ,_bccbe [len (_bccbe )-1]),false ,nil ;};
-
-// MakeName creates a PdfObjectName from a string.
-func MakeName (s string )*PdfObjectName {_aega :=PdfObjectName (s );return &_aega };
-
-// IsDelimiter checks if a character represents a delimiter.
-func IsDelimiter (c byte )bool {return c =='('||c ==')'||c =='<'||c =='>'||c =='['||c ==']'||c =='{'||c =='}'||c =='/'||c =='%';};func _fbdff (_ecgf *PdfObjectDictionary )*LinearizationViolation {_bbag :=_ecgf .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064");
-if _bbag ==nil {return nil ;};if _ ,_gcgdc :=GetNumberAsFloat (_bbag );_gcgdc !=nil {return &LinearizationViolation {Code :LinErrInvalidVersion ,Severity :SeverityWarning ,Message :_cf .Sprintf ("\u002f\u004ci\u006e\u0065\u0061\u0072i\u007a\u0065d\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u0069s\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u006e\u0075\u006d\u0062\u0065r\u003a\u0020\u0025\u0073",_bbag .String ())};
-};return nil ;};
-
-// MakeIndirectObject creates an PdfIndirectObject with a specified direct object PdfObject.
-func MakeIndirectObject (obj PdfObject )*PdfIndirectObject {_fdee :=&PdfIndirectObject {};_fdee .PdfObject =obj ;return _fdee ;};func (_cece *ascii85Reader )fillGroup ()error {var _begg [5]byte ;_acegc :=0;_eace :=false ;for _acegc < 5{_bgdg ,_dbaf :=_cece ._ddcaa .ReadByte ();
-if _dbaf !=nil {if _dbaf ==_gd .EOF {if _acegc ==0{return _gd .EOF ;};_eace =true ;break ;};return _dbaf ;};if IsWhiteSpace (_bgdg ){continue ;};if _bgdg =='~'{_cddef ,_aaeff :=_cece ._ddcaa .ReadByte ();if _aaeff !=nil ||_cddef !='>'{return _ef .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
-};_eace =true ;break ;};if _bgdg =='z'&&_acegc ==0{_cece ._geba =[4]byte {0,0,0,0};_cece ._fbgbd =4;_cece ._dcfd =0;return nil ;};if _bgdg >='!'&&_bgdg <='u'{_begg [_acegc ]=_bgdg -'!';_acegc ++;continue ;};return _ef .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
-};_gdggd :=4;if _eace {_gdggd =_acegc -1;if _gdggd < 0{_gdggd =0;};};for _gcdb :=_acegc ;_gcdb < 5;_gcdb ++{_begg [_gcdb ]=84;};_bacda :=uint32 (_begg [0])*85*85*85*85+uint32 (_begg [1])*85*85*85+uint32 (_begg [2])*85*85+uint32 (_begg [3])*85+uint32 (_begg [4]);
-_cece ._geba [0]=byte (_bacda >>24);_cece ._geba [1]=byte (_bacda >>16);_cece ._geba [2]=byte (_bacda >>8);_cece ._geba [3]=byte (_bacda );_cece ._fbgbd =_gdggd ;_cece ._dcfd =0;if _eace {return _gd .EOF ;};return nil ;};
-
-// ParseIndirectObjectAt parses an indirect object starting at the given byte
-// offset in the source. Returns the indirect object (*PdfIndirectObject) or
-// the stream object (*PdfObjectStream).
-func (_fgdcg *PdfParser )ParseIndirectObjectAt (offset int64 )(PdfObject ,error ){return _fgdcg .parseIndirectObject (_fgdcg .newCursor (offset ),map[int ]struct{}{});};
-
-// Set sets the PdfObject at index i of the array. An error is returned if the index is outside bounds.
-func (_adcdb *PdfObjectArray )Set (i int ,obj PdfObject )error {if i < 0||i >=len (_adcdb ._ddgde ){return _ef .New ("\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u0062o\u0075\u006e\u0064\u0073");};_adcdb ._ddgde [i ]=obj ;return nil ;};
-
-// GetInt returns the *PdfObjectBool object that is represented by a PdfObject either directly or indirectly
-// within an indirect object. The bool flag indicates whether a match was found.
-func GetInt (obj PdfObject )(_eegf *PdfObjectInteger ,_efgac bool ){_eegf ,_efgac =TraceToDirectObject (obj ).(*PdfObjectInteger );return _eegf ,_efgac ;};func (_cggge *PdfParser )readTextLine (_dcdgd *readerAtCursor )(string ,error ){_ecgd :=_bbe ();defer _ee (_ecgd );
-for {_afdfc ,_adecb :=_dcdgd .Peek (1);if _adecb !=nil {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_adecb .Error ());return _ecgd .String (),_adecb ;};if (_afdfc [0]!='\r')&&(_afdfc [0]!='\n'){_fgac ,_ :=_dcdgd .ReadByte ();_ecgd .WriteByte (_fgac );
-}else {break ;};};return _ecgd .String (),nil ;};
-
-// StoreCachedObject stores obj in the parser's object cache under objNumber.
-func (_fbfc *PdfParser )StoreCachedObject (objNumber int ,obj PdfObject ){_fbfc ._ggbad .Store (objNumber ,obj );};func _befdb (_cecd _gd .ReaderAt ,_fdde int64 )*offsetReaderAt {return &offsetReaderAt {_ebfba :_cecd ,_bage :_fdde };};
-
-// String returns a string describing `streams`.
-func (_eacbdg *PdfObjectStreams )String ()string {return _cf .Sprintf ("\u004f\u0062j\u0065\u0063\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0025\u0064",_eacbdg .ObjectNumber );};func (_feed *PdfParser )parseLinearizedDictionary ()(*PdfObjectDictionary ,error ){_gfdf :=_feed ._gfcd ;
-_ccef :=_feed .newCursor (0);var _fgeca int64 ;var _adcea int64 =2048;for _fgeca < _gfdf -4{if _gfdf <=(_adcea +_fgeca ){_adcea =_gfdf -_fgeca ;};_ccef .SetFileOffset (_fgeca );_edae :=make ([]byte ,_adcea );_ ,_cgea :=_ccef .Read (_edae );if _cgea !=nil {return nil ,_cgea ;
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0066\u006f\u0072\u0020\u0066i\u0072\u0073\u0074\u0020\u0069\u006ed\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u003a \u0022\u0025\u0073\u0022",string (_edae ));
-};_bbeeb :=_aabcg .FindAllStringIndex (string (_edae ),-1);if _bbeeb !=nil {_beege :=_bbeeb [0];if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u006e\u0064\u003a\u0020\u0025\u0020\u0064",_bbeeb );};_ccef .SetFileOffset (_fgeca +int64 (_beege [0]));
-_beffd ,_abgce :=_feed .parseIndirectObject (_ccef ,map[int ]struct{}{});if _abgce !=nil {return nil ,nil ;};if _effdf ,_adbae :=GetIndirect (_beffd );_adbae {if _ebfg ,_fdef :=GetDict (_effdf .PdfObject );_fdef {if _cagc :=_ebfg .Get ("\u004c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0065\u0064");
-_cagc !=nil {_feed ._gecd =_ccef .GetFileOffset ();_feed ._geabf =int (_effdf .ObjectNumber );return _ebfg ,nil ;};return nil ,nil ;};};return nil ,nil ;};_fgeca +=_adcea -4;};return nil ,_ef .New ("\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0066o\u0075\u006e\u0064");
-};type limitedDecodeReader struct{_cdbb _gd .Reader ;_dac decodeLimits ;_gcaf int64 ;_bdb int64 ;_febd string ;_afaa error ;};
-
-// PdfObjectFloat represents the primitive PDF floating point numerical object.
-type PdfObjectFloat float64 ;
-
-// Equals compares reference identity (ObjectNumber and GenerationNumber), not the
-// contents of the referenced object. This is consistent with EqualObjects for
-// references. For content equality, use ref.Direct().Equals(other.Direct()) instead.
-func (_bbde *PdfObjectReference )Equals (other PdfObject )bool {if _bbde ==nil {return other ==nil ;};return _agbbe (_bbde ,other ,0,nil );};func (_gaggb *PdfParser )doRepairRebuildXrefsTopDown ()(*XrefTable ,error ){_cddad :=_gaggb .newCursor (0);_ccdcb :=20;
-_beeeb :=make ([]byte ,_ccdcb );_dgee :=XrefTable {};_dgee .ObjectMap =make (map[int ]XrefObject );for {_ceddf ,_gcgaea :=_cddad .ReadByte ();if _gcgaea !=nil {if _gcgaea ==_gd .EOF {break ;}else {return nil ,_gcgaea ;};};if _ceddf =='j'&&_beeeb [_ccdcb -1]=='b'&&_beeeb [_ccdcb -2]=='o'&&IsWhiteSpace (_beeeb [_ccdcb -3]){_fdaba :=_ccdcb -4;
-for IsWhiteSpace (_beeeb [_fdaba ])&&_fdaba > 0{_fdaba --;};if _fdaba ==0||!IsDecimalDigit (_beeeb [_fdaba ]){continue ;};for IsDecimalDigit (_beeeb [_fdaba ])&&_fdaba > 0{_fdaba --;};if _fdaba ==0||!IsWhiteSpace (_beeeb [_fdaba ]){continue ;};for IsWhiteSpace (_beeeb [_fdaba ])&&_fdaba > 0{_fdaba --;
-};if _fdaba ==0||!IsDecimalDigit (_beeeb [_fdaba ]){continue ;};for IsDecimalDigit (_beeeb [_fdaba ])&&_fdaba > 0{_fdaba --;};if _fdaba ==0{continue ;};_bacde :=_cddad .GetFileOffset ()-int64 (_ccdcb -_fdaba );_deaaa :=append (_beeeb [_fdaba +1:],_ceddf );
-_cfbdd ,_ddff ,_aadfc :=_ebaeb (string (_deaaa ));if _aadfc !=nil {_acg .Log .Debug ("\u0055\u006e\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061\u0072\u0073\u0065\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u006e\u0075\u006d\u0062\u0065r\u003a\u0020\u0025\u0076",_aadfc );
-return nil ,_aadfc ;};if _fbga ,_fbfbe :=_dgee .ObjectMap [_cfbdd ];!_fbfbe ||_fbga .Generation <=_ddff {_efbbc :=XrefObject {};_efbbc .XType =XrefTypeTableEntry ;_efbbc .ObjectNumber =_cfbdd ;_efbbc .Generation =_ddff ;_efbbc .Offset =_bacde ;_dgee .ObjectMap [_cfbdd ]=_efbbc ;
-};};_beeeb =append (_beeeb [1:_ccdcb ],_ceddf );};return &_dgee ,nil ;};
-
-// Append appends PdfObject(s) to the streams.
-func (_bbec *PdfObjectStreams )Append (objects ...PdfObject ){if _bbec ==nil {_acg .Log .Debug ("\u0057\u0061\u0072\u006e\u0020-\u0020\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0074\u006f\u0020\u0061p\u0070\u0065\u006e\u0064\u0020\u0074\u006f\u0020\u0061\u0020\u006e\u0069\u006c\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0073");
-return ;};_bbec ._gcfff =append (_bbec ._gcfff ,objects ...);};func _ccaf (_abc ,_eddd int )error {if _abc < 0||_eddd < 0||int64 (_abc )*int64 (_eddd )> _bc .MaxInt32 {return _cf .Errorf ("\u0025\u0077\u003a p\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020C\u006fl\u0075m\u006es\u0020\u0025\u0064\u0020\u0043\u006f\u006c\u006f\u0072\u0073\u0020\u0025\u0064",ErrRangeError ,_abc ,_eddd );
-};return nil ;};func (_dcfc *PdfParser )parseHintStreamIfPresent ()error {if _dcfc ._badc ==nil ||len (_dcfc ._badc .HintOffsets )==0{return nil ;};_dccc :=_dcfc ._badc .HintOffsets [0];if _dccc .Length <=0{return nil ;};_afdfg ,_cbffc :=_dcfc .parseHintStreamObject (_dccc .Offset );
-if _cbffc !=nil {return _cf .Errorf ("\u0070\u0072\u0069ma\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0025\u0077",_cbffc );};_cfbgf ,_cbffc :=DecodeStream (_afdfg );if _cbffc !=nil {return _cf .Errorf ("\u0070\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069n\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u0025\u0077",_cbffc );
-};if len (_dcfc ._badc .HintOffsets )> 1{_debg :=_dcfc ._badc .HintOffsets [1];if _debg .Length > 0{_aecd ,_egbd :=_dcfc .parseHintStreamObject (_debg .Offset );if _egbd ==nil {if _bcgeg ,_fccbf :=DecodeStream (_aecd );_fccbf ==nil {_cfbgf =append (_cfbgf ,_bcgeg ...);
-}else {_acg .Log .Debug ("\u0057A\u0052\u004e:\u0020\u0073\u0065c\u006f\u006e\u0064\u0061\u0072\u0079\u0020h\u0069\u006e\u0074\u0020\u0073\u0074r\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0065\u0020f\u0061\u0069\u006c\u0065\u0064\u003a\u0020\u0025\u0076",_fccbf );
-};}else {_acg .Log .Debug ("\u0057A\u0052\u004e:\u0020\u0073\u0065\u0063o\u006e\u0064\u0061r\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074re\u0061\u006d\u0020p\u0061\u0072s\u0065\u0020\u0066\u0061\u0069\u006ce\u0064\u003a \u0025\u0076",_egbd );
-};};};_bgdee ,_cbffc :=_eccca (_cfbgf ,_afdfg .PdfObjectDictionary ,_dcfc ._badc .NumPages );if _cbffc !=nil {return _cbffc ;};_dcfc ._badc .HintTables =_bgdee ;return nil ;};
-
-// BitWriter is an MSB-first bit packer. PDF hint tables specify all fields
-// as variable-width unsigned integers packed with no padding between fields;
-// alignment to a byte boundary is only required between top-level tables.
+// SharedObjectHintTable is the mandatory shared object hint table
+// (ISO 32000-2 Annex F.4.5).
 //
-// Exported so the model package can use it for hint stream encoding.
-type BitWriter struct{_cabd []byte ;_fbbdd uint64 ;_dbef uint ;};func _cabdd (_dabg ,_gceg int64 )*LinearizationViolation {if _dabg > 0&&_dabg !=_gceg {return &LinearizationViolation {Code :LinErrPageCountTreeMismatch ,Severity :SeverityWarning ,Message :_cf .Sprintf ("\u002f\u0050\u0061\u0067\u0065s\u0020\u002f\u0043\u006f\u0075n\u0074 \u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068 \u0074\u0068\u0065\u0020\u0077\u0061\u006c\u006b\u0065\u0064\u0020\u006c\u0065\u0061\u0066\u0020\u0070\u0061\u0067\u0065\u0020\u0063\u006f\u0075n\u0074\u0020\u0028\u0025\u0064\u0029",_dabg ,_gceg )};
-};return nil ;};type signatureDict interface{PdfObject ;SignatureDictionary ()*PdfObjectDictionary ;};func _ebagd (_fceg _dde .Image )*JBIG2Image {_gfdg :=_fceg .Base ();return &JBIG2Image {Data :_gfdg .Data ,Width :_gfdg .Width ,Height :_gfdg .Height ,HasPadding :true };
-};
+// A "shared object" is an object referenced from more than one page, plus all
+// objects from the first page that are not first-page-only.
+type SharedObjectHintTable struct{
 
-// HasInvalidHexRunes implements core.ParserMetadata interface.
-func (_fgad ParserMetadata )HasInvalidHexRunes ()bool {return _fgad ._gda };func (_fbecg *PdfParser )checkLinearizedInformation (_cefeb *PdfObjectDictionary )(bool ,error ){var _aafec error ;_fbecg ._ccdg ,_aafec =GetNumberAsInt64 (_cefeb .Get ("\u004c"));
-if _aafec !=nil {return false ,_aafec ;};_aaff :=_fbecg .newCursor (0);_aafec =_fbecg .seekToEOFMarker (_aaff ,_fbecg ._ccdg );switch _aafec {case nil :return true ,nil ;case _aabca :return false ,nil ;default:return false ,_aafec ;};};func (_dgff *PdfCrypt )checkAccessRightsCertificate (_gcd *_bd .Certificate ,_fbc _fcf .PrivateKey )(bool ,_bce .Permissions ,error ){_ ,_feb ,_ ,_cee :=_dgff .unwrapRecipient (_gcd ,_fbc );
-if _cee !=nil {return false ,0,_cee ;};return true ,_bce .PubSecPermissions (_feb ),nil ;};
+// Header fields (Table F.4).
+FirstSharedObjNum uint32 ;FirstSharedOffset uint32 ;NumSharedFirstPage uint32 ;NumSharedTotal uint32 ;BitsPerGroupIdentifier uint16 ;LeastSharedGroupLength uint32 ;BitsPerSharedGroupLengthDelta uint16 ;Entries []SharedObjectEntry ;};
 
-// MakeFloat creates an PdfObjectFloat from a float64.
-func MakeFloat (val float64 )*PdfObjectFloat {val =_bg .RoundDefault (val );_afee :=PdfObjectFloat (val );return &_afee ;};
+// MakeHexStringFromHexNumber creates an PdfObjectString from a numeric value intended for output as a hexadecimal string.
+// The value is formatted as a hex string with padding to match the specified byte width (byteWidth * 2 digits).
+func MakeHexStringFromHexNumber (val uint32 ,byteWidth int )*PdfObjectString {_bfacb :=_ba .Sprintf ("\u0025\u0030\u002a\u0078",byteWidth *2,val );_bacbd :=PdfObjectString {_dbgb :_bfacb ,_ebecd :true ,_fbgc :true };return &_bacbd ;};
 
 // NewCompliancePdfParser creates a PdfParser that extracts additional metadata
 // for standards compliance checks (PDF/A, PDF/X). The source's byte length is
 // auto-detected. For exotic io.ReaderAt sources that can't be auto-sized, use
 // NewCompliancePdfParserAt.
-func NewCompliancePdfParser (r _gd .ReaderAt )(*PdfParser ,error ){_gfgg ,_eabb :=SizeOfReaderAt (r );if _eabb !=nil {return nil ,_eabb ;};return NewCompliancePdfParserAt (r ,_gfgg );};
+func NewCompliancePdfParser (r _eae .ReaderAt )(*PdfParser ,error ){_bccd ,_afcg :=SizeOfReaderAt (r );if _afcg !=nil {return nil ,_afcg ;};return NewCompliancePdfParserAt (r ,_bccd );};
 
-// ShallowEqualObjects returns true if `obj1` and `obj2` are equal at the top level
-// without recursing into nested objects. Indirect objects are compared by object number
-// (identity), not by content. Dictionary and array values are compared by pointer equality.
-func ShallowEqualObjects (obj1 ,obj2 PdfObject )bool {if obj1 ==nil &&obj2 ==nil {return true ;}else if obj1 ==nil ||obj2 ==nil {return false ;};if _c .TypeOf (obj1 )!=_c .TypeOf (obj2 ){return false ;};switch _dfge :=obj1 .(type ){case *PdfObjectNull :return true ;
-case *PdfObjectReference :_adcba :=obj2 .(*PdfObjectReference );return _dfge .ObjectNumber ==_adcba .ObjectNumber &&_dfge .GenerationNumber ==_adcba .GenerationNumber ;case *PdfObjectName :return *_dfge ==*(obj2 .(*PdfObjectName ));case *PdfObjectString :return *_dfge ==*(obj2 .(*PdfObjectString ));
-case *PdfObjectInteger :return *_dfge ==*(obj2 .(*PdfObjectInteger ));case *PdfObjectBool :return *_dfge ==*(obj2 .(*PdfObjectBool ));case *PdfObjectFloat :return *_dfge ==*(obj2 .(*PdfObjectFloat ));case *PdfIndirectObject :_ggfbfe :=obj2 .(*PdfIndirectObject );
-return _dfge .ObjectNumber ==_ggfbfe .ObjectNumber &&_dfge .GenerationNumber ==_ggfbfe .GenerationNumber ;case *PdfObjectArray :_dcbdg :=obj2 .(*PdfObjectArray );if len (_dfge ._ddgde )!=len (_dcbdg ._ddgde ){return false ;};for _aagbb ,_gfgga :=range _dfge ._ddgde {if _gfgga !=_dcbdg ._ddgde [_aagbb ]{return false ;
-};};return true ;case *PdfObjectDictionary :_cfgcg :=obj2 .(*PdfObjectDictionary );_aace :=_dfge .Keys ();_fdgf :=_cfgcg .Keys ();if len (_aace )!=len (_fdgf ){return false ;};for _ ,_dbbd :=range _aace {_beebg :=_dfge .Get (_dbbd );_egdda :=_cfgcg .Get (_dbbd );
-if _beebg !=_egdda {return false ;};};return true ;case *PdfObjectStream :_gcgaec :=obj2 .(*PdfObjectStream );if _dfge .PdfObjectDictionary !=_gcgaec .PdfObjectDictionary {return false ;};return _e .Equal (_dfge .Stream ,_gcgaec .Stream );default:_acg .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",obj1 );
-};return false ;};func _faeab (_aaggg PdfObject )(*float64 ,error ){switch _cfcc :=_aaggg .(type ){case *PdfObjectFloat :_ddbbb :=float64 (*_cfcc );return &_ddbbb ,nil ;case *PdfObjectInteger :_bbac :=float64 (*_cfcc );return &_bbac ,nil ;case *PdfObjectNull :return nil ,nil ;
-};return nil ,ErrNotANumber ;};
+// MakeEncodedString creates a PdfObjectString with encoded content, which can be either
+// UTF-16BE or PDFDocEncoding depending on whether `utf16BE` is true or false respectively.
+// When `utf16BE` is false but the PDFDocEncoded bytes would read back as UTF-16BE or UTF-8
+// text (see IsUTF16BE and IsUTF8), as for a string starting with "þÿ" or "ï»¿", the string
+// is encoded as UTF-16BE instead, so that Decoded returns `s`.
+func MakeEncodedString (s string ,utf16BE bool )*PdfObjectString {if !utf16BE {_fdda :=&PdfObjectString {_dbgb :string (_cg .StringToPDFDocEncoding (s )),_ebecd :false };if !_fdda .IsUTF16BE ()&&!_fdda .IsUTF8 (){return _fdda ;};};var _gecgg _ea .Buffer ;
+_gecgg .Write ([]byte {0xFE,0xFF});_gecgg .WriteString (_cg .StringToUTF16 (s ));return &PdfObjectString {_dbgb :_gecgg .String (),_ebecd :true };};func _fbf (_bbe *_fe .FilterDict ,_cdd *PdfObjectDictionary )error {if _egec ,_cdaa :=_cdd .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
+_cdaa {if _egce :=string (*_egec );_egce !="C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074\u0065\u0072"{_agb .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020C\u0046\u0020\u0064ic\u0074\u0020\u0074\u0079\u0070\u0065:\u0020\u0025\u0073\u0020\u0028\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074e\u0072\u0029",_egce );
+};};_ead ,_efa :=_cdd .Get ("\u0043\u0046\u004d").(*PdfObjectName );if !_efa {return _ba .Errorf ("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0028\u004e\u006f\u006e\u0065\u0029");
+};_bbe .CFM =string (*_ead );if _def ,_bce :=_cdd .Get ("\u0041u\u0074\u0068\u0045\u0076\u0065\u006et").(*PdfObjectName );_bce {_bbe .AuthEvent =_fde .AuthEvent (*_def );}else {_bbe .AuthEvent =_fde .EventDocOpen ;};if _ggee ,_cage :=_cdd .Get ("\u004c\u0065\u006e\u0067\u0074\u0068").(*PdfObjectInteger );
+_cage {_bbe .Length =int (*_ggee );};return nil ;};func _gcce (_bdffd ,_egfbf PdfObject )bool {_bdffd =TraceToDirectObject (_bdffd );_egfbf =TraceToDirectObject (_egfbf );switch _dadce :=_bdffd .(type ){case *PdfObjectString :_ecdae ,_ddfa :=_egfbf .(*PdfObjectString );
+return _ddfa &&_dadce .Str ()==_ecdae .Str ();case *PdfObjectArray :_bdgbe ,_aedb :=_egfbf .(*PdfObjectArray );if !_aedb ||_dadce .Len ()!=_bdgbe .Len (){return false ;};for _cdacf :=0;_cdacf < _dadce .Len ();_cdacf ++{if !_gcce (_dadce .Get (_cdacf ),_bdgbe .Get (_cdacf )){return false ;
+};};return true ;default:if _bdffd ==nil ||_egfbf ==nil {return _bdffd ==_egfbf ;};return string (_bdffd .Write ())==string (_egfbf .Write ());};};type eofMarker struct{_effce ,_babg int64 };func _cfdg ()(_ecfd ,_dgeb string ){_gcgf :=_fa .Sum ([]byte (_eb .Now ().Format (_eb .RFC850 )));
+_ecfd =string (_gcgf [:]);_fcag :=make ([]byte ,100);_bb .Read (_fcag );_gcgf =_fa .Sum (_fcag );_dgeb =string (_gcgf [:]);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052\u0061\u006e\u0064\u006f\u006d\u0020\u0062\u003a\u0020\u0025\u0020\u0078",_fcag );
+_agb .Log .Trace ("\u0047\u0065\u006e\u0020\u0049\u0064\u0020\u0030\u003a\u0020\u0025\u0020\u0078",_ecfd );};return _ecfd ,_dgeb ;};
 
-// IsWhiteSpace checks if byte represents a white space character.
-func IsWhiteSpace (ch byte )bool {if (ch ==0x00)||(ch ==0x09)||(ch ==0x0A)||(ch ==0x0C)||(ch ==0x0D)||(ch ==0x20){return true ;};return false ;};
+// PdfObjectArray represents the primitive PDF array object.
+type PdfObjectArray struct{_bacbb []PdfObject };
 
-// Write outputs the object as it is to be written to file.
-func (_bgeb *PdfIndirectObject )Write ()[]byte {return _fda (func (_bdfc *_e .Buffer ){_bdfc .WriteString (_ea .FormatInt (_bgeb .ObjectNumber ,10));_bdfc .WriteString ("\u0020\u0030\u0020\u0052");});};func (_gcdd decodeLimits )remaining ()int64 {return _gcdd .clampToTotal (_gcdd .streamLimit ())};
-
-
-// DecodeStream decodes a multi-encoded stream by passing it through the
-// DecodeStream method of the underlying encoders.
-func (_ebcb *MultiEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _ebcb .DecodeBytes (streamObj .Stream );};func _ddgea (_ggfg ,_ddecf PdfObject )bool {_ggfg =TraceToDirectObject (_ggfg );_ddecf =TraceToDirectObject (_ddecf );
-switch _geded :=_ggfg .(type ){case *PdfObjectString :_degf ,_dcfaf :=_ddecf .(*PdfObjectString );return _dcfaf &&_geded .Str ()==_degf .Str ();case *PdfObjectArray :_aaeb ,_cccdg :=_ddecf .(*PdfObjectArray );if !_cccdg ||_geded .Len ()!=_aaeb .Len (){return false ;
-};for _fgea :=0;_fgea < _geded .Len ();_fgea ++{if !_ddgea (_geded .Get (_fgea ),_aaeb .Get (_fgea )){return false ;};};return true ;default:if _ggfg ==nil ||_ddecf ==nil {return _ggfg ==_ddecf ;};return string (_ggfg .Write ())==string (_ddecf .Write ());
-};};func (_ddbc *PdfParser )parseString (_afge *readerAtCursor )(*PdfObjectString ,error ){_afge .ReadByte ();_dafg :=_bbe ();defer _ee (_dafg );_bdde :=1;for {_gbgac ,_cfffb :=_afge .Peek (1);if _cfffb !=nil {return MakeString (_dafg .String ()),_cfffb ;
-};if _gbgac [0]=='\\'{_afge .ReadByte ();_ffgcd ,_efgae :=_afge .ReadByte ();if _efgae !=nil {return MakeString (_dafg .String ()),_efgae ;};if IsOctalDigit (_ffgcd ){_agbc ,_daac :=_afge .Peek (2);if _daac !=nil {return MakeString (_dafg .String ()),_daac ;
-};var _fgae []byte ;_fgae =append (_fgae ,_ffgcd );for _ ,_accbf :=range _agbc {if IsOctalDigit (_accbf ){_fgae =append (_fgae ,_accbf );}else {break ;};};_afge .Discard (len (_fgae )-1);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004e\u0075\u006d\u0065ri\u0063\u0020\u0073\u0074\u0072\u0069\u006e\u0067\u0020\u0022\u0025\u0073\u0022",_fgae );
-};_bfba ,_daac :=_ea .ParseUint (string (_fgae ),8,32);if _daac !=nil {return MakeString (_dafg .String ()),_daac ;};_dafg .WriteByte (byte (_bfba ));continue ;};switch _ffgcd {case 'n':_dafg .WriteRune ('\n');case 'r':_dafg .WriteRune ('\r');case 't':_dafg .WriteRune ('\t');
-case 'b':_dafg .WriteRune ('\b');case 'f':_dafg .WriteRune ('\f');case '(':_dafg .WriteRune ('(');case ')':_dafg .WriteRune (')');case '\\':_dafg .WriteRune ('\\');};continue ;}else if _gbgac [0]=='('{_bdde ++;}else if _gbgac [0]==')'{_bdde --;if _bdde ==0{_afge .ReadByte ();
-break ;};};_cecbca ,_ :=_afge .ReadByte ();_dafg .WriteByte (_cecbca );};return MakeString (_dafg .String ()),nil ;};var _fdaac =map[byte ][]byte {'\n':[]byte ("\u005c\u006e"),'\r':[]byte ("\u005c\u0072"),'\t':[]byte ("\u005c\u0074"),'\b':[]byte ("\u005c\u0062"),'\f':[]byte ("\u005c\u0066"),'(':[]byte ("\u005c\u0028"),')':[]byte ("\u005c\u0029"),'\\':[]byte ("\u005c\u005c")};
+// StoreCachedObject stores obj in the parser's object cache under objNumber.
+func (_baac *PdfParser )StoreCachedObject (objNumber int ,obj PdfObject ){_baac ._gaggc .Store (objNumber ,obj );};var ErrCertificateRequired =_dfc .New ("d\u006f\u0063\u0075\u006d\u0065\u006et\u0020\u0069\u0073\u0020\u0065n\u0063\u0072y\u0070\u0074\u0065\u0064\u0020w\u0069th \u0061\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079\u0020\u0073e\u0063\u0075r\u0069\u0074\u0079\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072\u003b\u0020\u0061\u0020\u0072\u0065\u0063\u0069\u0070i\u0065\u006e\u0074 \u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065 \u0061\u006e\u0064\u0020\u0070\u0072\u0069\u0076\u0061\u0074e\u0020\u006b\u0065\u0079\u0020\u0061\u0072\u0065\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0064");
 
 
-// PdfObjectNull represents the primitive PDF null object.
-type PdfObjectNull struct{};const _ecceef =500;const JB2ImageAutoThreshold =-1.0;
+// Read implements io.Reader.
+func (_ccgc *readerAtCursor )Read (p []byte )(int ,error ){return _ccgc ._beeccd .Read (p )};func (_gdd *PdfCrypt )authenticate (_ebd []byte )(bool ,error ){if _gdd .isPubSec (){return false ,ErrCertificateRequired ;};_gdd ._cec =false ;_bbgc :=_gdd .securityHandler ();
+_dba ,_ ,_gec :=_bbgc .Authenticate (&_gdd ._gdb ,_ebd );if _gec !=nil {return false ,_gec ;}else if len (_dba )==0{return false ,nil ;};_gdd ._cec =true ;_gdd ._fedb =_dba ;return true ,nil ;};func _acecc (_beea *PdfObjectStream ,_effa *PdfObjectDictionary ,_gddc *_cef .Scope )(*JBIG2Encoder ,error ){const _gcfa ="\u006ee\u0077\u004a\u0042\u0049G\u0032\u0044\u0065\u0063\u006fd\u0065r\u0046r\u006f\u006d\u0053\u0074\u0072\u0065\u0061m";
+_eaaea :=NewJBIG2Encoder ();_ceff :=_beea .PdfObjectDictionary ;if _ceff ==nil {return _eaaea ,nil ;};if _effa ==nil {_bdag :=_ceff .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");if _bdag !=nil {switch _egge :=_bdag .(type ){case *PdfObjectDictionary :_effa =_egge ;
+case *PdfObjectArray :if _egge .Len ()==1{if _cfbfb ,_abeda :=GetDict (_egge .Get (0));_abeda {_effa =_cfbfb ;};};default:_agb .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065P\u0061\u0072\u0061\u006d\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064i\u0063\u0074\u0069\u006f\u006e\u0061\u0072y\u0020\u0025\u0023\u0076",_bdag );
+return nil ,_eaf .Errorf (_gcfa ,"\u0069\u006e\u0076\u0061l\u0069\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050a\u0072m\u0073\u0020\u0074\u0079\u0070\u0065\u003a \u0025\u0054",_egge );};};};if _effa ==nil {return _eaaea ,nil ;};_eaaea .UpdateParams (_effa );
+_gdcf ,_gcgde :=GetStream (_effa .Get ("\u004a\u0042\u0049G\u0032\u0047\u006c\u006f\u0062\u0061\u006c\u0073"));if !_gcgde {return _eaaea ,nil ;};_egecb :=_gdcf .Stream ;var _ceae error ;if _gdcf .PdfObjectDictionary !=nil &&!_cbad (_gdcf ){_egecb ,_ceae =_gddc .Side (_gdcf );
+if _ceae !=nil {_ceae =_eaf .Wrap (_ceae ,_gcfa ,"\u0064\u0065co\u0064\u0069\u006eg\u0020\u006a\u0062\u0069g2 \u0067lo\u0062\u0061\u006c\u0073\u0020\u0073\u0074re\u0061\u006d\u0020\u0066\u0061\u0069\u006ce\u0064");_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_ceae );
+return nil ,_ceae ;};};_eaaea .Globals ,_ceae =_fbc .DecodeGlobals (_egecb );if _ceae !=nil {_ceae =_eaf .Wrap (_ceae ,_gcfa ,"\u0063\u006f\u0072\u0072u\u0070\u0074\u0065\u0064\u0020\u006a\u0062\u0069\u0067\u0032 \u0065n\u0063\u006f\u0064\u0065\u0064\u0020\u0064a\u0074\u0061");
+_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_ceae );return nil ,_ceae ;};return _eaaea ,nil ;};
 
-// NewLZWEncoder makes a new LZW encoder with default parameters.
-func NewLZWEncoder ()*LZWEncoder {_eadde :=&LZWEncoder {};_eadde .Predictor =1;_eadde .BitsPerComponent =8;_eadde .Colors =1;_eadde .Columns =1;_eadde .EarlyChange =1;return _eadde ;};
+// NewCCITTFaxEncoder makes a new CCITTFax encoder.
+func NewCCITTFaxEncoder ()*CCITTFaxEncoder {return &CCITTFaxEncoder {Columns :1728,EndOfBlock :true }};
 
-// Encrypt an object with specified key. For numbered objects,
-// the key argument is not used and a new one is generated based
-// on the object and generation number.
-// Traverses through all the subobjects (recursive).
-//
-// Does not look up references..  That should be done prior to calling.
-func (_gdda *PdfCrypt )Encrypt (obj PdfObject ,parentObjNum ,parentGenNum int64 )error {if _gdda .isEncrypted (obj ){return nil ;};switch _gace :=obj .(type ){case *PdfIndirectObject :_gdda ._agb [_gace ]=true ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006e\u0067 \u0069\u006e\u0064\u0069\u0072\u0065\u0063t\u0020\u0025\u0064\u0020\u0025\u0064\u0020\u006f\u0062\u006a\u0021",_gace .ObjectNumber ,_gace .GenerationNumber );
-};_gcag :=_gace .ObjectNumber ;_fgdb :=_gace .GenerationNumber ;_bbaf :=_gdda .Encrypt (_gace .PdfObject ,_gcag ,_fgdb );if _bbaf !=nil {return _bbaf ;};return nil ;case *PdfObjectStream :_gdda ._agb [_gace ]=true ;_edg :=_gace .PdfObjectDictionary ;if _ceaf ,_dbgc :=_edg .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
-_dbgc &&*_ceaf =="\u0058\u0052\u0065\u0066"{return nil ;};_bfdg :=_gace .ObjectNumber ;_cbgg :=_gace .GenerationNumber ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045n\u0063\u0072\u0079\u0070t\u0069\u006e\u0067\u0020\u0073t\u0072e\u0061m\u0020\u0025\u0064\u0020\u0025\u0064\u0020!",_bfdg ,_cbgg );
-};_bab :=_fbec ;_baff :=false ;if _gdda ._gbf .V >=4{_bab ,_baff =_gdda .streamCryptFilter (_edg ,TraceToDirectObject );if _bab =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{if _gace .Lazy {_gdda .setLazyStreamData (_gace ,nil );};return nil ;};
-};_fgdc :=_gdda .Encrypt (_gace .PdfObjectDictionary ,_bfdg ,_cbgg );if _fgdc !=nil {return _fgdc ;};if !_baff &&_gdda .isPlaintextMetadata (_gace ,true ){if _gace .Lazy {_gdda .setLazyStreamData (_gace ,nil );};return nil ;};_dbgg ,_fgdc :=_gdda .makeKey (_bab ,uint32 (_bfdg ),uint32 (_cbgg ),_gdda ._cdcg );
-if _fgdc !=nil {return _fgdc ;};if _gace .Lazy {return _gdda .encryptLazyStream (_gace ,_bab ,_dbgg );};_gace .Stream ,_fgdc =_gdda .encryptBytes (_gace .Stream ,_bab ,_dbgg );if _fgdc !=nil {return _fgdc ;};_edg .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_gace .Stream ))));
-return nil ;case *PdfObjectString :if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045n\u0063r\u0079\u0070\u0074\u0069\u006eg\u0020\u0073t\u0072\u0069\u006e\u0067\u0021");};_ceed :=_fbec ;if _gdda ._gbf .V >=4{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_gdda ._geda );
-};if _gdda ._geda =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;};_ceed =_gdda ._geda ;};_ceg ,_egf :=_gdda .makeKey (_ceed ,uint32 (parentObjNum ),uint32 (parentGenNum ),_gdda ._cdcg );if _egf !=nil {return _egf ;};_afdd :=_gace .Str ();
-_ceeg :=make ([]byte ,len (_afdd ));for _deef :=0;_deef < len (_afdd );_deef ++{_ceeg [_deef ]=_afdd [_deef ];};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045n\u0063\u0072\u0079\u0070\u0074\u0020\u0073\u0074\u0072\u0069\u006eg\u003a\u0020\u0025\u0073\u0020\u003a\u0020\u0025\u0020\u0078",_ceeg ,_ceeg );
-};_ceeg ,_egf =_gdda .encryptBytes (_ceeg ,_ceed ,_ceg );if _egf !=nil {return _egf ;};_gace ._efcge =string (_ceeg );return nil ;case *PdfObjectArray :for _ ,_fgaa :=range _gace .Elements (){_aaaa :=_gdda .Encrypt (_fgaa ,parentObjNum ,parentGenNum );
-if _aaaa !=nil {return _aaaa ;};};return nil ;case *PdfObjectDictionary :return _gdda .encryptDict (_gace ,_cdac (_gace ),parentObjNum ,parentGenNum );case signatureDict :return _gdda .encryptDict (_gace .SignatureDictionary (),true ,parentObjNum ,parentGenNum );
-};return nil ;};func _bdbf (_ggcdc int )int {_gfbg :=_ggcdc >>(_bdfa -1);return (_ggcdc ^_gfbg )-_gfbg };
+// ASCII85Encoder implements ASCII85 encoder/decoder.
+type ASCII85Encoder struct{_cfab decodeLimits };
 
-// String returns a string describing `stream`.
-func (_efee *PdfObjectStream )String ()string {return _cf .Sprintf ("O\u0062j\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u0025\u0064: \u0025\u0073",_efee .ObjectNumber ,_efee .PdfObjectDictionary );};
+// FormatWriteDirectionLTR formats a string for left-to-right rendering, handling bidirectional runs.
+func FormatWriteDirectionLTR (str string ,isLTR bool )string {_gdgc :=str ;if _gdgc ==""{return "";};_dgba :=_aea .Paragraph {};_ ,_ddgeba :=_dgba .SetString (str );if _ddgeba !=nil {return _gdgc ;};_decca ,_ddgeba :=_dgba .Order ();if _ddgeba !=nil {return _gdgc ;
+};_fbffb :=_decca .NumRuns ();_dgacc :=make ([]string ,_fbffb );for _dcfd :=0;_dcfd < _decca .NumRuns ();_dcfd ++{_eceea :=_decca .Run (_dcfd );_gdcbd :=_eceea .String ();if _eceea .Direction ()==_aea .RightToLeft {_gdcbd =_aea .ReverseString (_gdcbd );
+};if isLTR {_dgacc [_dcfd ]=_gdcbd ;}else {_dgacc [_fbffb -1]=_gdcbd ;};_fbffb --;};if len (_dgacc )!=_decca .NumRuns (){return str ;};_gdgc =_ae .Join (_dgacc ,"");return _gdgc ;};func (_acb *PdfCrypt )encodeEncryptPubSec ()(*PdfObjectDictionary ,error ){_bdgc :=_acb ._gga ;
+_ccdd :=_acb .newEncryptDict ();_ccdd .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_gbb ));_ccdd .Set ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r",MakeName (_bdgc .SubFilter ));if _fcff :=_acb .saveCryptFilters (_ccdd );_fcff !=nil {return nil ,_fcff ;
+};_affgg ,_feba :=GetDict (_ccdd .Get ("\u0043\u0046"));if !_feba {return nil ,_dfc .New ("\u0065\u006ec\u0072\u0079\u0070\u0074i\u006f\u006e \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061r\u0079\u0020\u0068\u0061\u0073\u0020\u006e\u006f\u0020\u0043\u0046\u0020e\u006e\u0074\u0072\u0079");
+};_bbag ,_feba :=GetDict (_affgg .Get (_dga ));if !_feba {return nil ,_ba .Errorf ("\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0025\u0073\u0020\u006d\u0069s\u0073\u0069\u006e\u0067\u0020\u0066\u0072o\u006d\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006fn\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079",_dga );
+};_bbag .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_acb ._cacf .Length )));_bee :=MakeArray ();for _ ,_ggbb :=range _bdgc .Recipients {_bee .Append (MakeHexString (string (_ggbb )));};_bbag .Set ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073",_bee );
+_bbag .Set ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061",MakeBool (_bdgc .EncryptMetadata ));return _ccdd ,nil ;};
 
-// DecodeStream decodes a FlateEncoded stream object and give back decoded bytes.
-func (_adcb *FlateEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0046l\u0061t\u0065\u0044\u0065\u0063\u006fd\u0065\u0020s\u0074\u0072\u0065\u0061\u006d");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0064",_adcb .Predictor );
-};_dfgce ,_bfecb :=_adcb .DecodeBytes (streamObj .Stream );if _bfecb !=nil {return nil ,_bfecb ;};_dfgce ,_bfecb =_adcb .postDecodePredict (_dfgce );if _bfecb !=nil {return nil ,_bfecb ;};return _dfgce ,nil ;};
+// MakeDict creates and returns an empty PdfObjectDictionary.
+func MakeDict ()*PdfObjectDictionary {_abegg :=&PdfObjectDictionary {};_abegg ._ffaf =map[PdfObjectName ]PdfObject {};_abegg ._cbcfa =[]PdfObjectName {};return _abegg ;};func (_bcebg *PdfObjectDictionary )Direct ()PdfObject {return _bcebg };func (_bggdb *PdfObjectFloat )String ()string {return _ba .Sprintf ("\u0025\u0066",*_bggdb )};
 
-// NewRunLengthEncoder makes a new run length encoder
-func NewRunLengthEncoder ()*RunLengthEncoder {return &RunLengthEncoder {}};func (_ddc *PdfCrypt )encryptBytes (_gbdd []byte ,_bgdf string ,_adc []byte )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0062\u0079\u0074\u0065\u0073");
-};_deeg ,_ccfc :=_ddc ._bfdf [_bgdf ];if !_ccfc {return nil ,_cf .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_bgdf );};return _deeg .EncryptBytes (_gbdd ,_adc );};
 
-// Set sets the dictionary's key -> val mapping entry. Overwrites if key already set.
-func (_cddd *PdfObjectDictionary )Set (key PdfObjectName ,val PdfObject ){_cddd .setWithLock (key ,val ,true );};
-
-// DecodeStream implements ASCII85 stream decoding.
-func (_agba *ASCII85Encoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _agba .DecodeBytes (streamObj .Stream );};func _gdac (_ebfe map[int ]XrefObject )[]XrefObject {_bbgb :=0;for _ ,_dbgbc :=range _ebfe {if _dbgbc .Offset > 0{_bbgb ++;
-};};if _bbgb ==0{return nil ;};_ceab :=make ([]XrefObject ,0,_bbgb );for _ ,_addgc :=range _ebfe {if _addgc .Offset > 0{_ceab =append (_ceab ,_addgc );};};_ff .Slice (_ceab ,func (_gfcc ,_fded int )bool {return _ceab [_gfcc ].Offset < _ceab [_fded ].Offset });
-return _ceab ;};
-
-// MakeDictMap creates a PdfObjectDictionary initialized from a map of keys to values.
-func MakeDictMap (objmap map[string ]PdfObject )*PdfObjectDictionary {_fbac :=MakeDict ();return _fbac .Update (objmap );};
-
-// MakeArrayFromFloats creates an PdfObjectArray from a slice of float64s, where each array element is an
-// PdfObjectFloat.
-func MakeArrayFromFloats (vals []float64 )*PdfObjectArray {_dgaa :=MakeArray ();for _ ,_cffa :=range vals {_dgaa .Append (MakeFloat (_cffa ));};return _dgaa ;};
-
-// RawEncoder implements Raw encoder/decoder (no encoding, pass through)
-type RawEncoder struct{};
-
-// MakeObjectStreams creates an PdfObjectStreams from a list of PdfObjects.
-func MakeObjectStreams (objects ...PdfObject )*PdfObjectStreams {return &PdfObjectStreams {_gcfff :objects };};func (_abee *PdfParser )revisionEndOffsets ()([]int64 ,bool ,error ){_abee ._ecffe .Do (func (){_abee ._beddb ,_abee ._gdefd ,_abee ._fbea =_abee .computeRevisionEndOffsets ()});
-if _abee ._fbea !=nil {return nil ,false ,_abee ._fbea ;};return _abee ._beddb ,_abee ._gdefd ,nil ;};const (XrefTypeTableEntry xrefType =iota ;XrefTypeObjectStream xrefType =iota ;);
-
-// DecodeReader returns a reader that LZW-decodes from r. EarlyChange selects
-// which LZW variant (one-code-early vs postponed code-length increase),
-// matching DecodeBytes. The predictor is NOT applied — see FlateEncoder's
-// DecodeReader for rationale.
-func (_dbfb *LZWEncoder )DecodeReader (r _gd .Reader )_gd .Reader {if _dbfb .EarlyChange ==1{return _dbfb ._dfcg .reader (StreamEncodingFilterNameLZW ,_bdc .NewReader (r ,_bdc .MSB ,8));};return _dbfb ._dfcg .reader (StreamEncodingFilterNameLZW ,_ab .NewReader (r ,_ab .MSB ,8));
-};
+// GetBool returns the *PdfObjectBool object that is represented by a PdfObject directly or indirectly
+// within an indirect object. The bool flag indicates whether a match was found.
+func GetBool (obj PdfObject )(_afdb *PdfObjectBool ,_baaga bool ){_afdb ,_baaga =TraceToDirectObject (obj ).(*PdfObjectBool );return _afdb ,_baaga ;};
 
 // Write outputs the object as it is to be written to file.
-func (_eegdb *PdfObjectInteger )Write ()[]byte {return []byte (_ea .FormatInt (int64 (*_eegdb ),10))};func (_fcbgd *PdfObjectStreams )Direct ()PdfObject {return _fcbgd };
+func (_badda *PdfObjectFloat )Write ()[]byte {return []byte (_da .FormatFloat (float64 (*_badda ),'f',-1,64));};func _cgb (_dacc *PdfObjectStream ,_dfe *_cef .Scope )([]byte ,error ){_caegb ,_egga ,_ecag :=_dbedb (_dacc ,_dfe );if _ecag !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0069n\u0067\u0020\u0066\u0061\u0069\u006c\u0065d\u003a\u0020\u0025\u0076",_ecag );
+return nil ,_ecag ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u0023\u0076\u000a",_caegb );};_ ,_fbfdg :=_caegb .(limitedDecoder );_fbfdg =_fbfdg &&!_egga ;if _dfe !=nil &&_fbfdg {_feec (_caegb ,_dacc .GetParser (),_dfe );
+};_gfbg ,_ecag :=_caegb .DecodeStream (_dacc );if _ecag !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0069n\u0067\u0020\u0066\u0061\u0069\u006c\u0065d\u003a\u0020\u0025\u0076",_ecag );
+return nil ,_ecag ;};if !_fbfdg {if _afag :=_dfe .Charge (int64 (len (_gfbg )));_afag !=nil {return nil ,_afag ;};};return _gfbg ,nil ;};
 
-// IsNullObject returns true if `obj` is a PdfObjectNull.
-func IsNullObject (obj PdfObject )bool {_ ,_bdeda :=TraceToDirectObject (obj ).(*PdfObjectNull );return _bdeda ;};
-
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_ecab *PdfObjectNull )Equals (other PdfObject )bool {if _ecab ==nil {return other ==nil ;};return _agbbe (_ecab ,other ,0,nil );};
+// GetPreviousRevisionParser returns PdfParser for the previous version of the Pdf document.
+func (_accgd *PdfParser )GetPreviousRevisionParser ()(*PdfParser ,error ){if _accgd ._faea ==0{return nil ,_dfc .New ("\u0074\u0068\u0069\u0073 i\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0072\u0065\u0076\u0069\u0073\u0069o\u006e");};if _begc ,_aece :=_accgd ._gfea [_accgd ];
+_aece {return _begc ,nil ;};_bgcbca ,_cffc :=_accgd .sectioningRevisionEnds ();if _cffc !=nil {return nil ,_cffc ;};_dcgcg :=_eae .NewSectionReader (_accgd ._fgfg ,0,_bgcbca [_accgd ._faea -1]);_gbgad ,_cffc :=_accgd .newRevisionParser (_dcgcg );if _cffc !=nil {return nil ,_cffc ;
+};if _gbgad ._faea ==_accgd ._faea -1{_gbgad ._dfeb .Do (func (){_fecd :=make ([]int64 ,_accgd ._faea );copy (_fecd ,_bgcbca [:_accgd ._faea ]);_gbgad ._faeec =_fecd ;_gbgad ._gbde =true ;});};_gbgad ._gfea =_accgd ._gfea ;_accgd ._gfea [_accgd ]=_gbgad ;
+return _gbgad ,nil ;};func _abfe (_cbecf string )(int ,int ,error ){_edged :=_gaaa .FindStringSubmatch (_cbecf );if len (_edged )< 3{return 0,0,_dfc .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
+};_fddba ,_ :=_da .Atoi (_edged [1]);_dgbeb ,_ :=_da .Atoi (_edged [2]);return _fddba ,_dgbeb ,nil ;};
 
 // JBIG2Encoder implements both jbig2 encoder and the decoder. The encoder allows to encode
 // provided images (best used document scans) in multiple way. By default it uses single page generic
@@ -1626,10 +2309,10 @@ BitsPerComponent int ;
 Width int ;
 
 // Height is the height of the image to encode.
-Height int ;_ecgae *_gg .Document ;
+Height int ;_ddfeg *_ec .Document ;
 
 // Globals are the JBIG2 global segments.
-Globals _df .Globals ;
+Globals _fbc .Globals ;
 
 // IsChocolateData defines if the data is encoded such that
 // binary data '1' means black and '0' white.
@@ -1638,1077 +2321,290 @@ Globals _df .Globals ;
 IsChocolateData bool ;
 
 // DefaultPageSettings are the settings parameters used by the jbig2 encoder.
-DefaultPageSettings JBIG2EncoderSettings ;_bcagf decodeLimits ;};
+DefaultPageSettings JBIG2EncoderSettings ;_ebfg decodeLimits ;};func (_bfaa decodeLimits )clampToTotal (_fedd int64 )int64 {if _bfaa ._becd > 0&&_bfaa ._bgb !=nil {if _dcee :=_bfaa ._becd -_bfaa ._bgb .Load ();_dcee < _fedd {_fedd =_dcee ;};};if _bfaa ._cfce !=nil {if _gcfea :=_bfaa ._gfad -_bfaa ._cfce .Load ();
+_gcfea < _fedd {_fedd =_gcfea ;};};return max (_fedd ,0);};
 
-// Buffered returns the number of bytes currently in the buffer.
-func (_gdfg *readerAtCursor )Buffered ()int {return _gdfg ._geef .Buffered ()};func _gdbbe ()string {return _acg .Version };
-
-// StreamingDecoder is implemented by stream encoders that can decode their
-// input incrementally, without materializing the full decoded output in
-// memory. Decoders that do not implement this interface (image codecs such
-// as DCT, JPX, CCITTFax, JBIG2) must be consumed via DecodeBytes.
-//
-// The reader returned by DecodeReader produces the same bytes that
-// DecodeBytes would produce for the same valid input. Decoding errors are
-// surfaced lazily via Read.
-type StreamingDecoder interface{DecodeReader (_aceg _gd .Reader )_gd .Reader ;};
-
-// GetObjectNums returns a sorted list of object numbers of the PDF objects in the file.
-func (_gfcca *PdfParser )GetObjectNums ()[]int {var _fggec []int ;for _ ,_agfff :=range _gfcca .currentXrefs ().ObjectMap {_fggec =append (_fggec ,_agfff .ObjectNumber );};_ff .Ints (_fggec );return _fggec ;};
-
-// GetCrypter returns the PdfCrypt instance which has information about the PDFs encryption.
-func (_dafb *PdfParser )GetCrypter ()*PdfCrypt {return _dafb ._fdbae };func (_fbce *PdfCrypt )unwrapRecipient (_ade *_bd .Certificate ,_gde _fcf .PrivateKey )([]byte ,[4]byte ,int ,error ){if !_fbce .isPubSec (){return nil ,[4]byte {},-1,ErrPasswordRequired ;
-};return _bce .PubSecUnwrap (_fbce ._bbb .Recipients ,_ade ,_gde );};func _cfdca (_acdb _gd .Reader )(_gd .ReadCloser ,error ){_bdab :=_egd .Get ().(_gd .ReadCloser );if _gdab :=_bdab .(_af .Resetter ).Reset (_acdb ,nil );_gdab !=nil {_egd .Put (_bdab );
-return nil ,_gdab ;};return _bdab ,nil ;};
-
-// Update updates multiple keys and returns the dictionary back so can be used in a chained fashion.
-// New keys are added in sorted order, so the output does not depend on map iteration.
-func (_acggb *PdfObjectDictionary )Update (objmap map[string ]PdfObject )*PdfObjectDictionary {_acggb ._bgcag .Lock ();defer _acggb ._bgcag .Unlock ();if len (objmap )==1{for _bagffe ,_gdcad :=range objmap {_acggb .setWithLock (PdfObjectName (_bagffe ),_gdcad ,false );
-};return _acggb ;};for _ ,_efage :=range _gc .Sorted (_f .Keys (objmap )){_acggb .setWithLock (PdfObjectName (_efage ),objmap [_efage ],false );};return _acggb ;};func (_gagc *PdfParser )freedSince (_adfc int ,_eabf int64 )bool {_efae :=_gagc .currentXrefs ();
-if _agcg ,_bccaa :=_efae ._fbf [_adfc ];_bccaa &&_agcg > _eabf {return true ;};_gcffg ,_bfdga :=_efae .ObjectMap [_adfc ];if !_bfdga ||_gcffg .XType !=XrefTypeObjectStream {return false ;};_ggaeg ,_bfdga :=_efae ._fbf [_gcffg .OsObjNumber ];return _bfdga &&_ggaeg > _eabf ;
-};
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_fdga *ASCIIHexEncoder )MakeStreamDict ()*PdfObjectDictionary {_dffb :=MakeDict ();_dffb .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_fdga .GetFilterName ()));return _dffb ;};
-
-// MakeHexStringFromHexNumber creates an PdfObjectString from a numeric value intended for output as a hexadecimal string.
-// The value is formatted as a hex string with padding to match the specified byte width (byteWidth * 2 digits).
-func MakeHexStringFromHexNumber (val uint32 ,byteWidth int )*PdfObjectString {_gdagf :=_cf .Sprintf ("\u0025\u0030\u002a\u0078",byteWidth *2,val );_bfebd :=PdfObjectString {_efcge :_gdagf ,_gdbea :true ,_eaddb :true };return &_bfebd ;};
-
-// GetFloat returns the *PdfObjectFloat represented by the PdfObject directly or indirectly within an indirect
-// object. On type mismatch the found bool flag is false and a nil pointer is returned.
-func GetFloat (obj PdfObject )(_gcdbc *PdfObjectFloat ,_daaae bool ){_gcdbc ,_daaae =TraceToDirectObject (obj ).(*PdfObjectFloat );return _gcdbc ,_daaae ;};
+// RangeCachedObjects iterates over every cached object, invoking fn for each
+// (object number, object) pair. Iteration stops early if fn returns false.
+// Iteration order is unspecified.
+func (_gggfe *PdfParser )RangeCachedObjects (fn func (_gabeg int ,_gfba PdfObject )bool ){_gggfe ._gaggc .Range (func (_eeba ,_gbbgc any )bool {return fn (_eeba .(int ),_gbbgc .(PdfObject ))});};var _egced =_b .MustCompile ("\u0073t\u0061r\u0074\u0078\u003f\u0072\u0065f\u005c\u0073*\u0028\u005c\u0064\u002b\u0029");
+func (_ccaac *PdfParser )parseDetailedHeader ()(_fdbb error ){_afddd :=_ccaac .newCursor (0);_dbb :=20;_gdg :=make ([]byte ,_dbb );var (_cbeg bool ;_aacc int ;);for {_fag ,_edbb :=_afddd .ReadByte ();if _edbb !=nil {if _edbb ==_eae .EOF {break ;}else {return _edbb ;
+};};if IsDecimalDigit (_fag )&&_gdg [_dbb -1]=='.'&&IsDecimalDigit (_gdg [_dbb -2])&&_gdg [_dbb -3]=='-'&&_gdg [_dbb -4]=='F'&&_gdg [_dbb -5]=='D'&&_gdg [_dbb -6]=='P'&&_gdg [_dbb -7]=='%'{_ccaac ._gdeg =Version {Major :int (_gdg [_dbb -2]-'0'),Minor :int (_fag -'0')};
+_ccaac ._gcbca ._agff =_aacc -7;_cbeg =true ;break ;};_aacc ++;_gdg =append (_gdg [1:_dbb ],_fag );};if !_cbeg {return _ba .Errorf ("n\u006f \u0066\u0069\u006c\u0065\u0020\u0068\u0065\u0061d\u0065\u0072\u0020\u0066ou\u006e\u0064");};_aadd ,_fdbb :=_afddd .ReadByte ();
+if _fdbb ==_eae .EOF {return _ba .Errorf ("\u006eo\u0074\u0020\u0061\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0050d\u0066\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074");};if _fdbb !=nil {return _fdbb ;};_ccaac ._gcbca ._gacg =_aadd =='\n';_aadd ,_fdbb =_afddd .ReadByte ();
+if _fdbb !=nil {return _ba .Errorf ("\u006e\u006f\u0074\u0020a\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0064\u0066 \u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u003a \u0025\u0077",_fdbb );};if _aadd !='%'{return nil ;};_dcec :=make ([]byte ,4);_ ,_fdbb =_afddd .Read (_dcec );
+if _fdbb !=nil {return _ba .Errorf ("\u006e\u006f\u0074\u0020a\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0064\u0066 \u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u003a \u0025\u0077",_fdbb );};_ccaac ._gcbca ._aeda =[4]byte {_dcec [0],_dcec [1],_dcec [2],_dcec [3]};
+return nil ;};
 
 // GetFilterName returns the name of the encoding filter.
-func (_dfba *RunLengthEncoder )GetFilterName ()string {return StreamEncodingFilterNameRunLength };
+func (_abdgc *CCITTFaxEncoder )GetFilterName ()string {return StreamEncodingFilterNameCCITTFax };func (_eabg *ASCII85Encoder )base256Tobase85 (_dgcf uint32 )[5]byte {_eedf :=[5]byte {0,0,0,0,0};_ccggb :=_dgcf ;for _acgfd :=0;_acgfd < 5;_acgfd ++{_cafa :=uint32 (1);
+for _bcdfd :=0;_bcdfd < 4-_acgfd ;_bcdfd ++{_cafa *=85;};_bcdg :=_ccggb /_cafa ;_ccggb =_ccggb %_cafa ;_eedf [_acgfd ]=byte (_bcdg );};return _eedf ;};func (_cgfb *PdfCrypt )loadCryptFilters (_ggdg *PdfObjectDictionary )error {_cgfb ._eeee =cryptFilters {};
+_acf :=_ggdg .Get ("\u0043\u0046");_acf =TraceToDirectObject (_acf );if _adb ,_efb :=_acf .(*PdfObjectReference );_efb {_ggca ,_cgdd :=_cgfb ._fbdd .LookupByReference (*_adb );if _cgdd !=nil {_agb .Log .Debug ("\u0045\u0072r\u006f\u0072\u0020\u006c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0075\u0070\u0020\u0043\u0046\u0020\u0072\u0065\u0066\u0065\u0072en\u0063\u0065");
+return _cgdd ;};_acf =TraceToDirectObject (_ggca );};_egf ,_eggd :=_acf .(*PdfObjectDictionary );if !_eggd {_agb .Log .Debug ("I\u006ev\u0061\u006c\u0069\u0064\u0020\u0043\u0046\u002c \u0074\u0079\u0070\u0065: \u0025\u0054",_acf );return _dfc .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0043\u0046");
+};for _ ,_gcd :=range _egf .Keys (){_dfdf :=_egf .Get (_gcd );if _cddc ,_ebbg :=_dfdf .(*PdfObjectReference );_ebbg {_bdgf ,_ddb :=_cgfb ._fbdd .LookupByReference (*_cddc );if _ddb !=nil {_agb .Log .Debug ("\u0045\u0072ro\u0072\u0020\u006co\u006f\u006b\u0075\u0070 up\u0020di\u0063\u0074\u0069\u006f\u006e\u0061\u0072y \u0072\u0065\u0066\u0065\u0072\u0065\u006ec\u0065");
+return _ddb ;};_dfdf =TraceToDirectObject (_bdgf );};_efg ,_gag :=_dfdf .(*PdfObjectDictionary );if !_gag {return _ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074\u0020\u0069\u006e \u0043\u0046\u0020\u0028\u006e\u0061\u006d\u0065\u0020\u0025\u0073\u0029\u0020-\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079\u0020\u0062\u0075\u0074\u0020\u0025\u0054",_gcd ,_dfdf );
+};if _gcd =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u002d\u0020\u0043\u0061\u006e\u006e\u006f\u0074\u0020\u006f\u0076\u0065\u0072\u0077r\u0069\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0069d\u0065\u006e\u0074\u0069\u0074\u0079\u0020\u0066\u0069\u006c\u0074\u0065\u0072 \u002d\u0020\u0054\u0072\u0079\u0069n\u0067\u0020\u006ee\u0078\u0074");
+continue ;};var _cefb _fe .FilterDict ;if _fcc :=_fbf (&_cefb ,_efg );_fcc !=nil {return _fcc ;};_fegb ,_fac :=_fe .NewFilter (_cefb );if _fac !=nil {return _fac ;};_cgfb ._eeee [string (_gcd )]=_fegb ;};_cgfb ._eeee ["\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"]=_fe .NewIdentity ();
+_cgfb ._ffde ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _agbd ,_dgb :=_ggdg .Get ("\u0053\u0074\u0072\u0046").(*PdfObjectName );_dgb {if _ ,_ddc :=_cgfb ._eeee [string (*_agbd )];!_ddc {return _ba .Errorf ("\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0066o\u0072\u0020\u0053\u0074\u0072\u0046\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069e\u0064\u0020\u0069\u006e\u0020C\u0046\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0028\u0025\u0073\u0029",*_agbd );
+};_cgfb ._ffde =string (*_agbd );};_cgfb ._fcfb ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _bgg ,_afa :=_ggdg .Get ("\u0053\u0074\u006d\u0046").(*PdfObjectName );_afa {if _ ,_fdef :=_cgfb ._eeee [string (*_bgg )];!_fdef {return _ba .Errorf ("\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0066o\u0072\u0020\u0053\u0074\u006d\u0046\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069e\u0064\u0020\u0069\u006e\u0020C\u0046\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0028\u0025\u0073\u0029",*_bgg );
+};_cgfb ._fcfb =string (*_bgg );};return nil ;};
 
-// FlattenObject returns the contents of `obj`. In other words, `obj` with indirect objects replaced
-// by their values.
-// The replacements are made recursively to a depth of traceMaxDepth.
-// NOTE: Dicts are sorted to make objects with same contents have the same PDF object strings.
-func FlattenObject (obj PdfObject )PdfObject {return _fecd (obj ,0)};
+// BitWriter is an MSB-first bit packer. PDF hint tables specify all fields
+// as variable-width unsigned integers packed with no padding between fields;
+// alignment to a byte boundary is only required between top-level tables.
+//
+// Exported so the model package can use it for hint stream encoding.
+type BitWriter struct{_aceff []byte ;_ccag uint64 ;_abcg uint ;};
 
-// NewEncoderFromStream creates a StreamEncoder based on the stream's dictionary.
-func NewEncoderFromStream (streamObj *PdfObjectStream )(StreamEncoder ,error ){_gege ,_ ,_gdffd :=_gcdeb (streamObj ,nil );return _gege ,_gdffd ;};
+// DecodeBytes decodes a slice of ASCII encoded bytes and returns the result.
+func (_bffdc *ASCIIHexEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_cgef :=_ea .NewReader (encoded );var _eceg []byte ;for {_cggg ,_fcdcb :=_cgef .ReadByte ();if _fcdcb !=nil {return nil ,_fcdcb ;};if _cggg =='>'{break ;};if IsWhiteSpace (_cggg ){continue ;
+};if (_cggg >='a'&&_cggg <='f')||(_cggg >='A'&&_cggg <='F')||(_cggg >='0'&&_cggg <='9'){_eceg =append (_eceg ,_cggg );}else {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0061\u0073\u0063\u0069\u0069 \u0068\u0065\u0078\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072 \u0028\u0025\u0063\u0029",_cggg );
+return nil ,_ba .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0073\u0063\u0069\u0069\u0020\u0068e\u0078 \u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0020\u0028\u0025\u0063\u0029",_cggg );};};if len (_eceg )%2==1{_eceg =append (_eceg ,'0');
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u006e\u0062\u006f\u0075\u006e\u0064\u0020\u0025\u0073",_eceg );};_bbfc :=_dg .DecodedLen (len (_eceg ));if _cgdf :=_bffdc ._cbaf .check (StreamEncodingFilterNameASCIIHex ,int64 (_bbfc ));
+_cgdf !=nil {return nil ,_cgdf ;};_bcag :=make ([]byte ,_bbfc );_ ,_cfcg :=_dg .Decode (_bcag ,_eceg );if _cfcg !=nil {return nil ,_cfcg ;};_bffdc ._cbaf .charge (int64 (_bbfc ));return _bcag ,nil ;};func _ded (_eede *PdfCrypt ,_fggc *PdfObjectDictionary )(*_fde .PubSecEncryptDict ,error ){_deff :=&_fde .PubSecEncryptDict {SubFilter :_eede ._cacf .SubFilter };
+switch _deff .SubFilter {case _fde .PubSecSubFilterS4 ,_fde .PubSecSubFilterS5 :case "":return nil ,_dfc .New ("p\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079 \u0065\u006e\u0063\u0072\u0079\u0070\u0074 d\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073in\u0067\u0020S\u0075\u0062\u0046\u0069\u006c\u0074\u0065\u0072");
+default:return nil ,_ba .Errorf ("\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065d\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u002dk\u0065\u0079\u0020\u0053\u0075\u0062\u0046\u0069\u006c\u0074\u0065\u0072 \u0028\u0025\u0073\u0029",_deff .SubFilter );
+};switch _eede ._cacf .V {case 1,2,4,5:default:return nil ,_ba .Errorf ("\u0075n\u0073\u0075p\u0070\u006f\u0072\u0074e\u0064\u0020\u0056 \u0028\u0025\u0064\u0029\u0020\u0066\u006f\u0072\u0020pu\u0062\u006c\u0069c\u002d\u006be\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074i\u006f\u006e",_eede ._cacf .V );
+};_babb :=_fggc ;_eede ._dee ="";if _eede ._cacf .V >=4{_edbd :=func (_fgb []string )bool {for _ ,_ggg :=range _fgb {if _ggg ==""||_ggg =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;};if _ede :=_eede .cryptFilterDict (_fggc ,_ggg );_ede !=nil &&_ede .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")!=nil {_babb =_ede ;
+_eede ._dee =_ggg ;return true ;};};return false ;};_gac :=[]string {_eede ._fcfb ,_eede ._ffde };if _eea ,_fdfg :=GetName (_fggc .Get ("\u0045\u0046\u0046"));_fdfg {_gac =append (_gac ,string (*_eea ));};if !_edbd (_gac )&&_fggc .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")==nil {var _edde []string ;
+for _ace :=range _eede ._eeee {_edde =append (_edde ,_ace );};_g .Strings (_edde );_edbd (_edde );};};var _gggf error ;_deff .Recipients ,_gggf =_abc (_babb );if _gggf !=nil {return nil ,_gggf ;};if _eede ._cacf .V >=4{_ccc :=_eede ._dee ;if _ccc ==""{_ccc ="t\u006f\u0070\u002d\u006cev\u0065l\u0020\u002f\u0052\u0065\u0063i\u0070\u0069\u0065\u006e\u0074\u0073";
+};for _cgdb :=range _eede ._eeee {if _cgdb =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"||_cgdb ==_eede ._dee {continue ;};_ecbc :=_eede .cryptFilterDict (_fggc ,_cgdb );if _ecbc ==nil ||_ecbc .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")==nil {continue ;
+};_fbef ,_affa :=_abc (_ecbc );if _affa !=nil {return nil ,_affa ;};if !_df .EqualFunc (_deff .Recipients ,_fbef ,_ea .Equal ){return nil ,_ba .Errorf ("\u0075n\u0073\u0075\u0070\u0070o\u0072t\u0065\u0064\u0020\u0070\u0075\u0062\u006c\u0069\u0063-\u006b\u0065\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0073\u0020\u0061n\u0064\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073\u0020\u0068\u0061\u0076\u0065\u0020\u0064\u0069\u0066\u0066\u0065\u0072\u0065n\u0074\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020l\u0069s\u0074\u0073",_ccc ,_cgdb );
+};};};_deff .EncryptMetadata =true ;if _bbd ,_fgbc :=GetBool (_babb .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"));_fgbc {_deff .EncryptMetadata =bool (*_bbd );}else if _bfbf ,_ccaa :=GetBool (_fggc .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"));
+_ccaa &&_babb !=_fggc {_deff .EncryptMetadata =bool (*_bfbf );};return _deff ,nil ;};func (_bbba *PdfParser )resolveReference (_abbec *PdfObjectReference )(PdfObject ,bool ,error ){if _ddae ,_agbga :=_bbba .LoadCachedObject (int (_abbec .ObjectNumber ));
+_agbga {return _ddae ,true ,nil ;};_ggcc ,_eedgf :=_bbba .LookupByReference (*_abbec );if _eedgf !=nil {return nil ,false ,_eedgf ;};_bbba .StoreCachedObject (int (_abbec .ObjectNumber ),_ggcc );return _ggcc ,false ,nil ;};func (_ebgcf *PdfParser )parseIndirectObject (_cedcfa *readerAtCursor ,_fgbfd map[int ]struct{})(PdfObject ,error ){_egdag :=PdfIndirectObject {};
+_egdag ._bgcg =_ebgcf ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002dR\u0065a\u0064\u0020\u0069\u006e\u0064i\u0072\u0065c\u0074\u0020\u006f\u0062\u006a");};_dgegg ,_dcegeb :=_cedcfa .Peek (20);if _dcegeb !=nil {if _dcegeb !=_eae .EOF {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0046\u0061\u0069\u006c\u0020\u0074\u006f\u0020r\u0065a\u0064\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a");
+return &_egdag ,_dcegeb ;};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0028\u0069\u006edi\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0020\u0070\u0065\u0065\u006b\u0020\u0022\u0025\u0073\u0022",string (_dgegg ));};_acgaf :=_gaaa .FindStringSubmatchIndex (string (_dgegg ));
+if len (_acgaf )< 6{if _dcegeb ==_eae .EOF {return nil ,_dcegeb ;};_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0061\u0062l\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0028\u0025\u0073\u0029",string (_dgegg ));
+return &_egdag ,_dfc .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
+};_cedcfa .Discard (_acgaf [0]);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("O\u0066\u0066\u0073\u0065\u0074\u0073\u0020\u0025\u0020\u0064",_acgaf );};_bbfbf :=_acgaf [1]-_acgaf [0];_bfbd :=make ([]byte ,_bbfbf );_ ,_dcegeb =_cedcfa .ReadAtLeast (_bfbd ,_bbfbf );
+if _dcegeb !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0075\u006e\u0061\u0062l\u0065\u0020\u0074\u006f\u0020\u0072\u0065\u0061\u0064\u0020-\u0020\u0025\u0073",_dcegeb );return nil ,_dcegeb ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0074\u0065\u0078t\u006c\u0069\u006e\u0065\u003a\u0020\u0025\u0073",_bfbd );
+};_gadag :=_gaaa .FindStringSubmatch (string (_bfbd ));if len (_gadag )< 3{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0061\u0062l\u0065\u0020\u0074\u006f \u0066\u0069\u006e\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065\u0020\u0028\u0025\u0073\u0029",string (_bfbd ));
+return &_egdag ,_dfc .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
+};_bgdba ,_ :=_da .Atoi (_gadag [1]);_fffe ,_ :=_da .Atoi (_gadag [2]);_egdag .ObjectNumber =int64 (_bgdba );_egdag .GenerationNumber =int64 (_fffe );for {_aegff ,_acabe :=_cedcfa .Peek (2);if _acabe !=nil {return &_egdag ,_acabe ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("I\u006ed\u002e\u0020\u0070\u0065\u0065\u006b\u003a\u0020%\u0073\u0020\u0028\u0025 x\u0029\u0021",string (_aegff ),string (_aegff ));
+};if IsWhiteSpace (_aegff [0]){_ebgcf .skipSpaces (_cedcfa );}else if _aegff [0]=='%'{_ebgcf .skipComments (_cedcfa );}else if (_aegff [0]=='<')&&(_aegff [1]=='<'){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0043\u0061\u006c\u006c\u0020\u0070\u0061\u0072\u0073e\u0044\u0069\u0063\u0074");
+};_egdag .PdfObject ,_acabe =_ebgcf .parseDict (_cedcfa ,0);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u004f\u0046\u0020Ca\u006c\u006c\u0020\u0070\u0061\u0072\u0073\u0065\u0044\u0069\u0063\u0074\u003a\u0020%\u0076",_acabe );
+};if _acabe !=nil {return &_egdag ,_acabe ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050\u0061\u0072\u0073\u0065\u0064\u0020\u0064\u0069\u0063t\u0069\u006f\u006e\u0061\u0072\u0079\u002e.\u002e\u0020\u0066\u0069\u006e\u0069\u0073\u0068\u0065\u0064\u002e");
+};}else if (_aegff [0]=='/')||(_aegff [0]=='(')||(_aegff [0]=='[')||(_aegff [0]=='<'){_egdag .PdfObject ,_acabe =_ebgcf .parseObject (_cedcfa ,0);if _acabe !=nil {return &_egdag ,_acabe ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("P\u0061\u0072\u0073\u0065\u0064\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u002e\u002e\u002e \u0066\u0069\u006ei\u0073h\u0065\u0064\u002e");
+};}else if _aegff [0]==']'{_agb .Log .Debug ("\u0057\u0041\u0052\u004e\u0049N\u0047\u003a\u0020\u0027\u005d\u0027 \u0063\u0068\u0061\u0072\u0061\u0063\u0074e\u0072\u0020\u006eo\u0074\u0020\u0062\u0065i\u006e\u0067\u0020\u0075\u0073\u0065d\u0020\u0061\u0073\u0020\u0061\u006e\u0020\u0061\u0072\u0072\u0061\u0079\u0020\u0065\u006e\u0064\u0069n\u0067\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u002e\u0020\u0053\u006b\u0069\u0070\u0070\u0069\u006e\u0067\u002e");
+_cedcfa .Discard (1);}else {if _aegff [0]=='e'{_eegf ,_dadec :=_ebgcf .readTextLine (_cedcfa );if _dadec !=nil {return nil ,_dadec ;};if len (_eegf )>=6&&_eegf [0:6]=="\u0065\u006e\u0064\u006f\u0062\u006a"{break ;};}else if _aegff [0]=='s'{_aegff ,_ =_cedcfa .Peek (10);
+if string (_aegff [:6])=="\u0073\u0074\u0072\u0065\u0061\u006d"{_bdagb :=6;if len (_aegff )> 6{if IsWhiteSpace (_aegff [_bdagb ])&&_aegff [_bdagb ]!='\r'&&_aegff [_bdagb ]!='\n'{_agb .Log .Debug ("\u004e\u006fn\u002d\u0063\u006f\u006e\u0066\u006f\u0072\u006d\u0061\u006e\u0074\u0020\u0050\u0044\u0046\u0020\u006e\u006f\u0074 \u0065\u006e\u0064\u0069\u006e\u0067 \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0069\u006e\u0065\u0020\u0070\u0072o\u0070\u0065r\u006c\u0079\u0020\u0077i\u0074\u0068\u0020\u0045\u004fL\u0020\u006d\u0061\u0072\u006b\u0065\u0072");
+_ebgcf ._gcbca ._fddc =true ;_bdagb ++;};switch _aegff [_bdagb ]{case '\r':_bdagb ++;if _aegff [_bdagb ]=='\n'{_bdagb ++;};case '\n':_bdagb ++;default:_ebgcf ._gcbca ._fddc =true ;};};_cedcfa .Discard (_bdagb );_fffa ,_bgge :=_egdag .PdfObject .(*PdfObjectDictionary );
+if !_bgge {return nil ,_dfc .New ("\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006di\u0073s\u0069\u006e\u0067\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0069c\u0074\u0020\u0025\u0073",_fffa );
+};_fbcaf ,_bggda :=_ebgcf .traceStreamLength (_fffa .Get ("\u004c\u0065\u006e\u0067\u0074\u0068"),_fgbfd );if _bggda !=nil {_agb .Log .Debug ("\u0046\u0061\u0069l\u0020\u0074\u006f\u0020t\u0072\u0061\u0063\u0065\u0020\u0073\u0074r\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u003a\u0020\u0025\u0076",_bggda );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074h\u003f\u0020\u0025\u0073",_fbcaf );};_gdbd :=_cedcfa .GetFileOffset ();_ebcg :=_ebgcf .xrefNextObjectOffset (_gdbd );
+var _fdec PdfObjectInteger ;if _ecbf ,_geda :=_fbcaf .(*PdfObjectInteger );_geda {_fdec =*_ecbf ;}else {if _bggda !=nil &&_gbdeg (_bggda ,int (_egdag .ObjectNumber ),_fgbfd ){return nil ,_bggda ;};_deadb ,_efecf :=_ebgcf .recoverStreamLength (_gdbd );if !_efecf {if _bggda !=nil {return nil ,_bggda ;
+};return nil ,_dfc .New ("\u0073\u0074re\u0061\u006d\u0020l\u0065\u006e\u0067\u0074h n\u0065ed\u0073\u0020\u0074\u006f\u0020\u0062\u0065 a\u006e\u0020\u0069\u006e\u0074\u0065\u0067e\u0072");};if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("R\u0065\u0063\u006f\u0076\u0065\u0072\u0065\u0064\u0020l\u0065\u006e\u0067\u0074\u0068\u0020\u0025d \u006f\u0066\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0025\u0064\u0020\u0066ro\u006d\u0020e\u006e\u0064\u0073\u0074\u0072\u0065\u0061\u006d",_deadb ,_egdag .ObjectNumber );
+};_fdec =PdfObjectInteger (_deadb );_fffa .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (_deadb ));};if _fdec < 0{return nil ,_dfc .New ("\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006e\u0065\u0065\u0064\u0073\u0020\u0074\u006f \u0062e\u0020\u006c\u006f\u006e\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0030");
+};if _gdbd +int64 (_fdec )> _ebcg &&_ebcg > _gdbd {_agb .Log .Debug ("E\u0078\u0070\u0065\u0063te\u0064 \u0065\u006e\u0064\u0069\u006eg\u0020\u0061\u0074\u0020\u0025\u0064",_gdbd +int64 (_fdec ));_agb .Log .Debug ("\u004e\u0065\u0078\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073\u0074\u0061\u0072\u0074\u0069\u006e\u0067\u0020\u0061t\u0020\u0025\u0064",_ebcg );
+_gggdd :=_ebcg -_gdbd -17;if _gggdd < 0{return nil ,_dfc .New ("\u0069n\u0076\u0061l\u0069\u0064\u0020\u0073t\u0072\u0065\u0061m\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u002c\u0020go\u0069\u006e\u0067 \u0070\u0061s\u0074\u0020\u0062\u006f\u0075\u006ed\u0061\u0072i\u0065\u0073");
+};_agb .Log .Debug ("\u0041\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0061\u0020l\u0065\u006e\u0067\u0074\u0068\u0020c\u006f\u0072\u0072\u0065\u0063\u0074\u0069\u006f\u006e\u0020\u0074\u006f\u0020%\u0064\u002e\u002e\u002e",_gggdd );_fdec =PdfObjectInteger (_gggdd );
+_fffa .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (_gggdd ));};if int64 (_fdec )> _ebgcf ._bddd {_agb .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0053t\u0072\u0065\u0061\u006d\u0020l\u0065\u006e\u0067\u0074\u0068\u0020\u0063\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020\u006c\u0061\u0072\u0067\u0065\u0072\u0020\u0074\u0068\u0061\u006e\u0020\u0066\u0069\u006c\u0065\u0020\u0073\u0069\u007a\u0065");
+return nil ,_dfc .New ("\u0069n\u0076\u0061l\u0069\u0064\u0020\u0073t\u0072\u0065\u0061m\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u002c\u0020la\u0072\u0067\u0065r\u0020\u0074h\u0061\u006e\u0020\u0066\u0069\u006ce\u0020\u0073i\u007a\u0065");};_aebec :=make ([]byte ,_fdec );
+_ ,_bggda =_cedcfa .ReadAtLeast (_aebec ,int (_fdec ));if _bggda !=nil {_agb .Log .Debug ("E\u0052\u0052\u004f\u0052 s\u0074r\u0065\u0061\u006d\u0020\u0028%\u0064\u0029\u003a\u0020\u0025\u0058",len (_aebec ),_aebec );_agb .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a\u0020\u0025v",_bggda );
+return nil ,_bggda ;};_fdea :=PdfObjectStream {};_fdea .Stream =_aebec ;_fdea .PdfObjectDictionary =_egdag .PdfObject .(*PdfObjectDictionary );_fdea .ObjectNumber =_egdag .ObjectNumber ;_fdea .GenerationNumber =_egdag .GenerationNumber ;_fdea .PdfObjectReference ._bgcg =_ebgcf ;
+_ebgcf .skipSpaces (_cedcfa );_cedcfa .Discard (9);_ebgcf .skipSpaces (_cedcfa );return &_fdea ,nil ;};};if _egdag .PdfObject !=nil &&_aegff [0]>='0'&&_aegff [0]<='9'{_gccc :=_aegff ;if len (_aegff )< 20{_gccc ,_ =_cedcfa .Peek (20);};if _gaaa .Match (_gccc ){_agb .Log .Debug ("WA\u0052\u004eI\u004e\u0047\u003a\u0020\u004d\u0069\u0073\u0073\u0069n\u0067\u0020\u0065\u006e\u0064\u006f\u0062\u006a\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u002c\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0065\u0064\u0020\u006e\u0065w\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074a\u0072t\u0069\u006eg");
+break ;};};_egdag .PdfObject ,_acabe =_ebgcf .parseObject (_cedcfa ,0);if _egdag .PdfObject ==nil {_agb .Log .Debug ("\u0049N\u0043\u004f\u004dP\u0041\u0054\u0049B\u0049LI\u0054\u0059\u003a\u0020\u0049\u006e\u0064i\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0069\u006e\u0067\u0020\u0061n \u006fb\u006a\u0065\u0063\u0074\u0020\u002d \u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006ae\u0063\u0074");
+_egdag .PdfObject =MakeNull ();};return &_egdag ,_acabe ;};};if _egdag .PdfObject ==nil {_agb .Log .Debug ("\u0049N\u0043\u004f\u004dP\u0041\u0054\u0049B\u0049LI\u0054\u0059\u003a\u0020\u0049\u006e\u0064i\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0063\u006f\u006e\u0074\u0061\u0069\u006e\u0069\u006e\u0067\u0020\u0061n \u006fb\u006a\u0065\u0063\u0074\u0020\u002d \u0061\u0073\u0073\u0075\u006di\u006e\u0067\u0020\u006e\u0075\u006c\u006c\u0020\u006f\u0062\u006ae\u0063\u0074");
+_egdag .PdfObject =MakeNull ();};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0052\u0065\u0074\u0075rn\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0021");};return &_egdag ,nil ;};
 
-// Clear resets the dictionary to an empty state.
-func (_fgfe *PdfObjectDictionary )Clear (){_fgfe ._bgcag .Lock ();defer _fgfe ._bgcag .Unlock ();_fgfe ._gdagd =[]PdfObjectName {};_fgfe ._gbdcd =map[PdfObjectName ]PdfObject {};};func _dfgbc (_fddb PdfObject ,_bbcbg map[PdfObject ]struct{})error {_bdcc :=[]PdfObject {_fddb };
-for len (_bdcc )> 0{_abca :=_bdcc [len (_bdcc )-1];_bdcc =_bdcc [:len (_bdcc )-1];if _ ,_bebb :=_bbcbg [_abca ];_bebb {continue ;};_bbcbg [_abca ]=struct{}{};switch _begag :=_abca .(type ){case *PdfObjectReference :_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020T\u0072\u0061\u0063\u0069\u006e\u0067\u0020\u0061\u0020r\u0065\u0066\u0065r\u0065n\u0063\u0065\u0021");
-return _ef .New ("\u0065r\u0072\u006f\u0072\u0020t\u0072\u0061\u0063\u0069\u006eg\u0020a\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063e");case *PdfIndirectObject :_bdcc =append (_bdcc ,_begag .PdfObject );case *PdfObjectStream :_bdcc =append (_bdcc ,_begag .PdfObjectDictionary );
-case *PdfObjectDictionary :_edgef :=_begag .Keys ();for _afdfd :=len (_edgef )-1;_afdfd >=0;_afdfd --{_gfcfg :=_begag .Get (_edgef [_afdfd ]);if _baafb ,_gcbc :=_gfcfg .(*PdfObjectReference );_gcbc {_gfcfg =_baafb .Resolve ();_begag .Set (_edgef [_afdfd ],_gfcfg );
-};_bdcc =append (_bdcc ,_gfcfg );};case *PdfObjectArray :_fabbbg :=_begag .Elements ();for _acfe :=len (_fabbbg )-1;_acfe >=0;_acfe --{_eddde :=_fabbbg [_acfe ];if _ceffb ,_fgcec :=_eddde .(*PdfObjectReference );_fgcec {_eddde =_ceffb .Resolve ();_begag .Set (_acfe ,_eddde );
-};_bdcc =append (_bdcc ,_eddde );};};};return nil ;};
+// MakeIndirectObject creates an PdfIndirectObject with a specified direct object PdfObject.
+func MakeIndirectObject (obj PdfObject )*PdfIndirectObject {_eaeb :=&PdfIndirectObject {};_eaeb .PdfObject =obj ;return _eaeb ;};
 
 // XrefTable represents the cross references in a PDF, i.e. the table of
 // objects and information where to access within the PDF file. Instances are
 // treated as immutable snapshots once published via parser.setXrefs — repair
 // paths build a new XrefTable rather than mutating an existing one.
-type XrefTable struct{ObjectMap map[int ]XrefObject ;_cfc []XrefObject ;_fbf map[int ]int64 ;};
+type XrefTable struct{ObjectMap map[int ]XrefObject ;_dfcf []XrefObject ;_ffd map[int ]int64 ;};
 
-// PdfObjectName represents the primitive PDF name object.
-type PdfObjectName string ;func (_fbafd *PdfParser )currentXrefs ()*XrefTable {if _bccb :=_fbafd ._faea .Load ();_bccb !=nil {return _bccb ;};_dega :=&XrefTable {ObjectMap :map[int ]XrefObject {}};if _fbafd ._faea .CompareAndSwap (nil ,_dega ){return _dega ;
-};return _fbafd ._faea .Load ();};
+// HasDataAfterEOF checks if there is some data after EOF marker.
+func (_aede ParserMetadata )HasDataAfterEOF ()bool {return _aede ._cgcb };
 
-// SharedObjectHintTable is the mandatory shared object hint table
-// (ISO 32000-2 Annex F.4.5).
+// DecodeStream decodes a FlateEncoded stream object and give back decoded bytes.
+func (_decf *FlateEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0046l\u0061t\u0065\u0044\u0065\u0063\u006fd\u0065\u0020s\u0074\u0072\u0065\u0061\u006d");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u003a\u0020\u0025\u0064",_decf .Predictor );
+};_deb ,_aaa :=_decf .DecodeBytes (streamObj .Stream );if _aaa !=nil {return nil ,_aaa ;};_deb ,_aaa =_decf .postDecodePredict (_deb );if _aaa !=nil {return nil ,_aaa ;};return _deb ,nil ;};
+
+// GetIntVal returns the int value represented by the PdfObject directly or indirectly if contained within an
+// indirect object. On type mismatch the found bool flag returned is false and a nil pointer is returned.
+func GetIntVal (obj PdfObject )(_affag int ,_fbaaf bool ){_cccabe ,_fbaaf :=TraceToDirectObject (obj ).(*PdfObjectInteger );if _fbaaf &&_cccabe !=nil {return int (*_cccabe ),true ;};return 0,false ;};
+
+// GetXrefTable returns the PDF's current xref-table snapshot. The returned
+// XrefTable is a shallow value copy: its ObjectMap and sortedObjects fields
+// still alias the live snapshot's underlying map and slice, so the result
+// should be treated as read-only. Mutating result.ObjectMap from the caller
+// will corrupt parser state. Subsequent repair-driven snapshot swaps are
+// not reflected in an already-returned copy.
+func (_fcadd *PdfParser )GetXrefTable ()XrefTable {return *_fcadd .currentXrefs ()};type errorReader struct{_baag error };func _fgge (_gagg PdfObject ,_dfcg *PdfObjectStream )bool {switch _bggce :=_gagg .(type ){case *PdfObjectStream :return _bggce ==_dfcg ||(_bggce .ObjectNumber !=0&&_bggce .ObjectNumber ==_dfcg .ObjectNumber );
+case *PdfObjectReference :return _bggce .ObjectNumber !=0&&_bggce .ObjectNumber ==_dfcg .ObjectNumber ;};return false ;};
+
+// Peek returns the next n bytes without advancing the cursor.
+func (_gggfc *readerAtCursor )Peek (n int )([]byte ,error ){return _gggfc ._beeccd .Peek (n )};
+
+// NewParserWithOpts creates a parser with the given options. The source's
+// byte length is auto-detected. For exotic io.ReaderAt sources that can't be
+// auto-sized, use NewParserWithOptsAt.
+func NewParserWithOpts (r _eae .ReaderAt ,opts ParserOpts )(*PdfParser ,error ){_ggaa ,_efdca :=SizeOfReaderAt (r );if _efdca !=nil {return nil ,_efdca ;};return NewParserWithOptsAt (r ,_ggaa ,opts );};
+
+// GoImageToJBIG2 creates a binary image on the base of 'i' golang image.Image.
+// If the image is not a black/white image then the function converts provided input into
+// JBIG2Image with 1bpp. For non grayscale images the function performs the conversion to the grayscale temp image.
+// Then it checks the value of the gray image value if it's within bounds of the black white threshold.
+// This 'bwThreshold' value should be in range (0.0, 1.0). The threshold checks if the grayscale pixel (uint) value
+// is greater or smaller than 'bwThreshold' * 255. Pixels inside the range will be white, and the others will be black.
+// If the 'bwThreshold' is equal to -1.0 - JB2ImageAutoThreshold then it's value would be set on the base of
+// it's histogram using Triangle method. For more information go to:
 //
-// A "shared object" is an object referenced from more than one page, plus all
-// objects from the first page that are not first-page-only.
-type SharedObjectHintTable struct{
+//	https://www.mathworks.com/matlabcentral/fileexchange/28047-gray-image-thresholding-using-the-triangle-method
+func GoImageToJBIG2 (i _bd .Image ,bwThreshold float64 )(*JBIG2Image ,error ){const _dafbb ="\u0047\u006f\u0049\u006d\u0061\u0067\u0065\u0054\u006fJ\u0042\u0049\u0047\u0032";if i ==nil {return nil ,_eaf .Error (_dafbb ,"i\u006d\u0061\u0067\u0065 '\u0069'\u0020\u006e\u006f\u0074\u0020d\u0065\u0066\u0069\u006e\u0065\u0064");
+};var (_edbg uint8 ;_eaba _cd .Image ;_adfg error ;);if bwThreshold ==JB2ImageAutoThreshold {_eaba ,_adfg =_cd .MonochromeConverter .Convert (i );}else if bwThreshold > 1.0||bwThreshold < 0.0{return nil ,_eaf .Error (_dafbb ,"p\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020\u0074h\u0072\u0065\u0073\u0068\u006f\u006c\u0064 i\u0073\u0020\u006e\u006ft\u0020\u0069\u006e\u0020\u0061\u0020\u0072\u0061\u006ege\u0020\u007b0\u002e\u0030\u002c\u0020\u0031\u002e\u0030\u007d");
+}else {_edbg =uint8 (255*bwThreshold );_eaba ,_adfg =_cd .MonochromeThresholdConverter (_edbg ).Convert (i );};if _adfg !=nil {return nil ,_adfg ;};return _fbcc (_eaba ),nil ;};
 
-// Header fields (Table F.4).
-FirstSharedObjNum uint32 ;FirstSharedOffset uint32 ;NumSharedFirstPage uint32 ;NumSharedTotal uint32 ;BitsPerGroupIdentifier uint16 ;LeastSharedGroupLength uint32 ;BitsPerSharedGroupLengthDelta uint16 ;Entries []SharedObjectEntry ;};
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_ggbfe *CCITTFaxEncoder )MakeStreamDict ()*PdfObjectDictionary {_bfaee :=MakeDict ();_bfaee .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_ggbfe .GetFilterName ()));_bfaee .SetIfNotNil ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_ggbfe .MakeDecodeParams ());
-return _bfaee ;};func _ebaeb (_efded string )(int ,int ,error ){_bcef :=_aabcg .FindStringSubmatch (_efded );if len (_bcef )< 3{return 0,0,_ef .New ("\u0075\u006e\u0061b\u006c\u0065\u0020\u0074\u006f\u0020\u0064\u0065\u0074\u0065\u0063\u0074\u0020\u0069\u006e\u0064\u0069\u0072\u0065\u0063\u0074\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020s\u0069\u0067\u006e\u0061\u0074\u0075\u0072\u0065");
-};_ebaebg ,_ :=_ea .Atoi (_bcef [1]);_gcfeb ,_ :=_ea .Atoi (_bcef [2]);return _ebaebg ,_gcfeb ,nil ;};var ErrCertificateRequired =_ef .New ("d\u006f\u0063\u0075\u006d\u0065\u006et\u0020\u0069\u0073\u0020\u0065n\u0063\u0072y\u0070\u0074\u0065\u0064\u0020w\u0069th \u0061\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079\u0020\u0073e\u0063\u0075r\u0069\u0074\u0079\u0020\u0068\u0061\u006e\u0064\u006c\u0065\u0072\u003b\u0020\u0061\u0020\u0072\u0065\u0063\u0069\u0070i\u0065\u006e\u0074 \u0063\u0065\u0072\u0074\u0069\u0066\u0069\u0063\u0061\u0074\u0065 \u0061\u006e\u0064\u0020\u0070\u0072\u0069\u0076\u0061\u0074e\u0020\u006b\u0065\u0079\u0020\u0061\u0072\u0065\u0020\u0072\u0065q\u0075\u0069\u0072\u0065\u0064");
-func (_bbd *PdfParser )lookupObjectViaOS (_geb int ,_agg int ,_dcf map[int ]struct{})(PdfObject ,error ){var _bca objectStream ;var _fea bool ;_bbd ._fafad .Lock ();_bca ,_fea =_bbd ._gfdgc [_geb ];_bbd ._fafad .Unlock ();if !_fea {_fab ,_ ,_gebe :=_bbd .lookupByNumberWrapperInternal (_geb ,true ,_dcf );
-if _gebe !=nil {_acg .Log .Debug ("\u004d\u0069ss\u0069\u006e\u0067 \u006f\u0062\u006a\u0065ct \u0073tr\u0065\u0061\u006d\u0020\u0077\u0069\u0074h \u006e\u0075\u006d\u0062\u0065\u0072\u0020%\u0064",_geb );return nil ,_gebe ;};_cdc ,_ggec :=_fab .(*PdfObjectStream );
-if !_ggec {return nil ,_ef .New ("i\u006e\u0076\u0061\u006cid\u0020o\u0062\u006a\u0065\u0063\u0074 \u0073\u0074\u0072\u0065\u0061\u006d");};if _bbd ._fdbae !=nil &&!_bbd ._fdbae .isDecrypted (_cdc ){return nil ,_ef .New ("\u006e\u0065\u0065\u0064\u0020\u0074\u006f\u0020\u0064\u0065\u0063r\u0079\u0070\u0074\u0020\u0074\u0068\u0065\u0020\u0073\u0074r\u0065\u0061\u006d");
-};_gdd :=_cdc .PdfObjectDictionary ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0073o\u0020\u0064\u003a\u0020\u0025\u0073\n",_gdd .String ());};_gedd ,_ggec :=_gdd .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );if !_ggec {_acg .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0061\u006c\u0077\u0061\u0079\u0073\u0020\u0068\u0061\u0076\u0065\u0020\u0061\u0020\u0054\u0079\u0070\u0065");
-return nil ,_ef .New ("\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020T\u0079\u0070\u0065");};if _bb .ToLower (string (*_gedd ))!="\u006f\u0062\u006a\u0073\u0074\u006d"{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u004f\u0062\u006a\u0065\u0063\u0074\u0020\u0073\u0074\u0072\u0065a\u006d\u0020\u0074\u0079\u0070\u0065\u0020s\u0068\u0061\u006c\u006c\u0020\u0061\u006c\u0077\u0061\u0079\u0073 \u0062\u0065\u0020\u004f\u0062\u006a\u0053\u0074\u006d\u0020\u0021");
-return nil ,_ef .New ("\u006f\u0062\u006a\u0065c\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0074y\u0070e\u0020\u0021\u003d\u0020\u004f\u0062\u006aS\u0074\u006d");};N ,_ggec :=_gdd .Get ("\u004e").(*PdfObjectInteger );if !_ggec {return nil ,_ef .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u004e\u0020i\u006e\u0020\u0073\u0074\u0072\u0065\u0061m\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};_bga ,_ggec :=_gdd .Get ("\u0046\u0069\u0072s\u0074").(*PdfObjectInteger );if !_ggec {return nil ,_ef .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u0046\u0069\u0072\u0073\u0074\u0020i\u006e \u0073t\u0072e\u0061\u006d\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0073\u0020\u006eu\u006d\u0062\u0065\u0072\u0020\u006f\u0066 \u006f\u0062\u006a\u0065\u0063\u0074\u0073\u003a\u0020\u0025\u0064",_gedd ,*N );
-};_bcg ,_gebe :=DecodeStream (_cdc );if _gebe !=nil {return nil ,_gebe ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("D\u0065\u0063\u006f\u0064\u0065\u0064\u003a\u0020\u0025\u0073",_bcg );};_eab :=_bbegc (_e .NewReader (_bcg ),int64 (len (_bcg )),0);
-if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050a\u0072s\u0069\u006e\u0067\u0020\u006ff\u0066\u0073e\u0074\u0020\u006d\u0061\u0070");};_bbf :=map[int ]int64 {};for _acf :=0;_acf < int (*N );_acf ++{_bbd .skipSpaces (_eab );_ecg ,_dfa :=_bbd .parseNumber (_eab );
-if _dfa !=nil {return nil ,_dfa ;};_ebg ,_bgg :=_ecg .(*PdfObjectInteger );if !_bgg {return nil ,_ef .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073t\u0072e\u0061m\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062\u006c\u0065");
-};_bbd .skipSpaces (_eab );_ecg ,_dfa =_bbd .parseNumber (_eab );if _dfa !=nil {return nil ,_dfa ;};_cab ,_bgg :=_ecg .(*PdfObjectInteger );if !_bgg {return nil ,_ef .New ("\u0069\u006e\u0076al\u0069\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0073t\u0072e\u0061m\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0074\u0061\u0062\u006c\u0065");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u006f\u0062j\u0020\u0025\u0064 \u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0025\u0064",*_ebg ,*_cab );};_bbf [int (*_ebg )]=int64 (*_bga +*_cab );};_bca =objectStream {N :int (*N ),_fca :_bcg ,_fa :_bbf };
-_bbd ._fafad .Lock ();_bbd ._gfdgc [_geb ]=_bca ;_bbd ._fafad .Unlock ();};_acfb :=_bca ._fa [_agg ];if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0041\u0043\u0054\u0055AL\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u005b\u0025\u0064\u005d\u0020\u003d\u0020%\u0064",_agg ,_acfb );
-};_afd :=_bbegc (_e .NewReader (_bca ._fca ),int64 (len (_bca ._fca )),_acfb );_aeb ,_ :=_afd .Peek (100);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004f\u0042\u004a\u0020\u0070\u0065\u0065\u006b\u0020\u0022\u0025\u0073\u0022",string (_aeb ));
-};_cbc ,_cef :=_bbd .parseObject (_afd ,0);if _cef !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0046\u0061\u0069\u006c \u0074\u006f\u0020\u0072\u0065\u0061\u0064 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0028\u0025\u0073\u0029",_cef );
-return nil ,_cef ;};if _cbc ==nil {return nil ,_ef .New ("o\u0062\u006a\u0065\u0063t \u0063a\u006e\u006e\u006f\u0074\u0020b\u0065\u0020\u006e\u0075\u006c\u006c");};_ffc :=PdfIndirectObject {};_ffc .ObjectNumber =int64 (_agg );_ffc .PdfObject =_cbc ;_ffc ._gfeb =_bbd ;
-return &_ffc ,nil ;};func _cfgce (_cefd _gd .ReaderAt ,_baed int64 ,_dggf *ParserOpts ,_dgggag *_fe .Int64 )(*PdfParser ,error ){_ffbec :=&PdfParser {_ecbdb :_dgggag ,_eacag :_cefd ,_gfcd :_baed ,_accbd :make ([]int64 ,0),_addbf :make (map[*PdfParser ]*PdfParser ),Opts :_dggf };
-if _eegag :=_ffbec .initParser ();_eegag !=nil {return nil ,_eegag ;};return _ffbec ,nil ;};
-
-// Version represents a version of a PDF standard.
-type Version struct{Major int ;Minor int ;};func _gfbag (_ecdd *PdfObjectArray )[]HintRange {_edabaf :=_ecdd .Elements ();if len (_edabaf )!=2&&len (_edabaf )!=4{return nil ;};_ddga :=make ([]int64 ,len (_edabaf ));for _eedf ,_fcddd :=range _edabaf {_bdeee ,_dgfdef :=GetNumberAsInt64 (_fcddd );
-if _dgfdef !=nil {return nil ;};_ddga [_eedf ]=_bdeee ;};_cbffd :=[]HintRange {{Offset :_ddga [0],Length :_ddga [1]}};if len (_ddga )==4{_cbffd =append (_cbffd ,HintRange {Offset :_ddga [2],Length :_ddga [3]});};return _cbffd ;};type asciiHexReader struct{_gabg byteReader ;
-_agec error ;};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_aeaa *JPXEncoder )UpdateParams (params *PdfObjectDictionary ){};func _egeg (_gbfc _gd .Reader )(bool ,error ){var _beec [1]byte ;for {_fcca ,_bfed :=_gbfc .Read (_beec [:]);if _fcca > 0{return true ,nil ;};if _bfed !=nil {return false ,_bfed ;};
-};};func _dgge (_fadc *PdfObjectStream ,_agbg *MultiEncoder )(*DCTEncoder ,error ){_bacd :=NewDCTEncoder ();_cdfe :=_fadc .PdfObjectDictionary ;if _cdfe ==nil {return _bacd ,nil ;};var _bfae _gd .Reader =_e .NewReader (_fadc .Stream );if _agbg !=nil {_bfae =_agbg .DecodeReader (_bfae );
-if _dadc ,_ebag :=_bfae .(_gd .Closer );_ebag {defer _dadc .Close ();};};_ded ,_bcae :=_ag .DecodeConfig (_bfae );if _bcae !=nil {_acg .Log .Debug ("\u0045\u0072\u0072or\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0066\u0069\u006c\u0065\u003a\u0020\u0025\u0073",_bcae );
-return nil ,_bcae ;};switch _ded .ColorModel {case _cg .RGBAModel :_bacd .BitsPerComponent =8;_bacd .ColorComponents =3;_bacd .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};case _cg .RGBA64Model :_bacd .BitsPerComponent =16;_bacd .ColorComponents =3;_bacd .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};
-case _cg .GrayModel :_bacd .BitsPerComponent =8;_bacd .ColorComponents =1;_bacd .Decode =[]float64 {0.0,1.0};case _cg .Gray16Model :_bacd .BitsPerComponent =16;_bacd .ColorComponents =1;_bacd .Decode =[]float64 {0.0,1.0};case _cg .CMYKModel :_bacd .BitsPerComponent =8;
-_bacd .ColorComponents =4;_bacd .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0};case _cg .YCbCrModel :_bacd .BitsPerComponent =8;_bacd .ColorComponents =3;_bacd .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};default:return nil ,_ef .New ("\u0075\u006e\u0073up\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0063\u006f\u006c\u006f\u0072\u0020\u006d\u006f\u0064\u0065\u006c");
-};_bacd .Width =_ded .Width ;_bacd .Height =_ded .Height ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044\u0043T\u0020\u0045\u006ec\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u002b\u0076",_bacd );};_bacd .Quality =DefaultJPEGQuality ;
-_bagd ,_gab :=GetArray (_cdfe .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));if _gab {_gacb ,_dfcdc :=_bagd .ToFloat64Array ();if _dfcdc !=nil {return _bacd ,_dfcdc ;};_bacd .Decode =_gacb ;};return _bacd ,nil ;};
-
-// TraceToDirectObject traces a PdfObject to a direct object.  For example direct objects contained
-// in indirect objects (can be double referenced even).
-func TraceToDirectObject (obj PdfObject )PdfObject {if _cfaaa ,_dbae :=obj .(*PdfObjectReference );_dbae {obj =_cfaaa .Resolve ();};_ceae ,_befdf :=obj .(*PdfIndirectObject );_geeg :=0;for _befdf {obj =_ceae .PdfObject ;_ceae ,_befdf =GetIndirect (obj );
-_geeg ++;if _geeg > _adeaac {_acg .Log .Error ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0054\u0072\u0061\u0063\u0065\u0020\u0064\u0065p\u0074\u0068\u0020\u006c\u0065\u0076\u0065\u006c\u0020\u0062\u0065\u0079\u006fn\u0064\u0020\u0025\u0064\u0020\u002d\u0020\u006e\u006f\u0074\u0020\u0067oi\u006e\u0067\u0020\u0064\u0065\u0065\u0070\u0065\u0072\u0021",_adeaac );
-return nil ;};};return obj ;};func _gccb (_bdafd []byte ,_facf ,_bdbed ,_degdb int )([]byte ,error ){_cdgcf ,_ffdfe ,_ ,_fafc :=_bdbb (_facf ,_bdbed ,_degdb );if _fafc !=nil {return nil ,_fafc ;};if _cdgcf < 1||len (_bdafd )%_cdgcf !=0{return nil ,_ef .New ("\u0069n\u0076a\u006c\u0069\u0064\u0020\u0072o\u0077\u0020l\u0065\u006e\u0067\u0074\u0068");
-};_bfbc :=make ([]byte ,0,len (_bdafd )/_cdgcf *(_cdgcf +1));for _caea :=0;_caea < len (_bdafd );_caea +=_cdgcf {_cdgb :=_bdafd [_caea :_caea +_cdgcf ];_bfbc =append (_bfbc ,_ffcc );for _ggdgf :=range _cdgb {if _ggdgf < _ffdfe {_bfbc =append (_bfbc ,_cdgb [_ggdgf ]);
-}else {_bfbc =append (_bfbc ,_cdgb [_ggdgf ]-_cdgb [_ggdgf -_ffdfe ]);};};};return _bfbc ,nil ;};func _bbad (_cbgd *PdfParser )int64 {if _cbgd !=nil &&_cbgd .Opts !=nil &&_cbgd .Opts .MaxDecodedPageSize > 0{return _cbgd .Opts .MaxDecodedPageSize ;};return DefaultMaxDecodedPageSize ();
-};
-
-// String returns a string describing `null`.
-func (_bgcbg *PdfObjectNull )String ()string {return "\u006e\u0075\u006c\u006c"};
-
-// HeaderPosition gets the file header position.
-func (_bcaff ParserMetadata )HeaderPosition ()int {return _bcaff ._cfdce };type lookupResult struct{_ddf PdfObject ;_ba bool ;};func (_ccfcd *PdfParser )parseDetailedHeader ()(_fdcc error ){_gfga :=_ccfcd .newCursor (0);_accc :=20;_abd :=make ([]byte ,_accc );
-var (_fadg bool ;_fedg int ;);for {_dgfd ,_beac :=_gfga .ReadByte ();if _beac !=nil {if _beac ==_gd .EOF {break ;}else {return _beac ;};};if IsDecimalDigit (_dgfd )&&_abd [_accc -1]=='.'&&IsDecimalDigit (_abd [_accc -2])&&_abd [_accc -3]=='-'&&_abd [_accc -4]=='F'&&_abd [_accc -5]=='D'&&_abd [_accc -6]=='P'&&_abd [_accc -7]=='%'{_ccfcd ._ddgbc =Version {Major :int (_abd [_accc -2]-'0'),Minor :int (_dgfd -'0')};
-_ccfcd ._gaab ._cfdce =_fedg -7;_fadg =true ;break ;};_fedg ++;_abd =append (_abd [1:_accc ],_dgfd );};if !_fadg {return _cf .Errorf ("n\u006f \u0066\u0069\u006c\u0065\u0020\u0068\u0065\u0061d\u0065\u0072\u0020\u0066ou\u006e\u0064");};_fbbca ,_fdcc :=_gfga .ReadByte ();
-if _fdcc ==_gd .EOF {return _cf .Errorf ("\u006eo\u0074\u0020\u0061\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0050d\u0066\u0020\u0064\u006f\u0063\u0075\u006d\u0065\u006e\u0074");};if _fdcc !=nil {return _fdcc ;};_ccfcd ._gaab ._gdcf =_fbbca =='\n';_fbbca ,_fdcc =_gfga .ReadByte ();
-if _fdcc !=nil {return _cf .Errorf ("\u006e\u006f\u0074\u0020a\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0064\u0066 \u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u003a \u0025\u0077",_fdcc );};if _fbbca !='%'{return nil ;};_cfbd :=make ([]byte ,4);
-_ ,_fdcc =_gfga .Read (_cfbd );if _fdcc !=nil {return _cf .Errorf ("\u006e\u006f\u0074\u0020a\u0020\u0076\u0061\u006c\u0069\u0064\u0020\u0070\u0064\u0066 \u0064o\u0063\u0075\u006d\u0065\u006e\u0074\u003a \u0025\u0077",_fdcc );};_ccfcd ._gaab ._egcfa =[4]byte {_cfbd [0],_cfbd [1],_cfbd [2],_cfbd [3]};
-return nil ;};
-
-// DefaultMaxDecodedPageSize returns the per-page decoded size limit set by
-// SetDefaultMaxDecodedPageSize.
-func DefaultMaxDecodedPageSize ()int64 {return _ca .DefaultPageLimit ()};
-
-// String returns the state of the bool as "true" or "false".
-func (_bbcbf *PdfObjectBool )String ()string {if *_bbcbf {return "\u0074\u0072\u0075\u0065";};return "\u0066\u0061\u006cs\u0065";};
-
-// Write outputs the object as it is to be written to file.
-func (_cafe *PdfObjectString )Write ()[]byte {return _fda (func (_acbaa *_e .Buffer ){if _cafe ._gdbea {_badcg :=_cafe ._efcge ;if !_cafe ._eaddb {_badcg =_eg .EncodeToString (_cafe .Bytes ());};_acbaa .Grow (len (_badcg )+2);_acbaa .WriteString ("\u003c");
-_acbaa .WriteString (_badcg );_acbaa .WriteString ("\u003e");return ;};_acbaa .Grow (len (_cafe ._efcge )+len (_cafe ._efcge )/5+2);_acbaa .WriteString ("\u0028");for _dcbef :=0;_dcbef < len (_cafe ._efcge );_dcbef ++{_cgbgc :=_cafe ._efcge [_dcbef ];if _ggce ,_eacbf :=_fdaac [_cgbgc ];
-_eacbf {_acbaa .Write (_ggce );}else {_acbaa .WriteByte (_cgbgc );};};_acbaa .WriteString ("\u0029");});};
-
-// HasEOLAfterHeader gets information if there is a EOL after the version header.
-func (_ceef ParserMetadata )HasEOLAfterHeader ()bool {return _ceef ._gdcf };
-
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_bedc *CCITTFaxEncoder )MakeDecodeParams ()PdfObject {_dcde :=MakeDict ();_dcde .Set ("\u004b",MakeInteger (int64 (_bedc .K )));_dcde .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_bedc .Columns )));if _bedc .BlackIs1 {_dcde .Set ("\u0042\u006c\u0061\u0063\u006b\u0049\u0073\u0031",MakeBool (_bedc .BlackIs1 ));
-};if _bedc .EncodedByteAlign {_dcde .Set ("\u0045\u006ec\u006f\u0064\u0065d\u0042\u0079\u0074\u0065\u0041\u006c\u0069\u0067\u006e",MakeBool (_bedc .EncodedByteAlign ));};if _bedc .EndOfLine &&_bedc .K >=0{_dcde .Set ("\u0045n\u0064\u004f\u0066\u004c\u0069\u006ee",MakeBool (_bedc .EndOfLine ));
-};if _bedc .Rows !=0&&!_bedc .EndOfBlock {_dcde .Set ("\u0052\u006f\u0077\u0073",MakeInteger (int64 (_bedc .Rows )));};if !_bedc .EndOfBlock {_dcde .Set ("\u0045\u006e\u0064\u004f\u0066\u0042\u006c\u006f\u0063\u006b",MakeBool (_bedc .EndOfBlock ));};if _bedc .DamagedRowsBeforeError !=0{_dcde .Set ("\u0044\u0061\u006d\u0061ge\u0064\u0052\u006f\u0077\u0073\u0042\u0065\u0066\u006f\u0072\u0065\u0045\u0072\u0072o\u0072",MakeInteger (int64 (_bedc .DamagedRowsBeforeError )));
-};return _dcde ;};
-
-// LZWEncoder provides LZW encoding/decoding functionality.
-type LZWEncoder struct{Predictor int ;BitsPerComponent int ;
-
-// For predictors
-Columns int ;Colors int ;
-
-// LZW algorithm setting.
-EarlyChange int ;_dfcg decodeLimits ;};func (_eccec *readerAtCursor )reset (_ccdge int64 ){_eccec ._befac =_ccdge ;_eccec ._agff =_gd .NewSectionReader (_eccec ._abcce ,_ccdge ,_eccec ._ceaeb -_ccdge );_eccec ._geef =_fc .NewReader (_eccec ._agff );};func (_fbcag *RunLengthEncoder )setDecodeLimits (_gfdb decodeLimits ){_fbcag ._daab =_gfdb };
-func (_dbbc *ascii85Reader )Read (p []byte )(int ,error ){_fgcae :=0;for _fgcae < len (p ){if _dbbc ._dcfd < _dbbc ._fbgbd {_fcfd :=copy (p [_fgcae :],_dbbc ._geba [_dbbc ._dcfd :_dbbc ._fbgbd ]);_fgcae +=_fcfd ;_dbbc ._dcfd +=_fcfd ;continue ;};if _dbbc ._dcbe !=nil {if _fgcae > 0{return _fgcae ,nil ;
-};return 0,_dbbc ._dcbe ;};_dbbc ._dcbe =_dbbc .fillGroup ();};return _fgcae ,nil ;};func _gcdeb (_eaac *PdfObjectStream ,_aaabc *_ca .Scope )(_edcg StreamEncoder ,_debcb bool ,_dbfec error ){_aeaea :=TraceToDirectObject (_eaac .Get ("\u0046\u0069\u006c\u0074\u0065\u0072"));
-if _aeaea ==nil {return NewRawEncoder (),false ,nil ;};if _ ,_ddgdc :=_aeaea .(*PdfObjectNull );_ddgdc {return NewRawEncoder (),false ,nil ;};_dcef ,_gdegg :=_aeaea .(*PdfObjectName );if !_gdegg {_fbaa ,_bfga :=_aeaea .(*PdfObjectArray );if !_bfga {return nil ,false ,_cf .Errorf ("\u0066\u0069\u006c\u0074\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006f\u0072 \u0041\u0072\u0072\u0061\u0079\u0020\u006fb\u006a\u0065\u0063\u0074");
-};if _fbaa .Len ()==0{return NewRawEncoder (),false ,nil ;};if _fbaa .Len ()!=1{_ggggf ,_bagdb :=_eecf (_eaac );if _bagdb !=nil {_acg .Log .Error ("\u0046\u0061\u0069\u006c\u0065\u0064 \u0063\u0072\u0065\u0061\u0074\u0069\u006e\u0067\u0020\u006d\u0075\u006c\u0074i\u0020\u0065\u006e\u0063\u006f\u0064\u0065r\u003a\u0020\u0025\u0076",_bagdb );
-return nil ,false ,_bagdb ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004d\u0075\u006c\u0074\u0069\u0020\u0065\u006e\u0063:\u0020\u0025\u0073\u000a",_ggggf );};return _ggggf ,false ,nil ;};_aeaea =_fbaa .Get (0);_dcef ,_bfga =_aeaea .(*PdfObjectName );
-if !_bfga {return nil ,false ,_cf .Errorf ("\u0066\u0069l\u0074\u0065\u0072\u0020a\u0072\u0072a\u0079\u0020\u006d\u0065\u006d\u0062\u0065\u0072 \u006e\u006f\u0074\u0020\u0061\u0020\u004e\u0061\u006d\u0065\u0020\u006fb\u006a\u0065\u0063\u0074");};};if _daagc ,_bace :=_bagg .Load (_dcef .String ());
-_bace {return _daagc .(StreamEncoder ),true ,nil ;};switch *_dcef {case StreamEncodingFilterNameFlate :_edcg ,_dbfec =_gagb (_eaac ,nil );case StreamEncodingFilterNameLZW :_edcg ,_dbfec =_cdeg (_eaac ,nil );case StreamEncodingFilterNameDCT :_edcg ,_dbfec =_dgge (_eaac ,nil );
-case StreamEncodingFilterNameRunLength :_edcg ,_dbfec =_bdff (_eaac ,nil );case StreamEncodingFilterNameASCIIHex :_edcg =NewASCIIHexEncoder ();case StreamEncodingFilterNameASCII85 ,"\u0041\u0038\u0035":_edcg =NewASCII85Encoder ();case StreamEncodingFilterNameCCITTFax :_edcg ,_dbfec =_gcac (_eaac ,nil );
-case StreamEncodingFilterNameJBIG2 :_edcg ,_dbfec =_baad (_eaac ,nil ,_aaabc );case StreamEncodingFilterNameJPX :_edcg =NewJPXEncoder ();default:_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020U\u006e\u0073\u0075\u0070\u0070\u006fr\u0074\u0065\u0064\u0020\u0065\u006e\u0063o\u0064\u0069\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006fd\u0021");
-return nil ,false ,_cf .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0065\u006e\u0063o\u0064i\u006e\u0067\u0020\u006d\u0065\u0074\u0068\u006f\u0064\u0020\u0028\u0025\u0073\u0029",*_dcef );};if _dbfec !=nil {return nil ,false ,_dbfec ;
-};_cfed (_edcg ,_eca (_eaac ));return _edcg ,false ,nil ;};
-
-// Write outputs the object as it is to be written to file.
-func (_fabe *PdfObjectName )Write ()[]byte {return _fda (func (_fdcg *_e .Buffer ){if len (*_fabe )> 127{_acg .Log .Debug ("\u0045R\u0052\u004f\u0052\u003a \u004e\u0061\u006d\u0065\u0020t\u006fo\u0020l\u006f\u006e\u0067\u0020\u0028\u0025\u0073)",*_fabe );
-};_fdcg .WriteString ("\u002f");for _bdfg :=0;_bdfg < len (*_fabe );_bdfg ++{_bega :=(*_fabe )[_bdfg ];if !IsPrintable (_bega )||_bega =='#'||IsDelimiter (_bega ){_cf .Fprintf (_fdcg ,"\u0023\u0025\u002e2\u0078",_bega );}else {_fdcg .WriteByte (_bega );
-};};});};func (_acdbac *JBIG2Encoder )setDecodeLimits (_gcgcb decodeLimits ){_acdbac ._bcagf =_gcgcb };
-
-// DecodeGlobals decodes 'encoded' byte stream and returns their Globally defined segments ('Globals').
-func (_adfa *JBIG2Encoder )DecodeGlobals (encoded []byte )(_df .Globals ,error ){return _df .DecodeGlobals (encoded );};
-
-// NewMultiEncoder returns a new instance of MultiEncoder.
-func NewMultiEncoder ()*MultiEncoder {_abf :=MultiEncoder {};_abf ._cffge =[]StreamEncoder {};return &_abf ;};var _gccda =_be .MustCompile ("\u0028\u005c\u0064\u002b\u0029\u005c\u0073\u002b\u0028\u005c\u0064+\u0029\u005c\u0073\u002b\u0028\u005b\u006e\u0066\u005d\u0029\\\u0073\u002a\u0024");
-func (_adae *bitReader )seek (_abde int )error {if _abde < 0||_abde > len (_adae ._eade ){return _cf .Errorf ("\u0068\u0069\u006e\u0074\u0020\u0073\u0074r\u0065\u0061\u006d:\u0020\u0073\u0065\u0065k\u0020\u006f\u0075\u0074\u0020\u006f\u0066\u0020\u0072\u0061\u006e\u0067\u0065\u0020\u0028\u0025\u0064\u002c\u0020\u006c\u0065\u006e\u003d\u0025\u0064\u0029",_abde ,len (_adae ._eade ));
-};_adae ._dbcg =_abde ;_adae ._gaddf =0;_adae ._agbgf =0;return nil ;};
-
-// ReleaseBytes returns buf to the pool bucket whose capacity matches cap(buf).
-// Buffers whose cap does not match any bucket (including nil and empty
-// slices) are dropped silently, so this is safe to call with any []byte.
-func ReleaseBytes (buf []byte ){_gede :=cap (buf );if _gede ==0{return ;};for _agda ,_cd :=range _acd {if _gede ==_cd {_bge :=buf [:_gede ];_efa [_agda ].Put (&_bge );return ;};};};var _bf =_afa .Pool {New :func ()interface{}{return new (_e .Buffer )}};
-
+// JPXEncoder implements JPX encoder/decoder (dummy, for now)
+// FIXME: implement
+type JPXEncoder struct{};var _eegbe =_b .MustCompile ("\u005b\\\u0072\u005c\u006e\u005d\u005c\u0073\u002a\u0028\u0078\u0072\u0065f\u0029\u005c\u0073\u002a\u005b\u005c\u0072\u005c\u006e\u005d");
 
 // GetObjectStreams returns the *PdfObjectStreams represented by the PdfObject. On type mismatch the found bool flag is
 // false and a nil pointer is returned.
-func GetObjectStreams (obj PdfObject )(_bfbce *PdfObjectStreams ,_gacfg bool ){_bfbce ,_gacfg =obj .(*PdfObjectStreams );return _bfbce ,_gacfg ;};
+func GetObjectStreams (obj PdfObject )(_agfe *PdfObjectStreams ,_agbe bool ){_agfe ,_agbe =obj .(*PdfObjectStreams );return _agfe ,_agbe ;};
 
-// HasInvalidSubsectionHeader implements core.ParserMetadata interface.
-func (_fdbe ParserMetadata )HasInvalidSubsectionHeader ()bool {return _fdbe ._gfce };func (_ccfd *ASCIIHexEncoder )setDecodeLimits (_egbc decodeLimits ){_ccfd ._caedd =_egbc };func (_babbf *JBIG2Image )toBitmap ()(_ggffe *_cgf .Bitmap ,_fdbef error ){const _eabd ="\u004a\u0042\u0049\u00472I\u006d\u0061\u0067\u0065\u002e\u0074\u006f\u0042\u0069\u0074\u006d\u0061\u0070";
-if _babbf .Data ==nil {return nil ,_gf .Error (_eabd ,"\u0069\u006d\u0061\u0067e \u0064\u0061\u0074\u0061\u0020\u006e\u006f\u0074\u0020\u0064\u0065\u0066\u0069\u006ee\u0064");};if _babbf .Width ==0||_babbf .Height ==0{return nil ,_gf .Error (_eabd ,"\u0069\u006d\u0061\u0067\u0065\u0020h\u0065\u0069\u0067\u0068\u0074\u0020\u006f\u0072\u0020\u0077\u0069\u0064\u0074h\u0020\u006e\u006f\u0074\u0020\u0064\u0065f\u0069\u006e\u0065\u0064");
-};if _babbf .HasPadding {_ggffe ,_fdbef =_cgf .NewWithData (_babbf .Width ,_babbf .Height ,_babbf .Data );}else {_ggffe ,_fdbef =_cgf .NewWithUnpaddedData (_babbf .Width ,_babbf .Height ,_babbf .Data );};if _fdbef !=nil {return nil ,_gf .Wrap (_fdbef ,_eabd ,"");
-};return _ggffe ,nil ;};
-
-// NewASCII85Encoder makes a new ASCII85 encoder.
-func NewASCII85Encoder ()*ASCII85Encoder {_aaga :=&ASCII85Encoder {};return _aaga };
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_adec *RunLengthEncoder )MakeStreamDict ()*PdfObjectDictionary {_dgcd :=MakeDict ();_dgcd .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_adec .GetFilterName ()));return _dgcd ;};
-
-// PdfObjectDictionary represents the primitive PDF dictionary/map object.
-type PdfObjectDictionary struct{_gbdcd map[PdfObjectName ]PdfObject ;_gdagd []PdfObjectName ;_bgcag _afa .RWMutex ;_aefa *PdfParser ;};
-
-// SetPredictor sets the predictor function.  Specify the number of columns per row.
-// The columns indicates the number of samples per row.
-// Used for grouping data together for compression.
-func (_afgd *FlateEncoder )SetPredictor (columns int ){_afgd .Predictor =11;_afgd .Columns =columns };func (_gbga *PdfParser )validateFirstPageSelfContained (_ggagc *LinearizationInfo )[]LinearizationViolation {var _afcf []LinearizationViolation ;_feff ,_afgac :=_gbga .LookupByNumber (int (_ggagc .FirstPageObjNum ));
-if _afgac !=nil {return nil ;};_afdfb ,_acda :=GetDict (_feff );if !_acda {return nil ;};for _ ,_dfgfc :=range _eebe (_afdfb ,_efga ...){_ebea ,_ceeef :=_gbga .LookupByNumber (_dfgfc );if _ceeef !=nil ||_ebea ==nil ||IsNullObject (_ebea ){_afcf =append (_afcf ,LinearizationViolation {Code :LinErrFirstPageObjectUnresolved ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0066\u0069\u0072\u0073\u0074\u0020\u0070\u0061\u0067\u0065\u0020\u0064\u0065\u0070\u0065\u006e\u0064\u0065n\u0063\u0079\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0025\u0064\u0020\u0063\u0061\u006e\u006e\u006f\u0074 \u0062\u0065\u0020\u0072\u0065\u0073\u006f\u006c\u0076\u0065\u0064",_dfgfc )});
-continue ;};_daga ,_afabb :=_gbga .objectFileOffset (_dfgfc );if !_afabb {continue ;};if _ggagc .EndOfFirstPage > 0&&_daga >=_ggagc .EndOfFirstPage {_afcf =append (_afcf ,LinearizationViolation {Code :LinErrFirstPageObjectOutsideSection ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0066\u0069r\u0073\u0074\u0020p\u0061\u0067\u0065\u0020\u0064e\u0070\u0065\u006e\u0064\u0065nc\u0079\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u0061\u0074\u0020\u006f\u0066\u0066s\u0065t\u0020\u0025\u0064\u0020\u0069\u0073 ou\u0074\u0073\u0069\u0064\u0065\u0020\u0074\u0068\u0065\u0020\u0066\u0069rs\u0074-\u0070\u0061\u0067\u0065 \u0073e\u0063t\u0069\u006fn\u0020\u0028/E\u0020\u0025\u0064\u0029",_dfgfc ,_daga ,_ggagc .EndOfFirstPage )});
-};};return _afcf ;};
-
-// IsOctalDigit checks if a character can be part of an octal digit string.
-func IsOctalDigit (c byte )bool {return '0'<=c &&c <='7'};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_cgdd *DCTEncoder )UpdateParams (params *PdfObjectDictionary ){_dfbd ,_cffe :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));if _cffe ==nil {_cgdd .ColorComponents =int (_dfbd );
-};_gcde ,_cffe :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));if _cffe ==nil {_cgdd .BitsPerComponent =int (_gcde );};_dcba ,_cffe :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));
-if _cffe ==nil {_cgdd .Width =int (_dcba );};_bfdb ,_cffe :=GetNumberAsInt64 (params .Get ("\u0048\u0065\u0069\u0067\u0068\u0074"));if _cffe ==nil {_cgdd .Height =int (_bfdb );};_dbgb ,_cffe :=GetNumberAsInt64 (params .Get ("\u0051u\u0061\u006c\u0069\u0074\u0079"));
-if _cffe ==nil {_cgdd .Quality =int (_dbgb );};_gcff ,_eec :=GetArray (params .Get ("\u0044\u0065\u0063\u006f\u0064\u0065"));if _eec {_cgdd .Decode ,_cffe =_gcff .ToFloat64Array ();if _cffe !=nil {_acg .Log .Error ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0063\u006f\u006ev\u0065\u0072\u0074\u0069\u006e\u0067\u0020de\u0063\u006f\u0064\u0065 \u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u006eto\u0020\u0061r\u0072\u0061\u0079\u0073\u003a\u0020\u0025\u0076",_cffe );
-};};};
-
-// Get returns the i-th element of the array or nil if out of bounds (by index).
-func (_feggd *PdfObjectArray )Get (i int )PdfObject {if _feggd ==nil ||i >=len (_feggd ._ddgde )||i < 0{return nil ;};return _feggd ._ddgde [i ];};
-
-// String returns a string describing `d`.
-func (_agbeg *PdfObjectDictionary )String ()string {_agbeg ._bgcag .RLock ();defer _agbeg ._bgcag .RUnlock ();var _cdcbb _bb .Builder ;_cdcbb .WriteString ("\u0044\u0069\u0063t\u0028");for _ ,_gcdbf :=range _agbeg ._gdagd {_acacd :=_agbeg ._gbdcd [_gcdbf ];
-_cdcbb .WriteString ("\u0022"+_gcdbf .String ()+"\u0022\u003a\u0020");_cdcbb .WriteString (_acacd .String ());_cdcbb .WriteString ("\u002c\u0020");};_cdcbb .WriteString ("\u0029");return _cdcbb .String ();};
-
-// DecodeReader returns a reader that ASCII85-decodes from r. Handles the
-// PDF/Adobe variant: 5-char groups, 'z' shortcut for four zero bytes, '~>'
-// EOD marker, whitespace skipped. The stdlib's encoding/ascii85 does not
-// recognize '~>' (it treats '~' as a corrupt byte), so this decoder is
-// hand-rolled to match DecodeBytes.
-func (_cbggc *ASCII85Encoder )DecodeReader (r _gd .Reader )_gd .Reader {return _cbggc ._acbb .reader (StreamEncodingFilterNameASCII85 ,&ascii85Reader {_ddcaa :_baffb (r )});};
-
-// LinearizationInfo returns the populated LinearizationInfo for a linearized
-// PDF, or nil for a non-linearized one. The returned value is shared state —
-// callers should not mutate it.
-func (_bdgea *PdfParser )LinearizationInfo ()*LinearizationInfo {return _bdgea ._badc };
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_eegc *PdfObjectStreams )Equals (other PdfObject )bool {if _eegc ==nil {return other ==nil ;};return _caac (_eegc ,other ,0,nil );};
 
 // ThumbnailHintTable corresponds to the optional thumbnail hint table
 // (ISO 32000-2 Annex F.4.6). The reader retains the raw header so callers
 // can use it; per-page entry decoding is best-effort.
 type ThumbnailHintTable struct{FirstThumbnailObjNum uint32 ;FirstThumbnailOffset uint32 ;NumThumbnails uint32 ;NumSharedThumbnails uint32 ;BitsPerSharedRef uint16 ;BitsPerObjectCountDelta uint16 ;LeastObjectsInThumbnail uint32 ;BitsPerThumbnailLengthDelta uint16 ;
-LeastThumbnailLength uint32 ;};func (_efd *PdfCrypt )isEncrypted (_fgag PdfObject )bool {_ ,_cebb :=_efd ._agb [_fgag ];if _cebb {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0041\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074\u0065\u0064");
-};return true ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004e\u006f\u0074\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0079\u0065\u0074");};return false ;};
+LeastThumbnailLength uint32 ;};var _bebf =_dfc .New ("\u0073\u0074\u0072e\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0073\u0020\u006e\u0065\u0073\u0074\u0065\u0064\u0020\u0074o\u006f\u0020\u0064\u0065\u0065\u0070\u006c\u0079");
 
-// NewDCTEncoder makes a new DCT encoder with default parameters.
-func NewDCTEncoder ()*DCTEncoder {_gcfd :=&DCTEncoder {};_gcfd .ColorComponents =3;_gcfd .BitsPerComponent =8;_gcfd .Quality =DefaultJPEGQuality ;_gcfd .Decode =[]float64 {0.0,1.0,0.0,1.0,0.0,1.0};return _gcfd ;};
 
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_edaba *FlateEncoder )MakeDecodeParams ()PdfObject {if _edaba .Predictor > 1{_abbd :=MakeDict ();_abbd .Set ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr",MakeInteger (int64 (_edaba .Predictor )));if _edaba .BitsPerComponent !=8{_abbd .Set ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074",MakeInteger (int64 (_edaba .BitsPerComponent )));
-};if _edaba .Columns !=1{_abbd .Set ("\u0043o\u006c\u0075\u006d\u006e\u0073",MakeInteger (int64 (_edaba .Columns )));};if _edaba .Colors !=1{_abbd .Set ("\u0043\u006f\u006c\u006f\u0072\u0073",MakeInteger (int64 (_edaba .Colors )));};return _abbd ;};return nil ;
-};
+// NewLZWEncoder makes a new LZW encoder with default parameters.
+func NewLZWEncoder ()*LZWEncoder {_ebba :=&LZWEncoder {};_ebba .Predictor =1;_ebba .BitsPerComponent =8;_ebba .Colors =1;_ebba .Columns =1;_ebba .EarlyChange =1;return _ebba ;};func (_eaeg *PdfCrypt )securityHandler ()_fde .StdHandler {if _eaeg ._gdb .R >=5{return _fde .NewHandlerR6 ();
+};return _fde .NewHandlerR4 (_eaeg ._ccg ,_eaeg ._cacf .Length );};
 
-// String returns a string describing `array`.
-func (_fcfbf *PdfObjectArray )String ()string {_bbefc :="\u005b";for _aeaded ,_caff :=range _fcfbf .Elements (){_bbefc +=_caff .String ();if _aeaded < (_fcfbf .Len ()-1){_bbefc +="\u002c\u0020";};};_bbefc +="\u005d";return _bbefc ;};
+// Equals reports whether other has the same contents as this object (deep comparison).
+func (_fefgg *PdfObjectFloat )Equals (other PdfObject )bool {if _fefgg ==nil {return other ==nil ;};return _caac (_fefgg ,other ,0,nil );};
 
-// GetXrefOffset returns the offset of the xref table.
-func (_dgcge *PdfParser )GetXrefOffset ()int64 {return _dgcge ._ecadd };func _febc (_cfbe *PdfObjectDictionary )(_bfaeec *_dde .ImageBase ){var (_ggaac *PdfObjectInteger ;_gaagd bool ;);if _ggaac ,_gaagd =_cfbe .Get ("\u0057\u0069\u0064t\u0068").(*PdfObjectInteger );
-_gaagd {_bfaeec =&_dde .ImageBase {Width :int (*_ggaac )};}else {return nil ;};if _ggaac ,_gaagd =_cfbe .Get ("\u0048\u0065\u0069\u0067\u0068\u0074").(*PdfObjectInteger );_gaagd {_bfaeec .Height =int (*_ggaac );};if _ggaac ,_gaagd =_cfbe .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074").(*PdfObjectInteger );
-_gaagd {_bfaeec .BitsPerComponent =int (*_ggaac );};if _ggaac ,_gaagd =_cfbe .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073").(*PdfObjectInteger );_gaagd {_bfaeec .ColorComponents =int (*_ggaac );};return _bfaeec ;
-};
+// RegisterCustomStreamEncoder register a custom encoder handler for certain filter.
+func RegisterCustomStreamEncoder (filterName string ,customStreamEncoder StreamEncoder ){_bbdca .Store (filterName ,customStreamEncoder );};
 
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_cafcg *JPXEncoder )MakeDecodeParams ()PdfObject {return nil };
-
-// MakeEncodedString creates a PdfObjectString with encoded content, which can be either
-// UTF-16BE or PDFDocEncoding depending on whether `utf16BE` is true or false respectively.
-func MakeEncodedString (s string ,utf16BE bool )*PdfObjectString {if utf16BE {var _gacbe _e .Buffer ;_gacbe .Write ([]byte {0xFE,0xFF});_gacbe .WriteString (_eac .StringToUTF16 (s ));return &PdfObjectString {_efcge :_gacbe .String (),_gdbea :true };};return &PdfObjectString {_efcge :string (_eac .StringToPDFDocEncoding (s )),_gdbea :false };
-};
-
-// AcquireBytesZeroed is AcquireBytes with a guarantee that buf[:size] is all
-// zeroes. Capacity beyond len is not cleared, so a reslice or append past len
-// can still expose bytes from a previous user of the buffer. It is for callers
-// that read the buffer before writing every byte of it (e.g. accumulating into
-// an alpha mask); callers that overwrite the whole buffer should use
-// AcquireBytes and skip the clear. Only pooled buffers are cleared: the make()
-// fallback for sizes outside the buckets is already zeroed by the runtime, and
-// clearing it would touch every page for nothing.
-func AcquireBytesZeroed (size int )[]byte {_gdcd :=AcquireBytes (size );if _agd (size )>=0{clear (_gdcd );};return _gdcd ;};
-
-// GetParser returns the parser for lazy-loading or compare references.
-func (_gecda *PdfObjectReference )GetParser ()*PdfParser {return _gecda ._gfeb };
-
-// DecodeStream decodes RunLengthEncoded stream object and give back decoded bytes.
-func (_abcc *RunLengthEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _abcc .DecodeBytes (streamObj .Stream );};
-
-// ASCII85Encoder implements ASCII85 encoder/decoder.
-type ASCII85Encoder struct{_acbb decodeLimits };func (_eadca *PdfObjectNull )Direct ()PdfObject {return _eadca };func (_egdd *PdfParser )commitFreeEntries (_bddd int64 ){_fcbb :=_egdd .currentXrefs ();for _cddbaf :=range _egdd ._dgcb {if _ ,_eaad :=_fcbb .ObjectMap [_cddbaf ];
-_eaad {continue ;};if _fcbb ._fbf ==nil {_fcbb ._fbf =map[int ]int64 {};};_fcbb ._fbf [_cddbaf ]=_bddd ;};clear (_egdd ._dgcb );};func (_bfafe *JBIG2Encoder )chargeSymbols (_baga int64 )error {_dgba :=_bfafe ._bcagf ;if _dgba ._gecf ==nil {return nil ;
-};if _ebfb :=_dgba ._ccba -_dgba ._gecf .Load ();_baga > _ebfb {return _dgba .exceeded (StreamEncodingFilterNameJBIG2 +"\u0020\u0073\u0079\u006d\u0062\u006f\u006c\u0073",max (_ebfb ,0));};_dgba ._gecf .Add (_baga );return nil ;};func (_ggga decodeLimits )clampToTotal (_deaf int64 )int64 {if _ggga ._dce > 0&&_ggga ._gbbd !=nil {if _fdbc :=_ggga ._dce -_ggga ._gbbd .Load ();
-_fdbc < _deaf {_deaf =_fdbc ;};};if _ggga ._gecf !=nil {if _cddf :=_ggga ._ccba -_ggga ._gecf .Load ();_cddf < _deaf {_deaf =_cddf ;};};return max (_deaf ,0);};func _cdeg (_aeab *PdfObjectStream ,_aaf *PdfObjectDictionary )(*LZWEncoder ,error ){_dadd :=NewLZWEncoder ();
-_egaag :=_aeab .PdfObjectDictionary ;if _egaag ==nil {return _dadd ,nil ;};if _aaf ==nil {_gcgc :=TraceToDirectObject (_egaag .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _gcgc !=nil {if _dafa ,_dfb :=_gcgc .(*PdfObjectDictionary );
-_dfb {_aaf =_dafa ;}else if _aeegf ,_aebf :=_gcgc .(*PdfObjectArray );_aebf {if _aeegf .Len ()==1{if _gadd ,_dgfc :=GetDict (_aeegf .Get (0));_dgfc {_aaf =_gadd ;};};};if _aaf ==nil {_acg .Log .Error ("\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020\u006e\u006f\u0074 \u0061 \u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0025\u0023\u0076",_gcgc );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};};_beeg :=_egaag .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");if _beeg !=nil {_cecc ,_aeade :=_beeg .(*PdfObjectInteger );
-if !_aeade {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u003a \u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069\u0065d\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074\u0020\u006e\u0075\u006d\u0065\u0072i\u0063 \u0028\u0025\u0054\u0029",_beeg );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065");};if *_cecc !=0&&*_cecc !=1{return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0045\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065\u0020\u0076\u0061\u006c\u0075e\u0020\u0028\u006e\u006f\u0074 \u0030\u0020o\u0072\u0020\u0031\u0029");
-};_dadd .EarlyChange =int (*_cecc );}else {_dadd .EarlyChange =1;};if _aaf ==nil {return _dadd ,nil ;};if _fgce ,_cccf :=GetIntVal (_aaf .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065"));_cccf {if _fgce ==0||_fgce ==1{_dadd .EarlyChange =_fgce ;
-}else {_acg .Log .Debug ("W\u0041\u0052\u004e\u003a\u0020\u0069n\u0076\u0061\u006c\u0069\u0064\u0020E\u0061\u0072\u006c\u0079\u0043\u0068\u0061n\u0067\u0065\u0020\u0076\u0061\u006c\u0075\u0065\u003a\u0020%\u0064",_fgce );};};_beeg =_aaf .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");
-if _beeg !=nil {_dced ,_fgee :=_beeg .(*PdfObjectInteger );if !_fgee {_acg .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_beeg );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_dadd .Predictor =int (*_dced );};_beeg =_aaf .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-if _beeg !=nil {_faddb ,_beba :=_beeg .(*PdfObjectInteger );if !_beba {_acg .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-return nil ,_cf .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_dadd .BitsPerComponent =int (*_faddb );};if _dadd .Predictor > 1{_dadd .Columns =1;_beeg =_aaf .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
-if _beeg !=nil {_ebef ,_gggg :=_beeg .(*PdfObjectInteger );if !_gggg {return nil ,_cf .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_dadd .Columns =int (*_ebef );
-};_dadd .Colors =1;_beeg =_aaf .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _beeg !=nil {_fbbd ,_egbf :=_beeg .(*PdfObjectInteger );if !_egbf {return nil ,_cf .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
-};_dadd .Colors =int (*_fbbd );};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_aaf .String ());};return _dadd ,nil ;};
+// DrawableImage is same as golang image/draw's Image interface that allow drawing images.
+type DrawableImage interface{ColorModel ()_ab .Model ;Bounds ()_bd .Rectangle ;At (_egfc ,_gggd int )_ab .Color ;Set (_dgec ,_dgcd int ,_dfea _ab .Color );};func (_dccf *PdfParser )trailerHasEncrypt (_fgec *PdfObjectDictionary )bool {if _fgec ==nil {return false ;
+};switch _babef :=_fgec .Get ("\u0045n\u0063\u0072\u0079\u0070\u0074").(type ){case *PdfObjectDictionary :return true ;case *PdfObjectReference :_gefbd ,_gece :=_dccf .LookupByReference (*_babef );if _gece !=nil {return false ;};_gaggcc ,_afgbb :=_gefbd .(*PdfIndirectObject );
+if !_afgbb {return false ;};_ ,_dgcgc :=_gaggcc .PdfObject .(*PdfObjectDictionary );return _dgcgc ;};return false ;};
 
 // MakeString creates an PdfObjectString from a string.
 // NOTE: PDF does not use utf-8 string encoding like Go so `s` will often not be a utf-8 encoded
 // string.
-func MakeString (s string )*PdfObjectString {_gbfb :=PdfObjectString {_efcge :s };return &_gbfb };
+func MakeString (s string )*PdfObjectString {_ecfba :=PdfObjectString {_dbgb :s };return &_ecfba };func (_ffga *PdfParser )xrefStreamObjects (_dgeae *PdfObjectInteger )map[int ]struct{}{_dgfcd :=&PdfParser {_fgfg :_ffga ._fgfg ,_bddd :_ffga ._bddd ,Opts :_ffga .Opts ,_fafe :_ffga ._fafe };
+_dgfcd ._effbe .Store (&XrefTable {ObjectMap :_ffga .currentXrefs ().ObjectMap });_dgfcd ._bcae =make (objectStreams );_dgfcd ._dadbd =map[int ]struct{}{};_dgfcd ._fbegb =true ;if _ ,_agabd :=_dgfcd .parseXrefStream (_dgfcd .newCursor (0),_dgeae );_agabd !=nil {return nil ;
+};return _dgfcd ._dadbd ;};
 
-// RegisterCustomStreamEncoder register a custom encoder handler for certain filter.
-func RegisterCustomStreamEncoder (filterName string ,customStreamEncoder StreamEncoder ){_bagg .Store (filterName ,customStreamEncoder );};func (_cbba *PdfCrypt )checkAccessRights (_bef []byte )(bool ,_bce .Permissions ,error ){if _cbba .isPubSec (){return false ,0,ErrCertificateRequired ;
-};_cfabc :=_cbba .securityHandler ();_eacd ,_dgac ,_cbd :=_cfabc .Authenticate (&_cbba ._da ,_bef );if _cbd !=nil {return false ,0,_cbd ;}else if len (_eacd )==0{return false ,0,nil ;};return true ,_dgac ,nil ;};
-
-// Str returns the string value of the PdfObjectString. Defined in addition to String() function to clarify that
-// this function returns the underlying string directly, whereas the String function technically could include
-// debug info.
-func (_gfcec *PdfObjectString )Str ()string {return _gfcec ._efcge };func (_cefdf *PdfParser )repairLocateXref (_cfga *readerAtCursor )(int64 ,error ){_eeeac :=int64 (1000);_cfga .SetFileOffset (_cfga .GetFileOffset ()-_eeeac );_bgecb :=_cfga .GetFileOffset ();
-_gceb :=make ([]byte ,_eeeac );_cfga .Read (_gceb );_aeddc :=_fbeeb .FindAllStringIndex (string (_gceb ),-1);if len (_aeddc )< 1{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0052\u0065\u0070a\u0069\u0072\u003a\u0020\u0078\u0072\u0065f\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064\u0021");
-return 0,_ef .New ("\u0072\u0065\u0070\u0061ir\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064");};_efagf :=int64 (_aeddc [len (_aeddc )-1][0]);_cafca :=_bgecb +_efagf ;return _cafca ,nil ;};func (_bac *PdfCrypt )dropLazyStreamData (){_bac ._ggfb =nil };
-
-
-// ReadBytesAt reads length bytes at the given offset within the PDF. It
-// returns an error on a short read (fewer than length bytes available), so
-// callers never receive silently zero-padded data.
-func (_ddggb *PdfParser )ReadBytesAt (offset ,length int64 )([]byte ,error ){_dgdgc :=make ([]byte ,length );_fdeb ,_fgeea :=_ddggb ._eacag .ReadAt (_dgdgc ,offset );if _fgeea !=nil &&_fgeea !=_gd .EOF {return nil ,_fgeea ;};if int64 (_fdeb )!=length {return nil ,_cf .Errorf ("c\u006f\u0072\u0065\u002e\u0052\u0065\u0061\u0064\u0042\u0079\u0074\u0065\u0073\u0041\u0074\u003a\u0020\u0073\u0068\u006f\u0072\u0074\u0020\u0072\u0065\u0061d\u0020a\u0074\u0020\u006f\u0066f\u0073\u0065t\u0020\u0025\u0064\u003a\u0020\u0067\u006f\u0074\u0020\u0025\u0064\u0020\u006f\u0066\u0020\u0025\u0064\u0020\u0062\u0079\u0074\u0065\u0073",offset ,_fdeb ,length );
-};return _dgdgc ,nil ;};func (_fbcc *PdfCrypt )securityHandler ()_bce .StdHandler {if _fbcc ._da .R >=5{return _bce .NewHandlerR6 ();};return _bce .NewHandlerR4 (_fbcc ._afbc ,_fbcc ._gbf .Length );};
-
-// GetBool returns the *PdfObjectBool object that is represented by a PdfObject directly or indirectly
-// within an indirect object. The bool flag indicates whether a match was found.
-func GetBool (obj PdfObject )(_aaaba *PdfObjectBool ,_bfbgg bool ){_aaaba ,_bfbgg =TraceToDirectObject (obj ).(*PdfObjectBool );return _aaaba ,_bfbgg ;};
+// DecodeStream returns the passed in stream as a slice of bytes.
+// The purpose of the method is to satisfy the StreamEncoder interface.
+func (_aefd *RawEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return streamObj .Stream ,nil ;};func _gdcce (_bgfg PdfObject ,_fagc int )PdfObject {if _fagc > _cefac {_agb .Log .Error ("\u0054\u0072ac\u0065\u0020\u0064e\u0070\u0074\u0068\u0020lev\u0065l \u0062\u0065\u0079\u006f\u006e\u0064\u0020%d\u0020\u002d\u0020\u0065\u0072\u0072\u006fr\u0021",_cefac );
+return MakeNull ();};switch _eeadb :=_bgfg .(type ){case *PdfIndirectObject :_bgfg =_gdcce ((*_eeadb ).PdfObject ,_fagc +1);case *PdfObjectArray :for _ccdc ,_cfdag :=range (*_eeadb )._bacbb {(*_eeadb )._bacbb [_ccdc ]=_gdcce (_cfdag ,_fagc +1);};case *PdfObjectDictionary :_eeadb ._daacc .RLock ();
+_gdfece :=make (map[PdfObjectName ]PdfObject ,len (_eeadb ._ffaf ));for _becfb ,_ebeb :=range _eeadb ._ffaf {_gdfece [_becfb ]=_ebeb ;};_eeadb ._daacc .RUnlock ();for _fcfee ,_cdeg :=range _gdfece {_gdfece [_fcfee ]=_gdcce (_cdeg ,_fagc +1);};_eeadb ._daacc .Lock ();
+for _fcfebc ,_cgdgg :=range _gdfece {_eeadb ._ffaf [_fcfebc ]=_cgdgg ;};_g .Slice (_eeadb ._cbcfa ,func (_gaeca ,_dbac int )bool {return _eeadb ._cbcfa [_gaeca ]< _eeadb ._cbcfa [_dbac ]});_eeadb ._daacc .Unlock ();};return _bgfg ;};
 
 // MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_dbfe *MultiEncoder )MakeStreamDict ()*PdfObjectDictionary {_abcef :=MakeDict ();_abcef .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",_dbfe .GetFilterArray ());for _ ,_dggcf :=range _dbfe ._cffge {_ebgb :=_dggcf .MakeStreamDict ();for _ ,_cbfd :=range _ebgb .Keys (){_gdbb :=_ebgb .Get (_cbfd );
-if _cbfd !="\u0046\u0069\u006c\u0074\u0065\u0072"&&_cbfd !="D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"{_abcef .Set (_cbfd ,_gdbb );};};};_ddca :=_dbfe .MakeDecodeParams ();if _ddca !=nil {_abcef .Set ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_ddca );
-};return _abcef ;};
+func (_acdgc *JPXEncoder )MakeStreamDict ()*PdfObjectDictionary {return MakeDict ()};
 
-// EncodeMandatoryHintStream encodes the two mandatory hint tables (Page
-// Offset + Shared Object) and returns the concatenated bytes along with the
-// byte offset at which the Shared Object table begins (the /S value of the
-// hint stream's stream dictionary). The two tables are byte-aligned.
-func EncodeMandatoryHintStream (po *PageOffsetHintTable ,so *SharedObjectHintTable )([]byte ,int64 ,error ){_bedb :=NewBitWriter ();if _bgba :=EncodePageOffsetHintTable (_bedb ,po );_bgba !=nil {return nil ,0,_bgba ;};_bedb .AlignByte ();_gefgd :=int64 (_bedb .Len ());
-if _cedb :=EncodeSharedObjectHintTable (_bedb ,so );_cedb !=nil {return nil ,0,_cedb ;};_bedb .AlignByte ();return _bedb .Bytes (),_gefgd ,nil ;};func (_bgae *LZWEncoder )setDecodeLimits (_dfad decodeLimits ){_bgae ._dfcg =_dfad };func (_dfabg *PdfObjectArray )Direct ()PdfObject {return _dfabg };
-func (_cbac *PdfParser )parseXrefTable (_eggb *readerAtCursor )(*PdfObjectDictionary ,error ){defer _cbac ._fggce .Store (nil );var _dbda *PdfObjectDictionary ;_dcge ,_bbafa :=_cbac .readTextLine (_eggb );if _bbafa !=nil {return nil ,_bbafa ;};if _cbac ._accf &&_bb .Count (_bb .TrimPrefix (_dcge ,"\u0078\u0072\u0065\u0066"),"\u0020")> 0{_cbac ._gaab ._caa =true ;
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078\u0072\u0065\u0066 f\u0069\u0072\u0073\u0074\u0020\u006c\u0069\u006e\u0065\u003a\u0020\u0025\u0073",_dcge );};_aefg :=-1;_efgb :=0;_bccg :=false ;_ebba :="";for {_cbac .skipSpaces (_eggb );
-_ ,_gbcbg :=_eggb .Peek (1);if _gbcbg !=nil {return nil ,_gbcbg ;};_dcge ,_gbcbg =_cbac .readTextLine (_eggb );if _gbcbg !=nil {return nil ,_gbcbg ;};_gfcae :=_abafg .FindStringSubmatch (_dcge );if len (_gfcae )==0{_ggdd :=len (_ebba )> 0;_ebba +=_dcge +"\u000a";
-if _ggdd {_gfcae =_abafg .FindStringSubmatch (_ebba );};};if len (_gfcae )==3{if _cbac ._accf &&!_cbac ._gaab ._gfce {var (_cada bool ;_eaccf int ;);for _ ,_cadc :=range _dcge {if _b .IsDigit (_cadc ){if _cada {break ;};continue ;};if !_cada {_cada =true ;
-};_eaccf ++;};if _eaccf > 1{_cbac ._gaab ._gfce =true ;};};_abbdc ,_ :=_ea .Atoi (_gfcae [1]);_fgadf ,_ :=_ea .Atoi (_gfcae [2]);_aefg =_abbdc ;_efgb =_fgadf ;_bccg =true ;_ebba ="";if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078r\u0065\u0066 \u0073\u0075\u0062s\u0065\u0063\u0074\u0069\u006f\u006e\u003a \u0066\u0069\u0072\u0073\u0074\u0020o\u0062\u006a\u0065\u0063\u0074\u003a\u0020\u0025\u0064\u0020\u006fb\u006a\u0065\u0063\u0074\u0073\u003a\u0020\u0025\u0064",_aefg ,_efgb );
-};continue ;};_geafd :=_gccda .FindStringSubmatch (_dcge );if len (_geafd )==4{if !_bccg {_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0058r\u0065\u0066\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0066\u006fr\u006da\u0074\u0021\u000a");return nil ,_ef .New ("\u0078\u0072\u0065\u0066 i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");
-};_cfac ,_ :=_ea .ParseInt (_geafd [1],10,64);_ecda ,_ :=_ea .Atoi (_geafd [2]);_efag :=_geafd [3];_ebba ="";if _bb .ToLower (_efag )=="\u006e"&&_cfac > 1{_bggb ,_fcbg :=_cbac .currentXrefs ().ObjectMap [_aefg ];if !_fcbg ||_ecda > _bggb .Generation {_fbdgc :=XrefObject {ObjectNumber :_aefg ,XType :XrefTypeTableEntry ,Offset :_cfac ,Generation :_ecda };
-_cbac .currentXrefs ().ObjectMap [_aefg ]=_fbdgc ;};}else {_cbac .noteFreeEntry (_aefg );};_aefg ++;continue ;};if (len (_dcge )> 6)&&(_dcge [:7]=="\u0074r\u0061\u0069\u006c\u0065\u0072"){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0046o\u0075n\u0064\u0020\u0074\u0072\u0061i\u006c\u0065r\u0020\u002d\u0020\u0025\u0073",_dcge );
-};if len (_dcge )> 9{_dbdb :=_eggb .GetFileOffset ();_eggb .SetFileOffset (_dbdb -int64 (len (_dcge ))+7);};_cbac .skipSpaces (_eggb );_cbac .skipComments (_eggb );if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("R\u0065\u0061\u0064\u0069ng\u0020t\u0072\u0061\u0069\u006c\u0065r\u0020\u0064\u0069\u0063\u0074\u0021");
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0070\u0065\u0065\u006b\u003a\u0020\u0022\u0025\u0073\u0022",_dcge );};_dbda ,_gbcbg =_cbac .parseDict (_eggb ,0);if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045O\u0046\u0020\u0072\u0065a\u0064\u0069\u006e\u0067\u0020t\u0072a\u0069l\u0065\u0072\u0020\u0064\u0069\u0063\u0074!");
-};if _gbcbg !=nil {_acg .Log .Debug ("\u0045\u0072\u0072o\u0072\u0020\u0070\u0061r\u0073\u0069\u006e\u0067\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u0064\u0069\u0063\u0074\u0020\u0028\u0025\u0073\u0029",_gbcbg );return nil ,_gbcbg ;};break ;};if _dcge =="\u0025\u0025\u0045O\u0046"{_acg .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0065\u006e\u0064 \u006f\u0066\u0020\u0066\u0069\u006c\u0065 -\u0020\u0074\u0072\u0061i\u006c\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066ou\u006e\u0064 \u002d\u0020\u0065\u0072\u0072\u006f\u0072\u0021");
-return nil ,_ef .New ("\u0065\u006e\u0064 \u006f\u0066\u0020\u0066i\u006c\u0065\u0020\u002d\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0078\u0072\u0065\u0066\u0020\u006d\u006f\u0072\u0065 \u003a\u0020\u0025\u0073",_dcge );
-};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u004f\u0046 p\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0021");};if _cbac ._eaag ==nil {_agcbf :=XrefTypeTableEntry ;
-_cbac ._eaag =&_agcbf ;};return _dbda ,nil ;};
-
-// AddPageImage adds the page with the image 'img' to the encoder context in order to encode it jbig2 document.
-// The 'settings' defines what encoding type should be used by the encoder.
-func (_cbdf *JBIG2Encoder )AddPageImage (img *JBIG2Image ,settings *JBIG2EncoderSettings )(_eafeb error ){const _edcc ="\u004a\u0042\u0049\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u002e\u0041\u0064\u0064\u0050\u0061\u0067\u0065\u0049m\u0061\u0067\u0065";
-if _cbdf ==nil {return _gf .Error (_edcc ,"J\u0042I\u0047\u0032\u0044\u006f\u0063\u0075\u006d\u0065n\u0074\u0020\u0069\u0073 n\u0069\u006c");};if settings ==nil {settings =&_cbdf .DefaultPageSettings ;};if _cbdf ._ecgae ==nil {_cbdf ._ecgae =_gg .InitEncodeDocument (settings .FileMode );
-};if _eafeb =settings .Validate ();_eafeb !=nil {return _gf .Wrap (_eafeb ,_edcc ,"");};_effda ,_eafeb :=img .toBitmap ();if _eafeb !=nil {return _gf .Wrap (_eafeb ,_edcc ,"");};switch settings .Compression {case JB2Generic :if _eafeb =_cbdf ._ecgae .AddGenericPage (_effda ,settings .DuplicatedLinesRemoval );
-_eafeb !=nil {return _gf .Wrap (_eafeb ,_edcc ,"");};case JB2SymbolCorrelation :return _gf .Error (_edcc ,"s\u0079\u006d\u0062\u006f\u006c\u0020\u0063\u006f\u0072r\u0065\u006c\u0061\u0074\u0069\u006f\u006e e\u006e\u0063\u006f\u0064i\u006e\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006dpl\u0065\u006de\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
-case JB2SymbolRankHaus :return _gf .Error (_edcc ,"\u0073y\u006d\u0062o\u006c\u0020\u0072a\u006e\u006b\u0020\u0068\u0061\u0075\u0073 \u0065\u006e\u0063\u006f\u0064\u0069n\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065m\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
-default:return _gf .Error (_edcc ,"\u0070\u0072\u006f\u0076i\u0064\u0065\u0064\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020c\u006f\u006d\u0070\u0072\u0065\u0073\u0073i\u006f\u006e");};return nil ;};func (_dfbe *PdfParser )scanEOFMarkers ()([]eofMarker ,error ){_bbagb :=[]byte ("\u0025\u0025\u0045O\u0046");
-const _ggege =int64 (64*1024);_gfbb :=int64 (len (_bbagb ))+2;var _afbef []eofMarker ;_ccfg :=make ([]byte ,_ggege +_gfbb );for _bbfb :=int64 (0);_bbfb < _dfbe ._gfcd ;_bbfb +=_ggege {_becb :=_ggege +_gfbb ;if _bbfb +_becb > _dfbe ._gfcd {_becb =_dfbe ._gfcd -_bbfb ;
-};_gcfec :=_ccfg [:_becb ];if _dgcab ,_ddagc :=_dfbe ._eacag .ReadAt (_gcfec ,_bbfb );_ddagc !=nil &&(_ddagc !=_gd .EOF ||int64 (_dgcab )!=_becb ){return nil ,_ddagc ;};for _gceff :=int64 (0);;{_ffgga :=int64 (_e .Index (_gcfec [_gceff :],_bbagb ));if _ffgga < 0{break ;
-};_bffe :=_gceff +_ffgga ;_gceff =_bffe +int64 (len (_bbagb ));if _bffe >=_ggege {continue ;};_ddba :=_gceff ;if _ddba < _becb &&_gcfec [_ddba ]=='\r'{_ddba ++;};if _ddba < _becb &&_gcfec [_ddba ]=='\n'{_ddba ++;};_afbef =append (_afbef ,eofMarker {_defgd :_bbfb +_bffe ,_ddbba :_bbfb +_ddba });
-};};return _afbef ,nil ;};
-
-// SharedObjectEntry is a per-shared-object record. The PDF spec also defines
-// optional MD5 signatures and object-count fields; this v1 reader only
-// retains the offset/length information needed for layout.
-type SharedObjectEntry struct{GroupLengthDelta uint32 ;SignaturePresent bool ;ObjectsInGroup uint32 ;};func _eca (_cdde *PdfObjectStream )decodeLimits {if _cdde ==nil {return decodeLimits {};};return _dbd (_cdde .GetParser ());};func _ccdfb (_fdfbg []byte ,_defa ,_daggg int )([]byte ,error ){_befe :=_defa +1;
-if len (_fdfbg )%_befe !=0{return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0072\u006f\u0077 \u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0028\u0025\u0064/\u0025\u0064\u0029",len (_fdfbg ),_befe );};if _befe > len (_fdfbg ){return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");
-};_cadba :=0;_gefge :=make ([]byte ,_defa );_debab :=_gefge ;for _fecga :=0;_fecga < len (_fdfbg );_fecga +=_befe {_adfd ,_eggab :=_fdfbg [_fecga ],_fdfbg [_fecga +1:_fecga +_befe ];switch _adfd {case _bagbg :case _ffcc :for _bcaee :=_daggg ;_bcaee < _defa ;
-_bcaee ++{_eggab [_bcaee ]+=_eggab [_bcaee -_daggg ];};case _aeeb :for _ebfcb :=range _eggab {_eggab [_ebfcb ]+=_debab [_ebfcb ];};case _bfgg :for _fdgag :=range _eggab {var _dcdc int ;if _fdgag >=_daggg {_dcdc =int (_eggab [_fdgag -_daggg ]);};_eggab [_fdgag ]+=byte ((_dcdc +int (_debab [_fdgag ]))/2);
-};case _ggag :for _gdebd :=range _eggab {var _fbefc ,_eaaa byte ;if _gdebd >=_daggg {_fbefc ,_eaaa =_eggab [_gdebd -_daggg ],_debab [_gdebd -_daggg ];};_eggab [_gdebd ]+=_agdfb (_fbefc ,_debab [_gdebd ],_eaaa );};default:return nil ,_cf .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u0069\u006c\u0074\u0065r\u0020\u0062\u0079\u0074\u0065\u0020\u0028\u0025\u0064\u0029",_adfd );
-};copy (_fdfbg [_cadba :],_eggab );_debab =_fdfbg [_cadba :_cadba +_defa ];_cadba +=_defa ;};return _fdfbg [:_cadba ],nil ;};func (_fdaae *PdfParser )filterEOFMarkersByContext (_afgg []eofMarker )([]eofMarker ,bool ){_eecca :=make (map[int64 ]struct{},len (_fdaae ._accbd )+1);
-if _fdaae ._edabg > 0{_eecca [_fdaae ._edabg ]=struct{}{};};for _ ,_dafe :=range _fdaae ._accbd {_eecca [_dafe ]=struct{}{};};_aadfg :=append ([]int64 (nil ),_fdaae ._fgba ...);_ff .Slice (_aadfg ,func (_ecdc ,_ebac int )bool {return _aadfg [_ecdc ]< _aadfg [_ebac ]});
-var _cafa []eofMarker ;_feccg :=make (map[int64 ]struct{},len (_eecca ));_bbcbb :=make (map[int ]int64 ,len (_aadfg ));_gecfd :=true ;for _ ,_acad :=range _afgg {_aagbf :=_ff .Search (len (_aadfg ),func (_adegf int )bool {return _aadfg [_adegf ]> _acad ._defgd })-1;
-if _aagbf < 0{continue ;};if _bbfef ,_ebcd :=_bbcbb [_aagbf ];_ebcd {if _aadeed ,_dgadc :=_fdaae .trailerTailOffset (_bbfef ,_acad ._defgd );_dgadc {if _ ,_gfcef :=_eecca [_aadeed ];_gfcef {_gecfd =false ;};};continue ;};_adbf ,_abgca :=_fdaae .trailerTailOffset (_aadfg [_aagbf ],_acad ._defgd );
-if !_abgca {continue ;};if _ ,_bbfcd :=_eecca [_adbf ];!_bbfcd {continue ;};_bbcbb [_aagbf ]=_acad ._ddbba ;if _ ,_aeebg :=_feccg [_adbf ];_aeebg {_gecfd =false ;};_feccg [_adbf ]=struct{}{};_cafa =append (_cafa ,_acad );};return _cafa ,_gecfd ;};
-
-// MakeArrayFromIntegers64 creates an PdfObjectArray from a slice of int64s, where each array element
-// is an PdfObjectInteger.
-func MakeArrayFromIntegers64 (vals []int64 )*PdfObjectArray {_bdedf :=MakeArray ();for _ ,_dfcbcd :=range vals {_bdedf .Append (MakeInteger (_dfcbcd ));};return _bdedf ;};
-
-// GetEncryptObj returns the PdfIndirectObject which has information about the PDFs encryption details.
-func (_ebeae *PdfParser )GetEncryptObj ()*PdfIndirectObject {return _ebeae ._bbbe };func (_bfbb *PdfParser )checkAndRepairXrefTable (_faecb *PdfObjectDictionary )error {_cdbba :=_bfbb .xrefTableHealthCheck (_faecb );if _cdbba ==nil {return nil ;};_acg .Log .Debug ("\u0058\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0068\u0065\u0061\u006c\u0074\u0068\u0020c\u0068\u0065\u0063\u006b\u0020\u0066\u0061i\u006c\u0065\u0064\u003a\u0020\u0025\u0076\u002c\u0020\u0061\u0074t\u0065\u006d\u0070\u0074\u0020\u0072\u0065\u0070\u0061\u0069\u0072",_cdbba );
-if _bgcaef :=_bfbb .rebuildXrefTableTopDown ();_bgcaef !=nil {_acg .Log .Debug ("F\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020r\u0065\u0062\u0075\u0069\u006c\u0064\u0020xr\u0065\u0066\u0073\u003a \u0025\u0076\u002c\u0020\u0066\u0069\u006c\u0065\u0020un\u0072\u0065c\u006f\u0076\u0065\u0072\u0061\u0062\u006c\u0065",_bgcaef );
-return _bgcaef ;};return nil ;};
-
-// IsPublicKey reports whether the document is encrypted with a public-key
-// security handler (/Filter /Adobe.PubSec), which is opened with a recipient
-// certificate and private key rather than a password.
-func (_eeg *PdfCrypt )IsPublicKey ()bool {return _eeg .isPubSec ()};func (_ebgf *PdfParser )validateLinearization ()([]LinearizationViolation ,error ){if !_ebgf .IsLinearized (){return []LinearizationViolation {{Code :LinErrNotLinearized ,Severity :SeverityError ,Message :"P\u0044\u0046\u0020\u0069s \u006eo\u0074\u0020\u006c\u0069\u006ee\u0061\u0072\u0069\u007a\u0065\u0064"}},nil ;
-};var _fccf []LinearizationViolation ;_bggdc :=_ebgf .LinearizationInfo ();if _bede :=_bedcg (_ebgf ._gecd );_bede !=nil {_fccf =append (_fccf ,*_bede );};if _bggdc !=nil &&_bggdc .FileLength !=_ebgf ._gfcd {_fccf =append (_fccf ,LinearizationViolation {Code :LinErrFileLengthMismatch ,Severity :SeverityError ,Message :_cf .Sprintf ("\u002fL\u0020\u0028%\u0064\u0029\u0020\u0064o\u0065\u0073\u0020n\u006f\u0074\u0020\u006d\u0061\u0074\u0063\u0068\u0020ac\u0074\u0075\u0061l\u0020\u0066i\u006c\u0065\u0020\u0073\u0069\u007ae\u0020\u0028%\u0064\u0029",_bggdc .FileLength ,_ebgf ._gfcd )});
-};if _ebgf ._dcagc !=nil {if _fgbe :=_fbdff (_ebgf ._dcagc );_fgbe !=nil {_fccf =append (_fccf ,*_fgbe );};};if _bggdc !=nil {if _eged :=_fgda (_bggdc .EndOfFirstPage ,_ebgf ._gecd ,_bggdc .MainXrefOffset ,_ebgf ._gfcd );_eged !=nil {_fccf =append (_fccf ,*_eged );
-};if _bfbe :=_baec (_bggdc .MainXrefOffset ,_bggdc .EndOfFirstPage ,_ebgf ._gfcd );_bfbe !=nil {_fccf =append (_fccf ,*_bfbe );};};if _bggdc !=nil {_fccf =append (_fccf ,_ebgf .validateFirstPageAndCount (_bggdc )...);_fccf =append (_fccf ,_ebgf .validateFirstPageSelfContained (_bggdc )...);
-};if _bggdc !=nil {if len (_bggdc .HintOffsets )> 0&&_bggdc .HintTables ==nil {_ =_ebgf .parseHintStreamIfPresent ();};_fccf =append (_fccf ,_gcfa (_bggdc ,_ebgf ._gfcd )...);};if _bggdc !=nil {if _fagd :=_babf (_ebgf .GetXrefOffset (),_ebgf ._gecd ,_bggdc .EndOfFirstPage );
-_fagd !=nil {_fccf =append (_fccf ,*_fagd );};if _agcf :=_ebgf .checkFirstXrefPrevChain (_bggdc );_agcf !=nil {_fccf =append (_fccf ,*_agcf );};};if _ddag :=_ebgf .checkLinearizedTrailerID ();_ddag !=nil {_fccf =append (_fccf ,*_ddag );};if _ebgf .GetRevisionNumber ()> 0{_fccf =append (_fccf ,LinearizationViolation {Code :LinErrUpdateBreaksLinearization ,Severity :SeverityWarning ,Message :"\u0069\u006e\u0063\u0072\u0065\u006d\u0065\u006e\u0074\u0061\u006c\u0020\u0075\u0070\u0064\u0061\u0074\u0065\u0020p\u0072\u0065\u0073\u0065\u006e\u0074\u0020\u0061\u0066\u0074\u0065\u0072\u0020\u006c\u0069\u006ee\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003b\u0020\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e \u0069\u0073\u0020\u0073\u0074a\u006c\u0065"});
-};return _fccf ,nil ;};
-
-// LookupByReference looks up a PdfObject by a reference.
-func (_ccb *PdfParser )LookupByReference (ref PdfObjectReference )(PdfObject ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004c\u006f\u006fki\u006e\u0067\u0020\u0075\u0070\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065\u0020\u0025\u0073",ref .String ());
-};return _ccb .LookupByNumber (int (ref .ObjectNumber ));};var _dagd =_be .MustCompile ("\u005c\u0073\u002a\u0078\u0072\u0065\u0066\u005c\u0073\u002a");
-
-// GetFilterName returns the name of the encoding filter.
-func (_gaefb *ASCII85Encoder )GetFilterName ()string {return StreamEncodingFilterNameASCII85 };func _fgda (_cfgc ,_ggdfa ,_ggafe ,_afaec int64 )*LinearizationViolation {if _cfgc <=_ggdfa ||_cfgc >=_afaec ||(_ggafe > 0&&_cfgc >=_ggafe ){return &LinearizationViolation {Code :LinErrFirstPageEndOffset ,Severity :SeverityError ,Message :_cf .Sprintf ("\u002f\u0045\u0020\u0028\u0025\u0064\u0029 \u0069\u0073\u0020\u0069\u006e\u0063\u006f\u006e\u0073\u0069\u0073\u0074\u0065\u006et\u0020w\u0069\u0074\u0068\u0020\u0074\u0068e\u0020\u0066\u0069\u006c\u0065\u0020\u006ca\u0079\u006f\u0075\u0074\u0020\u0028\u006c\u0069\u006e\u0020\u0064\u0069\u0063\u0074\u0020\u0065\u006e\u0064\u0073\u0020\u0025\u0064\u002c \u002f\u0054\u0020\u0025\u0064\u002c\u0020\u0073\u0069\u007a\u0065\u0020\u0025d\u0029",_cfgc ,_ggdfa ,_ggafe ,_afaec )};
+// CheckAccessRights checks access rights and permissions for a specified password. If either user/owner password is
+// specified, full rights are granted, otherwise the access rights are specified by the Permissions flag.
+//
+// The bool flag indicates that the user can access and view the file.
+// The AccessPermissions shows what access the user has for editing etc.
+// An error is returned if there was a problem performing the authentication.
+func (_cbebe *PdfParser )CheckAccessRights (password []byte )(bool ,_fde .Permissions ,error ){if _cbebe ._ebeg ==nil {return true ,_fde .PermOwner ,nil ;};return _cbebe ._ebeg .checkAccessRights (password );};func _aafb (_bgfa ,_cdea int )error {if _bgfa < 0||_cdea < 0||int64 (_bgfa )*int64 (_cdea )> _ca .MaxInt32 {return _ba .Errorf ("\u0025\u0077\u003a p\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020C\u006fl\u0075m\u006es\u0020\u0025\u0064\u0020\u0043\u006f\u006c\u006f\u0072\u0073\u0020\u0025\u0064",ErrRangeError ,_bgfa ,_cdea );
 };return nil ;};
 
-// UpdateParams updates the parameter values of the encoder.
-func (_ecce *LZWEncoder )UpdateParams (params *PdfObjectDictionary ){_fegf ,_bgbf :=GetNumberAsInt64 (params .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr"));if _bgbf ==nil {_ecce .Predictor =int (_fegf );};_gcgfb ,_bgbf :=GetNumberAsInt64 (params .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074"));
-if _bgbf ==nil {_ecce .BitsPerComponent =int (_gcgfb );};_dcb ,_bgbf :=GetNumberAsInt64 (params .Get ("\u0057\u0069\u0064t\u0068"));if _bgbf ==nil {_ecce .Columns =int (_dcb );};_dfebg ,_bgbf :=GetNumberAsInt64 (params .Get ("\u0043o\u006co\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074\u0073"));
-if _bgbf ==nil {_ecce .Colors =int (_dfebg );};_ffeg ,_bgbf :=GetNumberAsInt64 (params .Get ("E\u0061\u0072\u006c\u0079\u0043\u0068\u0061\u006e\u0067\u0065"));if _bgbf ==nil {_ecce .EarlyChange =int (_ffeg );};};func (_egcc *PdfParser )parseHexString (_afbeb *readerAtCursor )(*PdfObjectString ,error ){_afbeb .ReadByte ();
-_baagb :=_bbe ();defer _ee (_baagb );for {_afcgg ,_gafee :=_afbeb .Peek (1);if _gafee !=nil {return MakeString (""),_gafee ;};if _afcgg [0]=='>'{_afbeb .ReadByte ();break ;};_daecb ,_ :=_afbeb .ReadByte ();if _egcc ._accf {if _e .IndexByte (_eeec ,_daecb )==-1{_egcc ._gaab ._gda =true ;
-};};if !IsWhiteSpace (_daecb ){_baagb .WriteByte (_daecb );};};if _baagb .Len ()%2==1{_egcc ._gaab ._ede =true ;_baagb .WriteRune ('0');};_gcefa ,_ :=_eg .DecodeString (_baagb .String ());return MakeHexString (string (_gcefa )),nil ;};
-
-// LinearizationViolation describes a single violation of the PDF linearization spec
-// (ISO 32000-2 Annex F).
-type LinearizationViolation struct{Code LinearizationViolationCode ;Severity Severity ;Message string ;};
-
 // GetFilterName returns the name of the encoding filter.
-func (_beffe *LZWEncoder )GetFilterName ()string {return StreamEncodingFilterNameLZW };func (_fffb *PdfCrypt )decryptBytes (_dea []byte ,_efef string ,_fadd []byte )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044\u0065\u0063\u0072\u0079\u0070\u0074\u0020\u0062\u0079\u0074\u0065\u0073");
-};_fec ,_dgae :=_fffb ._bfdf [_efef ];if !_dgae {return nil ,_cf .Errorf ("\u0075n\u006b\u006e\u006f\u0077n\u0020\u0063\u0072\u0079\u0070t\u0020f\u0069l\u0074\u0065\u0072\u0020\u0028\u0025\u0073)",_efef );};return _fec .DecryptBytes (_dea ,_fadd );};
+func (_bfbb *ASCII85Encoder )GetFilterName ()string {return StreamEncodingFilterNameASCII85 };func _dddb (_gccba *LinearizationInfo ,_cfafg int64 )[]LinearizationViolation {var _gaca []LinearizationViolation ;if len (_gccba .HintOffsets )==0{_gaca =append (_gaca ,LinearizationViolation {Code :LinErrHintStreamMissing ,Severity :SeverityWarning ,Message :"\u002f\u0048\u0020\u0069\u0073\u0020a\u0062\u0073\u0065\u006e\u0074 \u006f\u0072\u0020\u006d\u0061\u006cf\u006f\u0072\u006d\u0065\u0064 \u0069\u006e\u0020\u0074\u0068\u0065\u0020\u006c\u0069\u006e\u0065\u0061r\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074e\u0072\u0020\u0064\u0069\u0063\u0074\u0069\u006fn\u0061\u0072\u0079"});
+return _gaca ;};if _gccba .HintTables ==nil {_gaca =append (_gaca ,LinearizationViolation {Code :LinErrHintStreamMissing ,Severity :SeverityWarning ,Message :"p\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d \u0063\u006f\u0075\u006c\u0064\u0020\u006e\u006f\u0074\u0020be\u0020\u0064\u0065c\u006fd\u0065\u0064"});
+return _gaca ;};if _bfgf :=len (_gccba .HintTables .PageOffset .PerPage );int64 (_bfgf )!=int64 (_gccba .NumPages ){_gaca =append (_gaca ,LinearizationViolation {Code :LinErrHintPageCountMismatch ,Severity :SeverityError ,Message :_ba .Sprintf ("\u0070\u0061\u0067\u0065\u0020\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0068\u0069\u006e\u0074\u0020\u0074\u0061\u0062l\u0065\u0020\u0068\u0061\u0073\u0020\u0025\u0064\u0020\u0070\u0065\u0072\u002d\u0070\u0061\u0067\u0065\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0062\u0075\u0074\u0020/\u004e\u0020\u0069\u0073\u0020%\u0064",_bfgf ,_gccba .NumPages )});
+};_ddab :=_gccba .HintOffsets [0];if _ddab .Offset <=0||_ddab .Offset >=_cfafg ||(_gccba .EndOfFirstPage > 0&&_ddab .Offset >=_gccba .EndOfFirstPage ){_gaca =append (_gaca ,LinearizationViolation {Code :LinErrHintStreamMisplaced ,Severity :SeverityWarning ,Message :_ba .Sprintf ("\u0070\u0072\u0069\u006d\u0061\u0072\u0079\u0020\u0068\u0069\u006e\u0074\u0020s\u0074\u0072\u0065\u0061\u006d\u0020\u006f\u0066\u0066s\u0065\u0074\u0020\u0028\u0025\u0064\u0029\u0020\u0069\u0073\u0020\u006e\u006f\u0074 \u0077\u0069\u0074\u0068\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0073\u0065\u0063\u0074\u0069\u006f\u006e\u0020(\u002f\u0045\u0020\u0025\u0064\u002c\u0020\u0073\u0069z\u0065\u0020%\u0064\u0029",_ddab .Offset ,_gccba .EndOfFirstPage ,_cfafg )});
+};if _ddab .Length <=0||_ddab .Offset < 0||_ddab .Length > _cfafg -_ddab .Offset {_gaca =append (_gaca ,LinearizationViolation {Code :LinErrHintStreamLengthMismatch ,Severity :SeverityWarning ,Message :_ba .Sprintf ("\u0070\u0072\u0069\u006d\u0061r\u0079\u0020\u0068\u0069\u006e\u0074\u0020s\u0074\u0072\u0065\u0061\u006d\u0020\u0072\u0065\u0067\u0069\u006f\u006e\u0020\u0028\u006f\u0066\u0066\u0073\u0065\u0074\u0020\u0025\u0064\u002c\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0025\u0064\u0029\u0020\u0065\u0078\u0063\u0065e\u0064\u0073\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u006c\u0065\u0020s\u0069\u007a\u0065\u0020\u0028\u0025d\u0029",_ddab .Offset ,_ddab .Length ,_cfafg )});
+};if len (_gccba .HintOffsets )>=2{_befe :=_gccba .HintOffsets [1];if _befe .Offset <=0||_befe .Length <=0||_befe .Offset >=_cfafg ||_befe .Length > _cfafg -_befe .Offset {_gaca =append (_gaca ,LinearizationViolation {Code :LinErrOverflowHintStreamInvalid ,Severity :SeverityWarning ,Message :_ba .Sprintf ("\u006f\u0076er\u0066\u006c\u006f\u0077\u0020\u0068\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0072\u0065\u0067i\u006f\u006e\u0020\u0028o\u0066\u0066\u0073\u0065t \u0025\u0064,\u0020l\u0065\u006e\u0067\u0074\u0068\u0020%\u0064\u0029\u0020i\u0073\u0020i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u0020\u0066\u0069\u006ce\u0020\u0073\u0069\u007a\u0065\u0020\u0025\u0064",_befe .Offset ,_befe .Length ,_cfafg )});
+};};return _gaca ;};func (_ebgb *multiFallbackReader )Read (p []byte )(int ,error ){if !_ebgb ._gfbgg {_ebgb ._gfbgg =true ;_gedc ,_dgg :=_eae .ReadAll (_ebgb ._aadbd );if _dgg !=nil {_ebgb ._ebdb =_dgg ;return 0,_dgg ;};for _ ,_adgg :=range _ebgb ._gede {_gedc ,_dgg =_adgg .DecodeBytes (_gedc );
+if _dgg !=nil {_ebgb ._ebdb =_dgg ;return 0,_dgg ;};};_ebgb ._cecc =_gedc ;};if _ebgb ._ebdb !=nil {return 0,_ebgb ._ebdb ;};if _ebgb ._fgbaf >=len (_ebgb ._cecc ){return 0,_eae .EOF ;};_agcdg :=copy (p ,_ebgb ._cecc [_ebgb ._fgbaf :]);_ebgb ._fgbaf +=_agcdg ;
+return _agcdg ,nil ;};
 
-// Inspect analyzes the document object structure. Returns a map of object types (by name) with the instance count
-// as value.
-func (_dgdcg *PdfParser )Inspect ()(map[string ]int ,error ){return _dgdcg .inspect ()};const _adeaac =10;
+// UpdateParams updates the parameter values of the encoder.
+func (_dcg *RawEncoder )UpdateParams (params *PdfObjectDictionary ){};
 
-// Write outputs the object as it is to be written to file.
-func (_cabb *PdfObjectFloat )Write ()[]byte {return []byte (_ea .FormatFloat (float64 (*_cabb ),'f',-1,64));};
+// Close closes the underlying source if it is an io.Closer.
+func (_aaaf *readerAtCursor )Close ()error {if _dgbbb ,_faaba :=_aaaf ._agfg .(_eae .Closer );_faaba {return _dgbbb .Close ();};return nil ;};func (_ffgag *PdfParser )cachedCatalogMetadata ()PdfObject {if _ffgag ._dfgg ==nil {return nil ;};_agdda :=_ffgag ._dfgg .Get ("\u0052\u006f\u006f\u0074");
+if _deae ,_gcac :=_agdda .(*PdfObjectReference );_gcac {_cecfda ,_dabad :=_ffgag .LoadCachedObject (int (_deae .ObjectNumber ));if !_dabad {return nil ;};_agdda =_cecfda ;};_eebfc ,_afgg :=GetDict (_agdda );if !_afgg {return nil ;};return _eebfc .Get ("\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061");
+};
 
-// WriteBits writes the low n bits of v into the buffer, MSB-first.
-// Caller is responsible for ensuring v fits in n bits.
-func (_ggfdb *BitWriter )WriteBits (v uint32 ,n uint ){if n ==0{return ;};_ggfdb ._fbbdd =(_ggfdb ._fbbdd <<n )|uint64 (v &((1<<n )-1));_ggfdb ._dbef +=n ;for _ggfdb ._dbef >=8{_ggfdb ._dbef -=8;_ggfdb ._cabd =append (_ggfdb ._cabd ,byte ((_ggfdb ._fbbdd >>_ggfdb ._dbef )&0xFF));
-_ggfdb ._fbbdd &=(1<<_ggfdb ._dbef )-1;};};
+// ParseIndirectObjectsSequential reads indirect objects sequentially from
+// the parser's source starting at startOffset and invokes fn for each one.
+// Stops when fn returns an error, on io.EOF, or on any other parse error.
+func (_cgcf *PdfParser )ParseIndirectObjectsSequential (startOffset int64 ,fn func (_fdfca PdfObject )error )error {_faggb :=_cgcf .newCursor (startOffset );_dggb :=map[int ]struct{}{};for {_ecgg ,_cgcc :=_cgcf .parseIndirectObject (_faggb ,_dggb );if _cgcc !=nil {if _cgcc ==_eae .EOF {return nil ;
+};return _cgcc ;};if _dfcff :=fn (_ecgg );_dfcff !=nil {return _dfcff ;};};};
 
-// NewFlateEncoder makes a new flate encoder with default parameters, predictor 1 and bits per component 8.
-func NewFlateEncoder ()*FlateEncoder {_cfdb :=&FlateEncoder {};_cfdb .Predictor =1;_cfdb .BitsPerComponent =8;_cfdb .Colors =1;_cfdb .Columns =1;return _cfdb ;};func _gagb (_bfaf *PdfObjectStream ,_cagd *PdfObjectDictionary )(*FlateEncoder ,error ){_fbg :=NewFlateEncoder ();
-_cgba :=_bfaf .PdfObjectDictionary ;if _cgba ==nil {return _fbg ,nil ;};_fbg ._eccc =_febc (_cgba );if _cagd ==nil {_cdg :=TraceToDirectObject (_cgba .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));switch _gcge :=_cdg .(type ){case *PdfObjectArray :if _gcge .Len ()!=1{_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072:\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020a\u0072\u0072\u0061\u0079\u0020\u006c\u0065\u006e\u0067\u0074\u0068\u0020\u0021\u003d\u0020\u0031\u0020\u0028\u0025\u0064\u0029",_gcge .Len ());
-return nil ,_ef .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};if _feae ,_dafd :=GetDict (_gcge .Get (0));_dafd {_cagd =_feae ;};case *PdfObjectDictionary :_cagd =_gcge ;case *PdfObjectNull ,nil :default:_acg .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073\u0020n\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079 \u0028%\u0054\u0029",_cdg );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061li\u0064\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073");};};if _cagd ==nil {return _fbg ,nil ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0064\u0065\u0063\u006f\u0064\u0065\u0020\u0070\u0061\u0072\u0061\u006ds\u003a\u0020\u0025\u0073",_cagd .String ());
-};_cgac :=_cagd .Get ("\u0050r\u0065\u0064\u0069\u0063\u0074\u006fr");if _cgac ==nil {_acg .Log .Debug ("E\u0072\u0072o\u0072\u003a\u0020\u0050\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067 \u0066\u0072\u006f\u006d\u0020\u0044\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073 \u002d\u0020\u0043\u006f\u006e\u0074\u0069\u006e\u0075\u0065\u0020\u0077\u0069t\u0068\u0020\u0064\u0065\u0066\u0061\u0075\u006c\u0074\u0020\u00281\u0029");
-}else {_ecgbg ,_cbdd :=_cgac .(*PdfObjectInteger );if !_cbdd {_acg .Log .Debug ("E\u0072\u0072\u006f\u0072\u003a\u0020\u0050\u0072\u0065d\u0069\u0063\u0074\u006f\u0072\u0020\u0073pe\u0063\u0069\u0066\u0069e\u0064\u0020\u0062\u0075\u0074\u0020\u006e\u006f\u0074 n\u0075\u006de\u0072\u0069\u0063\u0020\u0028\u0025\u0054\u0029",_cgac );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0050\u0072\u0065\u0064i\u0063\u0074\u006f\u0072");};_fbg .Predictor =int (*_ecgbg );};_cgac =_cagd .Get ("\u0042\u0069t\u0073\u0050\u0065r\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-if _cgac !=nil {_bfcf ,_cbec :=_cgac .(*PdfObjectInteger );if !_cbec {_acg .Log .Debug ("\u0045\u0052\u0052O\u0052\u003a\u0020\u0049n\u0076\u0061\u006c\u0069\u0064\u0020\u0042i\u0074\u0073\u0050\u0065\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");
-return nil ,_cf .Errorf ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0042\u0069\u0074\u0073\u0050e\u0072\u0043\u006f\u006d\u0070\u006f\u006e\u0065\u006e\u0074");};_fbg .BitsPerComponent =int (*_bfcf );};if _fbg .Predictor > 1{_fbg .Columns =1;_cgac =_cagd .Get ("\u0043o\u006c\u0075\u006d\u006e\u0073");
-if _cgac !=nil {_gggb ,_ebca :=_cgac .(*PdfObjectInteger );if !_ebca {return nil ,_cf .Errorf ("\u0070r\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020\u0063\u006f\u006cu\u006d\u006e\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064");};_fbg .Columns =int (*_gggb );
-};_fbg .Colors =1;_cgac =_cagd .Get ("\u0043\u006f\u006c\u006f\u0072\u0073");if _cgac !=nil {_feeb ,_afab :=_cgac .(*PdfObjectInteger );if !_afab {return nil ,_cf .Errorf ("\u0070\u0072\u0065d\u0069\u0063\u0074\u006fr\u0020\u0063\u006f\u006c\u006f\u0072\u0073 \u006e\u006f\u0074\u0020\u0061\u006e\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072");
-};_fbg .Colors =int (*_feeb );};};return _fbg ,nil ;};func _cfed (_fbd StreamEncoder ,_dcfg decodeLimits ){if _dfaad ,_abeg :=_fbd .(limitedDecoder );_abeg {_dfaad .setDecodeLimits (_dcfg );};};
+// GetUpdatedObjects returns pdf objects which were updated from the specific version (from prevParser).
+// An object in use in that version that an xref section past its end frees,
+// directly or with the object stream holding it, maps to a *PdfObjectNull,
+// rather than to an indirect object.
+func (_cegg *PdfParser )GetUpdatedObjects (prevParser *PdfParser )(map[int64 ]PdfObject ,error ){if prevParser ==nil {return nil ,_dfc .New ("\u0070\u0072e\u0076\u0069\u006f\u0075\u0073\u0020\u0070\u0061\u0072\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020nu\u006c\u006c");
+};_egeg ,_dgbdc ,_dbeba :=_cegg .getNumbersOfUpdatedObjects (prevParser );if _dbeba !=nil {return nil ,_dbeba ;};_ccgad :=make (map[int64 ]PdfObject );for _ ,_affe :=range _egeg {if _ ,_efed :=_dgbdc [_affe ];_efed {_ccgad [int64 (_affe )]=MakeNull ();
+continue ;};if _bdacf ,_bdebb :=_cegg .LookupByNumber (_affe );_bdebb ==nil {_ccgad [int64 (_affe )]=_bdacf ;}else {return nil ,_bdebb ;};};return _ccgad ,nil ;};const _dga ="\u0044e\u0066a\u0075\u006c\u0074\u0043\u0072y\u0070\u0074F\u0069\u006c\u0074\u0065\u0072";
+var (ErrUnsupportedEncodingParameters =_dfc .New ("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0070\u0061\u0072\u0061\u006d\u0065\u0074\u0065\u0072\u0073");ErrNoCCITTFaxDecode =_dfc .New ("\u0043\u0043I\u0054\u0054\u0046\u0061\u0078\u0044\u0065\u0063\u006f\u0064\u0065\u0020\u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
+ErrNoJBIG2Decode =_dfc .New ("\u004a\u0042\u0049\u0047\u0032\u0044\u0065c\u006f\u0064\u0065 \u0065\u006e\u0063\u006fd\u0069\u006e\u0067\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
+ErrNoJPXDecode =_dfc .New ("\u004a\u0050\u0058\u0044\u0065c\u006f\u0064\u0065\u0020\u0065\u006e\u0063\u006f\u0064\u0069\u006e\u0067\u0020i\u0073\u0020\u006e\u006f\u0074\u0020\u0079\u0065\u0074\u0020\u0069\u006d\u0070\u006c\u0065\u006d\u0065\u006e\u0074\u0065\u0064");
+ErrNoPdfVersion =_dfc .New ("\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");ErrTypeError =_dfc .New ("\u0074\u0079p\u0065\u0020\u0063h\u0065\u0063\u006b\u0020\u0065\u0072\u0072\u006f\u0072");ErrRangeError =_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");
+ErrNotSupported =_gd .New ("\u0066\u0065\u0061t\u0075\u0072\u0065\u0020n\u006f\u0074\u0020\u0063\u0075\u0072\u0072e\u006e\u0074\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064");ErrNotANumber =_dfc .New ("\u006e\u006f\u0074 \u0061\u0020\u006e\u0075\u006d\u0062\u0065\u0072");
+ErrRevisionBoundaryNotFound =_dfc .New ("r\u0065\u0076\u0069\u0073\u0069\u006fn\u0020\u0062\u006f\u0075\u006e\u0064\u0061\u0072\u0079 \u006e\u006f\u0074 \u0066o\u0075\u006e\u0064");ErrDecodedSizeLimitExceeded =_cef .ErrLimitExceeded ;);
 
-// DecodeStream decodes a DCT encoded stream and returns the result as a
-// slice of bytes.
-func (_afgb *DCTEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _afgb .DecodeBytes (streamObj .Stream );};func (_beefc *PdfParser )trailerTailOffset (_gdbc ,_geee int64 )(int64 ,bool ){if _geee <=_gdbc {return 0,false ;};_caefb :=_bbegc (_beefc ._eacag ,_geee ,_gdbc );
-_beefc .skipSpaces (_caefb );if _gfggc ,_ :=_caefb .Peek (6);string (_gfggc )=="\u0065\u006e\u0064\u006f\u0062\u006a"{_caefb .Discard (6);};if _eefb :=_beefc .skipComments (_caefb );_eefb !=nil {return 0,false ;};if _cdfeb ,_dgcbd :=_caefb .Peek (9);_dgcbd !=nil ||string (_cdfeb )!="\u0073t\u0061\u0072\u0074\u0078\u0072\u0065f"{return 0,false ;
-};_caefb .Discard (9);if _dfdd ,_egddd :=_beefc .skipSpaces (_caefb );_egddd !=nil ||_dfdd ==0{return 0,false ;};var _bdcg []byte ;for {_bdgcg ,_fgab :=_caefb .ReadByte ();if _fgab !=nil {break ;};if _bdgcg < '0'||_bdgcg > '9'{_caefb .UnreadByte ();break ;
-};if len (_bdcg )==19{return 0,false ;};_bdcg =append (_bdcg ,_bdgcg );};_gdbac ,_deaabg :=_ea .ParseInt (string (_bdcg ),10,64);if _deaabg !=nil {return 0,false ;};for {_eaceb ,_bccgc :=_caefb .ReadByte ();if _bccgc !=nil {return _gdbac ,true ;};if !IsWhiteSpace (_eaceb ){return 0,false ;
-};};};
-
-// PdfObjectStream represents the primitive PDF Object stream.
-type PdfObjectStream struct{PdfObjectReference ;*PdfObjectDictionary ;Stream []byte ;
-
-// A lazy stream keeps its data in TempFile and leaves Stream nil.
-Lazy bool ;TempFile string ;};
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_gebcg *JPXEncoder )MakeStreamDict ()*PdfObjectDictionary {return MakeDict ()};type multiFallbackReader struct{_cgca _gd .Reader ;_aeac []StreamEncoder ;_fggaf bool ;_afbaee error ;_aada []byte ;_fgdgc int ;};
-
-// ToFloat64Array returns a slice of all elements in the array as a float64 slice.  An error is
-// returned if the array contains non-numeric objects (each element can be either PdfObjectInteger
-// or PdfObjectFloat).
-func (_bggad *PdfObjectArray )ToFloat64Array ()([]float64 ,error ){var _cgegc []float64 ;for _ ,_dccg :=range _bggad .Elements (){switch _dgadg :=_dccg .(type ){case *PdfObjectInteger :_cgegc =append (_cgegc ,float64 (*_dgadg ));case *PdfObjectFloat :_cgegc =append (_cgegc ,float64 (*_dgadg ));
-default:return nil ,ErrTypeError ;};};return _cgegc ,nil ;};
-
-// GetArray returns the *PdfObjectArray represented by the PdfObject directly or indirectly within an indirect
-// object. On type mismatch the found bool flag is false and a nil pointer is returned.
-func GetArray (obj PdfObject )(_cgggg *PdfObjectArray ,_baafe bool ){_cgggg ,_baafe =TraceToDirectObject (obj ).(*PdfObjectArray );return _cgggg ,_baafe ;};
-
-// Write outputs the object as it is to be written to file.
-func (_eceg *PdfObjectNull )Write ()[]byte {return []byte ("\u006e\u0075\u006c\u006c")};
-
-// Resolve resolves a PdfObject to direct object, looking up and resolving references as needed (unlike TraceToDirect).
-func (_ccc *PdfParser )Resolve (obj PdfObject )(PdfObject ,error ){return _ccc .resolveInternal (obj ,map[int ]struct{}{});};
-
-// GetNumbersAsFloat converts a list of pdf objects representing floats or integers to a slice of
-// float64 values.
-func GetNumbersAsFloat (objects []PdfObject )(_begff []float64 ,_cgbcg error ){for _ ,_cedbb :=range objects {_aadgb ,_bbfeb :=GetNumberAsFloat (_cedbb );if _bbfeb !=nil {return nil ,_bbfeb ;};_begff =append (_begff ,_aadgb );};return _begff ,nil ;};
-
-// IsFloatDigit checks if a character can be a part of a float number string.
-func IsFloatDigit (c byte )bool {return ('0'<=c &&c <='9')||c =='.'};
-
-// NewJBIG2Encoder creates a new JBIG2Encoder.
-func NewJBIG2Encoder ()*JBIG2Encoder {return &JBIG2Encoder {_ecgae :_gg .InitEncodeDocument (false )}};func _bedcg (_gafea int64 )*LinearizationViolation {if _gafea <=0||_gafea > _bfaea {return &LinearizationViolation {Code :LinErrParamDictNotFirstObject ,Severity :SeverityError ,Message :_cf .Sprintf ("\u006c\u0069n\u0065\u0061\u0072i\u007a\u0061\u0074\u0069\u006fn\u0020\u0070\u0061\u0072\u0061me\u0074\u0065\u0072\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0064\u006f\u0065s\u0020n\u006f\u0074\u0020\u0066\u0069\u0074 wi\u0074\u0068\u0069\u006e\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072st\u0020%\u0064\u0020\u0062\u0079t\u0065s\u0020(\u0065\u006ed\u0073\u0020at\u0020\u0025\u0064\u0029",_bfaea ,_gafea )};
-};return nil ;};type repairResult struct{_affdc *XrefTable ;_efbfge error ;};func _bcc (_gag _fd .Filter ,_daa _bce .AuthEvent )*PdfObjectDictionary {if _daa ==""{_daa =_bce .EventDocOpen ;};_dbe :=MakeDict ();_dbe .Set ("\u0054\u0079\u0070\u0065",MakeName ("C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074\u0065\u0072"));
-_dbe .Set ("\u0041u\u0074\u0068\u0045\u0076\u0065\u006et",MakeName (string (_daa )));_dbe .Set ("\u0043\u0046\u004d",MakeName (_gag .Name ()));_dbe .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_gag .KeyLength ())));return _dbe ;};const _bea ="\u0041\u0064\u006fb\u0065\u002e\u0050\u0075\u0062\u0053\u0065\u0063";
-func (_gcad *PdfParser )walkPageTree ()(_deba int ,_aggcb int64 ,_edad int64 ,_cggc error ){_edad =-1;_cdbf :=_gcad .GetTrailer ();if _cdbf ==nil {return 0,0,-1,_ef .New ("\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074i\u006f\u006e\u003a\u0020\u006d\u0069\u0073s\u0069\u006e\u0067\u0020\u0074\u0072\u0061\u0069\u006c\u0065\u0072");
-};_gcgce ,_cggc :=_gcad .Resolve (_cdbf .Get ("\u0052\u006f\u006f\u0074"));if _cggc !=nil {return 0,0,-1,_cggc ;};_cdcde ,_ccdb :=GetDict (_gcgce );if !_ccdb {return 0,0,-1,_ef .New ("l\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u002f\u0052\u006f\u006ft\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020di\u0063\u0074\u0069o\u006ea\u0072\u0079");
-};_fdege :=_cdcde .Get ("\u0050\u0061\u0067e\u0073");_bbea ,_cggc :=_gcad .Resolve (_fdege );if _cggc !=nil {return 0,0,-1,_cggc ;};_bedg ,_ccdb :=GetDict (_bbea );if !_ccdb {return 0,0,-1,_ef .New ("\u006c\u0069\u006e\u0065\u0061r\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u002f\u0050\u0061\u0067e\u0073\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};if _abea ,_cgddb :=GetNumberAsInt64 (_bedg .Get ("\u0043\u006f\u0075n\u0074"));_cgddb ==nil {_aggcb =_abea ;};_gdaf :=map[int ]struct{}{};var _bafg func (_bcdca PdfObject )error ;_bafg =func (_ddbb PdfObject )error {_ggba :=int64 (-1);if _faeca ,_acefb :=_ddbb .(*PdfObjectReference );
-_acefb {_ggba =_faeca .ObjectNumber ;if _ ,_cacg :=_gdaf [int (_ggba )];_cacg {return nil ;};_gdaf [int (_ggba )]=struct{}{};};_fegec ,_gccdg :=_gcad .Resolve (_ddbb );if _gccdg !=nil {return _gccdg ;};_daabf ,_cgbd :=GetDict (_fegec );if !_cgbd {return _ef .New ("\u006c\u0069\u006e\u0065\u0061\u0072i\u007a\u0061\u0074\u0069\u006f\u006e\u003a\u0020\u0070\u0061\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u006e\u006fd\u0065\u0020\u0069\u0073\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063t\u0069o\u006e\u0061\u0072\u0079");
-};if _aceeb ,_cfedd :=GetName (_daabf .Get ("\u0054\u0079\u0070\u0065"));_cfedd &&string (*_aceeb )=="\u0050\u0061\u0067\u0065"{_deba ++;if _edad < 0{_edad =_ggba ;};return nil ;};_cgbg ,_ceag :=GetArray (_daabf .Get ("\u004b\u0069\u0064\u0073"));if !_ceag {_eeede ,_gcfad :=_gcad .Resolve (_daabf .Get ("\u004b\u0069\u0064\u0073"));
-if _gcfad !=nil {return _gcfad ;};if _cgbg ,_ceag =GetArray (_eeede );!_ceag {return _ef .New ("\u006c\u0069\u006e\u0065\u0061\u0072\u0069z\u0061\u0074\u0069o\u006e\u003a\u0020\u0070a\u0067\u0065\u0020\u0074\u0072\u0065\u0065\u0020\u006e\u006f\u0064\u0065\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u002f\u004b\u0069\u0064\u0073");
-};};for _ ,_dged :=range _cgbg .Elements (){if _gdafc :=_bafg (_dged );_gdafc !=nil {return _gdafc ;};};return nil ;};if _debc :=_bafg (_fdege );_debc !=nil {return _deba ,_aggcb ,_edad ,_debc ;};return _deba ,_aggcb ,_edad ,nil ;};func _faa (_bda int )cryptFilters {return cryptFilters {_fbec :_fd .NewFilterV2 (_bda )}};
-func (_fead *JBIG2Encoder )encodeImage (_fgeg _d .Image )([]byte ,error ){const _dbfg ="e\u006e\u0063\u006f\u0064\u0065\u0049\u006d\u0061\u0067\u0065";_fdbab ,_edfc :=GoImageToJBIG2 (_fgeg ,JB2ImageAutoThreshold );if _edfc !=nil {return nil ,_gf .Wrap (_edfc ,_dbfg ,"\u0063\u006f\u006e\u0076\u0065\u0072\u0074\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0069m\u0061g\u0065\u0020\u0074\u006f\u0020\u006a\u0062\u0069\u0067\u0032\u0020\u0069\u006d\u0067");
-};if _edfc =_fead .AddPageImage (_fdbab ,&_fead .DefaultPageSettings );_edfc !=nil {return nil ,_gf .Wrap (_edfc ,_dbfg ,"");};return _fead .Encode ();};
+// IsNullObject returns true if `obj` is a PdfObjectNull.
+func IsNullObject (obj PdfObject )bool {_ ,_cfaea :=TraceToDirectObject (obj ).(*PdfObjectNull );return _cfaea ;};func (_feffe *PdfParser )parseArray (_cfaa *readerAtCursor ,_dbef int )(*PdfObjectArray ,error ){if _dbef >=_aeba {return nil ,_cega ;};_gefba :=MakeArray ();
+_cfaa .ReadByte ();for {_feffe .skipSpaces (_cfaa );_bggb ,_ggfdf :=_cfaa .Peek (1);if _ggfdf !=nil {return _gefba ,_ggfdf ;};if _bggb [0]==']'{_cfaa .ReadByte ();break ;};_gacf ,_ggfdf :=_feffe .parseObject (_cfaa ,_dbef +1);if _ggfdf !=nil {return _gefba ,_ggfdf ;
+};_gefba .Append (_gacf );};return _gefba ,nil ;};
 
 // ReadAtLeast reads at least n bytes into p.
-func (_gaada *readerAtCursor )ReadAtLeast (p []byte ,n int )(int ,error ){_egagg :=n ;_cceb :=0;for _egagg > 0{_afgbd ,_ggagb :=_gaada .Read (p [_cceb :]);if _ggagb !=nil {return _cceb ,_ggagb ;};_cceb +=_afgbd ;_egagg -=_afgbd ;};return _cceb ,nil ;};
-func _agdfb (_accgc ,_afdc ,_baaga uint8 )uint8 {_dfcbc :=int (_baaga );_aegdd :=int (_afdc )-_dfcbc ;_dbde :=int (_accgc )-_dfcbc ;_dfcbc =_bdbf (_aegdd +_dbde );_aegdd =_bdbf (_aegdd );_dbde =_bdbf (_dbde );if _aegdd <=_dbde &&_aegdd <=_dfcbc {return _accgc ;
-}else if _dbde <=_dfcbc {return _afdc ;};return _baaga ;};const (_bagbg =0;_ffcc =1;_aeeb =2;_bfgg =3;_ggag =4;);
-
-// MakeArray creates an PdfObjectArray from a list of PdfObjects.
-func MakeArray (objects ...PdfObject )*PdfObjectArray {return &PdfObjectArray {_ddgde :objects }};
-
-// Len returns the number of elements in the array.
-func (_aadab *PdfObjectArray )Len ()int {if _aadab ==nil {return 0;};return len (_aadab ._ddgde );};type limitedDecoder interface{setDecodeLimits (decodeLimits )};
-
-// AddEncoder adds the passed in encoder to the underlying encoder slice.
-func (_accg *MultiEncoder )AddEncoder (encoder StreamEncoder ){_accg ._cffge =append (_accg ._cffge ,encoder );};func _dbea (_gdgg *PdfObjectDictionary )([][]byte ,error ){_effd ,_gef :=GetArray (_gdgg .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073"));
-if !_gef ||_effd .Len ()==0{return nil ,_ef .New ("\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006be\u0079\u0020\u0065nc\u0072\u0079\u0070\u0074\u0020\u0064i\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0052\u0065\u0063\u0069\u0070\u0069\u0065n\u0074\u0073");
-};_faag :=make ([][]byte ,0,_effd .Len ());for _cbaa ,_bgca :=range _effd .Elements (){_bfe ,_bdd :=GetStringBytes (_bgca );if !_bdd ||len (_bfe )==0{return nil ,_cf .Errorf ("i\u006e\u0076\u0061\u006c\u0069\u0064 \u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074s\u0020\u0065\u006et\u0072y\u0020\u0025\u0064",_cbaa );
-};_faag =append (_faag ,_bfe );};return _faag ,nil ;};func (_abgb *PdfCrypt )authenticateCertificate (_gbdb *_bd .Certificate ,_gacf _fcf .PrivateKey )(bool ,error ){_edab ,_eba ,_ ,_aae :=_abgb .unwrapRecipient (_gbdb ,_gacf );if _aae !=nil {return false ,_aae ;
-};_bgd :=_abgb ._bbb ;_abgb ._cdcg =_bce .PubSecFileKey (_edab ,_bgd .Recipients ,_abgb ._gbf .V ,_abgb .pubSecKeyBits (),_bgd .EncryptMetadata );_abgb ._adf =_bce .PubSecPermissions (_eba );_abgb ._cae =true ;return true ,nil ;};
-
-// SetImage sets the image base for given flate encoder.
-func (_bdge *FlateEncoder )SetImage (img *_dde .ImageBase ){_bdge ._eccc =img };func (_aabg *PdfObjectString )Direct ()PdfObject {return _aabg };func (_ecbba *PdfParser )parseNumber (_eefd *readerAtCursor )(PdfObject ,error ){return ParseNumber (_eefd .Underlying ());
-};func _agbbe (_cgegb ,_adeec PdfObject ,_ecdde int ,_dcdec map[indirectPair ]bool )bool {if _ecdde > _adeaac {_acg .Log .Error ("\u0054\u0072ac\u0065\u0020\u0064e\u0070\u0074\u0068\u0020lev\u0065l \u0062\u0065\u0079\u006f\u006e\u0064\u0020%d\u0020\u002d\u0020\u0065\u0072\u0072\u006fr\u0021",_adeaac );
-return false ;};if _cgegb ==nil &&_adeec ==nil {return true ;}else if _cgegb ==nil ||_adeec ==nil {return false ;};if _c .TypeOf (_cgegb )!=_c .TypeOf (_adeec ){return false ;};switch _bcda :=_cgegb .(type ){case *PdfObjectNull :return true ;case *PdfObjectReference :_eefbg :=_adeec .(*PdfObjectReference );
-return _bcda .ObjectNumber ==_eefbg .ObjectNumber &&_bcda .GenerationNumber ==_eefbg .GenerationNumber ;case *PdfObjectName :return *_bcda ==*(_adeec .(*PdfObjectName ));case *PdfObjectString :return *_bcda ==*(_adeec .(*PdfObjectString ));case *PdfObjectInteger :return *_bcda ==*(_adeec .(*PdfObjectInteger ));
-case *PdfObjectBool :return *_bcda ==*(_adeec .(*PdfObjectBool ));case *PdfObjectFloat :return *_bcda ==*(_adeec .(*PdfObjectFloat ));case *PdfIndirectObject :if _dcdec ==nil {_dcdec =map[indirectPair ]bool {};};_cadgg :=_adeec .(*PdfIndirectObject );_dagggc :=indirectPair {_bcda ,_cadgg };
-if _dcdec [_dagggc ]{return true ;};_dcdec [_dagggc ]=true ;return _agbbe (TraceToDirectObject (_cgegb ),TraceToDirectObject (_adeec ),_ecdde +1,_dcdec );case *PdfObjectArray :_ggcb :=_adeec .(*PdfObjectArray );if len ((*_bcda )._ddgde )!=len ((*_ggcb )._ddgde ){return false ;
-};for _dbdcf ,_aefaa :=range (*_bcda )._ddgde {if !_agbbe (_aefaa ,(*_ggcb )._ddgde [_dbdcf ],_ecdde +1,_dcdec ){return false ;};};return true ;case *PdfObjectDictionary :_adcbf :=_adeec .(*PdfObjectDictionary );_edabd :=_bcda .Keys ();_fcce :=_adcbf .Keys ();
-if len (_edabd )!=len (_fcce ){return false ;};for _ ,_beea :=range _edabd {_dfbb :=_bcda .Get (_beea );_aacdg :=_adcbf .Get (_beea );if _aacdg ==nil ||!_agbbe (_dfbb ,_aacdg ,_ecdde +1,_dcdec ){return false ;};};return true ;case *PdfObjectStream :_ebdf :=_adeec .(*PdfObjectStream );
-if !_e .Equal (_bcda .Stream ,_ebdf .Stream ){return false ;};return _agbbe (_bcda .PdfObjectDictionary ,_ebdf .PdfObjectDictionary ,_ecdde +1,_dcdec );case *PdfObjectStreams :_badcc :=_adeec .(*PdfObjectStreams );if len (_bcda ._gcfff )!=len (_badcc ._gcfff ){return false ;
-};for _gdcfb ,_gfbae :=range _bcda ._gcfff {if !_agbbe (_gfbae ,_badcc ._gcfff [_gdcfb ],_ecdde +1,_dcdec ){return false ;};};return true ;default:_acg .Log .Error ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u006b\u006e\u006f\u0077\u006e\u0020\u0074\u0079\u0070\u0065\u003a\u0020\u0025\u0054\u0020\u002d\u0020\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u006e\u0065\u0076\u0065\u0072\u0020\u0068\u0061\u0070\u0070\u0065\u006e\u0021",_cgegb );
-};return false ;};
-
-// GetAccessPermissions returns the PDF access permissions as an AccessPermissions object.
-// For a public-key encrypted document they are the permissions granted to the
-// authenticated recipient, and zero before authentication.
-func (_acaca *PdfCrypt )GetAccessPermissions ()_bce .Permissions {if _acaca .isPubSec (){return _acaca ._adf ;};return _acaca ._da .P ;};
-
-// Clear resets the array to an empty state.
-func (_gbggfa *PdfObjectArray )Clear (){_gbggfa ._ddgde =[]PdfObject {}};func _gcgf (_acdf *_fd .FilterDict ,_aea *PdfObjectDictionary )error {if _fbfb ,_bec :=_aea .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );_bec {if _ddfe :=string (*_fbfb );_ddfe !="C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074\u0065\u0072"{_acg .Log .Debug ("\u0049\u006e\u0076\u0061\u006c\u0069\u0064\u0020C\u0046\u0020\u0064ic\u0074\u0020\u0074\u0079\u0070\u0065:\u0020\u0025\u0073\u0020\u0028\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020C\u0072\u0079\u0070\u0074\u0046\u0069\u006c\u0074e\u0072\u0029",_ddfe );
-};};_gedc ,_eda :=_aea .Get ("\u0043\u0046\u004d").(*PdfObjectName );if !_eda {return _cf .Errorf ("\u0075\u006e\u0073u\u0070\u0070\u006f\u0072t\u0065\u0064\u0020\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0028\u004e\u006f\u006e\u0065\u0029");
-};_acdf .CFM =string (*_gedc );if _fdaf ,_fbb :=_aea .Get ("\u0041u\u0074\u0068\u0045\u0076\u0065\u006et").(*PdfObjectName );_fbb {_acdf .AuthEvent =_bce .AuthEvent (*_fdaf );}else {_acdf .AuthEvent =_bce .EventDocOpen ;};if _fdca ,_fbe :=_aea .Get ("\u004c\u0065\u006e\u0067\u0074\u0068").(*PdfObjectInteger );
-_fbe {_acdf .Length =int (*_fdca );};return nil ;};var _egd =_afa .Pool {New :func ()any {_fdba ,_ :=_af .NewReader (_e .NewReader ([]byte {0x78,0x9c,0x01,0x00,0x00,0xff,0xff,0x00,0x00,0x00,0x01}));return _fdba ;}};
-
-// MakeHexString creates an PdfObjectString from a string intended for output as a hexadecimal string.
-func MakeHexString (s string )*PdfObjectString {_fdgg :=PdfObjectString {_efcge :s ,_gdbea :true };return &_fdgg ;};func (_addc *offsetReaderAt )ReadAt (p []byte ,off int64 )(int ,error ){if off < 0{return 0,_ef .New ("\u006f\u0066\u0066\u0073\u0065\u0074\u0052\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u002e\u0052\u0065\u0061\u0064\u0041\u0074\u003a\u0020\u006ee\u0067\u0061\u0074\u0069\u0076e\u0020\u006ff\u0066\u0073\u0065\u0074");
-};return _addc ._ebfba .ReadAt (p ,off +_addc ._bage );};
+func (_cbdg *readerAtCursor )ReadAtLeast (p []byte ,n int )(int ,error ){_bffba :=n ;_ccbefb :=0;for _bffba > 0{_gebaf ,_abcae :=_cbdg .Read (p [_ccbefb :]);if _abcae !=nil {return _ccbefb ,_abcae ;};_ccbefb +=_gebaf ;_bffba -=_gebaf ;};return _ccbefb ,nil ;
+};var _gfgb =_dfc .New ("\u0045\u004f\u0046\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");type encryptDict struct{Filter string ;V int ;SubFilter string ;Length int ;StmF string ;StrF string ;EFF string ;CF map[string ]_fe .FilterDict ;
+};
 
 // LinearizationDictObjNum returns the object number of the linearization
 // parameter dictionary (the first indirect object after the header), or 0 if
 // the document does not begin with a linearization dictionary. Note this is
 // populated whenever a leading linearization dictionary is found, even if
 // IsLinearized() is false (e.g. it was superseded by a later revision).
-func (_dgdd *PdfParser )LinearizationDictObjNum ()int {return _dgdd ._geabf };
-
-// StreamEncoder represents the interface for all PDF stream encoders.
-type StreamEncoder interface{GetFilterName ()string ;MakeDecodeParams ()PdfObject ;MakeStreamDict ()*PdfObjectDictionary ;UpdateParams (_becd *PdfObjectDictionary );EncodeBytes (_feag []byte )([]byte ,error );DecodeBytes (_gedcd []byte )([]byte ,error );
-DecodeStream (_fedd *PdfObjectStream )([]byte ,error );};
-
-// AcquireBytes returns a []byte with cap at least size, drawn from a pooled
-// size-class bucket. The returned slice has len == size. If size exceeds the
-// largest bucket, a plain make([]byte, size) is returned instead; that buffer
-// is still safe to pass to ReleaseBytes (it is dropped because its cap does
-// not match a bucket). If size <= 0, returns nil.
-func AcquireBytes (size int )[]byte {if size <=0{return nil ;};_beg :=_agd (size );if _beg < 0{return make ([]byte ,size );};_gdb :=_efa [_beg ].Get ().(*[]byte );return (*_gdb )[:size ];};
-
-// DecodeStream decodes the stream containing CCITTFax encoded image data.
-func (_degec *CCITTFaxEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _degec .DecodeBytes (streamObj .Stream );};
-
-// GetPreviousRevisionParser returns PdfParser for the previous version of the Pdf document.
-func (_bagef *PdfParser )GetPreviousRevisionParser ()(*PdfParser ,error ){if _bagef ._ebeeb ==0{return nil ,_ef .New ("\u0074\u0068\u0069\u0073 i\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0072\u0065\u0076\u0069\u0073\u0069o\u006e");};if _fdfbe ,_fffgf :=_bagef ._addbf [_bagef ];
-_fffgf {return _fdfbe ,nil ;};_ddgcg ,_cdade :=_bagef .sectioningRevisionEnds ();if _cdade !=nil {return nil ,_cdade ;};_dfebga :=_gd .NewSectionReader (_bagef ._eacag ,0,_ddgcg [_bagef ._ebeeb -1]);_cbdb ,_cdade :=_bagef .newRevisionParser (_dfebga );
-if _cdade !=nil {return nil ,_cdade ;};if _cbdb ._ebeeb ==_bagef ._ebeeb -1{_cbdb ._ecffe .Do (func (){_ddded :=make ([]int64 ,_bagef ._ebeeb );copy (_ddded ,_ddgcg [:_bagef ._ebeeb ]);_cbdb ._beddb =_ddded ;_cbdb ._gdefd =true ;});};_cbdb ._addbf =_bagef ._addbf ;
-_bagef ._addbf [_bagef ]=_cbdb ;return _cbdb ,nil ;};
-
-// ParseNumber parses a numeric objects from a buffered stream.
-// Section 7.3.3.
-// Integer or Float.
-//
-// An integer shall be written as one or more decimal digits optionally
-// preceded by a sign. The value shall be interpreted as a signed
-// decimal integer and shall be converted to an integer object.
-//
-// A real value shall be written as one or more decimal digits with an
-// optional sign and a leading, trailing, or embedded PERIOD (2Eh)
-// (decimal point). The value shall be interpreted as a real number
-// and shall be converted to a real object.
-//
-// Regarding exponential numbers: 7.3.3 Numeric Objects:
-// A conforming writer shall not use the PostScript syntax for numbers
-// with non-decimal radices (such as 16#FFFE) or in exponential format
-// (such as 6.02E23).
-// Nonetheless, we sometimes get numbers with exponential format, so
-// we will support it in the reader (no confusion with other types, so
-// no compromise).
-func ParseNumber (buf *_fc .Reader )(PdfObject ,error ){_eccbe :=false ;_ggfec :=true ;var _ddebg _e .Buffer ;for {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0050\u0061\u0072\u0073in\u0067\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0022\u0025\u0073\u0022",_ddebg .String ());
-};_gaadc ,_efeeaf :=buf .Peek (1);if _efeeaf ==_gd .EOF {break ;};if _efeeaf !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u0025\u0073",_efeeaf );return nil ,_efeeaf ;};if _ggfec &&(_gaadc [0]=='-'||_gaadc [0]=='+'){_fggaa ,_ :=buf .ReadByte ();
-_ddebg .WriteByte (_fggaa );_ggfec =false ;}else if IsDecimalDigit (_gaadc [0]){_gfdff ,_ :=buf .ReadByte ();_ddebg .WriteByte (_gfdff );}else if _gaadc [0]=='.'{_aaca ,_ :=buf .ReadByte ();_ddebg .WriteByte (_aaca );_eccbe =true ;}else if _gaadc [0]=='e'||_gaadc [0]=='E'{_gegfd ,_ :=buf .ReadByte ();
-_ddebg .WriteByte (_gegfd );_eccbe =true ;_ggfec =true ;}else {break ;};};var _bfbgc PdfObject ;if _eccbe {_bcefc ,_bgfef :=_ea .ParseFloat (_ddebg .String (),64);if _bgfef !=nil {_acg .Log .Debug ("\u0045\u0072r\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0025v\u0020\u0065\u0072\u0072\u003d\u0025v\u002e\u0020\u0055\u0073\u0069\u006e\u0067\u0020\u0030\u002e\u0030\u002e\u0020\u004fu\u0074\u0070u\u0074\u0020\u006d\u0061y\u0020\u0062\u0065\u0020\u0069n\u0063\u006f\u0072\u0072\u0065\u0063\u0074",_ddebg .String (),_bgfef );
-_bcefc =0.0;};_ffeb :=PdfObjectFloat (_bcefc );_bfbgc =&_ffeb ;}else {_egfdg ,_gdcdd :=_ea .ParseInt (_ddebg .String (),10,64);if _gdcdd !=nil {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u006e\u0075\u006db\u0065\u0072\u0020\u0025\u0076\u0020\u0065\u0072\u0072\u003d%\u0076\u002e\u0020\u0055\u0073\u0069\u006e\u0067\u0020\u0030\u002e\u0020\u004f\u0075\u0074\u0070\u0075\u0074 \u006d\u0061\u0079\u0020\u0062\u0065 \u0069\u006ec\u006f\u0072r\u0065c\u0074",_ddebg .String (),_gdcdd );
-_egfdg =0;};_acceb :=PdfObjectInteger (_egfdg );_bfbgc =&_acceb ;};return _bfbgc ,nil ;};
-
-// GetNumberAsFloat returns the contents of `obj` as a float if it is an integer or float, or an
-// error if it isn't.
-func GetNumberAsFloat (obj PdfObject )(float64 ,error ){switch _eaadc :=obj .(type ){case *PdfObjectFloat :return float64 (*_eaadc ),nil ;case *PdfObjectInteger :return float64 (*_eaadc ),nil ;case *PdfObjectReference :_fbfff :=TraceToDirectObject (obj );
-return GetNumberAsFloat (_fbfff );case *PdfIndirectObject :return GetNumberAsFloat (_eaadc .PdfObject );};return 0,ErrNotANumber ;};
-
-// DecodeBytes decodes the CCITTFax encoded image data.
-func (_ffcg *CCITTFaxEncoder )DecodeBytes (encoded []byte )([]byte ,error ){if _ffcg .Columns < 1||_ffcg .Columns > _aefe {return nil ,_cf .Errorf ("\u0025\u0077\u003a\u0020\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0020C\u006f\u006c\u0075\u006d\u006e\u0073 \u0025\u0064\u0020\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u005b\u0031,\u0020\u0025\u0064\u005d",ErrRangeError ,_ffcg .Columns ,_aefe );
-};if _ffcg .Rows < 0{return nil ,_cf .Errorf ("\u0025\u0077\u003a\u0020\u0043\u0043\u0049\u0054\u0054\u0046\u0061\u0078\u0020\u0052\u006fw\u0073 \u0025\u0064\u0020\u0069\u0073\u0020\u006e\u0065\u0067\u0061\u0074\u0069\u0076\u0065",ErrRangeError ,_ffcg .Rows );
-};_fccd ,_gabd :=_fb .NewDecoder (encoded ,_fb .DecodeOptions {Columns :_ffcg .Columns ,Rows :_ffcg .Rows ,K :_ffcg .K ,EncodedByteAligned :_ffcg .EncodedByteAlign ,BlackIsOne :_ffcg .BlackIs1 ,EndOfBlock :_ffcg .EndOfBlock ,EndOfLine :_ffcg .EndOfLine ,DamagedRowsBeforeError :_ffcg .DamagedRowsBeforeError });
-if _gabd !=nil {return nil ,_gabd ;};_edfa ,_gabd :=_ffcg ._dcg .readAll (StreamEncodingFilterNameCCITTFax ,_fccd );if _gabd !=nil {ReleaseBytes (_edfa );return nil ,_gabd ;};_ffcg ._dcg .charge (int64 (len (_edfa )));return _edfa ,nil ;};func _bbegc (_gcbga _gd .ReaderAt ,_ebcde ,_faddba int64 )*readerAtCursor {if _faddba < 0{_faddba =0;
-};_abdfeg :=&readerAtCursor {_abcce :_gcbga ,_ceaeb :_ebcde };_abdfeg .reset (_faddba );return _abdfeg ;};
-
-// Keys returns the list of keys in the dictionary.
-// If `d` is nil returns a nil slice.
-func (_baffbb *PdfObjectDictionary )Keys ()[]PdfObjectName {if _baffbb ==nil {return nil ;};_baffbb ._bgcag .RLock ();defer _baffbb ._bgcag .RUnlock ();_gdadc :=make ([]PdfObjectName ,len (_baffbb ._gdagd ));copy (_gdadc ,_baffbb ._gdagd );return _gdadc ;
-};type eofMarker struct{_defgd ,_ddbba int64 };func _fda (_gcg func (*_e .Buffer ))[]byte {_fdc :=_bbe ();defer _ee (_fdc );_gcg (_fdc );_afb :=_fdc .Bytes ();_gdc :=make ([]byte ,len (_afb ));copy (_gdc ,_afb );return _gdc ;};func _babf (_efedd ,_ccgee ,_gbbcea int64 )*LinearizationViolation {if _efedd <=_ccgee ||(_gbbcea > 0&&_efedd >=_gbbcea ){return &LinearizationViolation {Code :LinErrTrailingStartxrefMismatch ,Severity :SeverityError ,Message :_cf .Sprintf ("\u0074\u0072\u0061\u0069\u006c\u0069\u006e\u0067\u0020\u0073\u0074\u0061\u0072\u0074\u0078\u0072\u0065\u0066\u0020\u0028\u0025\u0064\u0029\u0020\u0064\u006f\u0065\u0073\u0020\u006e\u006f\u0074\u0020p\u006f\u0069\u006e\u0074\u0020\u0074\u006f\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u002d\u0070\u0061\u0067\u0065\u0020\u0078\u0072ef\u0020\u0028\u0061\u0066\u0074\u0065\u0072\u0020\u006c\u0069n\u0020di\u0063t\u0020\u0025\u0064\u002c\u0020\u0062\u0065f\u006f\u0072\u0065\u0020\u002f\u0045\u0020\u0025\u0064\u0029",_efedd ,_ccgee ,_gbbcea )};
-};return nil ;};
-
-// GetNumberAsInt64 returns the contents of `obj` as an int64 if it is an integer or float, or an
-// error if it isn't. This is for cases where expecting an integer, but some implementations
-// actually store the number in a floating point format.
-func GetNumberAsInt64 (obj PdfObject )(int64 ,error ){switch _cefg :=obj .(type ){case *PdfObjectFloat :_acg .Log .Debug ("\u004e\u0075m\u0062\u0065\u0072\u0020\u0065\u0078\u0070\u0065\u0063\u0074\u0065\u0064\u0020\u0061\u0073\u0020\u0069\u006e\u0074e\u0067\u0065\u0072\u0020\u0077\u0061s\u0020\u0073\u0074\u006f\u0072\u0065\u0064\u0020\u0061\u0073\u0020\u0066\u006c\u006fa\u0074\u0020(\u0074\u0079\u0070\u0065 \u0063\u0061\u0073\u0074\u0069n\u0067\u0020\u0075\u0073\u0065\u0064\u0029");
-return int64 (*_cefg ),nil ;case *PdfObjectInteger :return int64 (*_cefg ),nil ;case *PdfObjectReference :_fbfbb :=TraceToDirectObject (obj );return GetNumberAsInt64 (_fbfbb );case *PdfIndirectObject :return GetNumberAsInt64 (_cefg .PdfObject );};return 0,ErrNotANumber ;
-};
-
-// Write outputs the object as it is to be written to file.
-func (_cfeec *PdfObjectReference )Write ()[]byte {return _fda (func (_bdfba *_e .Buffer ){_bdfba .WriteString (_ea .FormatInt (_cfeec .ObjectNumber ,10));_bdfba .WriteString ("\u0020");_bdfba .WriteString (_ea .FormatInt (_cfeec .GenerationNumber ,10));
-_bdfba .WriteString ("\u0020\u0052");});};
-
-// Direct traces the indirect object to the direct object it contains.
-func (_gggad *PdfIndirectObject )Direct ()PdfObject {return TraceToDirectObject (_gggad )};func (_gbg *limitedDecodeReader )Read (p []byte )(int ,error ){if _gbg ._afaa !=nil {return 0,_gbg ._afaa ;};if _cbfgc :=_gbg ._dac .clampToTotal (_gbg ._gcaf -_gbg ._bdb );
-_cbfgc < _bc .MaxInt64 &&int64 (len (p ))> _cbfgc +1{p =p [:_cbfgc +1];};_bgb ,_dca :=_gbg ._cdbb .Read (p );_eabe :=_gbg ._dac .clampToTotal (_gbg ._gcaf -_gbg ._bdb );if int64 (_bgb )> _eabe {_bgb =int (_eabe );_gbg ._afaa =_gbg ._dac .exceeded (_gbg ._febd ,_gbg ._bdb +_eabe );
-_dca =_gbg ._afaa ;};_gbg ._bdb +=int64 (_bgb );_gbg ._dac .charge (int64 (_bgb ));return _bgb ,_dca ;};var _bagg _afa .Map ;func (_fbbf *PdfCrypt )newEncryptDict ()*PdfObjectDictionary {_adg :=MakeDict ();_adg .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName ("\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064"));
-_adg .Set ("\u0056",MakeInteger (int64 (_fbbf ._gbf .V )));_adg .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_fbbf ._gbf .Length )));return _adg ;};
-
-// PdfObjectStreams represents the primitive PDF object streams.
-// 7.5.7 Object Streams (page 45).
-type PdfObjectStreams struct{PdfObjectReference ;_gcfff []PdfObject ;};func (_bae *PdfCrypt )loadCryptFilters (_gbec *PdfObjectDictionary )error {_bae ._bfdf =cryptFilters {};_acbf :=_gbec .Get ("\u0043\u0046");_acbf =TraceToDirectObject (_acbf );if _ced ,_fceb :=_acbf .(*PdfObjectReference );
-_fceb {_dgf ,_egc :=_bae ._dfae .LookupByReference (*_ced );if _egc !=nil {_acg .Log .Debug ("\u0045\u0072r\u006f\u0072\u0020\u006c\u006f\u006f\u006b\u0069\u006e\u0067\u0020\u0075\u0070\u0020\u0043\u0046\u0020\u0072\u0065\u0066\u0065\u0072en\u0063\u0065");
-return _egc ;};_acbf =TraceToDirectObject (_dgf );};_fabb ,_aa :=_acbf .(*PdfObjectDictionary );if !_aa {_acg .Log .Debug ("I\u006ev\u0061\u006c\u0069\u0064\u0020\u0043\u0046\u002c \u0074\u0079\u0070\u0065: \u0025\u0054",_acbf );return _ef .New ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0043\u0046");
-};for _ ,_cec :=range _fabb .Keys (){_fgfd :=_fabb .Get (_cec );if _cfff ,_aga :=_fgfd .(*PdfObjectReference );_aga {_badb ,_ccg :=_bae ._dfae .LookupByReference (*_cfff );if _ccg !=nil {_acg .Log .Debug ("\u0045\u0072ro\u0072\u0020\u006co\u006f\u006b\u0075\u0070 up\u0020di\u0063\u0074\u0069\u006f\u006e\u0061\u0072y \u0072\u0065\u0066\u0065\u0072\u0065\u006ec\u0065");
-return _ccg ;};_fgfd =TraceToDirectObject (_badb );};_bee ,_baf :=_fgfd .(*PdfObjectDictionary );if !_baf {return _cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0064\u0069\u0063\u0074\u0020\u0069\u006e \u0043\u0046\u0020\u0028\u006e\u0061\u006d\u0065\u0020\u0025\u0073\u0029\u0020-\u0020\u006e\u006f\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069on\u0061\u0072\u0079\u0020\u0062\u0075\u0074\u0020\u0025\u0054",_cec ,_fgfd );
-};if _cec =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u0020\u002d\u0020\u0043\u0061\u006e\u006e\u006f\u0074\u0020\u006f\u0076\u0065\u0072\u0077r\u0069\u0074\u0065\u0020\u0074\u0068\u0065\u0020\u0069d\u0065\u006e\u0074\u0069\u0074\u0079\u0020\u0066\u0069\u006c\u0074\u0065\u0072 \u002d\u0020\u0054\u0072\u0079\u0069n\u0067\u0020\u006ee\u0078\u0074");
-continue ;};var _ffg _fd .FilterDict ;if _feea :=_gcgf (&_ffg ,_bee );_feea !=nil {return _feea ;};_gfd ,_ggecg :=_fd .NewFilter (_ffg );if _ggecg !=nil {return _ggecg ;};_bae ._bfdf [string (_cec )]=_gfd ;};_bae ._bfdf ["\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"]=_fd .NewIdentity ();
-_bae ._geda ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _ggc ,_dcfb :=_gbec .Get ("\u0053\u0074\u0072\u0046").(*PdfObjectName );_dcfb {if _ ,_dfeb :=_bae ._bfdf [string (*_ggc )];!_dfeb {return _cf .Errorf ("\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0066o\u0072\u0020\u0053\u0074\u0072\u0046\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069e\u0064\u0020\u0069\u006e\u0020C\u0046\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0028\u0025\u0073\u0029",*_ggc );
-};_bae ._geda =string (*_ggc );};_bae ._gfe ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _efe ,_dgg :=_gbec .Get ("\u0053\u0074\u006d\u0046").(*PdfObjectName );_dgg {if _ ,_fgc :=_bae ._bfdf [string (*_efe )];!_fgc {return _cf .Errorf ("\u0063\u0072\u0079\u0070t\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0066o\u0072\u0020\u0053\u0074\u006d\u0046\u0020\u006e\u006f\u0074\u0020\u0073\u0070\u0065\u0063\u0069\u0066\u0069e\u0064\u0020\u0069\u006e\u0020C\u0046\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u0028\u0025\u0073\u0029",*_efe );
-};_bae ._gfe =string (*_efe );};return nil ;};type cryptFilters map[string ]_fd .Filter ;const (JB2Generic JBIG2CompressionType =iota ;JB2SymbolCorrelation ;JB2SymbolRankHaus ;);func _afbe (_dg int )bool {for _ ,_ebe :=range _acd {if _dg ==_ebe {return true ;
-};};return false ;};
-
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_dgfe *RawEncoder )MakeDecodeParams ()PdfObject {return nil };
-
-// PdfCryptNewEncrypt makes the document crypt handler based on a specified crypt filter.
-func PdfCryptNewEncrypt (cf _fd .Filter ,userPass ,ownerPass []byte ,perm _bce .Permissions )(*PdfCrypt ,*EncryptInfo ,error ){perm =perm .Normalized ();if len (ownerPass )==0&&len (userPass )> 0{_acg .Log .Warning ("\u0045\u006d\u0070\u0074\u0079 \u006f\u0077\u006e\u0065r\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064\u003a\u0020\u0074\u0068\u0065\u0020\u0075\u0073\u0065\u0072\u0020\u0070a\u0073\u0073\u0077\u006f\u0072d \u0069\u0073\u0020\u0075\u0073e\u0064\u0020\u0061\u0073\u0020\u0074\u0068\u0065\u0020\u006f\u0077n\u0065\u0072\u0020\u0070\u0061\u0073\u0073\u0077\u006f\u0072\u0064 \u0061\u006e\u0064\u0020\u0067\u0072\u0061\u006e\u0074s\u0020\u0066\u0075\u006c\u006c\u0020\u0070\u0065\u0072\u006d\u0069s\u0073\u0069\u006fn\u0073");
-ownerPass =userPass ;};_eccd :=&PdfCrypt {_agb :make (map[PdfObject ]bool ),_bfdf :make (cryptFilters ),_da :_bce .StdEncryptDict {P :perm ,EncryptMetadata :true }};var _ggf Version ;if cf !=nil {_bed :=cf .PDFVersion ();_ggf .Major ,_ggf .Minor =_bed [0],_bed [1];
-V ,R :=cf .HandlerVersion ();_eccd ._gbf .V =V ;_eccd ._da .R =R ;_eccd ._gbf .Length =cf .KeyLength ()*8;};const (_fbff =_fbec ;);_eccd ._bfdf [_fbff ]=cf ;if _eccd ._gbf .V >=4{_eccd ._gfe =_fbff ;_eccd ._geda =_fbff ;};_eaed :=_eccd .newEncryptDict ();
-_gb ,_cgc :=_ccbc ();_eccd ._afbc =_gb ;_eacc :=_eccd .generateParams (userPass ,ownerPass );if _eacc !=nil {return nil ,nil ,_eacc ;};_bfb (&_eccd ._da ,_eaed );if _eccd ._gbf .V >=4{if _ecga :=_eccd .saveCryptFilters (_eaed );_ecga !=nil {return nil ,nil ,_ecga ;
-};};return _eccd ,&EncryptInfo {Version :_ggf ,Encrypt :_eaed ,ID0 :_gb ,ID1 :_cgc },nil ;};
-
-// DecodeBytes decodes a slice of ASCII encoded bytes and returns the result.
-func (_fbcf *ASCIIHexEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_afea :=_e .NewReader (encoded );var _dabb []byte ;for {_gadf ,_bccf :=_afea .ReadByte ();if _bccf !=nil {return nil ,_bccf ;};if _gadf =='>'{break ;};if IsWhiteSpace (_gadf ){continue ;
-};if (_gadf >='a'&&_gadf <='f')||(_gadf >='A'&&_gadf <='F')||(_gadf >='0'&&_gadf <='9'){_dabb =append (_dabb ,_gadf );}else {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0049\u006e\u0076\u0061\u006c\u0069d\u0020\u0061\u0073\u0063\u0069\u0069 \u0068\u0065\u0078\u0020\u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072 \u0028\u0025\u0063\u0029",_gadf );
-return nil ,_cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0061\u0073\u0063\u0069\u0069\u0020\u0068e\u0078 \u0063\u0068\u0061\u0072\u0061\u0063\u0074\u0065\u0072\u0020\u0028\u0025\u0063\u0029",_gadf );};};if len (_dabb )%2==1{_dabb =append (_dabb ,'0');
-};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0049\u006e\u0062\u006f\u0075\u006e\u0064\u0020\u0025\u0073",_dabb );};_egac :=_eg .DecodedLen (len (_dabb ));if _ebed :=_fbcf ._caedd .check (StreamEncodingFilterNameASCIIHex ,int64 (_egac ));
-_ebed !=nil {return nil ,_ebed ;};_gecc :=make ([]byte ,_egac );_ ,_cbaad :=_eg .Decode (_gecc ,_dabb );if _cbaad !=nil {return nil ,_cbaad ;};_fbcf ._caedd .charge (int64 (_egac ));return _gecc ,nil ;};func _abbf (_cage PdfObject ,_cefc *PdfObjectStream )bool {switch _abae :=_cage .(type ){case *PdfObjectStream :return _abae ==_cefc ||(_abae .ObjectNumber !=0&&_abae .ObjectNumber ==_cefc .ObjectNumber );
-case *PdfObjectReference :return _abae .ObjectNumber !=0&&_abae .ObjectNumber ==_cefc .ObjectNumber ;};return false ;};
-
-// DecodeBytes decodes a slice of Flate encoded bytes and returns the result.
-func (_fbdg *FlateEncoder )DecodeBytes (encoded []byte )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0046\u006c\u0061\u0074\u0065\u0044\u0065\u0063\u006f\u0064\u0065\u0020b\u0079\u0074\u0065\u0073");};if len (encoded )==0{_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0046\u006c\u0061\u0074\u0065 e\u006ec\u006f\u0064\u0065\u0064\u0020\u0062\u0075\u0066\u0066\u0065\u0072\u002e \u0052\u0065\u0074\u0075\u0072\u006e\u0069\u006e\u0067\u0020\u0065\u006d\u0070\u0074\u0079\u0020\u0062y\u0074\u0065\u0020\u0073\u006c\u0069\u0063\u0065\u002e");
-return []byte {},nil ;};_cafbgf :=_e .NewReader (encoded );_bfda ,_dbf :=_cfdca (_cafbgf );if _dbf !=nil {_acg .Log .Debug ("\u0044e\u0063o\u0064\u0069\u006e\u0067\u0020e\u0072\u0072o\u0072\u0020\u0025\u0076\u000a",_dbf );_acg .Log .Debug ("\u0053t\u0072e\u0061\u006d\u0020\u0028\u0025\u0064\u0029\u0020\u0025\u0020\u0078",len (encoded ),encoded );
-return nil ,_dbf ;};_fafa ,_dbf :=_fbdg ._bgaa .readAll (StreamEncodingFilterNameFlate ,_bfda );_egd .Put (_bfda );if _ef .Is (_dbf ,ErrDecodedSizeLimitExceeded ){return nil ,_dbf ;};_fbdg ._bgaa .charge (int64 (len (_fafa )));return _fafa ,nil ;};func (_gec *PdfCrypt )saveCryptFilters (_gdf *PdfObjectDictionary )error {if _gec ._gbf .V < 4{return _ef .New ("\u0063\u0061\u006e\u0020\u006f\u006e\u006c\u0079\u0020\u0062\u0065 \u0075\u0073\u0065\u0064\u0020\u0077\u0069\u0074\u0068\u0020V\u003e\u003d\u0034");
-};_adbc :=MakeDict ();_gdf .Set ("\u0043\u0046",_adbc );for _fbbc ,_dgc :=range _gec ._bfdf {if _fbbc =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;};_gaef :=_bcc (_dgc ,"");_adbc .Set (PdfObjectName (_fbbc ),_gaef );};_gdf .Set ("\u0053\u0074\u0072\u0046",MakeName (_gec ._geda ));
-_gdf .Set ("\u0053\u0074\u006d\u0046",MakeName (_gec ._gfe ));return nil ;};func (_dadfg *PdfParser )sectioningRevisionEnds ()([]int64 ,error ){if _dadfg ._ebeeb ==0{return nil ,_ef .New ("\u0074\u0068\u0069\u0073 i\u0073\u0020\u0066\u0069\u0072\u0073\u0074\u0020\u0072\u0065\u0076\u0069\u0073\u0069o\u006e");
-};_cfeb ,_cgeg ,_gbcae :=_dadfg .revisionEndOffsets ();if _gbcae !=nil {if _ef .Is (_gbcae ,_aabca ){return nil ,_cf .Errorf ("\u0025\u0077\u003a\u0020\u006e\u006f\u0020\u0025\u0025\u0025%\u0045\u004f\u0046\u0020\u006d\u0061\u0072k\u0065\u0072\u0073\u0020\u006c\u006f\u0063\u0061\u0074\u0065\u0064",ErrRevisionBoundaryNotFound );
-};return nil ,_gbcae ;};_cebac :=_dadfg ._ebeeb +1;if len (_cfeb )!=_cebac {return nil ,_cf .Errorf ("\u0025\u0077\u003a\u0020\u006co\u0063\u0061\u0074\u0065\u0064\u0020\u0025\u0064\u0020\u006f\u0066\u0020\u0025d\u0020\u0072\u0065\u0076\u0069\u0073\u0069\u006f\u006e\u0020\u0065\u006e\u0064\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0073",ErrRevisionBoundaryNotFound ,len (_cfeb ),_cebac );
-};if !_cgeg {return nil ,_cf .Errorf ("\u0025\u0077\u003a\u0020\u0025\u0025\u0025\u0025\u0045\u004f\u0046\u0020\u006d\u0061\u0072\u006b\u0065\u0072\u0073\u0020c\u0061\u006e\u006e\u006f\u0074\u0020\u0062\u0065\u0020r\u0065\u0063\u006f\u006e\u0063\u0069\u006c\u0065\u0064\u0020\u0077\u0069\u0074h\u0020\u0025\u0064\u0020\u0072\u0065v\u0069\u0073\u0069o\u006e\u0073",ErrRevisionBoundaryNotFound ,_cebac );
-};return _cfeb ,nil ;};func (_aadaa *PdfObjectFloat )String ()string {return _cf .Sprintf ("\u0025\u0066",*_aadaa )};type decodeLimits struct{_bfgd int64 ;_dce int64 ;_gbbd *_fe .Int64 ;_ccba int64 ;_gecf *_fe .Int64 ;};
-
-// Size returns the effective byte length of the PDF document. Offsets used
-// with ReadBytesAt are relative to the same coordinate space: when garbage
-// bytes precede the %PDF header, the parser reads through an offset-adjusted
-// source and Size reflects the effective extent rather than the raw source
-// length. Note that a signature ByteRange written by an external tool against
-// the raw (prefixed) bytes is shifted relative to this space — such
-// signatures fail digest verification for the same reason.
-func (_aadee *PdfParser )Size ()int64 {return _aadee ._gfcd };
-
-// Decrypt attempts to decrypt the PDF file with a specified password.  Also tries to
-// decrypt with an empty password.  Returns true if successful, false otherwise.
-// An error is returned when there is a problem with decrypting.
-//
-// Decrypt must not run concurrently with object lookups: on success it
-// clears the object cache, and a lookup in flight during authentication
-// could re-populate it with a still-encrypted object.
-//
-// With ParserOpts.AutoRepairXrefTable, the deferred xref table health check
-// runs on the first successful authentication. If the table then cannot be
-// rebuilt, the password is reported as accepted and an error is returned.
-func (_faeeg *PdfParser )Decrypt (password []byte )(bool ,error ){if _faeeg ._fdbae ==nil {return false ,_ef .New ("\u0063\u0068\u0065\u0063k \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u0069\u0072s\u0074");};_dfdc ,_cecad :=_faeeg ._fdbae .authenticate (password );
-if _cecad !=nil {return false ,_cecad ;};if !_dfdc {_dfdc ,_cecad =_faeeg ._fdbae .authenticate ([]byte (""));};if _dfdc {if _cgcab :=_faeeg .afterAuthentication ();_cgcab !=nil {return true ,_cgcab ;};};return _dfdc ,_cecad ;};type emptyReader struct{};
-var _fbeeb =_be .MustCompile ("\u005b\\\u0072\u005c\u006e\u005d\u005c\u0073\u002a\u0028\u0078\u0072\u0065f\u0029\u005c\u0073\u002a\u005b\u005c\u0072\u005c\u006e\u005d");
-
-// PdfObjectReference represents the primitive PDF reference object.
-type PdfObjectReference struct{_gfeb *PdfParser ;ObjectNumber int64 ;GenerationNumber int64 ;};
-
-// HintTables holds the decoded hint stream tables from a linearized PDF.
-// The Page Offset and Shared Object tables are mandatory; the rest are
-// optional and may be nil if the producer did not emit them.
-type HintTables struct{PageOffset *PageOffsetHintTable ;SharedObject *SharedObjectHintTable ;Thumbnail *ThumbnailHintTable ;OutlineHierarchy *GenericHintTable ;ArticleThread *GenericHintTable ;NamedDestination *GenericHintTable ;InteractiveForm *GenericHintTable ;
-InformationDict *GenericHintTable ;LogicalStructure *GenericHintTable ;PageLabel *GenericHintTable ;Rendition *GenericHintTable ;EmbeddedFile *GenericHintTable ;};
-
-// GetIndirect returns the *PdfIndirectObject represented by the PdfObject. On type mismatch the found bool flag is
-// false and a nil pointer is returned.
-func GetIndirect (obj PdfObject )(_acebf *PdfIndirectObject ,_dfaaa bool ){obj =ResolveReference (obj );_acebf ,_dfaaa =obj .(*PdfIndirectObject );return _acebf ,_dfaaa ;};
-
-// GetString is a helper for Get that returns a string value.
-// Returns false if the key is missing or a value is not a string.
-func (_dccgg *PdfObjectDictionary )GetString (key PdfObjectName )(string ,bool ){_cefag :=_dccgg .Get (key );if _cefag ==nil {return "",false ;};_aeae ,_bgece :=_cefag .(*PdfObjectString );if !_bgece {return "",false ;};return _aeae .Str (),true ;};func (_gegc *PdfParser )clearObjCache (){_gegc ._ggbad .Clear ();
-_gegc ._bgcc .Clear ();_gegc ._fafad .Lock ();_gegc ._gfdgc =make (objectStreams );_gegc ._fafad .Unlock ();};
-
-// PdfObject is an interface which all primitive PDF objects must implement.
-type PdfObject interface{
-
-// String outputs a string representation of the primitive (for debugging).
-String ()string ;
-
-// Write outputs the PDF primitive as written to file as expected by the standard.
-Write ()[]byte ;
-
-// Direct returns the direct object this object represents, dereferencing
-// references and indirect objects. Leaf and container objects return themselves.
-// It is equivalent to TraceToDirectObject(obj).
-Direct ()PdfObject ;
-
-// Equals reports whether other has the same contents as this object. It performs
-// the same deep comparison as EqualObjects(obj, other).
-Equals (_fdbg PdfObject )bool ;};
-
-// String returns the PDF version as a string. Implements interface fmt.Stringer.
-func (_fagcb Version )String ()string {return _cf .Sprintf ("\u00250\u0064\u002e\u0025\u0030\u0064",_fagcb .Major ,_fagcb .Minor );};
-
-// GetFileOffset returns the file offset of the next byte to be consumed.
-// It is derived from the section reader's position (bytes pulled into the
-// buffer) minus the bytes still buffered, so it stays accurate regardless of
-// whether bytes were consumed through the cursor methods or directly via the
-// buffer returned by Underlying().
-func (_fadgf *readerAtCursor )GetFileOffset ()int64 {_cecaf ,_ :=_fadgf ._agff .Seek (0,_gd .SeekCurrent );return _fadgf ._befac +_cecaf -int64 (_fadgf ._geef .Buffered ());};
-
-// GetName returns the *PdfObjectName represented by the PdfObject directly or indirectly within an indirect
-// object. On type mismatch the found bool flag is false and a nil pointer is returned.
-func GetName (obj PdfObject )(_adfbg *PdfObjectName ,_bebd bool ){_adfbg ,_bebd =TraceToDirectObject (obj ).(*PdfObjectName );return _adfbg ,_bebd ;};var _afbbb =_be .MustCompile ("\u0073t\u0061r\u0074\u0078\u003f\u0072\u0065f\u005c\u0073*\u0028\u005c\u0064\u002b\u0029");
-
-
-// ParseDict reads and parses a PDF dictionary object enclosed with '<<' and
-// '>>' at the start of the source (offset 0). Convenience wrapper for
-// ParseDictAt(0), intended for parsers built from a buffer where the dict
-// is the entire content (e.g. NewParserFromString-based tests). Callers that
-// need to parse at a different offset must use ParseDictAt(offset); the
-// parser no longer carries an internal cursor for SetFileOffset-then-ParseDict
-// patterns to work against.
-func (_degad *PdfParser )ParseDict ()(*PdfObjectDictionary ,error ){return _degad .ParseDictAt (0)};var _adeg =_be .MustCompile ("\u0025P\u0044F\u002d\u0028\u005c\u0064\u0029\u005c\u002e\u0028\u005c\u0064\u0029");func (_fcb *multiFallbackReader )Read (p []byte )(int ,error ){if !_fcb ._fggaf {_fcb ._fggaf =true ;
-_gfggb ,_dagc :=_gd .ReadAll (_fcb ._cgca );if _dagc !=nil {_fcb ._afbaee =_dagc ;return 0,_dagc ;};for _ ,_addea :=range _fcb ._aeac {_gfggb ,_dagc =_addea .DecodeBytes (_gfggb );if _dagc !=nil {_fcb ._afbaee =_dagc ;return 0,_dagc ;};};_fcb ._aada =_gfggb ;
-};if _fcb ._afbaee !=nil {return 0,_fcb ._afbaee ;};if _fcb ._fgdgc >=len (_fcb ._aada ){return 0,_gd .EOF ;};_fcef :=copy (p ,_fcb ._aada [_fcb ._fgdgc :]);_fcb ._fgdgc +=_fcef ;return _fcef ,nil ;};
-
-// PdfCrypt provides PDF encryption/decryption support.
-// The PDF standard supports encryption of strings and streams (Section 7.6).
-type PdfCrypt struct{_gbf encryptDict ;_da _bce .StdEncryptDict ;_bbb *_bce .PubSecEncryptDict ;_abbb string ;_adf _bce .Permissions ;_afbc string ;_cdcg []byte ;_bad PdfObject ;_edf func ()PdfObject ;_fdab *PdfObjectDictionary ;_egaa map[PdfObject ]bool ;
-_agb map[PdfObject ]bool ;_cae bool ;_bfdf cryptFilters ;_gfe string ;_geda string ;_dfae *PdfParser ;_aggb map[int ]struct{};_ggfb map[*PdfObjectStream ][]byte ;};func (_ecc *PdfParser )resolveInternal (_bgfe PdfObject ,_acac map[int ]struct{})(PdfObject ,error ){_gfff ,_dgb :=_bgfe .(*PdfObjectReference );
-if !_dgb {return _bgfe ,nil ;};_gcb ,_ ,_fdd :=_ecc .lookupByNumberWrapperInternal (int (_gfff .ObjectNumber ),true ,_acac );if _fdd !=nil {return nil ,_fdd ;};_cbb ,_bcbd :=_gcb .(*PdfIndirectObject );if !_bcbd {return _gcb ,nil ;};_gcb =_cbb .PdfObject ;
-_ ,_dgb =_gcb .(*PdfObjectReference );if _dgb {return _cbb ,_ef .New ("\u006d\u0075lt\u0069\u0020\u0064e\u0070\u0074\u0068\u0020tra\u0063e \u0070\u006f\u0069\u006e\u0074\u0065\u0072 t\u006f\u0020\u0070\u006f\u0069\u006e\u0074e\u0072");};return _gcb ,nil ;
-};
-
-// Direct resolves the reference and returns the direct object it points to.
-func (_fdcda *PdfObjectReference )Direct ()PdfObject {return TraceToDirectObject (_fdcda )};
-
-// String returns a string describing `ref`.
-func (_daaga *PdfObjectReference )String ()string {return _cf .Sprintf ("\u0052\u0065\u0066\u0028\u0025\u0064\u0020\u0025\u0064\u0029",_daaga .ObjectNumber ,_daaga .GenerationNumber );};func _baddb (_fcgc byte )byte {switch {case _fcgc <='9':return _fcgc -'0';
-case _fcgc <='F':return _fcgc -'A'+10;default:return _fcgc -'a'+10;};};
-
-// Equals reports whether other has the same contents as this object (deep comparison).
-func (_aafd *PdfObjectBool )Equals (other PdfObject )bool {if _aafd ==nil {return other ==nil ;};return _agbbe (_aafd ,other ,0,nil );};
-
-// ShallowCopy returns a new PdfObjectDictionary with the same key-value mappings.
-// The new dictionary has its own mutex and independent keys slice, but values
-// are shared (not deep-copied).
-func (_abbcc *PdfObjectDictionary )ShallowCopy ()*PdfObjectDictionary {_abbcc ._bgcag .RLock ();defer _abbcc ._bgcag .RUnlock ();_gbfba :=&PdfObjectDictionary {};_gbfba ._gbdcd =make (map[PdfObjectName ]PdfObject ,len (_abbcc ._gbdcd ));_gbfba ._gdagd =make ([]PdfObjectName ,len (_abbcc ._gdagd ));
-copy (_gbfba ._gdagd ,_abbcc ._gdagd );for _gedb ,_dfcgc :=range _abbcc ._gbdcd {_gbfba ._gbdcd [_gedb ]=_dfcgc ;};_gbfba ._aefa =_abbcc ._aefa ;return _gbfba ;};
-
-// EncodeSharedObjectHintTable encodes the mandatory shared object hint table
-// from header parameters and per-entry records.
-func EncodeSharedObjectHintTable (bw *BitWriter ,t *SharedObjectHintTable )error {if t ==nil {return _cf .Errorf ("\u0068\u0069n\u0074\u0020\u0065\u006ec\u006f\u0064e\u0072\u003a\u0020\u006e\u0069\u006c\u0020\u0073h\u0061\u0072\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020t\u0061\u0062\u006c\u0065");
-};bw .WriteBits (t .FirstSharedObjNum ,32);bw .WriteBits (t .FirstSharedOffset ,32);bw .WriteBits (t .NumSharedFirstPage ,32);bw .WriteBits (t .NumSharedTotal ,32);bw .WriteBits (uint32 (t .BitsPerGroupIdentifier ),16);bw .WriteBits (t .LeastSharedGroupLength ,32);
-bw .WriteBits (uint32 (t .BitsPerSharedGroupLengthDelta ),16);for _ ,_ccab :=range t .Entries {bw .WriteBits (_ccab .GroupLengthDelta ,uint (t .BitsPerSharedGroupLengthDelta ));};bw .AlignByte ();for _ ,_adaab :=range t .Entries {var _gaba uint32 ;if _adaab .SignaturePresent {_gaba =1;
-};bw .WriteBits (_gaba ,1);};bw .AlignByte ();for _ ,_gcda :=range t .Entries {if !_gcda .SignaturePresent {continue ;};for range 4{bw .WriteBits (0,32);};};for _ ,_ffcd :=range t .Entries {_ecbfb :=uint32 (0);if _ffcd .ObjectsInGroup > 0{_ecbfb =_ffcd .ObjectsInGroup -1;
-};bw .WriteBits (_ecbfb ,uint (t .BitsPerGroupIdentifier ));};bw .AlignByte ();return nil ;};
-
-// String returns a string describing `ind`.
-func (_ddfgbd *PdfIndirectObject )String ()string {return _cf .Sprintf ("\u0049\u004f\u0062\u006a\u0065\u0063\u0074\u003a\u0025\u0064",(*_ddfgbd ).ObjectNumber );};
-
-// DCTEncoder provides a DCT (JPG) encoding/decoding functionality for images.
-type DCTEncoder struct{ColorComponents int ;BitsPerComponent int ;Width int ;Height int ;Quality int ;Decode []float64 ;_fgca decodeLimits ;};type recursiveLookupError struct{_ega int };func (_ggb *PdfCrypt )pubSecKeyBits ()int {if _ggb ._gbf .V >=4{for _ ,_dae :=range []string {_ggb ._abbb ,_ggb ._gfe ,_ggb ._geda }{if _dae ==""||_dae =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;
-};if _gbed ,_aab :=_ggb ._bfdf [_dae ];_aab &&_gbed .KeyLength ()> 0{return _gbed .KeyLength ()*8;};};};return _ggb ._gbf .Length ;};func (_dcfgd *PdfParser )setXrefs (_bbgc XrefTable ){_bbgc ._cfc =_gdac (_bbgc .ObjectMap );_dcfgd ._faea .Store (&_bbgc );
-};func (_dcdbc *PdfParser )getNumbersOfUpdatedObjects (_adgff *PdfParser )([]int ,map[int ]struct{},error ){if _adgff ==nil {return nil ,nil ,_ef .New ("\u0070\u0072e\u0076\u0069\u006f\u0075\u0073\u0020\u0070\u0061\u0072\u0073\u0065\u0072\u0020\u0063\u0061\u006e\u0027\u0074\u0020\u0062\u0065\u0020nu\u006c\u006c");
-};_deaeb :=_adgff ._gfcd ;_ffbg :=_dcdbc .currentXrefs ().ObjectMap ;_bcfac :=_adgff .currentXrefs ().ObjectMap ;_bdea :=func (_agde int )bool {_bbeggc ,_bbdca :=_bcfac [_agde ];return !_bbdca ||_bbeggc !=_ffbg [_agde ]};_bded :=make ([]int ,0);_babc :=make (map[int ]interface{});
-_aeceb :=make (map[int ]int64 );for _bfdgad ,_bdec :=range _ffbg {if _bdec .Offset ==0{if _bdec .OsObjNumber !=0{if _edggg ,_ffgbb :=_ffbg [_bdec .OsObjNumber ];_ffgbb {_babc [_bdec .OsObjNumber ]=struct{}{};_aeceb [_bfdgad ]=_edggg .Offset ;}else {return nil ,nil ,_ef .New ("u\u006ed\u0065\u0066\u0069\u006e\u0065\u0064\u0020\u0078r\u0065\u0066\u0020\u0074ab\u006c\u0065");
-};};}else {_aeceb [_bfdgad ]=_bdec .Offset ;};};_gbfgff :=make (map[int ]struct{});for _dabgf :=range _bcfac {if _dcdbc .freedSince (_dabgf ,_deaeb ){_gbfgff [_dabgf ]=struct{}{};_bded =append (_bded ,_dabgf );};};for _beeec ,_acefd :=range _aeceb {if _ ,_egccc :=_babc [_beeec ];
-_egccc {continue ;};if _ ,_bbccg :=_gbfgff [_beeec ];_bbccg {continue ;};_bdgcfd :=_ffbg [_beeec ].OsObjNumber ;if _acefd >=_deaeb ||_bdea (_beeec )||_bdgcfd !=0&&_bdea (_bdgcfd ){_bded =append (_bded ,_beeec );};};return _bded ,_gbfgff ,nil ;};func (_ddgd *PdfParser )checkPostEOFData ()error {const _aead ="\u0025\u0025\u0045O\u0046";
-_deag :=make ([]byte ,len ([]byte (_aead ))+1);_ecbg :=_ddgd ._gfcd -int64 (len (_deag ));if _ecbg < 0{_ecbg =0;};if _ ,_feeeb :=_ddgd ._eacag .ReadAt (_deag ,_ecbg );_feeeb !=nil &&_feeeb !=_gd .EOF {return _feeeb ;};if string (_deag )==_aead ||string (_deag )==_aead +"\u000a"{_ddgd ._gaab ._ggfd =true ;
-};return nil ;};
-
-// UpdateParams updates the parameter values of the encoder.
-func (_aagb *ASCII85Encoder )UpdateParams (params *PdfObjectDictionary ){};var ErrPasswordRequired =_ef .New ("\u0064o\u0063\u0075\u006de\u006e\u0074\u0020i\u0073 e\u006e\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0077\u0069\u0074\u0068\u0020\u0074\u0068\u0065\u0020\u0073\u0074\u0061\u006e\u0064\u0061\u0072\u0064\u0020\u0073\u0065\u0063\u0075\u0072\u0069\u0074\u0079\u0020ha\u006ed\u006c\u0065\u0072\u003b\u0020\u0061 \u0070\u0061\u0073\u0073\u0077o\u0072\u0064\u0020\u0069\u0073\u0020\u0072\u0065\u0071\u0075\u0069r\u0065\u0064");
-
-
-// EncodeBytes encodes data into ASCII85 encoded format.
-func (_dbc *ASCII85Encoder )EncodeBytes (data []byte )([]byte ,error ){var _faba _e .Buffer ;for _caee :=0;_caee < len (data );_caee +=4{_cagde :=data [_caee ];_bgeae :=1;_ccaa :=byte (0);if _caee +1< len (data ){_ccaa =data [_caee +1];_bgeae ++;};_cdfc :=byte (0);
-if _caee +2< len (data ){_cdfc =data [_caee +2];_bgeae ++;};_gbc :=byte (0);if _caee +3< len (data ){_gbc =data [_caee +3];_bgeae ++;};_edeee :=(uint32 (_cagde )<<24)|(uint32 (_ccaa )<<16)|(uint32 (_cdfc )<<8)|uint32 (_gbc );if _edeee ==0{_faba .WriteByte ('z');
-}else {_caad :=_dbc .base256Tobase85 (_edeee );for _ ,_cfce :=range _caad [:_bgeae +1]{_faba .WriteByte (_cfce +'!');};};};_faba .WriteString ("\u007e\u003e");return _faba .Bytes (),nil ;};
-
-// PdfObjectBool represents the primitive PDF boolean object.
-type PdfObjectBool bool ;func (_edgb *PdfCrypt )generateParams (_efb ,_abaa []byte )error {_cgdc :=_edgb .securityHandler ();_agdc ,_edd :=_cgdc .GenerateParams (&_edgb ._da ,_abaa ,_efb );if _edd !=nil {return _edd ;};_edgb ._cdcg =_agdc ;return nil ;
-};func (_dabc *PdfParser )xrefTableHealthCheck (_gdabgd *PdfObjectDictionary )error {if _fcfdb ,_adcgd :=_gdabgd .Get ("\u0053\u0069\u007a\u0065").(*PdfObjectInteger );_adcgd {_baefec :=int64 (*_fcfdb )/2;if int64 (len (_dabc .currentXrefs ().ObjectMap ))< _baefec {return _ef .New ("\u006d\u0061\u0070\u0070\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0074o\u006f\u0020\u006c\u006f\u0077\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0065d\u0020\u0077\u0069\u0074\u0068\u0020\u0074\u006f\u0074\u0061\u006c\u0020tr\u0061\u0069\u006c\u0065\u0072\u0020\u0073\u0069\u007a\u0065");
-};};_afeeb :=_gdabgd .Get ("\u0052\u006f\u006f\u0074");if _afeeb ==nil {return _ef .New ("\u0072\u006f\u006f\u0074 o\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u0073\u0020\u006d\u0069\u0073\u0073\u0069n\u0067");};_cgbf ,_cadgb :=_dabc .Resolve (_afeeb );
-if _cadgb !=nil {return _cadgb ;};if _ ,_fgaea :=_cgbf .(*PdfObjectDictionary );!_fgaea {return _ef .New ("\u0063\u0061\u0074al\u006f\u0067\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0069s\u0020n\u006ft\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};_gafcf :=_cgbf .(*PdfObjectDictionary ).Get ("\u0050\u0061\u0067e\u0073");if _gafcf ==nil {return _ef .New ("\u0070\u0061\u0067\u0065\u0073\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0020\u0069\u006e\u0020\u0063\u0061t\u0061\u006c\u006f\u0067");
-};_ecfbb ,_cadgb :=_dabc .Resolve (_gafcf );if _cadgb !=nil {return _cadgb ;};if _ ,_aebca :=_ecfbb .(*PdfObjectDictionary );!_aebca {return _ef .New ("\u0070\u0061\u0067\u0065\u0073\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u0073 \u006eo\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
-};return nil ;};func (_dcfe *runLengthReader )fillRun ()error {_fbeea ,_aeaff :=_dcfe ._ceddg .ReadByte ();if _aeaff !=nil {return _aeaff ;};switch {case _fbeea ==128:return _gd .EOF ;case _fbeea > 128:_dfd ,_cccbdc :=_dcfe ._ceddg .ReadByte ();if _cccbdc !=nil {return _cccbdc ;
-};_befd :=257-int (_fbeea );for _bbegg :=0;_bbegg < _befd ;_bbegg ++{_dcfe ._gfcgb [_bbegg ]=_dfd ;};_dcfe ._abgc =_befd ;_dcfe ._ffad =0;return nil ;default:_gbae :=int (_fbeea )+1;if _ ,_eadcg :=_gd .ReadFull (_dcfe ._ceddg ,_dcfe ._gfcgb [:_gbae ]);
-_eadcg !=nil {return _eadcg ;};_dcfe ._abgc =_gbae ;_dcfe ._ffad =0;return nil ;};};func (_fbcd *PdfParser )readComment (_caccc *readerAtCursor )(string ,error ){var _fgbdd _e .Buffer ;_ ,_aebd :=_fbcd .skipSpaces (_caccc );if _aebd !=nil {return _fgbdd .String (),_aebd ;
-};_cbcg :=true ;for {_cfdg ,_begd :=_caccc .Peek (1);if _begd !=nil {_acg .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_begd .Error ());return _fgbdd .String (),_begd ;};if _cbcg &&_cfdg [0]!='%'{return _fgbdd .String (),_ef .New ("c\u006f\u006d\u006d\u0065\u006e\u0074 \u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0073\u0074a\u0072\u0074\u0020w\u0069t\u0068\u0020\u0025");
-};_cbcg =false ;if (_cfdg [0]!='\r')&&(_cfdg [0]!='\n'){_gcfag ,_ :=_caccc .ReadByte ();_fgbdd .WriteByte (_gcfag );}else {break ;};};return _fgbdd .String (),nil ;};
-
-// LinearizationViolationCode identifies a specific linearization check failure.
-type LinearizationViolationCode int ;
-
-// Less reports whether v is an earlier PDF version than o.
-func (_aecf Version )Less (o Version )bool {return _aecf .Major < o .Major ||(_aecf .Major ==o .Major &&_aecf .Minor < o .Minor );};
-
-// ReadByte reads a single byte.
-func (_gbadb *readerAtCursor )ReadByte ()(byte ,error ){return _gbadb ._geef .ReadByte ()};
-
-// MakeBool creates a PdfObjectBool from a bool value.
-func MakeBool (val bool )*PdfObjectBool {_dfed :=PdfObjectBool (val );return &_dfed };
-
-// GetFilterName returns the name of the encoding filter.
-func (_ggee *ASCIIHexEncoder )GetFilterName ()string {return StreamEncodingFilterNameASCIIHex };
-
-// HintRange is a (file offset, length) pair from the linearization
-// dictionary's /H array describing where the hint stream(s) live.
-type HintRange struct{Offset int64 ;Length int64 ;};
-
-// DecodeStream decodes a JBIG2 encoded stream and returns the result as a slice of bytes.
-func (_afcd *JBIG2Encoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _afcd .DecodeBytes (streamObj .Stream );};func _afdf (_ebd *PdfObjectStream ,_gcagb *_ca .Scope )([]byte ,error ){_degg ,_bced ,_cbfg :=_gcdeb (_ebd ,_gcagb );
-if _cbfg !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0069n\u0067\u0020\u0066\u0061\u0069\u006c\u0065d\u003a\u0020\u0025\u0076",_cbfg );return nil ,_cbfg ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u003a\u0020\u0025\u0023\u0076\u000a",_degg );
-};_ ,_fcdf :=_degg .(limitedDecoder );_fcdf =_fcdf &&!_bced ;if _gcagb !=nil &&_fcdf {_add (_degg ,_ebd .GetParser (),_gcagb );};_cfbg ,_cbfg :=_degg .DecodeStream (_ebd );if _cbfg !=nil {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0053\u0074\u0072\u0065\u0061\u006d\u0020\u0064\u0065\u0063\u006f\u0064\u0069n\u0067\u0020\u0066\u0061\u0069\u006c\u0065d\u003a\u0020\u0025\u0076",_cbfg );
-return nil ,_cbfg ;};if !_fcdf {if _aaab :=_gcagb .Charge (int64 (len (_cfbg )));_aaab !=nil {return nil ,_aaab ;};};return _cfbg ,nil ;};
-
-// String returns a string representation of the *PdfObjectString.
-func (_fecgd *PdfObjectString )String ()string {return _fecgd ._efcge };
-
-// Write outputs the object as it is to be written to file.
-func (_cbaff *PdfObjectBool )Write ()[]byte {if *_cbaff {return []byte ("\u0074\u0072\u0075\u0065");};return []byte ("\u0066\u0061\u006cs\u0065");};
-
-// PdfCryptNewEncryptPubSec makes the document crypt handler for the public-key
-// security handler (/Filter /Adobe.PubSec), encrypting with cf for the given
-// recipient certificates, which all receive perm and must carry RSA public
-// keys. cf must be a crypt filter (AESV2 for V4, AESV3 for V5); the output
-// uses SubFilter adbe.pkcs7.s5, the layout that carries /Recipients in the
-// crypt filter dictionary.
-func PdfCryptNewEncryptPubSec (cf _fd .Filter ,recipients []*_bd .Certificate ,perm _bce .Permissions )(*PdfCrypt ,*EncryptInfo ,error ){if cf ==nil {return nil ,nil ,_ef .New ("\u0063r\u0079\u0070\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020i\u0073\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0064");
-};V ,_ :=cf .HandlerVersion ();if V < 4{return nil ,nil ,_cf .Errorf ("\u0070\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079\u0020\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069o\u006e\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020\u0061\u0020\u0063\u0072\u0079p\u0074\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020\u0028\u0041\u0045\u0053\u0056\u0032\u0020\u006f\u0072\u0020\u0041\u0045\u0053\u0056\u0033)\u002c\u0020\u006e\u006f\u0074 \u0025\u0073",cf .Name ());
-};_beda :=&PdfCrypt {_agb :make (map[PdfObject ]bool ),_bfdf :cryptFilters {_caed :cf },_gfe :_caed ,_geda :_caed ,_abbb :_caed };var _fccg Version ;_bdadg :=cf .PDFVersion ();_fccg .Major ,_fccg .Minor =_bdadg [0],_bdadg [1];_beda ._gbf .Filter =_bea ;
-_beda ._gbf .V =V ;_beda ._gbf .Length =cf .KeyLength ()*8;_begb :=make ([]byte ,_bce .PubSecSeedLength );if _ ,_gbdf :=_fg .Read (_begb );_gbdf !=nil {return nil ,nil ,_cf .Errorf ("\u0067\u0065\u006e\u0065ra\u0074\u0069\u006e\u0067\u0020\u0073\u0065\u0065\u0064\u003a\u0020\u0025\u0077",_gbdf );
-};_feda :=_bce .PubSecPermissionBytes (perm );_cfaaf ,_cac :=_bce .PubSecWrap (_begb ,_feda ,recipients );if _cac !=nil {return nil ,nil ,_cac ;};_cdaca :=&_bce .PubSecEncryptDict {SubFilter :_bce .PubSecSubFilterS5 ,Recipients :_cfaaf ,EncryptMetadata :true };
-_beda ._bbb =_cdaca ;_beda ._cdcg =_bce .PubSecFileKey (_begb ,_cfaaf ,V ,_beda ._gbf .Length ,_cdaca .EncryptMetadata );_beda ._adf =_bce .PubSecPermissions (_feda );_beda ._cae =true ;_eddf ,_ddgf :=_ccbc ();_beda ._afbc =_eddf ;_agcd ,_cac :=_beda .encodeEncryptPubSec ();
-if _cac !=nil {return nil ,nil ,_cac ;};return _beda ,&EncryptInfo {Version :_fccg ,Encrypt :_agcd ,ID0 :_eddf ,ID1 :_ddgf },nil ;};
-
-// ValidateLinearization checks whether r contains a correctly linearized PDF as
-// defined in ISO 32000-2 Annex F. It returns a slice of violations; an empty
-// slice means the PDF passes all checks. If the PDF is not linearized it returns
-// exactly [LinErrNotLinearized].
-//
-// The returned error is non-nil only when the file cannot be parsed at all and
-// validation could not run; spec violations are reported through the slice.
-func ValidateLinearization (r _gd .ReaderAt ,size int64 )([]LinearizationViolation ,error ){_bgdfg ,_eaeacb :=NewParserAt (r ,size );if _eaeacb !=nil {return nil ,_eaeacb ;};return _bgdfg .validateLinearization ();};func (_dcd *PdfCrypt )isDecrypted (_dba PdfObject )bool {_ ,_bfgf :=_dcd ._egaa [_dba ];
-if _bfgf {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0041\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0064\u0065\u0063\u0072y\u0070\u0074\u0065\u0064");};return true ;};switch _ccf :=_dba .(type ){case *PdfObjectStream :if _dcd ._da .R !=5{if _edb ,_cccbd :=_ccf .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
-_cccbd &&*_edb =="\u0058\u0052\u0065\u0066"{return true ;};};case *PdfIndirectObject :if _ ,_bfgf =_dcd ._aggb [int (_ccf .ObjectNumber )];_bfgf {return true ;};switch _aba :=_ccf .PdfObject .(type ){case *PdfObjectDictionary :if _dbac ,_gdbe :=_aba .Get ("\u0046\u0069\u006c\u0074\u0065\u0072").(*PdfObjectName );
-_gdbe &&*_dbac ==_bea {return true ;};_cbcd :=true ;for _ ,_beff :=range _fge {if _aba .Get (_beff )==nil {_cbcd =false ;break ;};};if _cbcd {return true ;};};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004e\u006f\u0074\u0020\u0064\u0065\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0079\u0065\u0074");
-};return false ;};func _aefeg (_bfeee []byte ,_cgfa ,_fggg ,_bafgb ,_aeaba int )([]byte ,error ){_agge ,_dgdbe ,_efdb ,_feaa :=_bdbb (_fggg ,_bafgb ,_aeaba );if _feaa !=nil {return nil ,_feaa ;};switch {case _cgfa ==2:return _ccbef (_bfeee ,_fggg ,_efdb ,_aeaba ,_agge );
-case _cgfa >=10&&_cgfa <=15:return _ccdfb (_bfeee ,_agge ,_dgdbe );};return nil ,_cf .Errorf ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064 \u0070\u0072\u0065\u0064\u0069\u0063\u0074\u006f\u0072\u0020(\u0025\u0064\u0029",_cgfa );};
-
-
-// MakeDecodeParams makes a new instance of an encoding dictionary based on
-// the current encoder settings.
-func (_eggg *RunLengthEncoder )MakeDecodeParams ()PdfObject {return nil };
-
-// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
-func (_deca *JBIG2Encoder )MakeStreamDict ()*PdfObjectDictionary {_ffab :=MakeDict ();_ffab .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_deca .GetFilterName ()));return _ffab ;};func (_gfae *CCITTFaxEncoder )setDecodeLimits (_fegb decodeLimits ){_gfae ._dcg =_fegb };
-
-
-// DecryptWithCertificate authenticates a document encrypted with a public-key
-// security handler (/Filter /Adobe.PubSec) using a recipient's certificate and
-// private key, and builds the document key. The key must be an
-// *rsa.PrivateKey: RSA key transport is the only recipient type supported.
-// It returns security.ErrNotRecipient when the certificate is not among the
-// recipients, security.ErrRecipientNotOpened when the recipient's entry does
-// not open with the key, and ErrPasswordRequired when the document uses the
-// standard security handler. The deferred xref health check behaves as for
-// Decrypt.
-func (_gccg *PdfParser )DecryptWithCertificate (cert *_bd .Certificate ,key _fcf .PrivateKey )(bool ,error ){if _gccg ._fdbae ==nil {return false ,_ef .New ("\u0063\u0068\u0065\u0063k \u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0069\u006f\u006e\u0020\u0066\u0069\u0072s\u0074");
-};_deed ,_aedda :=_gccg ._fdbae .authenticateCertificate (cert ,key );if _aedda !=nil {return false ,_aedda ;};if _deed {if _daba :=_gccg .afterAuthentication ();_daba !=nil {return true ,_daba ;};};return _deed ,nil ;};func (_fgff *PdfParser )xrefNextObjectOffset (_edda int64 )int64 {_babe :=_fgff .currentXrefs ();
-if len (_babe ._cfc )==0{return 0;};_ceaac :=_ff .Search (len (_babe ._cfc ),func (_dfec int )bool {return _babe ._cfc [_dfec ].Offset >=_edda });_caae :=int64 (0);if _ceaac < len (_babe ._cfc ){_caae =_babe ._cfc [_ceaac ].Offset ;};return _caae ;};type indirectPair struct{_bead ,_efeea *PdfIndirectObject };
-const _fac =256<<20;
-
-// NewParserFromString is used for testing purposes.
-func NewParserFromString (txt string )*PdfParser {_dfabb :=_e .NewReader ([]byte (txt ));_gbbda :=&PdfParser {_ecbdb :new (_fe .Int64 ),_eacag :_dfabb ,_gfcd :int64 (len (txt )),_addbf :make (map[*PdfParser ]*PdfParser )};_gbbda .setXrefs (XrefTable {ObjectMap :map[int ]XrefObject {}});
-return _gbbda ;};
-
-// ParseIndirectObjectsSequential reads indirect objects sequentially from
-// the parser's source starting at startOffset and invokes fn for each one.
-// Stops when fn returns an error, on io.EOF, or on any other parse error.
-func (_adeaa *PdfParser )ParseIndirectObjectsSequential (startOffset int64 ,fn func (_bedf PdfObject )error )error {_egbe :=_adeaa .newCursor (startOffset );_fbbff :=map[int ]struct{}{};for {_gcefg ,_ffae :=_adeaa .parseIndirectObject (_egbe ,_fbbff );
-if _ffae !=nil {if _ffae ==_gd .EOF {return nil ;};return _ffae ;};if _eagfa :=fn (_gcefg );_eagfa !=nil {return _eagfa ;};};};func (_agefa *PdfParser )seekPdfVersionTopDown (_acbcg *readerAtCursor )(int ,int ,error ){_acbcg .SetFileOffset (0);_degge :=20;
-_abead :=make ([]byte ,_degge );for {_gcfb ,_baacf :=_acbcg .ReadByte ();if _baacf !=nil {if _baacf ==_gd .EOF {break ;}else {return 0,0,_baacf ;};};if IsDecimalDigit (_gcfb )&&_abead [_degge -1]=='.'&&IsDecimalDigit (_abead [_degge -2])&&_abead [_degge -3]=='-'&&_abead [_degge -4]=='F'&&_abead [_degge -5]=='D'&&_abead [_degge -6]=='P'{_fffe :=int (_abead [_degge -2]-'0');
-_bgeba :=int (_gcfb -'0');return _fffe ,_bgeba ,nil ;};_abead =append (_abead [1:_degge ],_gcfb );};return 0,0,_ef .New ("\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");};
-
-// EncodeBytes LZW-encodes data with EarlyChange 0 (compress/lzw).
-// Predictors and EarlyChange 1 are not supported for encoding and
-// return an error. NewLZWEncoder defaults to EarlyChange 1, so set
-// EarlyChange to 0 before encoding.
-func (_fdaa *LZWEncoder )EncodeBytes (data []byte )([]byte ,error ){if _fdaa .Predictor !=1{return nil ,_cf .Errorf ("\u004c\u005aW \u0050\u0072\u0065d\u0069\u0063\u0074\u006fr =\u00201 \u006f\u006e\u006c\u0079\u0020\u0073\u0075pp\u006f\u0072\u0074\u0065\u0064\u0020\u0079e\u0074");
-};if _fdaa .EarlyChange ==1{return nil ,_cf .Errorf ("\u004c\u005a\u0057\u0020\u0045\u0061\u0072\u006c\u0079\u0020\u0043\u0068\u0061n\u0067\u0065\u0020\u003d\u0020\u0030 \u006f\u006e\u006c\u0079\u0020\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065d\u0020\u0079\u0065\u0074");
-};var _fdcd _e .Buffer ;_bafa :=_ab .NewWriter (&_fdcd ,_ab .MSB ,8);_bafa .Write (data );_bafa .Close ();return _fdcd .Bytes (),nil ;};
-
-// Close closes the underlying source if it is an io.Closer.
-func (_cege *readerAtCursor )Close ()error {if _gbcf ,_gfcbd :=_cege ._abcce .(_gd .Closer );_gfcbd {return _gbcf .Close ();};return nil ;};func _ffgg (_ecbf []byte ,_egde _df .Globals )(int64 ,bool ){_adfb ,_bbge :=_gg .DecodeDocument (_ge .NewReader (_ecbf ),_egde .ToDocumentGlobals ());
-if _bbge !=nil ||len (_adfb .Pages )==0{return 0,false ;};_cdeca :=-1;for _fgcc :=range _adfb .Pages {if _cdeca < 0||_fgcc < _cdeca {_cdeca =_fgcc ;};};for _ ,_gacef :=range _adfb .Pages [_cdeca ].Segments {if _gacef .Type !=_ga .TPageInformation {continue ;
-};_fccace ,_gdae :=_gacef .GetSegmentData ();if _gdae !=nil {return 0,false ;};_gggd ,_gfaeg :=_fccace .(*_ga .PageInformationSegment );if !_gfaeg ||_gggd .PageBMWidth <=0||_gggd .PageBMHeight <=0{return 0,false ;};return (int64 (_gggd .PageBMWidth )+7)/8*int64 (_gggd .PageBMHeight ),true ;
-};return 0,false ;};func (_dbade *PdfParser )parseBool (_ddaa *readerAtCursor )(PdfObjectBool ,error ){_fbcbc ,_eegcc :=_ddaa .Peek (4);if _eegcc !=nil {return PdfObjectBool (false ),_eegcc ;};if (len (_fbcbc )>=4)&&(string (_fbcbc [:4])=="\u0074\u0072\u0075\u0065"){_ddaa .Discard (4);
-return PdfObjectBool (true ),nil ;};_fbcbc ,_eegcc =_ddaa .Peek (5);if _eegcc !=nil {return PdfObjectBool (false ),_eegcc ;};if (len (_fbcbc )>=5)&&(string (_fbcbc [:5])=="\u0066\u0061\u006cs\u0065"){_ddaa .Discard (5);return PdfObjectBool (false ),nil ;
-};return PdfObjectBool (false ),_ef .New ("\u0075n\u0065\u0078\u0070\u0065c\u0074\u0065\u0064\u0020\u0062o\u006fl\u0065a\u006e\u0020\u0073\u0074\u0072\u0069\u006eg");};
-
-// DecodeStream decodes the stream data and returns the decoded data.
-// An error is returned upon failure.
-func DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044\u0065\u0063\u006f\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d");};return _afdf (streamObj ,nil );};var _gdgdc =_be .MustCompile ("\u005e\u005b\u005c\u002b\u002d\u002e\u005d\u002a\u0028\u005b\u0030\u002d9\u002e\u005d\u002b\u0029");
-func (_bacc *FlateEncoder )setDecodeLimits (_gadg decodeLimits ){_bacc ._bgaa =_gadg };func (_fbda *PdfParser )noteFreeEntry (_cdae int ){if _fbda ._dgcb !=nil &&_cdae !=0{_fbda ._dgcb [_cdae ]=struct{}{};};};
-
-// SetFileOffset repositions the cursor and reinitialises the buffer.
-func (_fdadec *readerAtCursor )SetFileOffset (offset int64 ){if offset < 0{offset =0;};_fdadec .reset (offset );};
-
-// Write outputs the object as it is to be written to file.
-func (_ggfgd *PdfObjectStream )Write ()[]byte {return _fda (func (_eefdb *_e .Buffer ){_eefdb .WriteString (_ea .FormatInt (_ggfgd .ObjectNumber ,10));_eefdb .WriteString ("\u0020\u0030\u0020\u0052");});};
-
-// EncodeBytes encodes slice of bytes into JBIG2 encoding format.
-// The input 'data' must be an image. In order to Decode it a user is responsible to
-// load the codec ('png', 'jpg').
-// Returns jbig2 single page encoded document byte slice. The encoder uses DefaultPageSettings
-// to encode given image.
-func (_bgff *JBIG2Encoder )EncodeBytes (data []byte )([]byte ,error ){const _agaba ="\u004aB\u0049\u0047\u0032\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u002eE\u006e\u0063\u006f\u0064\u0065\u0042\u0079\u0074\u0065\u0073";if _bgff .ColorComponents !=1||_bgff .BitsPerComponent !=1{return nil ,_gf .Errorf (_agaba ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0069\u006d\u0061\u0067\u0065\u002e\u0020\u004a\u0042\u0049G\u0032\u0020E\u006e\u0063o\u0064\u0065\u0072\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020bi\u006e\u0061\u0072\u0079\u0020\u0069\u006d\u0061\u0067e\u0073\u0020\u0064\u0061\u0074\u0061");
-};var (_gfca *_cgf .Bitmap ;_dgdg error ;);_aafe :=(_bgff .Width *_bgff .Height )==len (data );if _aafe {_gfca ,_dgdg =_cgf .NewWithUnpaddedData (_bgff .Width ,_bgff .Height ,data );}else {_gfca ,_dgdg =_cgf .NewWithData (_bgff .Width ,_bgff .Height ,data );
-};if _dgdg !=nil {return nil ,_dgdg ;};_fdag :=_bgff .DefaultPageSettings ;if _dgdg =_fdag .Validate ();_dgdg !=nil {return nil ,_gf .Wrap (_dgdg ,_agaba ,"");};if _bgff ._ecgae ==nil {_bgff ._ecgae =_gg .InitEncodeDocument (_fdag .FileMode );};switch _fdag .Compression {case JB2Generic :if _dgdg =_bgff ._ecgae .AddGenericPage (_gfca ,_fdag .DuplicatedLinesRemoval );
-_dgdg !=nil {return nil ,_gf .Wrap (_dgdg ,_agaba ,"");};case JB2SymbolCorrelation :return nil ,_gf .Error (_agaba ,"s\u0079\u006d\u0062\u006f\u006c\u0020\u0063\u006f\u0072r\u0065\u006c\u0061\u0074\u0069\u006f\u006e e\u006e\u0063\u006f\u0064i\u006e\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006dpl\u0065\u006de\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
-case JB2SymbolRankHaus :return nil ,_gf .Error (_agaba ,"\u0073y\u006d\u0062o\u006c\u0020\u0072a\u006e\u006b\u0020\u0068\u0061\u0075\u0073 \u0065\u006e\u0063\u006f\u0064\u0069n\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065m\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
-default:return nil ,_gf .Error (_agaba ,"\u0070\u0072\u006f\u0076i\u0064\u0065\u0064\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020c\u006f\u006d\u0070\u0072\u0065\u0073\u0073i\u006f\u006e");};return _bgff .Encode ();};
-
-// Write outputs the object as it is to be written to file.
-func (_geeec *PdfObjectDictionary )Write ()[]byte {_geeec ._bgcag .RLock ();defer _geeec ._bgcag .RUnlock ();var _ddbag _e .Buffer ;_ddbag .WriteString ("\u003c\u003c");for _ ,_addf :=range _geeec ._gdagd {_deced :=_geeec ._gbdcd [_addf ];_ddbag .Write (_addf .Write ());
-_ddbag .WriteString ("\u0020");_ddbag .Write (_deced .Write ());};_ddbag .WriteString ("\u003e\u003e");return _ddbag .Bytes ();};
-
-// DecodeStream implements ASCII hex decoding.
-func (_afbf *ASCIIHexEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _afbf .DecodeBytes (streamObj .Stream );};type streamLengthErr struct{_ggdg *XrefTable ;_cfdde error ;};var _eeec =[]byte ("\u0030\u0031\u0032\u003345\u0036\u0037\u0038\u0039\u0061\u0062\u0063\u0064\u0065\u0066\u0041\u0042\u0043\u0044E\u0046");
-
+func (_ddcd *PdfParser )LinearizationDictObjNum ()int {return _ddcd ._cgdc };
 
 // Elements returns a slice of the PdfObject elements in the array.
-// Preferred over accessing the array directly as type may be changed in future major versions (v3).
-func (_bbcbe *PdfObjectStreams )Elements ()[]PdfObject {if _bbcbe ==nil {return nil ;};return _bbcbe ._gcfff ;};
+func (_gcdcc *PdfObjectArray )Elements ()[]PdfObject {if _gcdcc ==nil {return nil ;};return _gcdcc ._bacbb ;};
 
-// EncodeBytes returns the passed in slice of bytes.
-// The purpose of the method is to satisfy the StreamEncoder interface.
-func (_bfdd *RawEncoder )EncodeBytes (data []byte )([]byte ,error ){return data ,nil };func _bfdff (_egeag string )(PdfObjectReference ,error ){_egefg :=PdfObjectReference {};_ebcbc :=_cgda .FindStringSubmatch (_egeag );if len (_ebcbc )< 3{_acg .Log .Debug ("\u0045\u0072\u0072or\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065");
-return _egefg ,_ef .New ("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063e");};_adgad ,_ :=_ea .Atoi (_ebcbc [1]);_gedcda ,_ :=_ea .Atoi (_ebcbc [2]);_egefg .ObjectNumber =int64 (_adgad );
-_egefg .GenerationNumber =int64 (_gedcda );return _egefg ,nil ;};func _ecgb (_eff XrefTable ){_acg .Log .Debug ("\u003dX\u003d\u0058\u003d\u0058\u003d");_acg .Log .Debug ("X\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u003a");_acb :=0;for _ ,_ad :=range _eff .ObjectMap {_acg .Log .Debug ("i\u002b\u0031\u003a\u0020\u0025\u0064 \u0028\u006f\u0062\u006a\u0020\u006eu\u006d\u003a\u0020\u0025\u0064\u0020\u0067e\u006e\u003a\u0020\u0025\u0064\u0029\u0020\u002d\u003e\u0020%\u0064",_acb +1,_ad .ObjectNumber ,_ad .Generation ,_ad .Offset );
-_acb ++;};};func (_gbea *PdfCrypt )streamCryptFilter (_bbc *PdfObjectDictionary ,_gdfb func (PdfObject )PdfObject )(_cda string ,_cfb bool ){_cda =_gbea ._gfe ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0074\u0068\u0069\u0073.s\u0074\u0072\u0065\u0061\u006d\u0046\u0069\u006c\u0074\u0065\u0072\u0020\u003d\u0020%\u0073",_gbea ._gfe );
-};_efge :=_gdfb (_bbc .Get ("\u0046\u0069\u006c\u0074\u0065\u0072"));_fdeg :=_gdfb (_bbc .Get ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073"));if _gcc ,_dfcd :=_efge .(*PdfObjectArray );_dfcd {_efge =_gdfb (_gcc .Get (0));if _cdaf ,_eacb :=_fdeg .(*PdfObjectArray );
-_eacb {_fdeg =_gdfb (_cdaf .Get (0));};};if _gdcg ,_ffe :=_efge .(*PdfObjectName );_ffe &&*_gdcg =="\u0043\u0072\u0079p\u0074"{_cda ="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079";if _fffa ,_ccd :=_fdeg .(*PdfObjectDictionary );_ccd {if _dgab ,_cdec :=_gdfb (_fffa .Get ("\u004e\u0061\u006d\u0065")).(*PdfObjectName );
-_cdec {if _ ,_gagg :=_gbea ._bfdf [string (*_dgab )];_gagg {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0055\u0073\u0069\u006eg \u0073\u0074\u0072\u0065\u0061\u006d\u0020\u0066\u0069\u006c\u0074\u0065\u0072\u0020%\u0073",*_dgab );
-};_cda =string (*_dgab );_cfb =true ;};};};};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_cda );};return _cda ,_cfb ;};
+// MultiEncoder supports serial encoding.
+type MultiEncoder struct{_cdee []StreamEncoder };
 
-// GetStringVal returns the string value represented by the PdfObject directly or indirectly if
-// contained within an indirect object. On type mismatch the found bool flag returned is false and
-// an empty string is returned.
-func GetStringVal (obj PdfObject )(_fgabf string ,_beagg bool ){_egcgfc ,_beagg :=TraceToDirectObject (obj ).(*PdfObjectString );if _beagg {return _egcgfc .Str (),true ;};return ;};
-
-// Decrypt an object with specified key. For numbered objects,
-// the key argument is not used and a new one is generated based
-// on the object and generation number.
-// Traverses through all the subobjects (recursive).
-//
-// Does not look up references..  That should be done prior to calling.
-func (_agf *PdfCrypt )Decrypt (obj PdfObject ,parentObjNum ,parentGenNum int64 )error {if _agf .isDecrypted (obj ){return nil ;};switch _cdcf :=obj .(type ){case *PdfIndirectObject :_agf ._egaa [_cdcf ]=true ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044\u0065\u0063\u0072\u0079\u0070\u0074\u0069\u006e\u0067 \u0069\u006e\u0064\u0069\u0072\u0065\u0063t\u0020\u0025\u0064\u0020\u0025\u0064\u0020\u006f\u0062\u006a\u0021",_cdcf .ObjectNumber ,_cdcf .GenerationNumber );
-};_ebb :=_cdcf .ObjectNumber ;_bdcb :=_cdcf .GenerationNumber ;_aaa :=_agf .Decrypt (_cdcf .PdfObject ,_ebb ,_bdcb );if _aaa !=nil {return _aaa ;};return nil ;case *PdfObjectStream :_agf ._egaa [_cdcf ]=true ;_gfaf :=_cdcf .PdfObjectDictionary ;if _agf ._da .R !=5{if _feef ,_bag :=_gfaf .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
-_bag &&*_feef =="\u0058\u0052\u0065\u0066"{return nil ;};};_ceb :=_cdcf .ObjectNumber ;_fbaf :=_cdcf .GenerationNumber ;if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044e\u0063\u0072\u0079\u0070t\u0069\u006e\u0067\u0020\u0073t\u0072e\u0061m\u0020\u0025\u0064\u0020\u0025\u0064\u0020!",_ceb ,_fbaf );
-};_aagg :=_fbec ;_edbf :=false ;if _agf ._gbf .V >=4{_aagg ,_edbf =_agf .streamCryptFilter (_gfaf ,func (_caef PdfObject )PdfObject {return _agf .resolveWhileDecrypting (_caef ,_ceb )});if _aagg =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;
-};};_bgdb :=_agf .Decrypt (_gfaf ,_ceb ,_fbaf );if _bgdb !=nil {return _bgdb ;};if !_edbf &&_agf .isPlaintextMetadata (_cdcf ,false ){return nil ;};_gaaa ,_bgdb :=_agf .makeKey (_aagg ,uint32 (_ceb ),uint32 (_fbaf ),_agf ._cdcg );if _bgdb !=nil {return _bgdb ;
-};_cdcf .Stream ,_bgdb =_agf .decryptBytes (_cdcf .Stream ,_aagg ,_gaaa );if _bgdb !=nil {return _bgdb ;};_gfaf .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (len (_cdcf .Stream ))));return nil ;case *PdfObjectString :if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044e\u0063r\u0079\u0070\u0074\u0069\u006eg\u0020\u0073t\u0072\u0069\u006e\u0067\u0021");
-};_ddg :=_fbec ;if _agf ._gbf .V >=4{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0077\u0069\u0074\u0068\u0020\u0025\u0073\u0020\u0066i\u006c\u0074\u0065\u0072",_agf ._geda );};if _agf ._geda =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{return nil ;
-};_ddg =_agf ._geda ;};_ddbd ,_bbef :=_agf .makeKey (_ddg ,uint32 (parentObjNum ),uint32 (parentGenNum ),_agf ._cdcg );if _bbef !=nil {return _bbef ;};_befa :=_cdcf .Str ();_adea :=make ([]byte ,len (_befa ));for _cfdc :=0;_cfdc < len (_befa );_cfdc ++{_adea [_cfdc ]=_befa [_cfdc ];
-};if len (_adea )> 0{if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0044e\u0063\u0072\u0079\u0070\u0074\u0020\u0073\u0074\u0072\u0069\u006eg\u003a\u0020\u0025\u0073\u0020\u003a\u0020\u0025\u0020\u0078",_adea ,_adea );};_adea ,_bbef =_agf .decryptBytes (_adea ,_ddg ,_ddbd );
-if _bbef !=nil {return _bbef ;};};_cdcf ._efcge =string (_adea );return nil ;case *PdfObjectArray :for _ ,_abga :=range _cdcf .Elements (){_ddea :=_agf .Decrypt (_abga ,parentObjNum ,parentGenNum );if _ddea !=nil {return _ddea ;};};return nil ;case *PdfObjectDictionary :_gfc :=_cdac (_cdcf );
-for _ ,_edaf :=range _cdcf .Keys (){_cbbf :=_cdcf .Get (_edaf );if _gfc &&string (_edaf )=="\u0043\u006f\u006e\u0074\u0065\u006e\u0074\u0073"{continue ;};if string (_edaf )!="\u0050\u0061\u0072\u0065\u006e\u0074"&&string (_edaf )!="\u0050\u0072\u0065\u0076"&&string (_edaf )!="\u004c\u0061\u0073\u0074"{_cffgd :=_agf .Decrypt (_cbbf ,parentObjNum ,parentGenNum );
-if _cffgd !=nil {return _cffgd ;};};};return nil ;};return nil ;};
-
-// NewASCIIHexEncoder makes a new ASCII hex encoder.
-func NewASCIIHexEncoder ()*ASCIIHexEncoder {_afec :=&ASCIIHexEncoder {};return _afec };
-
-// DecodeBytes decodes a multi-encoded slice of bytes by passing it through the
-// DecodeBytes method of the underlying encoders.
-func (_bacf *MultiEncoder )DecodeBytes (encoded []byte )([]byte ,error ){_ffdf :=encoded ;var _cdega error ;for _ ,_fdfcf :=range _bacf ._cffge {if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u004du\u006c\u0074i\u0020\u0045\u006e\u0063o\u0064\u0065\u0072 \u0044\u0065\u0063\u006f\u0064\u0065\u003a\u0020\u0041pp\u006c\u0079\u0069n\u0067\u0020F\u0069\u006c\u0074\u0065\u0072\u003a \u0025\u0076 \u0025\u0054",_fdfcf ,_fdfcf );
-};_ffdf ,_cdega =_fdfcf .DecodeBytes (_ffdf );if _cdega !=nil {return nil ,_cdega ;};};return _ffdf ,nil ;};func _fgec (_ffdg *PdfObjectDictionary ,_geec PdfObjectName )(int ,bool ){_cbbe :=_ffdg .Get (_geec );if _cbbe ==nil {return 0,false ;};_dbcc ,_bgga :=GetNumberAsInt64 (_cbbe );
-if _bgga !=nil ||_dbcc < 0{return 0,false ;};return int (_dbcc ),true ;};
+// DecodeBytes decodes byte array with ASCII85. 5 ASCII characters -> 4 raw binary bytes
+func (_dfdb *ASCII85Encoder )DecodeBytes (encoded []byte )([]byte ,error ){var _gbda []byte ;_adad :=_dfdb ._cfab .remaining ();if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0041\u0053\u0043\u0049\u0049\u0038\u0035\u0020\u0044e\u0063\u006f\u0064\u0065");
+};_ffdf :=0;_gdebf :=false ;for _ffdf < len (encoded )&&!_gdebf {_cbgg :=[5]byte {0,0,0,0,0};_bcfd :=0;_debe :=0;_eeff :=4;for _debe < 5+_bcfd {if _ffdf +_debe ==len (encoded ){break ;};_acgg :=encoded [_ffdf +_debe ];if IsWhiteSpace (_acgg ){_bcfd ++;
+_debe ++;continue ;}else if _acgg =='~'&&_ffdf +_debe +1< len (encoded )&&encoded [_ffdf +_debe +1]=='>'{_eeff =(_debe -_bcfd )-1;if _eeff < 0{_eeff =0;};_gdebf =true ;break ;}else if _acgg >='!'&&_acgg <='u'{_acgg -='!';}else if _acgg =='z'&&_debe -_bcfd ==0{_eeff =4;
+_debe ++;break ;}else {_agb .Log .Error ("\u0046\u0061i\u006c\u0065\u0064\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006e\u0067\u002c\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020co\u0064\u0065");return nil ,_dfc .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
+};_cbgg [_debe -_bcfd ]=_acgg ;_debe ++;};_ffdf +=_debe ;for _dfa :=_eeff +1;_dfa < 5;_dfa ++{_cbgg [_dfa ]=84;};_fdfgb :=uint32 (_cbgg [0])*85*85*85*85+uint32 (_cbgg [1])*85*85*85+uint32 (_cbgg [2])*85*85+uint32 (_cbgg [3])*85+uint32 (_cbgg [4]);_gbdd :=[]byte {byte ((_fdfgb >>24)&0xff),byte ((_fdfgb >>16)&0xff),byte ((_fdfgb >>8)&0xff),byte (_fdfgb &0xff)};
+if int64 (len (_gbda )+_eeff )> _adad {return nil ,_dfdb ._cfab .exceeded (StreamEncodingFilterNameASCII85 ,_adad );};_gbda =append (_gbda ,_gbdd [:_eeff ]...);};_dfdb ._cfab .charge (int64 (len (_gbda )));if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("A\u0053\u0043\u0049\u004985\u002c \u0065\u006e\u0063\u006f\u0064e\u0064\u003a\u0020\u0025\u0020\u0058",encoded );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("A\u0053\u0043\u0049\u004985\u002c \u0064\u0065\u0063\u006f\u0064e\u0064\u003a\u0020\u0025\u0020\u0058",_gbda );};return _gbda ,nil ;};func _gebce (_eafad *PdfObjectArray )[]HintRange {_aedd :=_eafad .Elements ();
+if len (_aedd )!=2&&len (_aedd )!=4{return nil ;};_agfc :=make ([]int64 ,len (_aedd ));for _aefc ,_gaafe :=range _aedd {_adbec ,_egdfe :=GetNumberAsInt64 (_gaafe );if _egdfe !=nil {return nil ;};_agfc [_aefc ]=_adbec ;};_facef :=[]HintRange {{Offset :_agfc [0],Length :_agfc [1]}};
+if len (_agfc )==4{_facef =append (_facef ,HintRange {Offset :_agfc [2],Length :_agfc [3]});};return _facef ;};
 
 // Equals reports whether other has the same contents as this object (deep comparison).
-func (_fgfbf *PdfObjectStreams )Equals (other PdfObject )bool {if _fgfbf ==nil {return other ==nil ;};return _agbbe (_fgfbf ,other ,0,nil );};func (_bbdcb *PdfParser )traceStreamLength (_acfa PdfObject ,_ecefa map[int ]struct{})(PdfObject ,error ){_bffc ,_aeag :=_acfa .(*PdfObjectReference );
-_ggeee :=_bbdcb .currentXrefs ();if _aeag {if _ ,_gaec :=_bbdcb .LoadCachedObject (int (_bffc .ObjectNumber ));!_gaec {if _gdggg ,_dffcb :=_bbdcb ._bgcc .Load (_bffc .ObjectNumber );_dffcb &&_gdggg .(streamLengthErr )._ggdg ==_ggeee {return nil ,_gdggg .(streamLengthErr )._cfdde ;
-};};};_edggb ,_eagb :=_bbdcb .resolveInternal (_acfa ,_ecefa );if _eagb !=nil {_ecgga :=false ;var _aeccg *recursiveLookupError ;if _ef .As (_eagb ,&_aeccg ){_ ,_ecgga =_ecefa [_aeccg ._ega ];};if _aeag &&!_ecgga {_bbdcb ._bgcc .Store (_bffc .ObjectNumber ,streamLengthErr {_ggdg :_ggeee ,_cfdde :_eagb });
-};return nil ,_eagb ;};if _acg .Log .IsLogLevel (_acg .LogLevelTrace ){_acg .Log .Trace ("\u0053\u0074\u0072\u0065\u0061\u006d\u0020\u006c\u0065\u006e\u0067\u0074h\u003f\u0020\u0025\u0073",_edggb );};return _edggb ,nil ;};
+func (_efdef *PdfObjectString )Equals (other PdfObject )bool {if _efdef ==nil {return other ==nil ;};return _caac (_efdef ,other ,0,nil );};func (_caabe *PdfObjectString )Direct ()PdfObject {return _caabe };
 
-// MakeStringFromBytes creates an PdfObjectString from a byte array.
-// This is more natural than MakeString as `data` is usually not utf-8 encoded.
-func MakeStringFromBytes (data []byte )*PdfObjectString {return MakeString (string (data ))};func (_dfc *PdfParser )lookupByNumberWrapperInternal (_eaa int ,_bcaf bool ,_ddb map[int ]struct{})(PdfObject ,bool ,error ){if _ed ,_fgd :=_dfc .LoadCachedObject (_eaa );
-_fgd {return _ed ,false ,nil ;};if _ ,_cde :=_ddb [_eaa ];_cde {_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u004c\u006f\u006f\u006b\u0075p\u0020\u006f\u0066 \u0025\u0064\u0020\u0069\u0073\u0020\u0061\u006c\u0072\u0065\u0061d\u0079\u0020\u0069n\u0020\u0070\u0072\u006fg\u0072\u0065\u0073\u0073\u0020\u006f\u006e\u0020\u0074\u0068\u0069\u0073\u0020\u0063\u0061\u006c\u006c\u0020\u0073\u0074\u0061\u0063\u006b\u0020\u2014\u0020\u0072\u0065\u0063\u0075\u0072s\u0069\u0076\u0065\u0020\u006c\u006f\u006f\u006b\u0075\u0070\u0020a\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0062\u006c\u006f\u0063\u006b\u0065\u0064",_eaa );
-return nil ,false ,&recursiveLookupError {_ega :_eaa };};_ddb [_eaa ]=struct{}{};defer delete (_ddb ,_eaa );_gca ,_gcgb ,_ :=_dfc ._bbaef .Do (_ea .Itoa (_eaa ),func ()(interface{},error ){if _db ,_faf :=_dfc .LoadCachedObject (_eaa );_faf {return lookupResult {_ddf :_db ,_ba :false },nil ;
-};_dga ,_fgb ,_fegc :=_dfc .lookupByNumber (_eaa ,_bcaf ,_ddb );if _fegc !=nil {return nil ,_fegc ;};if !_fgb &&_dfc ._fdbae !=nil &&_dfc ._fdbae ._cae &&!_dfc ._fdbae .isDecrypted (_dga ){if _bfd :=_dfc ._fdbae .Decrypt (_dga ,0,0);_bfd !=nil {return nil ,_bfd ;
-};};return lookupResult {_ddf :_dga ,_ba :_fgb },nil ;});if _gcgb !=nil {return nil ,false ,_gcgb ;};_egag :=_gca .(lookupResult );return _egag ._ddf ,_egag ._ba ,nil ;};func (_gadgb *ASCII85Encoder )base256Tobase85 (_bfdab uint32 )[5]byte {_gaee :=[5]byte {0,0,0,0,0};
-_cgbaf :=_bfdab ;for _geab :=0;_geab < 5;_geab ++{_bgcae :=uint32 (1);for _agdda :=0;_agdda < 4-_geab ;_agdda ++{_bgcae *=85;};_ddde :=_cgbaf /_bgcae ;_cgbaf =_cgbaf %_bgcae ;_gaee [_geab ]=byte (_ddde );};return _gaee ;};func (_bfdeg *bitReader )readBits (_dffc uint )(uint32 ,error ){if _dffc ==0{return 0,nil ;
-};if _dffc > 32{return 0,_cf .Errorf ("\u0068\u0069n\u0074\u0020\u0073\u0074r\u0065\u0061m\u003a\u0020\u0072\u0065\u0061\u0064\u0042\u0069t\u0073\u0020\u006e\u003d\u0025\u0064\u0020\u0065\u0078\u0063\u0065\u0065d\u0073\u0020\u0033\u0032",_dffc );};for _bfdeg ._agbgf < _dffc {if _bfdeg ._dbcg >=len (_bfdeg ._eade ){return 0,_gdgd ;
-};_bfdeg ._gaddf =(_bfdeg ._gaddf <<8)|uint64 (_bfdeg ._eade [_bfdeg ._dbcg ]);_bfdeg ._dbcg ++;_bfdeg ._agbgf +=8;};_cfcfc :=_bfdeg ._agbgf -_dffc ;_addg :=uint64 (1)<<_dffc -1;_ceaae :=uint32 ((_bfdeg ._gaddf >>_cfcfc )&_addg );_bfdeg ._agbgf -=_dffc ;
-_bfdeg ._gaddf &=(uint64 (1)<<_bfdeg ._agbgf )-1;return _ceaae ,nil ;};
+// AlignByte pads any partial byte out with zero bits so subsequent writes
+// start on a byte boundary.
+func (_fgce *BitWriter )AlignByte (){if _fgce ._abcg ==0{return ;};_fgce .WriteBits (0,8-_fgce ._abcg );};func (_afce *ascii85Reader )fillGroup ()error {var _fbga [5]byte ;_eabb :=0;_bbbcc :=false ;for _eabb < 5{_bffb ,_ebec :=_afce ._gdgf .ReadByte ();
+if _ebec !=nil {if _ebec ==_eae .EOF {if _eabb ==0{return _eae .EOF ;};_bbbcc =true ;break ;};return _ebec ;};if IsWhiteSpace (_bffb ){continue ;};if _bffb =='~'{_eaddd ,_eead :=_afce ._gdgf .ReadByte ();if _eead !=nil ||_eaddd !='>'{return _dfc .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
+};_bbbcc =true ;break ;};if _bffb =='z'&&_eabb ==0{_afce ._fbec =[4]byte {0,0,0,0};_afce ._dfcga =4;_afce ._gfage =0;return nil ;};if _bffb >='!'&&_bffb <='u'{_fbga [_eabb ]=_bffb -'!';_eabb ++;continue ;};return _dfc .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0063\u006f\u0064\u0065\u0020e\u006e\u0063\u006f\u0075\u006e\u0074\u0065\u0072\u0065\u0064");
+};_ebea :=4;if _bbbcc {_ebea =_eabb -1;if _ebea < 0{_ebea =0;};};for _gcfec :=_eabb ;_gcfec < 5;_gcfec ++{_fbga [_gcfec ]=84;};_dfad :=uint32 (_fbga [0])*85*85*85*85+uint32 (_fbga [1])*85*85*85+uint32 (_fbga [2])*85*85+uint32 (_fbga [3])*85+uint32 (_fbga [4]);
+_afce ._fbec [0]=byte (_dfad >>24);_afce ._fbec [1]=byte (_dfad >>16);_afce ._fbec [2]=byte (_dfad >>8);_afce ._fbec [3]=byte (_dfad );_afce ._dfcga =_ebea ;_afce ._gfage =0;if _bbbcc {return _eae .EOF ;};return nil ;};func (_bdae *PdfParser )filterEOFMarkersByContext (_egebg []eofMarker )([]eofMarker ,bool ){_accbf :=make (map[int64 ]struct{},len (_bdae ._eagd )+1);
+if _bdae ._gdebe > 0{_accbf [_bdae ._gdebe ]=struct{}{};};for _ ,_bbbgfc :=range _bdae ._eagd {_accbf [_bbbgfc ]=struct{}{};};_bagf :=append ([]int64 (nil ),_bdae ._edbad ...);_g .Slice (_bagf ,func (_gbgde ,_ecfbb int )bool {return _bagf [_gbgde ]< _bagf [_ecfbb ]});
+var _fdcfe []eofMarker ;_addg :=make (map[int64 ]struct{},len (_accbf ));_agef :=make (map[int ]int64 ,len (_bagf ));_fcda :=true ;for _ ,_egedc :=range _egebg {_ecggc :=_g .Search (len (_bagf ),func (_daeef int )bool {return _bagf [_daeef ]> _egedc ._effce })-1;
+if _ecggc < 0{continue ;};if _eddfe ,_cbede :=_agef [_ecggc ];_cbede {if _edag ,_cbge :=_bdae .trailerTailOffset (_eddfe ,_egedc ._effce );_cbge {if _ ,_cgfc :=_accbf [_edag ];_cgfc {_fcda =false ;};};continue ;};_aadbg ,_bfgaf :=_bdae .trailerTailOffset (_bagf [_ecggc ],_egedc ._effce );
+if !_bfgaf {continue ;};if _ ,_ddaba :=_accbf [_aadbg ];!_ddaba {continue ;};_agef [_ecggc ]=_egedc ._babg ;if _ ,_ggbee :=_addg [_aadbg ];_ggbee {_fcda =false ;};_addg [_aadbg ]=struct{}{};_fdcfe =append (_fdcfe ,_egedc );};return _fdcfe ,_fcda ;};
 
 // LinearizationInfo holds the values from the linearization parameter
 // dictionary (ISO 32000-2 Annex F, Table F.1) together with any decoded hint
@@ -2723,70 +2619,26 @@ _bfdeg ._gaddf &=(uint64 (1)<<_bfdeg ._agbgf )-1;return _ceaae ,nil ;};
 //	NumPages         -> /N  (number of pages in the document)
 //	MainXrefOffset   -> /T  (offset of the first entry in the main cross-reference table)
 //	FirstPageNum     -> /P  (page number of the first page; default 0)
-type LinearizationInfo struct{FileLength int64 ;HintOffsets []HintRange ;FirstPageObjNum int64 ;EndOfFirstPage int64 ;NumPages int ;MainXrefOffset int64 ;FirstPageNum int ;HintTables *HintTables ;};
+type LinearizationInfo struct{FileLength int64 ;HintOffsets []HintRange ;FirstPageObjNum int64 ;EndOfFirstPage int64 ;NumPages int ;MainXrefOffset int64 ;FirstPageNum int ;HintTables *HintTables ;};func (_baeeb *JBIG2Encoder )setDecodeLimits (_dabg decodeLimits ){_baeeb ._ebfg =_dabg };
 
-// UnpooledBytes returns buf, or a copy of it when ReleaseBytes would take
-// buf's capacity into the pool. ReleaseBytes never pools the result, so it can
-// be shared by values whose owners may each release it.
-func UnpooledBytes (buf []byte )[]byte {if !_afbe (cap (buf )){return buf ;};_abg :=len (buf );for _afbe (_abg ){_abg ++;};_efg :=make ([]byte ,len (buf ),_abg );copy (_efg ,buf );return _efg ;};func (_dcff *PdfParser )recordXrefSectionEnd (_eedgf *readerAtCursor ,_fecc *PdfObjectDictionary ,_cffgc error )(*PdfObjectDictionary ,error ){if _cffgc ==nil {_dcff ._fgba =append (_dcff ._fgba ,_eedgf .GetFileOffset ());
-};return _fecc ,_cffgc ;};
 
-// PageOffsetEntry is a per-page record in the Page Offset Hint Table
-// (ISO 32000-2 Annex F.4.4 item 12 onward). All values are deltas added to the
-// "Least…" baselines from the table header.
-type PageOffsetEntry struct{ObjectCountDelta uint32 ;PageLengthDelta uint32 ;NumSharedObjects uint32 ;SharedObjectIdentifiers []uint32 ;SharedObjectNumerators []uint32 ;ContentStreamOffsetDelta uint32 ;ContentStreamLengthDelta uint32 ;};
+// GetStringVal returns the string value represented by the PdfObject directly or indirectly if
+// contained within an indirect object. On type mismatch the found bool flag returned is false and
+// an empty string is returned.
+func GetStringVal (obj PdfObject )(_fbfaf string ,_caeac bool ){_egedce ,_caeac :=TraceToDirectObject (obj ).(*PdfObjectString );if _caeac {return _egedce .Str (),true ;};return ;};
 
-// IsPrintable checks if a character is printable.
-// Regular characters that are outside the range EXCLAMATION MARK(21h)
-// (!) to TILDE (7Eh) (~) should be written using the hexadecimal notation.
-func IsPrintable (c byte )bool {return 0x21<=c &&c <=0x7E};
+// HasEOLAfterHeader gets information if there is a EOL after the version header.
+func (_aadb ParserMetadata )HasEOLAfterHeader ()bool {return _aadb ._gacg };func (_fcef *PdfParser )parseHexString (_eceb *readerAtCursor )(*PdfObjectString ,error ){_eceb .ReadByte ();_eeefa :=_ccb ();defer _ge (_eeefa );for {_egfcg ,_dgdfb :=_eceb .Peek (1);
+if _dgdfb !=nil {return MakeString (""),_dgdfb ;};if _egfcg [0]=='>'{_eceb .ReadByte ();break ;};_eccf ,_ :=_eceb .ReadByte ();if _fcef ._debfe {if _ea .IndexByte (_fefg ,_eccf )==-1{_fcef ._gcbca ._afbge =true ;};};if !IsWhiteSpace (_eccf ){_eeefa .WriteByte (_eccf );
+};};if _eeefa .Len ()%2==1{_fcef ._gcbca ._fabeb =true ;_eeefa .WriteRune ('0');};_dafgd ,_ :=_dg .DecodeString (_eeefa .String ());return MakeHexString (string (_dafgd )),nil ;};
 
-// Set sets the PdfObject at index i of the streams. An error is returned if the index is outside bounds.
-func (_eaagc *PdfObjectStreams )Set (i int ,obj PdfObject )error {if i < 0||i >=len (_eaagc ._gcfff ){return _ef .New ("\u006f\u0075\u0074\u0073\u0069\u0064\u0065\u0020\u0062o\u0075\u006e\u0064\u0073");};_eaagc ._gcfff [i ]=obj ;return nil ;};func (_bcee *PdfCrypt )cryptFilterDict (_adba *PdfObjectDictionary ,_abe string )*PdfObjectDictionary {if _abe ==""{return nil ;
-};_cea :=func (_ceca PdfObject )PdfObject {_ceca =TraceToDirectObject (_ceca );if _ddd ,_aef :=_ceca .(*PdfObjectReference );_aef &&_bcee ._dfae !=nil {if _geae ,_aeeg :=_bcee ._dfae .LookupByReference (*_ddd );_aeeg ==nil {_ceca =TraceToDirectObject (_geae );
-};};return _ceca ;};_baa ,_ggfe :=_cea (_adba .Get ("\u0043\u0046")).(*PdfObjectDictionary );if !_ggfe {return nil ;};_cffc ,_ :=_cea (_baa .Get (PdfObjectName (_abe ))).(*PdfObjectDictionary );return _cffc ;};
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_gbag *RunLengthEncoder )MakeStreamDict ()*PdfObjectDictionary {_dfgb :=MakeDict ();_dfgb .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_gbag .GetFilterName ()));return _dfgb ;};func (_abce *PdfParser )readTextLine (_cagdb *readerAtCursor )(string ,error ){_ffdff :=_ccb ();
+defer _ge (_ffdff );for {_cdbdc ,_dccac :=_cagdb .Peek (1);if _dccac !=nil {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072\u0020\u0025\u0073",_dccac .Error ());return _ffdff .String (),_dccac ;};if (_cdbdc [0]!='\r')&&(_cdbdc [0]!='\n'){_caad ,_ :=_cagdb .ReadByte ();
+_ffdff .WriteByte (_caad );}else {break ;};};return _ffdff .String (),nil ;};
 
-// CheckAccessRights checks access rights and permissions for a specified password. If either user/owner password is
-// specified, full rights are granted, otherwise the access rights are specified by the Permissions flag.
-//
-// The bool flag indicates that the user can access and view the file.
-// The AccessPermissions shows what access the user has for editing etc.
-// An error is returned if there was a problem performing the authentication.
-func (_dcgd *PdfParser )CheckAccessRights (password []byte )(bool ,_bce .Permissions ,error ){if _dcgd ._fdbae ==nil {return true ,_bce .PermOwner ,nil ;};return _dcgd ._fdbae .checkAccessRights (password );};
-
-// GetXrefTable returns the PDF's current xref-table snapshot. The returned
-// XrefTable is a shallow value copy: its ObjectMap and sortedObjects fields
-// still alias the live snapshot's underlying map and slice, so the result
-// should be treated as read-only. Mutating result.ObjectMap from the caller
-// will corrupt parser state. Subsequent repair-driven snapshot swaps are
-// not reflected in an already-returned copy.
-func (_gdbg *PdfParser )GetXrefTable ()XrefTable {return *_gdbg .currentXrefs ()};
-
-// ToIntegerArray returns a slice of all array elements as an int slice. An error is returned if the
-// array non-integer objects. Each element can only be PdfObjectInteger.
-func (_aaee *PdfObjectArray )ToIntegerArray ()([]int ,error ){var _efdfe []int ;for _ ,_gaaaa :=range _aaee .Elements (){if _gecfa ,_ecdaa :=_gaaaa .(*PdfObjectInteger );_ecdaa {_efdfe =append (_efdfe ,int (*_gecfa ));}else {return nil ,ErrTypeError ;};
-};return _efdfe ,nil ;};func (_deceg *PdfParser )repairRebuildXrefsTopDown ()(*XrefTable ,error ){_deceg ._ccae .Do (func (){_deceg ._aabe ._affdc ,_deceg ._aabe ._efbfge =_deceg .doRepairRebuildXrefsTopDown ()});return _deceg ._aabe ._affdc ,_deceg ._aabe ._efbfge ;
-};func _aggd (_acgb *bitReader )(*SharedObjectHintTable ,error ){_agabb :=&SharedObjectHintTable {};_ccdc :=[]struct{_eceb any ;_cacc uint ;}{{&_agabb .FirstSharedObjNum ,32},{&_agabb .FirstSharedOffset ,32},{&_agabb .NumSharedFirstPage ,32},{&_agabb .NumSharedTotal ,32},{&_agabb .BitsPerGroupIdentifier ,16},{&_agabb .LeastSharedGroupLength ,32},{&_agabb .BitsPerSharedGroupLengthDelta ,16}};
-for _ ,_gabb :=range _ccdc {_afaed ,_agfa :=_acgb .readBits (_gabb ._cacc );if _agfa !=nil {return nil ,_agfa ;};switch _bdefc :=_gabb ._eceb .(type ){case *uint32 :*_bdefc =_afaed ;case *uint16 :*_bdefc =uint16 (_afaed );};};if _agabb .NumSharedFirstPage > _agabb .NumSharedTotal {return nil ,_cf .Errorf ("hi\u006e\u0074 \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u004eu\u006d\u0053\u0068\u0061\u0072\u0065\u0064\u0046\u0069\u0072\u0073\u0074\u0050\u0061\u0067\u0065\u0020\u0025\u0064\u0020\u0065\u0078\u0063\u0065\u0065\u0064\u0073\u0020N\u0075m\u0053\u0068\u0061\u0072\u0065\u0064\u0054\u006ft\u0061l\u0020\u0025d",_agabb .NumSharedFirstPage ,_agabb .NumSharedTotal );
-};if _agabb .NumSharedTotal ==0{return _agabb ,nil ;};if _agabb .NumSharedTotal > _cbfda {return nil ,_cf .Errorf ("h\u0069\u006e\u0074\u0020\u0073\u0074\u0072\u0065\u0061m\u003a\u0020\u004e\u0075\u006d\u0053\u0068ar\u0065\u0064\u0054\u006ft\u0061\u006c\u0020\u0025\u0064\u0020\u0065\u0078\u0063ee\u0064\u0073 \u006c\u0069\u006d\u0069\u0074\u0020\u0025\u0064",_agabb .NumSharedTotal ,_cbfda );
-};_agabb .Entries =make ([]SharedObjectEntry ,_agabb .NumSharedTotal );for _ffcf :=uint32 (0);_ffcf < _agabb .NumSharedTotal ;_ffcf ++{_agabb .Entries [_ffcf ].ObjectsInGroup =1;};for _dggg :=uint32 (0);_dggg < _agabb .NumSharedTotal ;_dggg ++{_addb ,_bgbc :=_acgb .readBits (uint (_agabb .BitsPerSharedGroupLengthDelta ));
-if _bgbc !=nil {return _agabb ,_cf .Errorf ("\u0073\u0068\u0061\u0072e\u0064\u005b\u0025\u0064\u005d\u0020\u0067\u0072\u006f\u0075p\u004ce\u006e\u0044\u0065\u006c\u0074\u0061\u003a \u0025\u0077",_dggg ,_bgbc );};_agabb .Entries [_dggg ].GroupLengthDelta =_addb ;
-};_acgb .skipToNextByte ();for _cefcb :=uint32 (0);_cefcb < _agabb .NumSharedTotal ;_cefcb ++{_caecd ,_bdaf :=_acgb .readBits (1);if _bdaf !=nil {return _agabb ,_cf .Errorf ("\u0073\u0068\u0061r\u0065\u0064\u005b\u0025d\u005d\u0020\u0073\u0069\u0067\u006e\u0061t\u0075\u0072\u0065\u0050\u0072\u0065\u0073\u0065\u006e\u0074\u003a\u0020\u0025\u0077",_cefcb ,_bdaf );
-};_agabb .Entries [_cefcb ].SignaturePresent =_caecd !=0;};_acgb .skipToNextByte ();for _daec :=uint32 (0);_daec < _agabb .NumSharedTotal ;_daec ++{if !_agabb .Entries [_daec ].SignaturePresent {continue ;};if _acfbg :=_acgb .skipBits (128);_acfbg !=nil {return _agabb ,_cf .Errorf ("\u0073h\u0061\u0072\u0065\u0064\u005b\u0025\u0064\u005d\u0020\u0073\u0069g\u006e\u0061\u0074\u0075\u0072\u0065\u003a\u0020\u0025\u0077",_daec ,_acfbg );
-};};for _fdfd :=uint32 (0);_fdfd < _agabb .NumSharedTotal ;_fdfd ++{_aeff ,_efbd :=_acgb .readBits (uint (_agabb .BitsPerGroupIdentifier ));if _efbd !=nil {return _agabb ,_cf .Errorf ("\u0073h\u0061\u0072\u0065\u0064[\u0025\u0064\u005d\u0020\u006eo\u0062j\u0065c\u0074\u0073\u002d\u0031\u003a\u0020\u0025w",_fdfd ,_efbd );
-};_agabb .Entries [_fdfd ].ObjectsInGroup =_aeff +1;};_acgb .skipToNextByte ();return _agabb ,nil ;};func _fcga (_egff ,_edcf ,_gdgge int )error {if _edcf < 0||_edcf > _egff {return _ef .New ("s\u006c\u0069\u0063\u0065\u0020\u0069n\u0064\u0065\u0078\u0020\u0061\u0020\u006f\u0075\u0074 \u006f\u0066\u0020b\u006fu\u006e\u0064\u0073");
-};if _gdgge < _edcf {return _ef .New ("\u0069n\u0076\u0061\u006c\u0069d\u0020\u0073\u006c\u0069\u0063e\u0020i\u006ed\u0065\u0078\u0020\u0062\u0020\u003c\u0020a");};if _gdgge > _egff {return _ef .New ("s\u006c\u0069\u0063\u0065\u0020\u0069n\u0064\u0065\u0078\u0020\u0062\u0020\u006f\u0075\u0074 \u006f\u0066\u0020b\u006fu\u006e\u0064\u0073");
-};return nil ;};
-
-// DecodeStream returns the passed in stream as a slice of bytes.
-// The purpose of the method is to satisfy the StreamEncoder interface.
-func (_efbc *RawEncoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return streamObj .Stream ,nil ;};
-
-// GetIntVal returns the int value represented by the PdfObject directly or indirectly if contained within an
-// indirect object. On type mismatch the found bool flag returned is false and a nil pointer is returned.
-func GetIntVal (obj PdfObject )(_eecfg int ,_cbcc bool ){_eede ,_cbcc :=TraceToDirectObject (obj ).(*PdfObjectInteger );if _cbcc &&_eede !=nil {return int (*_eede ),true ;};return 0,false ;};func (_fdfa *PdfParser )parseFirstXrefTrailer ()(*PdfObjectDictionary ,error ){if _fdfa ._gecd ==0{return nil ,_ef .New ("\u0066i\u0072\u0073\u0074\u0020\u0078\u0072\u0065f \u006c\u006f\u0063\u0061\u0074\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020\u0072e\u0063\u006fr\u0064\u0065\u0064;\u0020\u006c\u0069\u006e\u0065\u0061\u0072\u0069\u007a\u0061\u0074\u0069\u006f\u006e\u0020\u0064i\u0063\u0074 n\u006f\u0074\u0020p\u0061\u0072\u0073\u0065\u0064");
-};_ggge :=&PdfParser {_eacag :_fdfa ._eacag ,_gfcd :_fdfa ._gfcd ,Opts :_fdfa .Opts ,_ecbdb :_fdfa ._ecbdb };_ccca :=_fdfa .currentXrefs ();_dfda :=make (map[int ]XrefObject ,len (_ccca .ObjectMap ));for _abfge ,_bfea :=range _ccca .ObjectMap {_dfda [_abfge ]=_bfea ;
-};_ggge .setXrefs (XrefTable {ObjectMap :_dfda });_ggge ._gfdgc =make (objectStreams );if _fdfa ._eaag !=nil {_bedec :=*_fdfa ._eaag ;_ggge ._eaag =&_bedec ;};_dadg :=_ggge .newCursor (_fdfa ._gecd );return _ggge .parseXref (_dadg ,nil );};
+// NewMultiEncoder returns a new instance of MultiEncoder.
+func NewMultiEncoder ()*MultiEncoder {_egbf :=MultiEncoder {};_egbf ._cdee =[]StreamEncoder {};return &_egbf ;};
 
 // JBIG2EncoderSettings contains the parameters and settings used by the JBIG2Encoder.
 // Current version works only on JB2Generic compression.
@@ -2818,86 +2670,277 @@ ResolutionY int ;
 // Best results in range [0.7 - 0.98] - the less the better the compression would be
 // but the more lossy.
 // Default value: 0.95
-Threshold float64 ;};func (_fdgaga *PdfParser )rebuildXrefTable (_adbfc map[int ]struct{})error {_gccf :=XrefTable {};_gccf .ObjectMap =map[int ]XrefObject {};_bffgc :=map[int ]int {};_gbac :=make ([]int ,0,len (_fdgaga .currentXrefs ().ObjectMap ));for _gfed :=range _fdgaga .currentXrefs ().ObjectMap {_gbac =append (_gbac ,_gfed );
-};_ff .Ints (_gbac );_gdabg :=true ;var _cfgd int ;for _agfac ,_dcgf :=range _gbac {_fgde :=_fdgaga .currentXrefs ().ObjectMap [_dcgf ];var (_bafbf PdfObject ;_ggef error ;);if _ ,_debde :=_adbfc [_dcgf ];_debde {_bafbf ,_ ,_ggef =_fdgaga .lookupByNumber (_dcgf ,false ,_adbfc );
-}else {_bafbf ,_ ,_ggef =_fdgaga .lookupByNumberWrapperInternal (_dcgf ,false ,_adbfc );};if _ggef !=nil {if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020U\u006e\u0061\u0062\u006ce t\u006f l\u006f\u006f\u006b\u0020\u0075\u0070\u0020ob\u006a\u0065\u0063\u0074\u0020\u0028\u0025s\u0029",_ggef );
-_acg .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0058\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0063\u006fm\u0070\u006c\u0065\u0074\u0065\u006c\u0079\u0020\u0062\u0072\u006f\u006b\u0065\u006e\u0020\u002d\u0020\u0061\u0074\u0074\u0065\u006d\u0070\u0074\u0069\u006e\u0067\u0020\u0074\u006f \u0072\u0065\u0070\u0061\u0069r\u0020");
-};return _fdgaga .rebuildXrefTableTopDown ();};_afece ,_adfbgf ,_ggef :=_afba (_bafbf );if _ggef !=nil {return _ggef ;};if _ ,_bgeag :=_gccf .ObjectMap [int (_afece )];_bgeag {if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0058\u0072\u0065\u0066\u0020re\u006e\u0075m\u0062\u0065\u0072\u0069\u006e\u0067\u0020\u0063\u006f\u006c\u006c\u0069\u0073\u0069\u006f\u006e\u003a\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u0025\u0064\u0020a\u006e\u0064\u0020%\u0064\u0020\u0062\u006f\u0074\u0068\u0020\u0072\u0065\u0073\u006f\u006c\u0076e\u0020\u0074\u006f\u0020\u006fb\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u002d \u0072\u0065b\u0075i\u006c\u0064\u0069\u006e\u0067\u0020\u0074o\u0070\u002d\u0064\u006f\u0077\u006e",_bffgc [int (_afece )],_dcgf ,_afece );
-};return _fdgaga .rebuildXrefTableTopDown ();};if _agfac ==0{_cfgd =int (_afece )-_dcgf ;}else if int (_afece )-_dcgf !=_cfgd {_gdabg =false ;};_fgde .ObjectNumber =int (_afece );_fgde .Generation =int (_adfbgf );_gccf .ObjectMap [int (_afece )]=_fgde ;
-_bffgc [int (_afece )]=_dcgf ;};if !_gdabg {for _ ,_bgag :=range _gbac {if _ ,_gbfbaf :=_gccf .ObjectMap [_bgag ];_gbfbaf {continue ;};if _acg .Log .IsLogLevel (_acg .LogLevelDebug ){_acg .Log .Debug ("\u0058\u0072\u0065\u0066\u0020\u0072\u0065\u006e\u0075\u006d\u0062e\u0072\u0069\u006e\u0067\u0020\u006c\u006f\u0073t\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u0025\u0064\u0020\u002d\u0020\u0072\u0065\u0062\u0075\u0069\u006c\u0064i\u006e\u0067\u0020\u0074\u006f\u0070\u002d\u0064\u006f\u0077\u006e",_bgag );
-};return _fdgaga .rebuildXrefTableTopDown ();};};_gccf ._fbf =_fdgaga .currentXrefs ()._fbf ;_fdgaga .setXrefs (_gccf );_fdgaga .clearObjCache ();_acg .Log .Debug ("N\u0065w\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061b\u006c\u0065\u0020\u0062ui\u006c\u0074");
-_ecgb (*_fdgaga .currentXrefs ());return nil ;};func (_gfbe *PdfObjectDictionary )setWithLock (_gegg PdfObjectName ,_decfd PdfObject ,_ggged bool ){if _ggged {_gfbe ._bgcag .Lock ();defer _gfbe ._bgcag .Unlock ();};_ ,_cdee :=_gfbe ._gbdcd [_gegg ];if !_cdee {_gfbe ._gdagd =append (_gfbe ._gdagd ,_gegg );
-};_gfbe ._gbdcd [_gegg ]=_decfd ;};func (_baae *ASCII85Encoder )setDecodeLimits (_fcfef decodeLimits ){_baae ._acbb =_fcfef };func _adb (_gbe *_bce .StdEncryptDict ,_fgf *PdfObjectDictionary )error {R ,_bbfe :=_fgf .Get ("\u0052").(*PdfObjectInteger );
-if !_bbfe {return _ef .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0052");};if *R < 2||*R > 6{return _cf .Errorf ("\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0052 \u0028\u0025\u0064\u0029",*R );
-};_gbe .R =int (*R );O ,_bbfe :=_fgf .GetString ("\u004f");if !_bbfe {return _ef .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u004f");};if _gbe .R ==5||_gbe .R ==6{if len (O )< 48{return _cf .Errorf ("\u004c\u0065\u006e\u0067th\u0028\u004f\u0029\u0020\u003c\u0020\u0034\u0038\u0020\u0028\u0025\u0064\u0029",len (O ));
-};}else if len (O )!=32{return _cf .Errorf ("L\u0065n\u0067\u0074\u0068\u0028\u004f\u0029\u0020\u0021=\u0020\u0033\u0032\u0020(%\u0064\u0029",len (O ));};_gbe .O =[]byte (O );U ,_bbfe :=_fgf .GetString ("\u0055");if !_bbfe {return _ef .New ("\u0065\u006e\u0063\u0072y\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006eg\u0020\u0055");
-};if _gbe .R ==5||_gbe .R ==6{if len (U )< 48{return _cf .Errorf ("\u004c\u0065\u006e\u0067th\u0028\u0055\u0029\u0020\u003c\u0020\u0034\u0038\u0020\u0028\u0025\u0064\u0029",len (U ));};}else if len (U )!=32{_acg .Log .Debug ("\u0057\u0061r\u006e\u0069\u006e\u0067\u003a\u0020\u004c\u0065\u006e\u0067\u0074\u0068\u0028\u0055\u0029\u0020\u0021\u003d\u0020\u0033\u0032\u0020(%\u0064\u0029",len (U ));
-};_gbe .U =[]byte (U );if _gbe .R >=5{OE ,_eeb :=_fgf .GetString ("\u004f\u0045");if !_eeb {return _ef .New ("\u0065\u006ec\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg \u004f\u0045");
-}else if len (OE )!=32{return _cf .Errorf ("L\u0065\u006e\u0067\u0074h(\u004fE\u0029\u0020\u0021\u003d\u00203\u0032\u0020\u0028\u0025\u0064\u0029",len (OE ));};_gbe .OE =[]byte (OE );UE ,_eeb :=_fgf .GetString ("\u0055\u0045");if !_eeb {return _ef .New ("\u0065\u006ec\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006eg \u0055\u0045");
-}else if len (UE )!=32{return _cf .Errorf ("L\u0065\u006e\u0067\u0074h(\u0055E\u0029\u0020\u0021\u003d\u00203\u0032\u0020\u0028\u0025\u0064\u0029",len (UE ));};_gbe .UE =[]byte (UE );};P ,_bbfe :=_fgf .Get ("\u0050").(*PdfObjectInteger );if !_bbfe {return _ef .New ("\u0065\u006e\u0063\u0072\u0079\u0070\u0074 \u0064\u0069\u0063t\u0069\u006f\u006e\u0061r\u0079\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0070\u0065\u0072\u006d\u0069\u0073\u0073\u0069\u006f\u006e\u0073\u0020\u0061\u0074\u0074\u0072");
-};_gbe .P =_bce .Permissions (*P );if _gbe .R ==6{Perms ,_gddc :=_fgf .GetString ("\u0050\u0065\u0072m\u0073");if !_gddc {return _ef .New ("\u0065\u006e\u0063\u0072\u0079\u0070\u0074\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006ea\u0072y\u0020\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0050\u0065\u0072\u006d\u0073");
-}else if len (Perms )!=16{return _cf .Errorf ("\u004ce\u006e\u0067\u0074\u0068\u0028\u0050\u0065\u0072\u006d\u0073\u0029 \u0021\u003d\u0020\u0031\u0036\u0020\u0028\u0025\u0064\u0029",len (Perms ));};_gbe .Perms =[]byte (Perms );};if _gebc ,_cfea :=_fgf .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061").(*PdfObjectBool );
-_cfea {_gbe .EncryptMetadata =bool (*_gebc );}else {_gbe .EncryptMetadata =true ;};return nil ;};
+Threshold float64 ;};
 
-// DecodeBytes decodes a slice of DCT encoded bytes and returns the result.
-func (_faaf *DCTEncoder )DecodeBytes (encoded []byte )(_bgbfa []byte ,_ccbga error ){_gbfg ,_ccbga :=_ag .DecodeConfig (_e .NewReader (encoded ));if _ccbga !=nil {_acg .Log .Debug ("\u0045r\u0072\u006f\u0072\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006eg\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_ccbga );
-return nil ,_ccbga ;};_ada :=int64 (_faaf .ColorComponents );switch _gbfg .ColorModel {case _cg .CMYKModel :_ada =max (_ada ,4);case _cg .YCbCrModel ,_cg .RGBAModel :_ada =max (_ada ,3);};_ffge :=int64 (_gbfg .Width )*int64 (_gbfg .Height )*_ada *int64 (max (_faaf .BitsPerComponent ,8))/8;
-if _bcafd :=_faaf ._fgca .check (StreamEncodingFilterNameDCT ,_ffge );_bcafd !=nil {return nil ,_bcafd ;};_ddbe :=_e .NewReader (encoded );_eeed ,_ccbga :=_ag .Decode (_ddbe );if _ccbga !=nil {_acg .Log .Debug ("\u0045r\u0072\u006f\u0072\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006eg\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_ccbga );
-return nil ,_ccbga ;};_bfdc :=_eeed .Bounds ();_aaad :=AcquireBytes (_bfdc .Dx ()*_bfdc .Dy ()*_faaf .ColorComponents *_faaf .BitsPerComponent /8);defer func (){if _ccbga !=nil {ReleaseBytes (_aaad );};}();_afdad :=0;switch _faaf .ColorComponents {case 1:_fgdg :=[]float64 {_faaf .Decode [0],_faaf .Decode [1]};
-for _ccge :=_bfdc .Min .Y ;_ccge < _bfdc .Max .Y ;_ccge ++{for _dbad :=_bfdc .Min .X ;_dbad < _bfdc .Max .X ;_dbad ++{_fgaac :=_eeed .At (_dbad ,_ccge );if _faaf .BitsPerComponent ==16{_dafc ,_fgdf :=_fgaac .(_cg .Gray16 );if !_fgdf {return nil ,_ef .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_bcca :=_ebab (uint (_dafc .Y >>8),_fgdg [0],_fgdg [1]);_gdag :=_ebab (uint (_dafc .Y ),_fgdg [0],_fgdg [1]);_aaad [_afdad ]=byte (_bcca );_afdad ++;_aaad [_afdad ]=byte (_gdag );_afdad ++;}else {_cdace ,_aeaf :=_fgaac .(_cg .Gray );if !_aeaf {return nil ,_ef .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_aaad [_afdad ]=byte (_ebab (uint (_cdace .Y ),_fgdg [0],_fgdg [1]));_afdad ++;};};};case 3:_agae :=[]float64 {_faaf .Decode [0],_faaf .Decode [1]};_agce :=[]float64 {_faaf .Decode [2],_faaf .Decode [3]};_bdebc :=[]float64 {_faaf .Decode [4],_faaf .Decode [5]};
-for _fgge :=_bfdc .Min .Y ;_fgge < _bfdc .Max .Y ;_fgge ++{for _abab :=_bfdc .Min .X ;_abab < _bfdc .Max .X ;_abab ++{_cdaab :=_eeed .At (_abab ,_fgge );if _faaf .BitsPerComponent ==16{_acbe ,_aegb :=_cdaab .(_cg .RGBA64 );if !_aegb {return nil ,_ef .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_gcdef :=_ebab (uint (_acbe .R >>8),_agae [0],_agae [1]);_dfbf :=_ebab (uint (_acbe .R ),_agae [0],_agae [1]);_fdfg :=_ebab (uint (_acbe .G >>8),_agce [0],_agce [1]);_eed :=_ebab (uint (_acbe .G ),_agce [0],_agce [1]);_eacf :=_ebab (uint (_acbe .B >>8),_bdebc [0],_bdebc [1]);
-_dcab :=_ebab (uint (_acbe .B ),_bdebc [0],_bdebc [1]);_aaad [_afdad ]=byte (_gcdef );_afdad ++;_aaad [_afdad ]=byte (_dfbf );_afdad ++;_aaad [_afdad ]=byte (_fdfg );_afdad ++;_aaad [_afdad ]=byte (_eed );_afdad ++;_aaad [_afdad ]=byte (_eacf );_afdad ++;
-_aaad [_afdad ]=byte (_dcab );_afdad ++;}else {_edeb ,_eaba :=_cdaab .(_cg .RGBA );if _eaba {_fgbd :=_ebab (uint (_edeb .R ),_agae [0],_agae [1]);_bbefa :=_ebab (uint (_edeb .G ),_agce [0],_agce [1]);_baba :=_ebab (uint (_edeb .B ),_bdebc [0],_bdebc [1]);
-_aaad [_afdad ]=byte (_fgbd );_afdad ++;_aaad [_afdad ]=byte (_bbefa );_afdad ++;_aaad [_afdad ]=byte (_baba );_afdad ++;}else {_fgaaf ,_cfcf :=_cdaab .(_cg .YCbCr );if !_cfcf {return nil ,_ef .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_dege ,_egab ,_dede ,_ :=_fgaaf .RGBA ();_afe :=_ebab (uint (_dege >>8),_agae [0],_agae [1]);_agfb :=_ebab (uint (_egab >>8),_agce [0],_agce [1]);_gbad :=_ebab (uint (_dede >>8),_bdebc [0],_bdebc [1]);_aaad [_afdad ]=byte (_afe );_afdad ++;_aaad [_afdad ]=byte (_agfb );
-_afdad ++;_aaad [_afdad ]=byte (_gbad );_afdad ++;};};};};case 4:_geaee :=[]float64 {_faaf .Decode [0],_faaf .Decode [1]};_fcac :=[]float64 {_faaf .Decode [2],_faaf .Decode [3]};_dafda :=[]float64 {_faaf .Decode [4],_faaf .Decode [5]};_fgdd :=[]float64 {_faaf .Decode [6],_faaf .Decode [7]};
-for _dfadb :=_bfdc .Min .Y ;_dfadb < _bfdc .Max .Y ;_dfadb ++{for _cdca :=_bfdc .Min .X ;_cdca < _bfdc .Max .X ;_cdca ++{_edee :=_eeed .At (_cdca ,_dfadb );_daeg ,_fccb :=_edee .(_cg .CMYK );if !_fccb {return nil ,_ef .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
-};_agbb :=255-_ebab (uint (_daeg .C ),_geaee [0],_geaee [1]);_ebec :=255-_ebab (uint (_daeg .M ),_fcac [0],_fcac [1]);_fadgc :=255-_ebab (uint (_daeg .Y ),_dafda [0],_dafda [1]);_ffd :=255-_ebab (uint (_daeg .K ),_fgdd [0],_fgdd [1]);_aaad [_afdad ]=byte (_agbb );
-_afdad ++;_aaad [_afdad ]=byte (_ebec );_afdad ++;_aaad [_afdad ]=byte (_fadgc );_afdad ++;_aaad [_afdad ]=byte (_ffd );_afdad ++;};};};_faaf ._fgca .charge (int64 (len (_aaad )));return _aaad ,nil ;};
+// Elements returns a slice of the PdfObject elements in the array.
+// Preferred over accessing the array directly as type may be changed in future major versions (v3).
+func (_egbfed *PdfObjectStreams )Elements ()[]PdfObject {if _egbfed ==nil {return nil ;};return _egbfed ._aecgf ;};
 
-// IsUTF16BE reports whether the string is UTF-16BE encoded text, i.e. starts
-// with the byte order mark 0xFE 0xFF. A text string without it is
-// PDFDocEncoded.
-func (_bgfdd *PdfObjectString )IsUTF16BE ()bool {return _bgfdd !=nil &&len (_bgfdd ._efcge )>=2&&_bgfdd ._efcge [0]==0xFE&&_bgfdd ._efcge [1]==0xFF;};func _gebf (_geg *PdfCrypt ,_fag *PdfObjectDictionary )(*_bce .PubSecEncryptDict ,error ){_gcf :=&_bce .PubSecEncryptDict {SubFilter :_geg ._gbf .SubFilter };
-switch _gcf .SubFilter {case _bce .PubSecSubFilterS4 ,_bce .PubSecSubFilterS5 :case "":return nil ,_ef .New ("p\u0075\u0062\u006c\u0069\u0063\u002d\u006b\u0065\u0079 \u0065\u006e\u0063\u0072\u0079\u0070\u0074 d\u0069\u0063\u0074\u0069o\u006e\u0061\u0072\u0079\u0020\u006d\u0069\u0073\u0073in\u0067\u0020S\u0075\u0062\u0046\u0069\u006c\u0074\u0065\u0072");
-default:return nil ,_cf .Errorf ("\u0075\u006es\u0075\u0070\u0070\u006fr\u0074\u0065d\u0020\u0070\u0075\u0062\u006c\u0069\u0063\u002dk\u0065\u0079\u0020\u0053\u0075\u0062\u0046\u0069\u006c\u0074\u0065\u0072 \u0028\u0025\u0073\u0029",_gcf .SubFilter );};
-switch _geg ._gbf .V {case 1,2,4,5:default:return nil ,_cf .Errorf ("\u0075n\u0073\u0075p\u0070\u006f\u0072\u0074e\u0064\u0020\u0056 \u0028\u0025\u0064\u0029\u0020\u0066\u006f\u0072\u0020pu\u0062\u006c\u0069c\u002d\u006be\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074i\u006f\u006e",_geg ._gbf .V );
-};_egcg :=_fag ;_geg ._abbb ="";if _geg ._gbf .V >=4{_eaf :=func (_cfcg []string )bool {for _ ,_cgab :=range _cfcg {if _cgab ==""||_cgab =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"{continue ;};if _fgfb :=_geg .cryptFilterDict (_fag ,_cgab );_fgfb !=nil &&_fgfb .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")!=nil {_egcg =_fgfb ;
-_geg ._abbb =_cgab ;return true ;};};return false ;};_eaea :=[]string {_geg ._gfe ,_geg ._geda };if _agab ,_cgabd :=GetName (_fag .Get ("\u0045\u0046\u0046"));_cgabd {_eaea =append (_eaea ,string (*_agab ));};if !_eaf (_eaea )&&_fag .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")==nil {var _gfa []string ;
-for _dgcc :=range _geg ._bfdf {_gfa =append (_gfa ,_dgcc );};_ff .Strings (_gfa );_eaf (_gfa );};};var _agdb error ;_gcf .Recipients ,_agdb =_dbea (_egcg );if _agdb !=nil {return nil ,_agdb ;};if _geg ._gbf .V >=4{_ebc :=_geg ._abbb ;if _ebc ==""{_ebc ="t\u006f\u0070\u002d\u006cev\u0065l\u0020\u002f\u0052\u0065\u0063i\u0070\u0069\u0065\u006e\u0074\u0073";
-};for _eef :=range _geg ._bfdf {if _eef =="\u0049\u0064\u0065\u006e\u0074\u0069\u0074\u0079"||_eef ==_geg ._abbb {continue ;};_agdg :=_geg .cryptFilterDict (_fag ,_eef );if _agdg ==nil ||_agdg .Get ("\u0052\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0073")==nil {continue ;
-};_ecge ,_bgaf :=_dbea (_agdg );if _bgaf !=nil {return nil ,_bgaf ;};if !_gc .EqualFunc (_gcf .Recipients ,_ecge ,_e .Equal ){return nil ,_cf .Errorf ("\u0075n\u0073\u0075\u0070\u0070o\u0072t\u0065\u0064\u0020\u0070\u0075\u0062\u006c\u0069\u0063-\u006b\u0065\u0079\u0020\u0065\u006e\u0063\u0072y\u0070\u0074\u0069\u006f\u006e\u003a\u0020\u0025\u0073\u0020\u0061n\u0064\u0020\u0063\u0072\u0079\u0070\u0074\u0020\u0066\u0069l\u0074\u0065\u0072\u0020\u0025\u0073\u0020\u0068\u0061\u0076\u0065\u0020\u0064\u0069\u0066\u0066\u0065\u0072\u0065n\u0074\u0020\u0072\u0065\u0063\u0069\u0070\u0069\u0065\u006e\u0074\u0020l\u0069s\u0074\u0073",_ebc ,_eef );
-};};};_gcf .EncryptMetadata =true ;if _fae ,_fafd :=GetBool (_egcg .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"));_fafd {_gcf .EncryptMetadata =bool (*_fae );}else if _gaa ,_cfab :=GetBool (_fag .Get ("\u0045n\u0063r\u0079\u0070\u0074\u004d\u0065\u0074\u0061\u0064\u0061\u0074\u0061"));
-_cfab &&_egcg !=_fag {_gcf .EncryptMetadata =bool (*_gaa );};return _gcf ,nil ;};func (_ddae *PdfParser )checkFirstXrefPrevChain (_cdcaa *LinearizationInfo )*LinearizationViolation {_bfaa ,_ddge :=_ddae .FirstXrefTrailer ();if _ddge !=nil ||_bfaa ==nil {return &LinearizationViolation {Code :LinErrPrevChainBroken ,Severity :SeverityError ,Message :"\u0075n\u0061\u0062\u006c\u0065\u0020\u0074\u006f r\u0065\u0061\u0064\u0020\u0074\u0068\u0065\u0020\u0066\u0069\u0072\u0073\u0074\u0020x\u0072\u0065f\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u0074\u006f\u0020\u0076\u0065\u0072\u0069\u0066\u0079\u0020\u0074h\u0065\u0020/P\u0072\u0065\u0076 \u0063\u0068\u0061\u0069\u006e"};
-};_agdbb :=_bfaa .Get ("\u0050\u0072\u0065\u0076");_dbgbf :=_agdbb !=nil ;var _gbdc int64 ;if _dbgbf {if _fcdb ,_egebf :=GetNumberAsInt64 (_agdbb );_egebf ==nil {_gbdc =_fcdb ;}else {_dbgbf =false ;};};return _adee (_dbgbf ,_gbdc ,_cdcaa .EndOfFirstPage ,_ddae ._gfcd );
-};
+// DecodeReader returns a reader that decodes the chain of sub-encoders in
+// forward (decode) order: r → encoders[0].DecodeReader → ... → output.
+//
+// The first sub-encoder that does NOT implement StreamingDecoder (typically
+// DCT, JPX, CCITTFax, JBIG2) terminates the streaming portion: the upstream
+// reader is drained into memory and the remaining encoders run via their
+// DecodeBytes. The end-to-end output is therefore identical to DecodeBytes,
+// but only the portion of the chain up to (and not including) the first
+// non-streaming encoder runs without full materialization.
+func (_ddgac *MultiEncoder )DecodeReader (r _eae .Reader )_eae .Reader {_adcfd :=r ;for _eaaf ,_eedg :=range _ddgac ._cdee {_dgda ,_dgega :=_eedg .(StreamingDecoder );if !_dgega {return &multiFallbackReader {_aadbd :_adcfd ,_gede :_ddgac ._cdee [_eaaf :]};
+};_adcfd =_dgda .DecodeReader (_adcfd );};return _adcfd ;};func (_eaef *PdfCrypt )generateParams (_eff ,_gfb []byte )error {_bfefb :=_eaef .securityHandler ();_fgaa ,_afcd :=_bfefb .GenerateParams (&_eaef ._gdb ,_gfb ,_eff );if _afcd !=nil {return _afcd ;
+};_eaef ._fedb =_fgaa ;return nil ;};
 
-// AlignByte pads any partial byte out with zero bits so subsequent writes
-// start on a byte boundary.
-func (_bccd *BitWriter )AlignByte (){if _bccd ._dbef ==0{return ;};_bccd .WriteBits (0,8-_bccd ._dbef );};
+// EncodeBytes encodes the passed in slice of bytes by passing it through the
+// EncodeBytes method of the underlying encoders.
+func (_befg *MultiEncoder )EncodeBytes (data []byte )([]byte ,error ){_fcfbc :=data ;var _egda error ;for _abed :=len (_befg ._cdee )-1;_abed >=0;_abed --{_cadg :=_befg ._cdee [_abed ];_fcfbc ,_egda =_cadg .EncodeBytes (_fcfbc );if _egda !=nil {return nil ,_egda ;
+};};return _fcfbc ,nil ;};var _ebb =_bbb .Pool {New :func ()interface{}{return new (_ea .Buffer )}};
 
-// Direct returns the direct object this object represents. For leaf and container
-// objects this is the object itself.
-func (_cecf *PdfObjectBool )Direct ()PdfObject {return _cecf };
+// GetPreviousRevision returns an io.SectionReader covering the previous
+// revision of the document, ending at the boundary RevisionEndOffsets reports
+// for it (past its %%EOF marker and the end-of-line sequence following it).
+// The concrete *io.SectionReader satisfies both io.ReadSeeker and io.ReaderAt
+// so it can be fed directly into NewParser / NewPdfReader.
+// If the revision boundaries cannot be located, an error wrapping
+// ErrRevisionBoundaryNotFound is returned.
+func (_dgde *PdfParser )GetPreviousRevision ()(*_eae .SectionReader ,error ){_abddg ,_agedf :=_dgde .sectioningRevisionEnds ();if _agedf !=nil {return nil ,_agedf ;};return _eae .NewSectionReader (_dgde ._fgfg ,0,_abddg [_dgde ._faea -1]),nil ;};type objectStream struct{N int ;
+_eba []byte ;_bad map[int ]int64 ;};var _ecgf =_dfc .New ("\u0068\u0069\u006et \u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0073\u0068\u006f\u0072\u0074\u0020\u0072\u0065\u0061\u0064");
+
+// MakeObjectStreams creates an PdfObjectStreams from a list of PdfObjects.
+func MakeObjectStreams (objects ...PdfObject )*PdfObjectStreams {return &PdfObjectStreams {_aecgf :objects };};
 
 // GetFilterName returns the name of the encoding filter.
-func (_bafc *CCITTFaxEncoder )GetFilterName ()string {return StreamEncodingFilterNameCCITTFax };
+func (_fgcd *ASCIIHexEncoder )GetFilterName ()string {return StreamEncodingFilterNameASCIIHex };
 
-// FormatWriteDirectionLTR formats a string for left-to-right rendering, handling bidirectional runs.
-func FormatWriteDirectionLTR (str string ,isLTR bool )string {_aaebg :=str ;if _aaebg ==""{return "";};_bebbc :=_bde .Paragraph {};_ ,_face :=_bebbc .SetString (str );if _face !=nil {return _aaebg ;};_cefdfb ,_face :=_bebbc .Order ();if _face !=nil {return _aaebg ;
-};_beca :=_cefdfb .NumRuns ();_cggdd :=make ([]string ,_beca );for _feeae :=0;_feeae < _cefdfb .NumRuns ();_feeae ++{_eccef :=_cefdfb .Run (_feeae );_gfdd :=_eccef .String ();if _eccef .Direction ()==_bde .RightToLeft {_gfdd =_bde .ReverseString (_gfdd );
-};if isLTR {_cggdd [_feeae ]=_gfdd ;}else {_cggdd [_beca -1]=_gfdd ;};_beca --;};if len (_cggdd )!=_cefdfb .NumRuns (){return str ;};_aaebg =_bb .Join (_cggdd ,"");return _aaebg ;};
+// String returns a string describing `ind`.
+func (_bfbff *PdfIndirectObject )String ()string {return _ba .Sprintf ("\u0049\u004f\u0062\u006a\u0065\u0063\u0074\u003a\u0025\u0064",(*_bfbff ).ObjectNumber );};type signatureDict interface{PdfObject ;SignatureDictionary ()*PdfObjectDictionary ;};func (_bbc *PdfCrypt )isDecrypted (_ecc PdfObject )bool {_ ,_ggdggc :=_bbc ._afc [_ecc ];
+if _ggdggc {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0041\u006c\u0072\u0065\u0061\u0064\u0079\u0020\u0064\u0065\u0063\u0072y\u0070\u0074\u0065\u0064");};return true ;};switch _gacb :=_ecc .(type ){case *PdfObjectStream :if _bbc ._gdb .R !=5{if _fgc ,_daa :=_gacb .Get ("\u0054\u0079\u0070\u0065").(*PdfObjectName );
+_daa &&*_fgc =="\u0058\u0052\u0065\u0066"{return true ;};};case *PdfIndirectObject :if _ ,_ggdggc =_bbc ._abbc [int (_gacb .ObjectNumber )];_ggdggc {return true ;};switch _gdeb :=_gacb .PdfObject .(type ){case *PdfObjectDictionary :if _cdaac ,_fga :=_gdeb .Get ("\u0046\u0069\u006c\u0074\u0065\u0072").(*PdfObjectName );
+_fga &&*_cdaac ==_gbb {return true ;};_cfc :=true ;for _ ,_dbfe :=range _adc {if _gdeb .Get (_dbfe )==nil {_cfc =false ;break ;};};if _cfc {return true ;};};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004e\u006f\u0074\u0020\u0064\u0065\u0063\u0072\u0079\u0070\u0074\u0065d\u0020\u0079\u0065\u0074");
+};return false ;};func (_bcbd *PdfParser )parseXrefTable (_dcag *readerAtCursor )(*PdfObjectDictionary ,error ){defer _bcbd ._gegc .Store (nil );var _cfggb *PdfObjectDictionary ;_fgab ,_ffee :=_bcbd .readTextLine (_dcag );if _ffee !=nil {return nil ,_ffee ;
+};if _bcbd ._debfe &&_ae .Count (_ae .TrimPrefix (_fgab ,"\u0078\u0072\u0065\u0066"),"\u0020")> 0{_bcbd ._gcbca ._bfdd =true ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078\u0072\u0065\u0066 f\u0069\u0072\u0073\u0074\u0020\u006c\u0069\u006e\u0065\u003a\u0020\u0025\u0073",_fgab );
+};_gfdd :=-1;_agcde :=0;_geecc :=false ;_dacg :="";for {_bcbd .skipSpaces (_dcag );_ ,_cdagf :=_dcag .Peek (1);if _cdagf !=nil {return nil ,_cdagf ;};_fgab ,_cdagf =_bcbd .readTextLine (_dcag );if _cdagf !=nil {return nil ,_cdagf ;};_ecaag :=_fbdde .FindStringSubmatch (_fgab );
+if len (_ecaag )==0{_gbeg :=len (_dacg )> 0;_dacg +=_fgab +"\u000a";if _gbeg {_ecaag =_fbdde .FindStringSubmatch (_dacg );};};if len (_ecaag )==3{if _bcbd ._debfe &&!_bcbd ._gcbca ._bedg {var (_faaceb bool ;_dgagb int ;);for _ ,_geffa :=range _fgab {if _d .IsDigit (_geffa ){if _faaceb {break ;
+};continue ;};if !_faaceb {_faaceb =true ;};_dgagb ++;};if _dgagb > 1{_bcbd ._gcbca ._bedg =true ;};};_deeeb ,_ :=_da .Atoi (_ecaag [1]);_baaa ,_ :=_da .Atoi (_ecaag [2]);_gfdd =_deeeb ;_agcde =_baaa ;_geecc =true ;_dacg ="";if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078r\u0065\u0066 \u0073\u0075\u0062s\u0065\u0063\u0074\u0069\u006f\u006e\u003a \u0066\u0069\u0072\u0073\u0074\u0020o\u0062\u006a\u0065\u0063\u0074\u003a\u0020\u0025\u0064\u0020\u006fb\u006a\u0065\u0063\u0074\u0073\u003a\u0020\u0025\u0064",_gfdd ,_agcde );
+};continue ;};_eabc :=_acbfd .FindStringSubmatch (_fgab );if len (_eabc )==4{if !_geecc {_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u0020\u0058r\u0065\u0066\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020\u0066\u006fr\u006da\u0074\u0021\u000a");return nil ,_dfc .New ("\u0078\u0072\u0065\u0066 i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0066\u006f\u0072\u006d\u0061\u0074");
+};_gffaf ,_ :=_da .ParseInt (_eabc [1],10,64);_dacea ,_ :=_da .Atoi (_eabc [2]);_aage :=_eabc [3];_dacg ="";if _ae .ToLower (_aage )=="\u006e"&&_gffaf > 1{_gbdee ,_cafdf :=_bcbd .currentXrefs ().ObjectMap [_gfdd ];if !_cafdf ||_dacea > _gbdee .Generation {_egdfg :=XrefObject {ObjectNumber :_gfdd ,XType :XrefTypeTableEntry ,Offset :_gffaf ,Generation :_dacea };
+_bcbd .currentXrefs ().ObjectMap [_gfdd ]=_egdfg ;};}else {_bcbd .noteFreeEntry (_gfdd );};_gfdd ++;continue ;};if (len (_fgab )> 6)&&(_fgab [:7]=="\u0074r\u0061\u0069\u006c\u0065\u0072"){if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0046o\u0075n\u0064\u0020\u0074\u0072\u0061i\u006c\u0065r\u0020\u002d\u0020\u0025\u0073",_fgab );
+};if len (_fgab )> 9{_cafdfd :=_dcag .GetFileOffset ();_dcag .SetFileOffset (_cafdfd -int64 (len (_fgab ))+7);};_bcbd .skipSpaces (_dcag );_bcbd .skipComments (_dcag );if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("R\u0065\u0061\u0064\u0069ng\u0020t\u0072\u0061\u0069\u006c\u0065r\u0020\u0064\u0069\u0063\u0074\u0021");
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0070\u0065\u0065\u006b\u003a\u0020\u0022\u0025\u0073\u0022",_fgab );};_cfggb ,_cdagf =_bcbd .parseDict (_dcag ,0);if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045O\u0046\u0020\u0072\u0065a\u0064\u0069\u006e\u0067\u0020t\u0072a\u0069l\u0065\u0072\u0020\u0064\u0069\u0063\u0074!");
+};if _cdagf !=nil {_agb .Log .Debug ("\u0045\u0072\u0072o\u0072\u0020\u0070\u0061r\u0073\u0069\u006e\u0067\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u0064\u0069\u0063\u0074\u0020\u0028\u0025\u0073\u0029",_cdagf );return nil ,_cdagf ;};break ;};if _fgab =="\u0025\u0025\u0045O\u0046"{_agb .Log .Debug ("E\u0052\u0052\u004f\u0052\u003a\u0020\u0065\u006e\u0064 \u006f\u0066\u0020\u0066\u0069\u006c\u0065 -\u0020\u0074\u0072\u0061i\u006c\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066ou\u006e\u0064 \u002d\u0020\u0065\u0072\u0072\u006f\u0072\u0021");
+return nil ,_dfc .New ("\u0065\u006e\u0064 \u006f\u0066\u0020\u0066i\u006c\u0065\u0020\u002d\u0020\u0074\u0072a\u0069\u006c\u0065\u0072\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075\u006e\u0064");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0078\u0072\u0065\u0066\u0020\u006d\u006f\u0072\u0065 \u003a\u0020\u0025\u0073",_fgab );
+};};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0045\u004f\u0046 p\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0021");};if _bcbd ._deadg ==nil {_fcagc :=XrefTypeTableEntry ;
+_bcbd ._deadg =&_fcagc ;};return _cfggb ,nil ;};func (_fegg *PdfParser )parseXrefStream (_bgbe *readerAtCursor ,_ffab *PdfObjectInteger )(*PdfObjectDictionary ,error ){defer _fegg ._gegc .Store (nil );if _ffab !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0058\u0052\u0065f\u0053\u0074\u006d\u0020x\u0072\u0065\u0066\u0020\u0074\u0061\u0062l\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0061\u0074\u0020\u0025\u0064",_ffab );
+};_bgbe .SetFileOffset (int64 (*_ffab ));};_affbdc :=_bgbe .GetFileOffset ();_egccd ,_bega :=_fegg .parseIndirectObject (_bgbe ,map[int ]struct{}{});if _bega !=nil {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u0046\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020\u0072\u0065\u0061d\u0020\u0078\u0072\u0065\u0066\u0020\u006fb\u006a\u0065\u0063\u0074");
+return nil ,_dfc .New ("\u0066\u0061\u0069\u006c\u0065\u0064\u0020\u0074\u006f\u0020\u0072e\u0061\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062j\u0065\u0063\u0074");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0058R\u0065f\u0053\u0074\u006d\u0020\u006fb\u006a\u0065c\u0074\u003a\u0020\u0025\u0073",_egccd );
+};_fbgg ,_ggabf :=_egccd .(*PdfObjectStream );if !_ggabf {_agb .Log .Debug ("\u0045R\u0052\u004fR\u003a\u0020\u0058R\u0065\u0066\u0053\u0074\u006d\u0020\u0070o\u0069\u006e\u0074\u0069\u006e\u0067 \u0074\u006f\u0020\u006e\u006f\u006e\u002d\u0073\u0074\u0072\u0065a\u006d\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0021");
+return nil ,_dfc .New ("\u0058\u0052\u0065\u0066\u0053\u0074\u006d\u0020\u0070\u006f\u0069\u006e\u0074i\u006e\u0067\u0020\u0074\u006f\u0020a\u0020\u006e\u006f\u006e\u002d\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u006fb\u006a\u0065\u0063\u0074");};_adea :=_fbgg .PdfObjectDictionary ;
+_dcgg ,_ggabf :=_fbgg .Get ("\u0053\u0069\u007a\u0065").(*PdfObjectInteger );if !_ggabf {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a \u004d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0073\u0069\u007a\u0065\u0020f\u0072\u006f\u006d\u0020\u0078\u0072\u0065f\u0020\u0073\u0074\u006d");
+return nil ,_dfc .New ("\u006d\u0069\u0073\u0073\u0069\u006e\u0067\u0020\u0053\u0069\u007ae\u0020\u0066\u0072\u006f\u006d\u0020\u0078\u0072\u0065\u0066 \u0073\u0074\u006d");};if int64 (*_dcgg )> 8388607{_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u0053\u0069\u007a\u0065\u0020\u0065x\u0063\u0065\u0065\u0064\u0065\u0064\u0020l\u0069\u006d\u0069\u0074\u002c\u0020\u006f\u0076\u0065\u0072\u00208\u0033\u0038\u0038\u0036\u0030\u0037\u0020\u0028\u0025\u0064\u0029",*_dcgg );
+return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_gfgaa :=_fbgg .Get ("\u0057");_fcfdd ,_ggabf :=_gfgaa .(*PdfObjectArray );if !_ggabf {return nil ,_dfc .New ("\u0069n\u0076\u0061\u006c\u0069\u0064\u0020\u0057\u0020\u0069\u006e\u0020x\u0072\u0065\u0066\u0020\u0073\u0074\u0072\u0065\u0061\u006d");
+};_dffg :=_fcfdd .Len ();if _dffg !=3{_agb .Log .Debug ("\u0045\u0052R\u004f\u0052\u003a\u0020\u0055\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020\u0028\u006c\u0065\u006e\u0028\u0057\u0029\u0020\u0021\u003d\u0020\u0033\u0020\u002d\u0020\u0025\u0064\u0029",_dffg );
+return nil ,_dfc .New ("\u0075\u006e\u0073\u0075\u0070\u0070\u006f\u0072\u0074\u0065\u0064\u0020\u0078\u0072\u0065f\u0020s\u0074\u006d\u0020\u006c\u0065\u006e\u0028\u0057\u0029\u0020\u0021\u003d\u0020\u0033");};var _acba []int64 ;for _bcbe :=0;_bcbe < 3;
+_bcbe ++{_becc ,_bdbb :=GetInt (_fcfdd .Get (_bcbe ));if !_bdbb {return nil ,_dfc .New ("i\u006e\u0076\u0061\u006cid\u0020w\u0020\u006f\u0062\u006a\u0065c\u0074\u0020\u0074\u0079\u0070\u0065");};_acba =append (_acba ,int64 (*_becc ));};_ddbgg ,_bega :=DecodeStream (_fbgg );
+if _bega !=nil {_agb .Log .Debug ("\u0045\u0052\u0052OR\u003a\u0020\u0055\u006e\u0061\u0062\u006c\u0065\u0020t\u006f \u0064e\u0063o\u0064\u0065\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u003a\u0020\u0025\u0076",_bega );return nil ,_bega ;};_fedeb :=int (_acba [0]);
+_egefa :=int (_acba [0]+_acba [1]);_fbccf :=int (_acba [0]+_acba [1]+_acba [2]);_cggd :=int (_acba [0]+_acba [1]+_acba [2]);if _fedeb < 0||_egefa < 0||_fbccf < 0{_agb .Log .Debug ("\u0045\u0072\u0072\u006fr\u0020\u0073\u0020\u0076\u0061\u006c\u0075\u0065\u0020\u003c \u0030 \u0028\u0025\u0064\u002c\u0025\u0064\u002c%\u0064\u0029",_fedeb ,_egefa ,_fbccf );
+return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};if _cggd ==0{_agb .Log .Debug ("\u004e\u006f\u0020\u0078\u0072\u0065\u0066\u0020\u006f\u0062\u006a\u0065\u0063t\u0073\u0020\u0069\u006e\u0020\u0073t\u0072\u0065\u0061\u006d\u0020\u0028\u0064\u0065\u006c\u0074\u0061\u0062\u0020=\u003d\u0020\u0030\u0029");
+return _adea ,nil ;};_gcfeb :=len (_ddbgg )/_cggd ;_bcff :=0;_gcgc :=_fbgg .Get ("\u0049\u006e\u0064e\u0078");var _ecde []int ;if _gcgc !=nil {if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049n\u0064\u0065\u0078\u003a\u0020\u0025b",_gcgc );
+};_edfa ,_fddd :=_gcgc .(*PdfObjectArray );if !_fddd {_agb .Log .Debug ("\u0049\u006e\u0076\u0061\u006ci\u0064\u0020\u0049\u006e\u0064\u0065\u0078\u0020\u006f\u0062\u006a\u0065\u0063t\u0020\u0028\u0073\u0068\u006f\u0075\u006c\u0064\u0020\u0062\u0065\u0020\u0061\u006e\u0020\u0061\u0072\u0072\u0061\u0079\u0029");
+return nil ,_dfc .New ("i\u006ev\u0061\u006c\u0069\u0064\u0020\u0049\u006e\u0064e\u0078\u0020\u006f\u0062je\u0063\u0074");};if _edfa .Len ()%2!=0{_agb .Log .Debug ("\u0057\u0041\u0052\u004eI\u004e\u0047\u0020\u0046\u0061\u0069\u006c\u0075\u0072e\u0020\u006c\u006f\u0061\u0064\u0069\u006e\u0067\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020i\u006e\u0064\u0065\u0078\u0020n\u006f\u0074\u0020\u006d\u0075\u006c\u0074\u0069\u0070\u006c\u0065\u0020\u006f\u0066\u0020\u0032\u002e");
+return nil ,_dfc .New ("\u0072\u0061\u006e\u0067\u0065\u0020\u0063\u0068\u0065\u0063\u006b\u0020e\u0072\u0072\u006f\u0072");};_bcff =0;_gega ,_gfefg :=_edfa .ToIntegerArray ();if _gfefg !=nil {_agb .Log .Debug ("\u0045\u0072\u0072\u006f\u0072 \u0067\u0065\u0074\u0074\u0069\u006e\u0067\u0020\u0069\u006e\u0064\u0065\u0078 \u0061\u0072\u0072\u0061\u0079\u0020\u0061\u0073\u0020\u0069\u006e\u0074\u0065\u0067\u0065\u0072\u0073\u003a\u0020\u0025\u0076",_gfefg );
+return nil ,_gfefg ;};const _eagba =8388607;_gfff :=int64 (0);for _ageg :=0;_ageg < len (_gega );_ageg +=2{_becbd :=int64 (_gega [_ageg ]);_bebeg :=int64 (_gega [_ageg +1]);if _becbd < 0||_bebeg < 0||_becbd > _eagba ||_bebeg > _eagba -_becbd {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0078\u0072\u0065\u0066 \u0073\u0074\u006d\u0020\u0049\u006e\u0064\u0065x\u0020s\u0075\u0062\u0073\u0065\u0063\u0074\u0069\u006f\u006e\u0020\u005b\u0025\u0064\u0020\u0025\u0064\u005d\u0020o\u0075\u0074\u0020\u006f\u0066\u0020\u0072\u0061\u006e\u0067\u0065",_becbd ,_bebeg );
+};return nil ,ErrRangeError ;};_gfff +=_bebeg ;if _gfff > int64 (_gcfeb )||_gfff > _eagba {if _agb .Log .IsLogLevel (_agb .LogLevelDebug ){_agb .Log .Debug ("\u0045\u0052RO\u0052\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020\u0049\u006e\u0064\u0065\u0078\u0020\u0063\u006fv\u0065\u0072\u0073\u0020%\u0064\u0020\u006f\u0062je\u0063\u0074s\u002c \u006d\u006f\u0072\u0065\u0020\u0074h\u0061\u006e\u0020i\u0074\u0073 \u0025\u0064\u0020\u0065\u006e\u0074\u0072\u0069\u0065\u0073\u0020\u006f\u0072\u0020t\u0068\u0065\u0020\u006c\u0069\u006d\u0069\u0074",_gfff ,_gcfeb );
+};return nil ,ErrRangeError ;};};_ecde =make ([]int ,0,_gfff +1);for _fcgg :=0;_fcgg < len (_gega );_fcgg +=2{_gbcc :=_gega [_fcgg ];_edfaf :=_gega [_fcgg +1];for _fggfg :=0;_fggfg < _edfaf ;_fggfg ++{_ecde =append (_ecde ,_gbcc +_fggfg );};_bcff +=_edfaf ;
+};}else {if *_dcgg < 0||int64 (*_dcgg )> int64 (_gcfeb ){_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u0078\u0072\u0065\u0066\u0020\u0073\u0074\u006d\u0020\u0053\u0069\u007a\u0065 \u0025\u0064\u0020\u006e\u0065\u0067\u0061\u0074\u0069v\u0065\u0020\u006f\u0072\u0020\u0065\u0078\u0063\u0065\u0065\u0064\u0073\u0020i\u0074\u0073\u0020\u0025\u0064\u0020e\u006e\u0074\u0072i\u0065\u0073",*_dcgg ,_gcfeb );
+return nil ,ErrRangeError ;};_ecde =make ([]int ,0,int (*_dcgg )+1);for _dfded :=0;_dfded < int (*_dcgg );_dfded ++{_ecde =append (_ecde ,_dfded );};_bcff =int (*_dcgg );};_edbed :=_bcff ;if _gcfeb ==_bcff +1{_agb .Log .Debug ("\u0049n\u0063\u006f\u006d\u0070ati\u0062\u0069\u006c\u0069t\u0079\u003a\u0020\u0049\u006e\u0064\u0065\u0078\u0020\u006di\u0073\u0073\u0069\u006e\u0067\u0020\u0063\u006f\u0076\u0065\u0072\u0061\u0067\u0065\u0020\u006f\u0066\u0020\u0031\u0020\u006f\u0062\u006ae\u0063\u0074\u0020\u002d\u0020\u0061\u0070\u0070en\u0064\u0069\u006eg\u0020\u006f\u006e\u0065\u0020-\u0020M\u0061\u0079\u0020\u006c\u0065\u0061\u0064\u0020\u0074o\u0020\u0070\u0072\u006f\u0062\u006c\u0065\u006d\u0073");
+_dgaf :=_bcff -1;for _ ,_bdfg :=range _ecde {if _bdfg > _dgaf {_dgaf =_bdfg ;};};_ecde =append (_ecde ,_dgaf +1);_bcff ++;};if _gcfeb !=len (_ecde ){_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020x\u0072\u0065\u0066 \u0073\u0074\u006d:\u0020\u006eu\u006d\u0020\u0065\u006e\u0074\u0072i\u0065s \u0021\u003d\u0020\u006c\u0065\u006e\u0028\u0069\u006e\u0064\u0069\u0063\u0065\u0073\u0029\u0020\u0028\u0025\u0064\u0020\u0021\u003d\u0020\u0025\u0064\u0029",_gcfeb ,len (_ecde ));
+return nil ,_dfc .New ("\u0078\u0072ef\u0020\u0073\u0074m\u0020\u006e\u0075\u006d en\u0074ri\u0065\u0073\u0020\u0021\u003d\u0020\u006cen\u0028\u0069\u006e\u0064\u0069\u0063\u0065s\u0029");};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u004f\u0062j\u0065\u0063\u0074s\u0020\u0063\u006f\u0075\u006e\u0074\u0020\u0025\u0064",_bcff );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0049\u006e\u0064i\u0063\u0065\u0073\u003a\u0020\u0025\u0020\u0064",_ecde );};_abcgb :=func (_adbg []byte )int64 {var _aaef int64 ;for _cffe :=0;_cffe < len (_adbg );_cffe ++{_aaef +=int64 (_adbg [_cffe ])*(1<<uint (8*(len (_adbg )-_cffe -1)));
+};return _aaef ;};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0044e\u0063\u006f\u0064\u0065d\u0020\u0073\u0074\u0072\u0065a\u006d \u006ce\u006e\u0067\u0074\u0068\u003a\u0020\u0025d",len (_ddbgg ));};_aacdf :=0;for _ggbba :=0;_ggbba < len (_ddbgg );
+_ggbba +=_cggd {_dbcaf :=_egega (len (_ddbgg ),_ggbba ,_ggbba +_fedeb );if _dbcaf !=nil {_agb .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbcaf );return nil ,_dbcaf ;
+};_fbbef :=_ddbgg [_ggbba :_ggbba +_fedeb ];_dbcaf =_egega (len (_ddbgg ),_ggbba +_fedeb ,_ggbba +_egefa );if _dbcaf !=nil {_agb .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbcaf );
+return nil ,_dbcaf ;};_bbdc :=_ddbgg [_ggbba +_fedeb :_ggbba +_egefa ];_dbcaf =_egega (len (_ddbgg ),_ggbba +_egefa ,_ggbba +_fbccf );if _dbcaf !=nil {_agb .Log .Debug ("\u0049\u006e\u0076al\u0069\u0064\u0020\u0073\u006c\u0069\u0063\u0065\u0020\u0072\u0061\u006e\u0067\u0065\u003a\u0020\u0025\u0076",_dbcaf );
+return nil ,_dbcaf ;};_efgd :=_ddbgg [_ggbba +_egefa :_ggbba +_fbccf ];_gcaf :=_abcgb (_fbbef );_gcfbb :=_abcgb (_bbdc );_aecd :=_abcgb (_efgd );if _acba [0]==0{_gcaf =1;};if _aacdf >=len (_ecde ){_agb .Log .Debug ("X\u0052\u0065\u0066\u0020\u0073\u0074\u0072\u0065\u0061\u006d\u0020\u002d\u0020\u0054\u0072\u0079\u0069\u006e\u0067\u0020\u0074\u006f\u0020\u0061\u0063\u0063e\u0073s\u0020\u0069\u006e\u0064e\u0078\u0020o\u0075\u0074\u0020\u006f\u0066\u0020\u0062\u006f\u0075\u006e\u0064\u0073\u0020\u002d\u0020\u0062\u0072\u0065\u0061\u006b\u0069\u006e\u0067");
+break ;};_gebba :=_ecde [_aacdf ];_aacdf ++;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("%\u0064\u002e\u0020\u0070\u0031\u003a\u0020\u0025\u0020\u0078",_gebba ,_fbbef );};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("%\u0064\u002e\u0020\u0070\u0032\u003a\u0020\u0025\u0020\u0078",_gebba ,_bbdc );
+};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("%\u0064\u002e\u0020\u0070\u0033\u003a\u0020\u0025\u0020\u0078",_gebba ,_efgd );};if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0025d\u002e \u0078\u0072\u0065\u0066\u003a \u0025\u0064 \u0025\u0064\u0020\u0025\u0064",_gebba ,_gcaf ,_gcfbb ,_aecd );
+};_afcdg :=false ;switch _gcaf {case 0:if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u0020\u0046\u0072\u0065\u0065\u0020\u006f\u0062\u006a\u0065\u0063\u0074");};_afcdg =true ;case 1:if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u0020I\u006e\u0020\u0075\u0073e\u0020\u002d \u0075\u006e\u0063\u006f\u006d\u0070\u0072\u0065s\u0073\u0065\u0064\u0020\u0076\u0069\u0061\u0020\u006f\u0066\u0066\u0073e\u0074\u0020\u0025\u0062",_bbdc );
+};if _gcfbb <=1&&_gcfbb !=_affbdc {_fegg .noteHeaderEntry (_gebba ,_gcfbb ,int (_aecd ));_afcdg =true ;break ;};if _gcfbb ==_affbdc {_agb .Log .Debug ("\u0055\u0070d\u0061\u0074\u0069\u006e\u0067\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u0075\u006d\u0062\u0065\u0072\u0020\u0066\u006f\u0072\u0020\u0058\u0052\u0065\u0066\u0020\u0074\u0061\u0062\u006c\u0065\u0020\u0025\u0064\u0020\u002d\u003e\u0020\u0025\u0064",_gebba ,_fbgg .ObjectNumber );
+_gebba =int (_fbgg .ObjectNumber );};if _fegg .noteDefinedEntry (_gebba ){continue ;};if _cdddg ,_abebeb :=_fegg .currentXrefs ().ObjectMap [_gebba ];!_abebeb ||int (_aecd )> _cdddg .Generation {_ebdcf :=XrefObject {ObjectNumber :_gebba ,XType :XrefTypeTableEntry ,Offset :_gcfbb ,Generation :int (_aecd )};
+_fegg .currentXrefs ().ObjectMap [_gebba ]=_ebdcf ;};case 2:if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u002d\u0020\u0049\u006e \u0075\u0073\u0065\u0020\u002d\u0020\u0063\u006f\u006d\u0070r\u0065s\u0073\u0065\u0064\u0020\u006f\u0062\u006ae\u0063\u0074");
+};if _gcfbb ==0{_afcdg =true ;break ;};if _fegg .noteDefinedEntry (_gebba ){continue ;};if _ ,_fefc :=_fegg .currentXrefs ().ObjectMap [_gebba ];!_fefc {_dfbbg :=XrefObject {ObjectNumber :_gebba ,XType :XrefTypeObjectStream ,OsObjNumber :int (_gcfbb ),OsObjIndex :int (_aecd )};
+_fegg .currentXrefs ().ObjectMap [_gebba ]=_dfbbg ;if _agb .Log .IsLogLevel (_agb .LogLevelTrace ){_agb .Log .Trace ("\u0065\u006e\u0074\u0072\u0079\u003a\u0020\u0025\u002b\u0076",_dfbbg );};};default:_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052:\u0020\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u002d\u0049\u004e\u0056\u0041L\u0049\u0044\u0020\u0054\u0059\u0050\u0045\u0020\u0058\u0072\u0065\u0066\u0053\u0074\u006d\u0020\u0069\u006e\u0076\u0061\u006c\u0069\u0064\u003f\u002d\u002d\u002d\u002d\u002d\u002d-");
+_afcdg =true ;};if _afcdg &&_aacdf <=_edbed {_fegg .noteFreeEntry (_gebba );};};if _fegg ._deadg ==nil {_cdcce :=XrefTypeObjectStream ;_fegg ._deadg =&_cdcce ;};return _adea ,nil ;};
 
-// PdfObjectInteger represents the primitive PDF integer numerical object.
-type PdfObjectInteger int64 ;
+// RGBToGrayscale converts RGB color values to grayscale using the standard luminance formula.
+//
+// Parameters r, g, b are expected to be integers in the range [0, 255].
+//
+// The coefficient used in the formula to convert RGB values to grayscale.
+// This formula is based on the luminance perception of the human eye,
+// which is more sensitive to green light and less sensitive to blue light.
+// The full formula is:  [ gray = 0.299 * R + 0.587 * G + 0.114 * B ]
+//
+// This implementation uses integer arithmetic for better performance by using
+// scaled coefficients: 299, 587, 114 (scaled by 1000).
+func RGBToGrayscale (r ,g ,b int )int {_febc :=299*r +587*g +114*b ;return _febc /1000};type lookupResult struct{_fbg PdfObject ;_fcd bool ;};
 
-// LookupByNumber looks up a PdfObject by object number. Returns an error on failure.
-// Safe for concurrent use; cache hits are lock-free, cache misses are deduped
-// via singleflight (one goroutine parses, others wait and share the result).
-func (_bcge *PdfParser )LookupByNumber (objNumber int )(PdfObject ,error ){_cfa ,_ ,_bcgeb :=_bcge .lookupByNumberWrapperInternal (objNumber ,true ,map[int ]struct{}{});return _cfa ,_bcgeb ;};
+// MakeStreamDict makes a new instance of an encoding dictionary for a stream object.
+func (_bcbcg *CCITTFaxEncoder )MakeStreamDict ()*PdfObjectDictionary {_edaa :=MakeDict ();_edaa .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName (_bcbcg .GetFilterName ()));_edaa .SetIfNotNil ("D\u0065\u0063\u006f\u0064\u0065\u0050\u0061\u0072\u006d\u0073",_bcbcg .MakeDecodeParams ());
+return _edaa ;};func (_agde *JBIG2Encoder )encodeImage (_gcgeb _bd .Image )([]byte ,error ){const _bggd ="e\u006e\u0063\u006f\u0064\u0065\u0049\u006d\u0061\u0067\u0065";_gbdb ,_gceec :=GoImageToJBIG2 (_gcgeb ,JB2ImageAutoThreshold );if _gceec !=nil {return nil ,_eaf .Wrap (_gceec ,_bggd ,"\u0063\u006f\u006e\u0076\u0065\u0072\u0074\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0069m\u0061g\u0065\u0020\u0074\u006f\u0020\u006a\u0062\u0069\u0067\u0032\u0020\u0069\u006d\u0067");
+};if _gceec =_agde .AddPageImage (_gbdb ,&_agde .DefaultPageSettings );_gceec !=nil {return nil ,_eaf .Wrap (_gceec ,_bggd ,"");};return _agde .Encode ();};func _decd (_ccde *bitReader )(*ThumbnailHintTable ,error ){_cfdgg :=&ThumbnailHintTable {};_adbc :=[]struct{_bdec any ;
+_fcdd uint ;}{{&_cfdgg .FirstThumbnailObjNum ,32},{&_cfdgg .FirstThumbnailOffset ,32},{&_cfdgg .NumThumbnails ,32},{&_cfdgg .NumSharedThumbnails ,32},{&_cfdgg .BitsPerSharedRef ,16},{&_cfdgg .BitsPerObjectCountDelta ,16},{&_cfdgg .LeastObjectsInThumbnail ,32},{&_cfdgg .BitsPerThumbnailLengthDelta ,16},{&_cfdgg .LeastThumbnailLength ,32}};
+for _ ,_fagee :=range _adbc {_gccd ,_ebaa :=_ccde .readBits (_fagee ._fcdd );if _ebaa !=nil {return nil ,_ebaa ;};switch _aagfb :=_fagee ._bdec .(type ){case *uint32 :*_aagfb =_gccd ;case *uint16 :*_aagfb =uint16 (_gccd );};};return _cfdgg ,nil ;};
 
-// IsDecimalDigit checks if the character is a part of a decimal number string.
-func IsDecimalDigit (c byte )bool {return '0'<=c &&c <='9'};
+// IsDelimiter checks if a character represents a delimiter.
+func IsDelimiter (c byte )bool {return c =='('||c ==')'||c =='<'||c =='>'||c =='['||c ==']'||c =='{'||c =='}'||c =='/'||c =='%';};
+
+// Direct resolves the reference and returns the direct object it points to.
+func (_dgcb *PdfObjectReference )Direct ()PdfObject {return TraceToDirectObject (_dgcb )};
+
+// String returns a string describing `array`.
+func (_daab *PdfObjectArray )String ()string {_gefa :="\u005b";for _gfddc ,_geceg :=range _daab .Elements (){_gefa +=_geceg .String ();if _gfddc < (_daab .Len ()-1){_gefa +="\u002c\u0020";};};_gefa +="\u005d";return _gefa ;};func _faeeb (_eedc *PdfObjectDictionary ,_gbaag ...string )[]int {_eece :=map[string ]struct{}{};
+for _ ,_cecfa :=range _gbaag {_eece [_cecfa ]=struct{}{};};_bfcbf :=map[int ]struct{}{};var _afff []int ;var _abff func (_fgde PdfObject );_abff =func (_dage PdfObject ){switch _eegg :=_dage .(type ){case *PdfObjectReference :_fbdaa :=int (_eegg .ObjectNumber );
+if _ ,_fbaf :=_bfcbf [_fbdaa ];!_fbaf {_bfcbf [_fbdaa ]=struct{}{};_afff =append (_afff ,_fbdaa );};case *PdfObjectArray :for _ ,_fdde :=range _eegg .Elements (){_abff (_fdde );};case *PdfObjectDictionary :for _ ,_decaf :=range _eegg .Keys (){_abff (_eegg .Get (_decaf ));
+};};};for _ ,_dfbg :=range _eedc .Keys (){if _ ,_agbcc :=_eece [string (_dfbg )];_agbcc {continue ;};_abff (_eedc .Get (_dfbg ));};return _afff ;};
+
+// HasInvalidHexRunes implements core.ParserMetadata interface.
+func (_ccgg ParserMetadata )HasInvalidHexRunes ()bool {return _ccgg ._afbge };func (_bba *PdfCrypt )newEncryptDict ()*PdfObjectDictionary {_cecf :=MakeDict ();_cecf .Set ("\u0046\u0069\u006c\u0074\u0065\u0072",MakeName ("\u0053\u0074\u0061\u006e\u0064\u0061\u0072\u0064"));
+_cecf .Set ("\u0056",MakeInteger (int64 (_bba ._cacf .V )));_cecf .Set ("\u004c\u0065\u006e\u0067\u0074\u0068",MakeInteger (int64 (_bba ._cacf .Length )));return _cecf ;};func (_adedg *PdfParser )xrefTableHealthCheck (_bfec *PdfObjectDictionary )error {if _gadg ,_fcgag :=_bfec .Get ("\u0053\u0069\u007a\u0065").(*PdfObjectInteger );
+_fcgag {_ddgg :=int64 (*_gadg )/2;if int64 (len (_adedg .currentXrefs ().ObjectMap ))< _ddgg {return _dfc .New ("\u006d\u0061\u0070\u0070\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0074o\u006f\u0020\u006c\u006f\u0077\u0020\u0063\u006f\u006d\u0070\u0061\u0072\u0065d\u0020\u0077\u0069\u0074\u0068\u0020\u0074\u006f\u0074\u0061\u006c\u0020tr\u0061\u0069\u006c\u0065\u0072\u0020\u0073\u0069\u007a\u0065");
+};};_cgggbg :=_bfec .Get ("\u0052\u006f\u006f\u0074");if _cgggbg ==nil {return _dfc .New ("\u0072\u006f\u006f\u0074 o\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u0073\u0020\u006d\u0069\u0073\u0073\u0069n\u0067");};_ecfdb ,_dfabb :=_adedg .Resolve (_cgggbg );
+if _dfabb !=nil {return _dfabb ;};if _ ,_caage :=_ecfdb .(*PdfObjectDictionary );!_caage {return _dfc .New ("\u0063\u0061\u0074al\u006f\u0067\u0020\u006f\u0062\u006a\u0065\u0063\u0074 \u0069s\u0020n\u006ft\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};_dddebc :=_ecfdb .(*PdfObjectDictionary ).Get ("\u0050\u0061\u0067e\u0073");if _dddebc ==nil {return _dfc .New ("\u0070\u0061\u0067\u0065\u0073\u0020o\u0062\u006a\u0065\u0063\u0074\u0020\u006e\u006f\u0074\u0020\u0066\u006f\u0075n\u0064\u0020\u0069\u006e\u0020\u0063\u0061t\u0061\u006c\u006f\u0067");
+};_cdgfe ,_dfabb :=_adedg .Resolve (_dddebc );if _dfabb !=nil {return _dfabb ;};if _ ,_ffgbg :=_cdgfe .(*PdfObjectDictionary );!_ffgbg {return _dfc .New ("\u0070\u0061\u0067\u0065\u0073\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020\u0069\u0073 \u006eo\u0074\u0020\u0061\u0020\u0064\u0069\u0063\u0074\u0069\u006f\u006e\u0061\u0072\u0079");
+};return nil ;};
+
+// EncodeBytes encodes slice of bytes into JBIG2 encoding format.
+// The input 'data' must be an image. In order to Decode it a user is responsible to
+// load the codec ('png', 'jpg').
+// Returns jbig2 single page encoded document byte slice. The encoder uses DefaultPageSettings
+// to encode given image.
+func (_faaab *JBIG2Encoder )EncodeBytes (data []byte )([]byte ,error ){const _dgd ="\u004aB\u0049\u0047\u0032\u0045\u006e\u0063\u006f\u0064\u0065\u0072\u002eE\u006e\u0063\u006f\u0064\u0065\u0042\u0079\u0074\u0065\u0073";if _faaab .ColorComponents !=1||_faaab .BitsPerComponent !=1{return nil ,_eaf .Errorf (_dgd ,"\u0070\u0072\u006f\u0076\u0069\u0064\u0065\u0064\u0020i\u006e\u0076\u0061\u006c\u0069\u0064\u0020\u0069\u006e\u0070\u0075\u0074\u0020\u0069\u006d\u0061\u0067\u0065\u002e\u0020\u004a\u0042\u0049G\u0032\u0020E\u006e\u0063o\u0064\u0065\u0072\u0020\u0072\u0065\u0071\u0075\u0069\u0072\u0065\u0073\u0020bi\u006e\u0061\u0072\u0079\u0020\u0069\u006d\u0061\u0067e\u0073\u0020\u0064\u0061\u0074\u0061");
+};var (_ddac *_ee .Bitmap ;_fede error ;);_gbfc :=(_faaab .Width *_faaab .Height )==len (data );if _gbfc {_ddac ,_fede =_ee .NewWithUnpaddedData (_faaab .Width ,_faaab .Height ,data );}else {_ddac ,_fede =_ee .NewWithData (_faaab .Width ,_faaab .Height ,data );
+};if _fede !=nil {return nil ,_fede ;};_daaf :=_faaab .DefaultPageSettings ;if _fede =_daaf .Validate ();_fede !=nil {return nil ,_eaf .Wrap (_fede ,_dgd ,"");};if _faaab ._ddfeg ==nil {_faaab ._ddfeg =_ec .InitEncodeDocument (_daaf .FileMode );};switch _daaf .Compression {case JB2Generic :if _fede =_faaab ._ddfeg .AddGenericPage (_ddac ,_daaf .DuplicatedLinesRemoval );
+_fede !=nil {return nil ,_eaf .Wrap (_fede ,_dgd ,"");};case JB2SymbolCorrelation :return nil ,_eaf .Error (_dgd ,"s\u0079\u006d\u0062\u006f\u006c\u0020\u0063\u006f\u0072r\u0065\u006c\u0061\u0074\u0069\u006f\u006e e\u006e\u0063\u006f\u0064i\u006e\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006dpl\u0065\u006de\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
+case JB2SymbolRankHaus :return nil ,_eaf .Error (_dgd ,"\u0073y\u006d\u0062o\u006c\u0020\u0072a\u006e\u006b\u0020\u0068\u0061\u0075\u0073 \u0065\u006e\u0063\u006f\u0064\u0069n\u0067\u0020\u006e\u006f\u0074\u0020\u0069\u006d\u0070\u006c\u0065m\u0065\u006e\u0074\u0065\u0064\u0020\u0079\u0065\u0074");
+default:return nil ,_eaf .Error (_dgd ,"\u0070\u0072\u006f\u0076i\u0064\u0065\u0064\u0020\u0069\u006e\u0076\u0061\u006c\u0069d\u0020c\u006f\u006d\u0070\u0072\u0065\u0073\u0073i\u006f\u006e");};return _faaab .Encode ();};
+
+// AcquireBytesZeroed is AcquireBytes with a guarantee that buf[:size] is all
+// zeroes. Capacity beyond len is not cleared, so a reslice or append past len
+// can still expose bytes from a previous user of the buffer. It is for callers
+// that read the buffer before writing every byte of it (e.g. accumulating into
+// an alpha mask); callers that overwrite the whole buffer should use
+// AcquireBytes and skip the clear. Only pooled buffers are cleared: the make()
+// fallback for sizes outside the buckets is already zeroed by the runtime, and
+// clearing it would touch every page for nothing.
+func AcquireBytesZeroed (size int )[]byte {_dfd :=AcquireBytes (size );if _fgf (size )>=0{clear (_dfd );};return _dfd ;};
+
+// IsPublicKey reports whether the document is encrypted with a public-key
+// security handler (/Filter /Adobe.PubSec), which is opened with a recipient
+// certificate and private key rather than a password.
+func (_bbge *PdfCrypt )IsPublicKey ()bool {return _bbge .isPubSec ()};type repairResult struct{_fgfb *XrefTable ;_fdbc error ;};
+
+// Seek mirrors io.Seeker.
+func (_ffag *readerAtCursor )Seek (offset int64 ,whence int )(int64 ,error ){var _edggg int64 ;switch whence {case _eae .SeekStart :_edggg =offset ;case _eae .SeekCurrent :_edggg =_ffag .GetFileOffset ()+offset ;case _eae .SeekEnd :_edggg =_ffag ._ceefd +offset ;
+default:return 0,_ba .Errorf ("\u0072\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u0043\u0075\u0072\u0073\u006f\u0072\u002e\u0053\u0065\u0065\u006b\u003a\u0020\u0069\u006e\u0076a\u006c\u0069\u0064\u0020\u0077h\u0065\u006ec\u0065\u0020\u0025\u0064",whence );
+};if _edggg < 0{return 0,_dfc .New ("\u0072\u0065\u0061\u0064\u0065\u0072\u0041\u0074\u0043\u0075\u0072\u0073\u006f\u0072\u002e\u0053\u0065\u0065\u006b\u003a\u0020\u006e\u0065\u0067a\u0074\u0069\u0076\u0065\u0020p\u006f\u0073i\u0074\u0069\u006f\u006e");
+};_ffag .SetFileOffset (_edggg );return _edggg ,nil ;};
+
+// NewCompliancePdfParserAt is the explicit-size form of NewCompliancePdfParser.
+func NewCompliancePdfParserAt (r _eae .ReaderAt ,size int64 )(_cfaf *PdfParser ,_cabe error ){return _faad (r ,size ,new (_ff .Int64 ));};func (_cfff *PdfParser )buildLinearizationInfo (_gbgg *PdfObjectDictionary )*LinearizationInfo {_ebbag :=&LinearizationInfo {FileLength :_cfff ._gefbc };
+if _bffcf ,_ebgfa :=GetNumberAsInt64 (_gbgg .Get ("\u004f"));_ebgfa ==nil {_ebbag .FirstPageObjNum =_bffcf ;};if _efae ,_fgfece :=GetNumberAsInt64 (_gbgg .Get ("\u0045"));_fgfece ==nil {_ebbag .EndOfFirstPage =_efae ;};if _bfgfb ,_egecc :=GetNumberAsInt64 (_gbgg .Get ("\u004e"));
+_egecc ==nil {if _bfgfb > 0&&_bfgfb <=_gdgab {_ebbag .NumPages =int (_bfgfb );};};if _ggea ,_fbdb :=GetNumberAsInt64 (_gbgg .Get ("\u0054"));_fbdb ==nil {_ebbag .MainXrefOffset =_ggea ;};if _dbbc ,_fddec :=GetNumberAsInt64 (_gbgg .Get ("\u0050"));_fddec ==nil {_ebbag .FirstPageNum =int (_dbbc );
+};if _cabfg ,_feccg :=GetArray (_gbgg .Get ("\u0048"));_feccg {_ebbag .HintOffsets =_gebce (_cabfg );};return _ebbag ;};
+
+// ValidateLinearization runs the ISO 32000-2 Annex F checks against this
+// already-parsed PDF. Callers that already hold a parser (e.g. a PdfReader)
+// should use this rather than the package-level ValidateLinearization, which
+// re-parses from scratch. Returns [LinErrNotLinearized] if the PDF is not
+// linearized.
+func (_ebag *PdfParser )ValidateLinearization ()([]LinearizationViolation ,error ){return _ebag .validateLinearization ();};
+
+// DecodeStream decodes a JBIG2 encoded stream and returns the result as a slice of bytes.
+func (_bgdc *JBIG2Encoder )DecodeStream (streamObj *PdfObjectStream )([]byte ,error ){return _bgdc .DecodeBytes (streamObj .Stream );};
+
+// GetBoolVal returns the bool value within a *PdObjectBool represented by an PdfObject interface directly or indirectly.
+// If the PdfObject does not represent a bool value, a default value of false is returned (found = false also).
+func GetBoolVal (obj PdfObject )(_egcbf bool ,_cbefb bool ){_dbgfe ,_cbefb :=TraceToDirectObject (obj ).(*PdfObjectBool );if _cbefb {return bool (*_dbgfe ),true ;};return false ,false ;};func (_feg *PdfParser )lookupByNumberWrapperInternal (_fcdc int ,_eddf bool ,_efc map[int ]struct{})(PdfObject ,bool ,error ){if _bfef ,_eafe :=_feg .LoadCachedObject (_fcdc );
+_eafe {return _bfef ,false ,nil ;};if _ ,_beb :=_efc [_fcdc ];_beb {_agb .Log .Debug ("\u0045\u0052\u0052\u004f\u0052\u003a\u0020\u004c\u006f\u006f\u006b\u0075p\u0020\u006f\u0066 \u0025\u0064\u0020\u0069\u0073\u0020\u0061\u006c\u0072\u0065\u0061d\u0079\u0020\u0069n\u0020\u0070\u0072\u006fg\u0072\u0065\u0073\u0073\u0020\u006f\u006e\u0020\u0074\u0068\u0069\u0073\u0020\u0063\u0061\u006c\u006c\u0020\u0073\u0074\u0061\u0063\u006b\u0020\u2014\u0020\u0072\u0065\u0063\u0075\u0072s\u0069\u0076\u0065\u0020\u006c\u006f\u006f\u006b\u0075\u0070\u0020a\u0074\u0074\u0065\u006d\u0070\u0074\u0020\u0062\u006c\u006f\u0063\u006b\u0065\u0064",_fcdc );
+return nil ,false ,&recursiveLookupError {_bdg :_fcdc };};_efc [_fcdc ]=struct{}{};defer delete (_efc ,_fcdc );_ggb ,_aeac ,_ :=_feg ._edcfc .Do (_da .Itoa (_fcdc ),func ()(interface{},error ){if _deg ,_cdb :=_feg .LoadCachedObject (_fcdc );_cdb {return lookupResult {_fbg :_deg ,_fcd :false },nil ;
+};_bed ,_bbbe ,_ebbd :=_feg .lookupByNumber (_fcdc ,_eddf ,_efc );if _ebbd !=nil {return nil ,_ebbd ;};if !_bbbe &&_feg ._ebeg !=nil &&_feg ._ebeg ._cec &&!_feg ._ebeg .isDecrypted (_bed ){if _bfg :=_feg ._ebeg .Decrypt (_bed ,0,0);_bfg !=nil {return nil ,_bfg ;
+};};return lookupResult {_fbg :_bed ,_fcd :_bbbe },nil ;});if _aeac !=nil {return nil ,false ,_aeac ;};_dcb :=_ggb .(lookupResult );return _dcb ._fbg ,_dcb ._fcd ,nil ;};func (_aefde errorReader )Read ([]byte )(int ,error ){return 0,_aefde ._baag };
+
+// BuildHintStreamObject wraps the encoded hint table bytes in a stream
+// indirect object suitable for emission. The stream is Flate-encoded and
+// carries the required /S key in its dictionary so the reader can locate
+// the Shared Object Hint Table.
+func BuildHintStreamObject (objNum int64 ,payload []byte ,sOffset int64 )([]byte ,error ){_bffgf ,_dadb :=MakeStream (payload ,NewFlateEncoder ());if _dadb !=nil {return nil ,_ba .Errorf ("\u0068\u0069\u006e\u0074 s\u0074\u0072\u0065\u0061\u006d\u0020\u0065\u006e\u0063\u006f\u0064\u0065\u003a\u0020%\u0077",_dadb );
+};_bffgf .ObjectNumber =objNum ;_bffgf .Set ("\u0053",MakeInteger (sOffset ));var _bbdfe _ea .Buffer ;_ba .Fprintf (&_bbdfe ,"\u0025d\u0020\u0030\u0020\u006f\u0062\u006a\n",objNum );_bbdfe .Write (_bffgf .PdfObjectDictionary .Write ());_bbdfe .WriteString ("\u000a\u0073\u0074\u0072\u0065\u0061\u006d\u000a");
+_bbdfe .Write (_bffgf .Stream );_bbdfe .WriteString ("\u000ae\u006ed\u0073\u0074\u0072\u0065\u0061m\u000a\u0065n\u0064\u006f\u0062\u006a\u000a");return _bbdfe .Bytes (),nil ;};func (_geecf *PdfParser )seekPdfVersionTopDown (_cfead *readerAtCursor )(int ,int ,error ){_cfead .SetFileOffset (0);
+_afcga :=20;_fffbd :=make ([]byte ,_afcga );for {_fgbba ,_caafb :=_cfead .ReadByte ();if _caafb !=nil {if _caafb ==_eae .EOF {break ;}else {return 0,0,_caafb ;};};if IsDecimalDigit (_fgbba )&&_fffbd [_afcga -1]=='.'&&IsDecimalDigit (_fffbd [_afcga -2])&&_fffbd [_afcga -3]=='-'&&_fffbd [_afcga -4]=='F'&&_fffbd [_afcga -5]=='D'&&_fffbd [_afcga -6]=='P'{_dfabg :=int (_fffbd [_afcga -2]-'0');
+_bcaa :=int (_fgbba -'0');return _dfabg ,_bcaa ,nil ;};_fffbd =append (_fffbd [1:_afcga ],_fgbba );};return 0,0,_dfc .New ("\u0076\u0065\u0072\u0073\u0069\u006f\u006e\u0020\u006e\u006f\u0074\u0020f\u006f\u0075\u006e\u0064");};func (_dafd *PdfParser )markNeverDecrypt (_agad *PdfCrypt ,_abdc *PdfObjectDictionary ){_dafd .resolveNeverDecrypt (_agad ,_abdc .Get ("\u0053u\u0062\u0046\u0069\u006c\u0074\u0065r"));
+if _fbgf ,_ddgeb :=_dafd .resolveNeverDecrypt (_agad ,_abdc .Get ("\u0043\u0046")).(*PdfObjectDictionary );_ddgeb {for _ ,_cgddd :=range _fbgf .Keys (){if _bdgde ,_aaag :=_dafd .resolveNeverDecrypt (_agad ,_fbgf .Get (_cgddd )).(*PdfObjectDictionary );
+_aaag {_dafd .markNeverDecryptRecipients (_agad ,_bdgde );};};};_dafd .markNeverDecryptRecipients (_agad ,_abdc );};
+
+// NewBitWriter returns an empty MSB-first bit writer.
+func NewBitWriter ()*BitWriter {return &BitWriter {}};
+
+// LZWEncoder provides LZW encoding/decoding functionality.
+type LZWEncoder struct{Predictor int ;BitsPerComponent int ;
+
+// For predictors
+Columns int ;Colors int ;
+
+// LZW algorithm setting.
+EarlyChange int ;_fefd decodeLimits ;};var _ddfb =_b .MustCompile ("\u005e\u005b\\\u002b\u002d\u002e\u005d*\u0028\u005b0\u002d\u0039\u002e\u005d\u002b\u0029\u005b\u0065E\u005d\u005b\u005c\u002b\u002d\u002e\u005d\u002a\u0028\u005b\u0030\u002d9\u002e\u005d\u002b\u0029");
+func _cbdd (_dfddf byte )byte {switch {case _dfddf <='9':return _dfddf -'0';case _dfddf <='F':return _dfddf -'A'+10;default:return _dfddf -'a'+10;};};func _fagb (_ebga string )(PdfObjectReference ,error ){_ccega :=PdfObjectReference {};_bgbb :=_dbgee .FindStringSubmatch (_ebga );
+if len (_bgbb )< 3{_agb .Log .Debug ("\u0045\u0072\u0072or\u0020\u0070\u0061\u0072\u0073\u0069\u006e\u0067\u0020\u0072\u0065\u0066\u0065\u0072\u0065\u006e\u0063\u0065");return _ccega ,_dfc .New ("\u0075n\u0061\u0062\u006c\u0065 \u0074\u006f\u0020\u0070\u0061r\u0073e\u0020r\u0065\u0066\u0065\u0072\u0065\u006e\u0063e");
+};_dggdd ,_ :=_da .Atoi (_bgbb [1]);_fbbea ,_ :=_da .Atoi (_bgbb [2]);_ccega .ObjectNumber =int64 (_dggdd );_ccega .GenerationNumber =int64 (_fbbea );return _ccega ,nil ;};
+
+// RevisionEndOffsets returns the exclusive end offset of each revision of the
+// document, in ascending order: element i is the offset just past revision
+// i's %%EOF marker plus at most one immediately following end-of-line
+// sequence. The last element is the end of the final revision, which equals
+// Size() unless trailing bytes follow the final %%EOF marker.
+//
+// The list is best-effort on damaged files: revision ends are located by
+// scanning for physical %%EOF markers, so when the markers cannot be fully
+// reconciled with the xref-derived revision count (see GetRevisionNumber) the
+// result may hold fewer entries than there are revisions. The scan runs once
+// per parser and is cached.
+func (_fagbb *PdfParser )RevisionEndOffsets ()([]int64 ,error ){_facgg ,_ ,_cfcdb :=_fagbb .revisionEndOffsets ();if _cfcdb !=nil {return nil ,_cfcdb ;};_gacdf :=make ([]int64 ,len (_facgg ));copy (_gacdf ,_facgg );return _gacdf ,nil ;};
+
+// IsOctalDigit checks if a character can be part of an octal digit string.
+func IsOctalDigit (c byte )bool {return '0'<=c &&c <='7'};
+
+// DecodeBytes decodes a slice of DCT encoded bytes and returns the result.
+func (_gcefd *DCTEncoder )DecodeBytes (encoded []byte )(_ggfg []byte ,_gcad error ){_fbag ,_gcad :=_aa .DecodeConfig (_ea .NewReader (encoded ));if _gcad !=nil {_agb .Log .Debug ("\u0045r\u0072\u006f\u0072\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006eg\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_gcad );
+return nil ,_gcad ;};_debd :=int64 (_gcefd .ColorComponents );switch _fbag .ColorModel {case _ab .CMYKModel :_debd =max (_debd ,4);case _ab .YCbCrModel ,_ab .RGBAModel :_debd =max (_debd ,3);};_fabfb :=int64 (_fbag .Width )*int64 (_fbag .Height )*_debd *int64 (max (_gcefd .BitsPerComponent ,8))/8;
+if _aaac :=_gcefd ._gdbgb .check (StreamEncodingFilterNameDCT ,_fabfb );_aaac !=nil {return nil ,_aaac ;};_dfde :=_ea .NewReader (encoded );_bfga ,_gcad :=_aa .Decode (_dfde );if _gcad !=nil {_agb .Log .Debug ("\u0045r\u0072\u006f\u0072\u0020\u0064\u0065\u0063\u006f\u0064\u0069\u006eg\u0020\u0069\u006d\u0061\u0067\u0065\u003a\u0020\u0025\u0073",_gcad );
+return nil ,_gcad ;};_gcge :=_bfga .Bounds ();_edfb :=AcquireBytes (_gcge .Dx ()*_gcge .Dy ()*_gcefd .ColorComponents *_gcefd .BitsPerComponent /8);defer func (){if _gcad !=nil {ReleaseBytes (_edfb );};}();_eag :=0;switch _gcefd .ColorComponents {case 1:_ffba :=[]float64 {_gcefd .Decode [0],_gcefd .Decode [1]};
+for _bcbb :=_gcge .Min .Y ;_bcbb < _gcge .Max .Y ;_bcbb ++{for _cdbc :=_gcge .Min .X ;_cdbc < _gcge .Max .X ;_cdbc ++{_geed :=_bfga .At (_cdbc ,_bcbb );if _gcefd .BitsPerComponent ==16{_babf ,_acagf :=_geed .(_ab .Gray16 );if !_acagf {return nil ,_dfc .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
+};_edda :=_fagg (uint (_babf .Y >>8),_ffba [0],_ffba [1]);_gbba :=_fagg (uint (_babf .Y ),_ffba [0],_ffba [1]);_edfb [_eag ]=byte (_edda );_eag ++;_edfb [_eag ]=byte (_gbba );_eag ++;}else {_gacbb ,_efbg :=_geed .(_ab .Gray );if !_efbg {return nil ,_dfc .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
+};_edfb [_eag ]=byte (_fagg (uint (_gacbb .Y ),_ffba [0],_ffba [1]));_eag ++;};};};case 3:_aafc :=[]float64 {_gcefd .Decode [0],_gcefd .Decode [1]};_gccb :=[]float64 {_gcefd .Decode [2],_gcefd .Decode [3]};_ccbe :=[]float64 {_gcefd .Decode [4],_gcefd .Decode [5]};
+for _ebfb :=_gcge .Min .Y ;_ebfb < _gcge .Max .Y ;_ebfb ++{for _agbf :=_gcge .Min .X ;_agbf < _gcge .Max .X ;_agbf ++{_dgfed :=_bfga .At (_agbf ,_ebfb );if _gcefd .BitsPerComponent ==16{_ccgfd ,_caab :=_dgfed .(_ab .RGBA64 );if !_caab {return nil ,_dfc .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
+};_edee :=_fagg (uint (_ccgfd .R >>8),_aafc [0],_aafc [1]);_gege :=_fagg (uint (_ccgfd .R ),_aafc [0],_aafc [1]);_gecd :=_fagg (uint (_ccgfd .G >>8),_gccb [0],_gccb [1]);_baadc :=_fagg (uint (_ccgfd .G ),_gccb [0],_gccb [1]);_abaf :=_fagg (uint (_ccgfd .B >>8),_ccbe [0],_ccbe [1]);
+_gcea :=_fagg (uint (_ccgfd .B ),_ccbe [0],_ccbe [1]);_edfb [_eag ]=byte (_edee );_eag ++;_edfb [_eag ]=byte (_gege );_eag ++;_edfb [_eag ]=byte (_gecd );_eag ++;_edfb [_eag ]=byte (_baadc );_eag ++;_edfb [_eag ]=byte (_abaf );_eag ++;_edfb [_eag ]=byte (_gcea );
+_eag ++;}else {_cbbg ,_dacb :=_dgfed .(_ab .RGBA );if _dacb {_feffb :=_fagg (uint (_cbbg .R ),_aafc [0],_aafc [1]);_cgdg :=_fagg (uint (_cbbg .G ),_gccb [0],_gccb [1]);_cgg :=_fagg (uint (_cbbg .B ),_ccbe [0],_ccbe [1]);_edfb [_eag ]=byte (_feffb );_eag ++;
+_edfb [_eag ]=byte (_cgdg );_eag ++;_edfb [_eag ]=byte (_cgg );_eag ++;}else {_acecb ,_eadg :=_dgfed .(_ab .YCbCr );if !_eadg {return nil ,_dfc .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");};_acfc ,_gfg ,_deab ,_ :=_acecb .RGBA ();
+_bedff :=_fagg (uint (_acfc >>8),_aafc [0],_aafc [1]);_cabd :=_fagg (uint (_gfg >>8),_gccb [0],_gccb [1]);_fggg :=_fagg (uint (_deab >>8),_ccbe [0],_ccbe [1]);_edfb [_eag ]=byte (_bedff );_eag ++;_edfb [_eag ]=byte (_cabd );_eag ++;_edfb [_eag ]=byte (_fggg );
+_eag ++;};};};};case 4:_cee :=[]float64 {_gcefd .Decode [0],_gcefd .Decode [1]};_dbag :=[]float64 {_gcefd .Decode [2],_gcefd .Decode [3]};_cgbf :=[]float64 {_gcefd .Decode [4],_gcefd .Decode [5]};_ceea :=[]float64 {_gcefd .Decode [6],_gcefd .Decode [7]};
+for _adecg :=_gcge .Min .Y ;_adecg < _gcge .Max .Y ;_adecg ++{for _fbff :=_gcge .Min .X ;_fbff < _gcge .Max .X ;_fbff ++{_dcfc :=_bfga .At (_fbff ,_adecg );_gfcc ,_bffg :=_dcfc .(_ab .CMYK );if !_bffg {return nil ,_dfc .New ("\u0063\u006fl\u006f\u0072\u0020t\u0079\u0070\u0065\u0020\u0065\u0072\u0072\u006f\u0072");
+};_agab :=255-_fagg (uint (_gfcc .C ),_cee [0],_cee [1]);_caaf :=255-_fagg (uint (_gfcc .M ),_dbag [0],_dbag [1]);_egfe :=255-_fagg (uint (_gfcc .Y ),_cgbf [0],_cgbf [1]);_bfda :=255-_fagg (uint (_gfcc .K ),_ceea [0],_ceea [1]);_edfb [_eag ]=byte (_agab );
+_eag ++;_edfb [_eag ]=byte (_caaf );_eag ++;_edfb [_eag ]=byte (_egfe );_eag ++;_edfb [_eag ]=byte (_bfda );_eag ++;};};};_gcefd ._gdbgb .charge (int64 (len (_edfb )));return _edfb ,nil ;};
+
+// GetName returns the *PdfObjectName represented by the PdfObject directly or indirectly within an indirect
+// object. On type mismatch the found bool flag is false and a nil pointer is returned.
+func GetName (obj PdfObject )(_agadb *PdfObjectName ,_aacfb bool ){_agadb ,_aacfb =TraceToDirectObject (obj ).(*PdfObjectName );return _agadb ,_aacfb ;};
+
+// PdfObjectFloat represents the primitive PDF floating point numerical object.
+type PdfObjectFloat float64 ;
+
+// EncodeSharedObjectHintTable encodes the mandatory shared object hint table
+// from header parameters and per-entry records.
+func EncodeSharedObjectHintTable (bw *BitWriter ,t *SharedObjectHintTable )error {if t ==nil {return _ba .Errorf ("\u0068\u0069n\u0074\u0020\u0065\u006ec\u006f\u0064e\u0072\u003a\u0020\u006e\u0069\u006c\u0020\u0073h\u0061\u0072\u0065\u0064\u0020\u006f\u0062\u006a\u0065\u0063\u0074\u0020t\u0061\u0062\u006c\u0065");
+};bw .WriteBits (t .FirstSharedObjNum ,32);bw .WriteBits (t .FirstSharedOffset ,32);bw .WriteBits (t .NumSharedFirstPage ,32);bw .WriteBits (t .NumSharedTotal ,32);bw .WriteBits (uint32 (t .BitsPerGroupIdentifier ),16);bw .WriteBits (t .LeastSharedGroupLength ,32);
+bw .WriteBits (uint32 (t .BitsPerSharedGroupLengthDelta ),16);for _ ,_cfdde :=range t .Entries {bw .WriteBits (_cfdde .GroupLengthDelta ,uint (t .BitsPerSharedGroupLengthDelta ));};bw .AlignByte ();for _ ,_ddbg :=range t .Entries {var _ecadd uint32 ;if _ddbg .SignaturePresent {_ecadd =1;
+};bw .WriteBits (_ecadd ,1);};bw .AlignByte ();for _ ,_fad :=range t .Entries {if !_fad .SignaturePresent {continue ;};for range 4{bw .WriteBits (0,32);};};for _ ,_cada :=range t .Entries {_gggg :=uint32 (0);if _cada .ObjectsInGroup > 0{_gggg =_cada .ObjectsInGroup -1;
+};bw .WriteBits (_gggg ,uint (t .BitsPerGroupIdentifier ));};bw .AlignByte ();return nil ;};const _bfa ="\u0053\u0074\u0064C\u0046";
